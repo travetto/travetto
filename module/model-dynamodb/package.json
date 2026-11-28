@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-dynamodb",
-  "version": "8.1.0-rc.6",
+  "version": "8.1.0-rc.7",
   "description": "DynamoDB backing for the travetto model module.",
   "keywords": [
     "dynamodb",
@@ -30,12 +30,12 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1171.0",
-    "@travetto/config": "^8.1.0-rc.4",
-    "@travetto/model": "^8.1.0-rc.6",
-    "@travetto/model-indexed": "^8.1.0-rc.6"
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-indexed": "^8.1.0-rc.7"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5"
+    "@travetto/cli": "^8.1.0-rc.6"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

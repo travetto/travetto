@@ -1,6 +1,6 @@
 {
   "name": "@travetto/compiler",
-  "version": "8.1.0-rc.2",
+  "version": "8.1.0-rc.3",
   "private": false,
   "description": "The compiler infrastructure for the Travetto framework",
   "keywords": [
@@ -35,12 +35,12 @@
   },
   "dependencies": {
     "@parcel/watcher": "^2.6.0",
-    "@travetto/manifest": "^8.1.0-rc.1",
-    "@travetto/transformer": "^8.1.0-rc.1",
+    "@travetto/manifest": "^8.1.0-rc.2",
+    "@travetto/transformer": "^8.1.0-rc.2",
     "chalk": "^6.0.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5"
+    "@travetto/cli": "^8.1.0-rc.6"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-firestore",
-  "version": "8.1.0-rc.6",
+  "version": "8.1.0-rc.7",
   "private": false,
   "description": "Firestore backing for the travetto model module.",
   "keywords": [
@@ -30,13 +30,13 @@
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",
-    "@travetto/config": "^8.1.0-rc.4",
-    "@travetto/model": "^8.1.0-rc.6",
-    "@travetto/model-indexed": "^8.1.0-rc.6",
-    "@travetto/runtime": "^8.1.0-rc.4"
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-indexed": "^8.1.0-rc.7",
+    "@travetto/runtime": "^8.1.0-rc.6"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5"
+    "@travetto/cli": "^8.1.0-rc.6"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

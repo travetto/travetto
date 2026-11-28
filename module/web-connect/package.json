@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-connect",
-  "version": "8.1.0-rc.4",
+  "version": "8.1.0-rc.5",
   "description": "Web integration for Connect-Like Resources",
   "keywords": [
     "connect",
@@ -28,11 +28,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/web": "^8.1.0-rc.4"
+    "@travetto/web": "^8.1.0-rc.5"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5",
-    "@travetto/test": "^8.1.0-rc.4"
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/test": "^8.1.0-rc.5"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

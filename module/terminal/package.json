@@ -1,6 +1,6 @@
 {
   "name": "@travetto/terminal",
-  "version": "8.1.0-rc.4",
+  "version": "8.1.0-rc.5",
   "private": false,
   "description": "General terminal support",
   "keywords": [
@@ -29,7 +29,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.4",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "chalk": "^6.0.1"
   },
   "travetto": {

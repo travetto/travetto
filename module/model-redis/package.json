@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-redis",
-  "version": "8.1.0-rc.6",
+  "version": "8.1.0-rc.7",
   "description": "Redis backing for the travetto model module.",
   "keywords": [
     "model",
@@ -30,12 +30,12 @@
   },
   "dependencies": {
     "@redis/client": "^6.3.1",
-    "@travetto/config": "^8.1.0-rc.4",
-    "@travetto/model": "^8.1.0-rc.6",
-    "@travetto/model-indexed": "^8.1.0-rc.6"
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-indexed": "^8.1.0-rc.7"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5"
+    "@travetto/cli": "^8.1.0-rc.6"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

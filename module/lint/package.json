@@ -1,6 +1,6 @@
 {
   "name": "@travetto/lint",
-  "version": "8.1.0-rc.4",
+  "version": "8.1.0-rc.5",
   "description": "Linting and Formatting integration for Travetto",
   "keywords": [
     "cspell",
@@ -31,12 +31,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.4",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5"
+    "@travetto/cli": "^8.1.0-rc.6"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

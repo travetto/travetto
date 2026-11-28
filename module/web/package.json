@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web",
-  "version": "8.1.0-rc.4",
+  "version": "8.1.0-rc.5",
   "description": "Declarative support for creating Web Applications",
   "keywords": [
     "decorators",
@@ -29,18 +29,18 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.4",
-    "@travetto/context": "^8.1.0-rc.4",
-    "@travetto/di": "^8.1.0-rc.4",
-    "@travetto/registry": "^8.1.0-rc.4",
-    "@travetto/runtime": "^8.1.0-rc.4",
-    "@travetto/schema": "^8.1.0-rc.4",
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/context": "^8.1.0-rc.5",
+    "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/registry": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5",
     "find-my-way": "^9.10.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.5",
-    "@travetto/test": "^8.1.0-rc.4",
-    "@travetto/transformer": "^8.1.0-rc.1"
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/test": "^8.1.0-rc.5",
+    "@travetto/transformer": "^8.1.0-rc.2"
   },
   "peerDependenciesMeta": {
     "@travetto/transformer": {

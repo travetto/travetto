@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-query-language",
-  "version": "8.1.0-rc.6",
+  "version": "8.1.0-rc.7",
   "description": "Datastore query language.",
   "keywords": [
     "datastore",
@@ -30,12 +30,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/model": "^8.1.0-rc.6",
-    "@travetto/model-query": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.4"
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-query": "^8.1.0-rc.7",
+    "@travetto/schema": "^8.1.0-rc.5"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.4"
+    "@travetto/test": "^8.1.0-rc.5"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {
