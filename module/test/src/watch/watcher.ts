@@ -36,9 +36,7 @@ export class TestWatcher {
     const queue = new AsyncQueue(events);
     const consumer = new CumulativeSummaryConsumer(await TestConsumerRegistryIndex.getInstance({ consumer: format }));
     consumer.addConsumer(durations);
-    const impact = new TestImpactGraph((importName, tier) => ({
-      importName,
-      tier,
+    const impact = new TestImpactGraph(importName => ({
       duration: durations.get(importName),
       failing: consumer.isFailing(importName)
     }));
