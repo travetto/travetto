@@ -207,7 +207,7 @@ export class CompilerServer {
   async #clean(): Promise<{ clean: boolean }> {
     this.info.messages = {};
     if (this.watching) {
-      // Transition synchronously before fs.watch delivers the reset event so waitForWatchReady() blocks
+      // Transition synchronously before fs.watch delivers the reset event so subsequent commands wait for rebuild
       this.info.state = 'reset';
     }
     await CompilerUtil.clearCaches(this.#ctx, true);
