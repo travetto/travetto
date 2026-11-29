@@ -183,7 +183,11 @@ ${offset !== undefined ? `OFFSET ${offset}` : ''};`;
     updates: string[]
   ): string {
     const mysqlUpdateStatements = updates.map(statement => statement.replaceAll(/EXCLUDED\.(.*)/g, 'new_row.$1'));
-    return `INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) AS new_row ON DUPLICATE KEY UPDATE ${mysqlUpdateStatements.join(', ')};`;
+    return `
+INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')}) 
+VALUES (${placeholders.join(', ')}) AS new_row 
+ON DUPLICATE KEY 
+UPDATE ${mysqlUpdateStatements.join(', ')};`;
   }
 
   getTableExistsQuery(context: TableContext): { sql: string; parameters?: unknown[] } {

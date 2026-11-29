@@ -24,7 +24,12 @@ export class SqliteDialect extends AbstractANSI99Dialect {
     conflictTarget: string[],
     updates: string[]
   ): string {
-    return `INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) ON CONFLICT (${conflictTarget.join(', ')}) DO UPDATE SET ${updates.join(', ')} RETURNING *;`;
+    return `
+INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')}) 
+VALUES (${placeholders.join(', ')}) 
+ON CONFLICT (${conflictTarget.join(', ')}) 
+DO UPDATE SET ${updates.join(', ')} 
+RETURNING *;`;
   }
 
   getComplexColumnType(field: SchemaFieldConfig): string {
