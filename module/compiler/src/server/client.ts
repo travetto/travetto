@@ -84,7 +84,7 @@ export class CompilerClient {
 
   /** Clean the server */
   async clean(): Promise<boolean> {
-    return this.#fetch('/clean', { timeout: 300 }).then(
+    return this.#fetch('/clean', { timeout: 10000 }).then(
       response => response.ok,
       () => false
     );
@@ -191,11 +191,13 @@ export class CompilerClient {
   /**
    * Wait for compiler to reach a ready state ('watch-start' or 'compile-failed')
    */
-  async waitForReadyState(config: {
-    info?: CompilerServerInfo;
-    message?: string;
-    signal?: AbortSignal;
-  } = {}): Promise<CompilerServerInfo | undefined> {
+  async waitForReadyState(
+    config: {
+      info?: CompilerServerInfo;
+      message?: string;
+      signal?: AbortSignal;
+    } = {}
+  ): Promise<CompilerServerInfo | undefined> {
     if (config.info && READY_STATES.includes(config.info.state)) {
       return config.info;
     }
