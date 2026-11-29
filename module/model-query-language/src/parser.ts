@@ -56,7 +56,7 @@ export class QueryLanguageParser {
    * (a AND (b AND (c AND d))) => (a AND b AND c)
    */
   static condense(nodes: (AllNode | Token)[], operator: 'and' | 'or'): void {
-    let second = nodes[nodes.length - 2];
+    let second = nodes.at(-2);
 
     while (isBoolean(second) && second.value === operator) {
       const right: AllNode = castTo(nodes.pop());
@@ -73,7 +73,7 @@ export class QueryLanguageParser {
           value: [left, right]
         });
       }
-      second = nodes[nodes.length - 2];
+      second = nodes.at(-2);
     }
   }
 
@@ -82,7 +82,7 @@ export class QueryLanguageParser {
    * (((5))) => 5
    */
   static unary(nodes: (AllNode | Token)[]): void {
-    const second = nodes[nodes.length - 2];
+    const second = nodes.at(-2);
     if (second && second.type === 'unary' && second.value === 'not') {
       const node = nodes.pop();
       nodes.pop(); // This is second

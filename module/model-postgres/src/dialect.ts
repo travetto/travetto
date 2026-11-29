@@ -74,7 +74,7 @@ export class PostgresDialect extends AbstractANSI99Dialect {
       .slice(0, -1)
       .map(segment => `->'${this.escapeLiteral(segment)}'`)
       .join('');
-    const leafSegment = jsonPath[jsonPath.length - 1];
+    const leafSegment = jsonPath.at(-1)!;
     return `((${columnName}${jsonAccessor}->>'${this.escapeLiteral(leafSegment)}'))`;
   }
 
@@ -89,7 +89,12 @@ export class PostgresDialect extends AbstractANSI99Dialect {
     conflictTarget: string[],
     updates: string[]
   ): string {
-    return `INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) ON CONFLICT (${conflictTarget.join(', ')}) DO UPDATE SET ${updates.join(', ')} RETURNING *;`;
+    return `
+INSERT INTO ${this.escapeIdentifier(context.tableName)} (${columns.join(', ')})
+VALUES (${placeholders.join(', ')}) 
+ON CONFLICT (${conflictTarget.join(', ')}) 
+DO UPDATE SET ${updates.join(', ')} 
+RETURNING *;`;
   }
 
   #buildContainmentPayload(value: unknown, context: ResolvedPathContext): unknown {
@@ -251,7 +256,7 @@ export class PostgresDialect extends AbstractANSI99Dialect {
         .slice(0, -1)
         .map(segment => `->'${this.escapeLiteral(segment)}'`)
         .join('');
-      const leafSegment = context.subPath[context.subPath.length - 1];
+      const leafSegment = context.subPath.at(-1)!;
       return {
         tableSource: `jsonb_array_elements(${jsonbArrayExpression}) AS element`,
         valueExpression: `(element${subPathSegments}->>'${this.escapeLiteral(leafSegment)}')`

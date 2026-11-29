@@ -83,7 +83,7 @@ export abstract class BaseSQLDialectSuite {
   @Test('Verify DDL column nullability')
   async testDDLNullability() {
     const dialect = this.dialect;
-    const quote = dialect.escapeIdentifier('').substring(0, 1) || '"';
+    const quote = dialect.escapeIdentifier('').at(0) || '"';
 
     const simpleContext = getTableContext(SimpleModel);
     const simpleSQL = dialect.getCreateTableSQL(simpleContext);
@@ -125,7 +125,7 @@ export abstract class BaseSQLDialectSuite {
   @Test()
   async testPartialUpdateSetsWithoutRegex() {
     const tableContext = getTableContext(ParentModel);
-    const quote = this.dialect.escapeIdentifier('').substring(0, 1) || '"';
+    const quote = this.dialect.escapeIdentifier('').at(0) || '"';
     const placeholder = this.dialect.getPlaceholder(1);
 
     const { sets, values } = this.dialect.compilePartialUpdate(tableContext, { title: 'Updated Title' });
@@ -136,7 +136,7 @@ export abstract class BaseSQLDialectSuite {
   @Test('Verify UUID column generation')
   async testUuidFieldColumn() {
     const dialect = this.dialect;
-    const quote = dialect.escapeIdentifier('').substring(0, 1) || '"';
+    const quote = dialect.escapeIdentifier('').at(0) || '"';
     const simpleContext = getTableContext(SimpleModel);
     const simpleSQL = dialect.getCreateTableSQL(simpleContext);
 
