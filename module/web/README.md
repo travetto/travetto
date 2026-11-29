@@ -182,6 +182,7 @@ The most common pattern is to register HTTP-driven endpoints. The HTTP methods t
    *  [@Patch](https://github.com/travetto/travetto/tree/main/module/web/src/decorator/endpoint.ts#L68)
    *  [@Head](https://github.com/travetto/travetto/tree/main/module/web/src/decorator/endpoint.ts#L86)
    *  [@Options](https://github.com/travetto/travetto/tree/main/module/web/src/decorator/endpoint.ts#L95)
+   *  [@Query](https://github.com/travetto/travetto/tree/main/module/web/src/decorator/endpoint.ts#L104)
 
 Similar to the Controller, each endpoint decorator handles the following config:
    *  `title` - The definition of the endpoint

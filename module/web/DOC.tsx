@@ -7,7 +7,7 @@ import { toConcrete } from '@travetto/runtime';
 import { WebAsyncContext } from './src/context.ts';
 import { CacheControl } from './src/decorator/common.ts';
 import { Controller } from './src/decorator/controller.ts';
-import { Delete, Endpoint, Get, Head, Options, Patch, Post, Put } from './src/decorator/endpoint.ts';
+import { Delete, Endpoint, Get, Head, Options, Patch, Post, Put, Query } from './src/decorator/endpoint.ts';
 import { Body, ContextParam, HeaderParam, Param, PathParam, QueryParam } from './src/decorator/param.ts';
 import { AcceptConfig, AcceptInterceptor } from './src/interceptor/accept.ts';
 import { BodyInterceptor, WebBodyConfig } from './src/interceptor/body.ts';
@@ -84,6 +84,7 @@ export const text = (
         <li>{Patch}</li>
         <li>{Head}</li>
         <li>{Options}</li>
+        <li>{Query}</li>
       </ul>
       Similar to the Controller, each endpoint decorator handles the following config:
       <ul>

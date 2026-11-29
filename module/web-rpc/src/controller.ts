@@ -15,11 +15,15 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   QueryParam,
   RespondInterceptor,
   type WebAsyncContext,
   WebCommonUtil
 } from '@travetto/web';
+
+const QUERY_PARAM = 'TRV_RPC_INPUTS';
+const HEADER_PARAM = `X-${QUERY_PARAM.replaceAll('_', '-')}`;
 
 @Controller('/rpc')
 @ExcludeInterceptors(
@@ -40,22 +44,27 @@ export class WebRpcController {
    * Allow for extra method-based requests
    */
   @Get('/:target')
-  onGetRequest(target: string, @QueryParam('TRV_RPC_INPUTS') paramInput?: string): Promise<unknown> {
+  onGetRequest(target: string, @QueryParam(QUERY_PARAM) paramInput?: string): Promise<unknown> {
     return this.onRequest(target, paramInput);
   }
 
   @Delete('/:target')
-  onDeleteRequest(target: string, @QueryParam('TRV_RPC_INPUTS') paramInput?: string): Promise<unknown> {
+  onDeleteRequest(target: string, @QueryParam(QUERY_PARAM) paramInput?: string): Promise<unknown> {
     return this.onRequest(target, paramInput);
   }
 
   @Put('/:target')
-  onPutRequest(target: string, @HeaderParam('X-TRV-RPC-INPUTS') paramInput?: string, @Body() body?: Any): Promise<unknown> {
+  onPutRequest(target: string, @HeaderParam(HEADER_PARAM) paramInput?: string, @Body() body?: Any): Promise<unknown> {
+    return this.onRequest(target, paramInput, body);
+  }
+
+  @Query('/:target')
+  onQueryRequest(target: string, @HeaderParam(HEADER_PARAM) paramInput?: string, @Body() body?: Any): Promise<unknown> {
     return this.onRequest(target, paramInput, body);
   }
 
   @Patch('/:target')
-  onPatchRequest(target: string, @HeaderParam('X-TRV-RPC-INPUTS') paramInput?: string, @Body() body?: Any): Promise<unknown> {
+  onPatchRequest(target: string, @HeaderParam(HEADER_PARAM) paramInput?: string, @Body() body?: Any): Promise<unknown> {
     return this.onRequest(target, paramInput, body);
   }
 
@@ -63,7 +72,7 @@ export class WebRpcController {
    * RPC main entrypoint
    */
   @Post('/:target')
-  async onRequest(target: string, @HeaderParam('X-TRV-RPC-INPUTS') paramInput?: string, @Body() body?: Any): Promise<unknown> {
+  async onRequest(target: string, @HeaderParam(HEADER_PARAM) paramInput?: string, @Body() body?: Any): Promise<unknown> {
     const endpoint = ControllerRegistryIndex.getEndpointConfigById(target);
 
     if (!endpoint?.filter) {

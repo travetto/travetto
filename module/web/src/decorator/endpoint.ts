@@ -95,3 +95,12 @@ export function Head(path = '/'): EndpointFunctionDecorator {
 export function Options(path = '/'): EndpointFunctionDecorator {
   return HttpEndpoint('OPTIONS', path);
 }
+/**
+ * Registers QUERY requests
+ * @param path The endpoint path for the request
+ * @augments `@travetto/schema:Method`
+ * @kind decorator
+ */
+export function Query(path = '/'): EndpointFunctionDecorator {
+  return HttpEndpoint('QUERY', path);
+}

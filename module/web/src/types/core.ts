@@ -14,7 +14,8 @@ export const HTTP_METHODS = {
   GET: verb('GET', 'get', { cacheable: true }),
   DELETE: verb('DELETE', 'delete', {}),
   HEAD: verb('HEAD', 'head', { cacheable: true }),
-  OPTIONS: verb('OPTIONS', 'options', {})
+  OPTIONS: verb('OPTIONS', 'options', {}),
+  QUERY: verb('QUERY', 'query', { body: true, cacheable: true })
 } as const;
 
 export type HttpMethod = keyof typeof HTTP_METHODS;

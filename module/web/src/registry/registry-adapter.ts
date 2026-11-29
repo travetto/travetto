@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, castTo, RuntimeError, safeAssign, BinaryUtil, isClass } from '@travetto/runtime';
+import { asFull, type Class, castTo, RuntimeError, safeAssign, BinaryUtil } from '@travetto/runtime';
 import { type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 import { WebHeaders } from '@travetto/web';
 

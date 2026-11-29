@@ -5,7 +5,6 @@ import { RuntimeError } from '@travetto/runtime';
 
 import type { WebConfig } from '../config.ts';
 import type { EndpointConfig } from '../registry/types.ts';
-import { HTTP_METHODS } from '../types/core.ts';
 import type { WebFilterContext } from '../types/filter.ts';
 import { WebResponse } from '../types/response.ts';
 import { BaseWebRouter } from './base.ts';
@@ -28,7 +27,7 @@ export class StandardWebRouter extends BaseWebRouter {
       const fullPath = endpoint.fullPath.replace(/[*][^*]+/g, '*'); // Flatten wildcards
       const handler = (): void => {};
       this.#cache.set(handler, endpoint);
-      this.raw[HTTP_METHODS[endpoint.httpMethod ?? DEFAULT_HTTP_METHOD].lower](fullPath, handler);
+      this.raw.on(endpoint.httpMethod ?? DEFAULT_HTTP_METHOD, fullPath, handler);
     }
   }
 

@@ -8,6 +8,9 @@ type PromiseFn = (...args: Any) => Promise<unknown>;
 type PromiseResult<V extends PromiseFn> = Awaited<ReturnType<V>>;
 type UnknownRecord = Record<string, unknown>;
 
+const QUERY_PARAM = 'TRV_RPC_INPUTS';
+const HEADER_PARAM = `X-${QUERY_PARAM.replaceAll('_', '-')}`;
+
 const isRecord = (value: unknown): value is UnknownRecord =>
   typeof value === 'object' && value !== undefined && value !== null && !Array.isArray(value);
 
@@ -145,7 +148,7 @@ export function getBody(
       return {
         body: undefined,
         method: outMethod,
-        query: { TRV_RPC_INPUTS: inputComputed },
+        query: { [QUERY_PARAM]: inputComputed },
         headers: {}
       };
     } else {
@@ -183,7 +186,7 @@ export function getBody(
     query: undefined,
     method: outMethod,
     headers: {
-      'X-TRV-RPC-INPUTS': btoa(encodeURIComponent(jsonToString(plainInputs)))
+      [HEADER_PARAM]: btoa(encodeURIComponent(jsonToString(plainInputs)))
     }
   };
 }
