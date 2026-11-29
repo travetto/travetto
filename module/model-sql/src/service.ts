@@ -94,7 +94,7 @@ export abstract class BaseSQLModelService<C = unknown>
   }
 
   #whereClause<T extends ModelType>(modelClass: Class<T>, where?: WhereClause<T>, checkExpiry?: boolean): CompiledWhere {
-    return this.dialect.compileWhere(this.connection.getContext(modelClass), ModelQueryUtil.getWhereClause(modelClass, where), checkExpiry);
+    return this.dialect.compileWhere(this.connection.getContext(modelClass), where, checkExpiry);
   }
 
   @PostConstruct()
@@ -136,8 +136,9 @@ export abstract class BaseSQLModelService<C = unknown>
     const result = await this.connection.execute(sql, values);
 
     if (result.count > 0 && returning && !this.dialect.returningSupport) {
-      const selectSQL = this.dialect.buildSelect(tableContext, { whereSQL });
-      const selectResult = await this.connection.execute(selectSQL, parameters);
+      const { whereSQL: selectWhereSQL, parameters: selectParameters = [] } = this.#whereClause(modelClass, where, false);
+      const selectSQL = this.dialect.buildSelect(tableContext, { whereSQL: selectWhereSQL });
+      const selectResult = await this.connection.execute(selectSQL, selectParameters);
       return { count: result.count, records: selectResult.records };
     }
 

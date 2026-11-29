@@ -401,7 +401,7 @@ export class MongoModelService
       throw new NotFoundError(cls, id);
     }
 
-    return this.get(cls, id);
+    return this.postLoad(cls, result.value);
   }
 
   async delete<T extends ModelType>(cls: Class<T>, id: string): Promise<void> {
