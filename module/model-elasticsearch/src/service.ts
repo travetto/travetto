@@ -1,12 +1,5 @@
 import { Client, errors, Serializer } from '@elastic/elasticsearch';
-import type {
-  SearchRequest,
-  SortResults,
-  GetGetResult,
-  SearchHit,
-  SearchResponse,
-  AggregationsStringTermsAggregate
-} from '@elastic/elasticsearch/api/types';
+import type { SearchRequest, SortResults, SearchResponse, AggregationsStringTermsAggregate } from '@elastic/elasticsearch/api/types';
 
 import { Injectable, PostConstruct } from '@travetto/di';
 import {
@@ -139,7 +132,7 @@ export class ElasticsearchModelService
   /**
    * Convert _id to id
    */
-  async #postLoad<T extends ModelType>(cls: Class<T>, input: SearchHit<T> | GetGetResult<T>): Promise<T> {
+  async #postLoad<T extends ModelType>(cls: Class<T>, input: { _id?: string; _source?: T }, checkExpiry = true): Promise<T> {
     const idField = ModelRegistryIndex.getConfig(cls).idField;
     const raw = {
       ...(input._id ? { [idField]: input._id } : {}),
@@ -150,7 +143,7 @@ export class ElasticsearchModelService
 
     const { expiresAt } = ModelRegistryIndex.getConfig(cls);
 
-    if (expiresAt) {
+    if (checkExpiry && expiresAt) {
       const expiry = ModelExpiryUtil.getExpiryState(cls, item);
       if (!expiry.expired) {
         return item;
@@ -407,21 +400,28 @@ export class ElasticsearchModelService
     const item = castTo<typeof data>(await ModelCrudUtil.prePartialUpdate(cls, data, { ensureNotSubType: true }));
     const script = ElasticsearchSchemaUtil.generateUpdateScript(item);
 
+    if (ModelRegistryIndex.getConfig(cls).expiresAt) {
+      await this.get(cls, id);
+    }
+
+    let source: T | undefined;
     try {
-      await this.client.update({
+      const result = await this.client.update<T, Partial<T>, T>({
         ...this.manager.getIdentity(cls),
         id,
         refresh: true,
+        _source: true,
         script
       });
+      source = result.get?._source;
     } catch (error) {
-      if (error instanceof Error && /document_missing_exception/.test(error.message)) {
+      if (isNotFoundError(error)) {
         throw new NotFoundError(cls, id);
       }
       throw error;
     }
 
-    return this.get(cls, id);
+    return this.#postLoad(cls, { _id: id, _source: source }, false);
   }
 
   async *list<T extends ModelType>(cls: Class<T>, options?: ModelListOptions): AsyncIterable<T> {
