@@ -53,14 +53,16 @@ export class CompilerServer {
       messages: {}
     };
 
-    this.#server = http.createServer(
-      {
-        keepAlive: true,
-        requestTimeout: 1000 * 60 * 60,
-        keepAliveTimeout: 1000 * 60 * 60
-      },
-      (request, response) => this.#onRequest(request, response)
-    );
+    this.#server = http
+      .createServer(
+        {
+          keepAlive: true,
+          requestTimeout: 1000 * 60 * 60,
+          keepAliveTimeout: 1000 * 60 * 60
+        },
+        (request, response) => this.#onRequest(request, response)
+      )
+      .on('close', () => log.debug('Server close event'));
 
     setMaxListeners(1000, this.signal);
 
@@ -83,26 +85,28 @@ export class CompilerServer {
 
   async #tryListen(attempt = 0): Promise<'ok' | 'running'> {
     const output = await new Promise<'ok' | 'running' | 'starting' | 'not-running'>((resolve, reject) => {
-      this.#server
-        .removeAllListeners('listening')
-        .removeAllListeners('error')
-        .once('listening', () => resolve('ok'))
-        .once('error', async error => {
-          if ('code' in error && error.code === 'EADDRINUSE') {
-            const info = await this.#client.info();
-            if (!info) {
-              resolve('not-running');
-            } else if (!info.watching && this.watching) {
-              resolve('starting');
-            } else {
-              resolve('running');
-            }
+      const onListening = (): void => {
+        this.#server.off('listening', onListening).off('error', onError);
+        resolve('ok');
+      };
+      const onError = async (error: Error): Promise<void> => {
+        this.#server.off('listening', onListening).off('error', onError);
+        if ('code' in error && error.code === 'EADDRINUSE') {
+          const info = await this.#client.info();
+          if (!info) {
+            resolve('not-running');
+          } else if (!info.watching && this.watching) {
+            resolve('starting');
           } else {
-            log.warn('Failed in running server', [error]);
-            reject(error);
+            resolve('running');
           }
-        })
-        .on('close', () => log.debug('Server close event'));
+        } else {
+          log.warn('Failed in running server', [error]);
+          reject(error);
+        }
+      };
+
+      this.#server.once('listening', onListening).once('error', onError);
 
       const url = new URL(this.#url);
       CommonUtil.queueMacroTask().then(() => this.#server.listen(+url.port, url.hostname)); // Run async
@@ -367,12 +371,24 @@ export class CompilerServer {
       this.#emitEvent({ type: 'progress', payload: cancel });
     }
 
+    const closeListeners = (): void => {
+      for (const listener of this.#listenersAll) {
+        try {
+          listener.end();
+          listener.socket?.destroy();
+        } catch {}
+      }
+      this.#listeners = {};
+      this.#listenersAll.clear();
+    };
+
     try {
       await new Promise((resolve, reject) => {
         CommonUtil.nonBlockingTimeout(2000).then(reject); // Wait 2s max
         this.#server.close(resolve);
         this.#emitEvent({ type: 'state', payload: { state: 'closed' } });
         CommonUtil.queueMacroTask().then(() => {
+          closeListeners();
           this.#server.closeAllConnections();
           this.#shutdown.abort();
         });
@@ -380,6 +396,7 @@ export class CompilerServer {
     } catch {
       // Timeout or other error
       // Force shutdown
+      closeListeners();
       this.#server.closeAllConnections();
       await CompilerUtil.killProcesses([this.info.compilerProcessId]);
     }

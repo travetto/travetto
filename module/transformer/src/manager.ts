@@ -1,8 +1,8 @@
-import type ts from 'typescript';
-
 import type { ManifestIndex } from '@travetto/manifest';
 
+import * as ts from './ast/index.ts';
 import { getAllTransformers } from './register.ts';
+import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
 import type { NodeTransformer } from './types/visitor.ts';
 import { VisitorFactory } from './visitor.ts';
@@ -43,7 +43,7 @@ export class TransformerManager {
     return new TransformerManager(manifestIndex, transformers);
   }
 
-  #cached: ts.CustomTransformers | undefined;
+  #visitor?: VisitorFactory<TransformerState>;
   #transformers: NodeTransformer<TransformerState>[];
   #manifestIndex: ManifestIndex;
 
@@ -53,25 +53,23 @@ export class TransformerManager {
   }
 
   /**
-   * Initialize with type checker
-   * @param checker
+   * Initialize with type checker and program for the active snapshot
    */
-  init(checker: ts.TypeChecker): void {
-    const visitor = new VisitorFactory(
-      (ctx, source) => new TransformerState(source, ctx.factory, checker, this.#manifestIndex),
+  init(checker: ts.TypeChecker, program: ts.Program): void {
+    const resolver = new SimpleResolver(checker, this.#manifestIndex, program);
+    this.#visitor = new VisitorFactory(
+      source => new TransformerState(source, ts.createAstFactory(), resolver, this.#manifestIndex),
       this.#transformers
     );
-
-    // Define transformers for the compiler
-    this.#cached = {
-      before: [visitor.visitor()]
-    };
   }
 
   /**
-   * Get typescript transformer object
+   * Transform a source file AST
    */
-  get(): ts.CustomTransformers | undefined {
-    return this.#cached!;
+  transform(sourceFile: ts.SourceFile): ts.SourceFile {
+    if (!this.#visitor) {
+      throw new Error('TransformerManager has not been initialized');
+    }
+    return this.#visitor.transform(sourceFile);
   }
 }

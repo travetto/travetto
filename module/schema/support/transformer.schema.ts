@@ -1,6 +1,4 @@
-import ts from 'typescript';
-
-import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 import { SchemaTransformUtil } from './transformer/util.ts';
 
@@ -52,7 +50,7 @@ export class SchemaTransformer {
       return false;
     }
     if (ts.isMethodDeclaration(node)) {
-      if (!node.body || !state[AutoEnrollMethods]?.has(node.name.getText())) {
+      if (!node.body || !state[AutoEnrollMethods]?.has(CoreUtil.getNodeText(node.name, state.source))) {
         return true;
       }
     }
@@ -156,7 +154,7 @@ export class SchemaTransformer {
         consNode.parameters,
         state.factory.createBlock(newStatements, true)
       );
-      newMembers = ts.factory.createNodeArray([...node.members.slice(0, consIndex), updatedCons, ...node.members.slice(consIndex + 1)]);
+      newMembers = state.factory.createNodeArray([...node.members.slice(0, consIndex), updatedCons, ...node.members.slice(consIndex + 1)]);
     }
 
     delete state[InSchema];
@@ -185,7 +183,7 @@ export class SchemaTransformer {
         node,
         node.modifiers?.some(m => m.kind === ts.SyntaxKind.StaticKeyword)
       ) &&
-      !state[AutoEnrollMethods]?.has(node.name.getText())
+      !state[AutoEnrollMethods]?.has(CoreUtil.getNodeText(node.name, state.source))
     ) {
       return node;
     }
@@ -207,7 +205,7 @@ export class SchemaTransformer {
       DecoratorUtil.spliceDecorators(node, existing, [state.createDecorator(SchemaTransformUtil.METHOD_IMPORT, 'Method', ...params)]),
       node.asteriskToken,
       node.name,
-      node.questionToken,
+      node.postfixToken,
       node.typeParameters,
       node.parameters.map((parameter, i) => SchemaTransformUtil.computeInput(state, parameter, { index: i })),
       node.type,
@@ -232,11 +230,12 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    state[GettersSymbol]?.add(node.name.getText());
-    if (state[AccessorsSymbol]?.has(node.name.getText())) {
+    const name = CoreUtil.getNodeText(node.name, state.source);
+    state[GettersSymbol]?.add(name);
+    if (state[AccessorsSymbol]?.has(name)) {
       return node;
     } else {
-      state[AccessorsSymbol]?.add(node.name.getText());
+      state[AccessorsSymbol]?.add(name);
       return SchemaTransformUtil.computeInput(state, node);
     }
   }
@@ -248,10 +247,11 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    if (state[AccessorsSymbol]?.has(node.name.getText())) {
+    const name = CoreUtil.getNodeText(node.name, state.source);
+    if (state[AccessorsSymbol]?.has(name)) {
       return node;
     } else {
-      state[AccessorsSymbol]?.add(node.name.getText());
+      state[AccessorsSymbol]?.add(name);
       return SchemaTransformUtil.computeInput(state, node);
     }
   }

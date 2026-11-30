@@ -1,7 +1,6 @@
-import ts from 'typescript';
-
 import { ManifestModuleUtil, path } from '@travetto/manifest';
 
+import * as ts from '../ast/index.ts';
 import { type TemplateLiteralPart, transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
 import { DeclarationUtil } from '../util/declaration.ts';
@@ -20,30 +19,32 @@ import type {
   Type
 } from './types.ts';
 
-const UNDEFINED = Symbol();
-
 const MAPPED_TYPE_SET = new Set(['Omit', 'Pick', 'Required', 'Partial']);
 const allowsVirtualTemplate = (type: ts.Type): boolean => DocUtil.readDocTag(type, 'virtual')?.[0]?.trim() === 'true';
 const isMappedType = (type: string | undefined): type is MappedType['operation'] => MAPPED_TYPE_SET.has(type!);
 const getMappedFields = (type: ts.Type): string[] | undefined => {
-  if (type.isStringLiteral()) {
+  if (type.isStringLiteralType()) {
     return [type.value];
-  } else if (type.isUnion() && type.types.every(subType => subType.isStringLiteral())) {
-    return type.types.map(subType => subType.value);
+  } else if (type.isUnionType()) {
+    const subTypes = type.getTypes();
+    if (subTypes.every(subType => subType.isStringLiteralType())) {
+      return subTypes.map(subType => subType.value);
+    }
   }
 };
 
 const hasComplexSubType = (type: ts.UnionOrIntersectionType): boolean => {
-  if (type.types.filter(x => (x.getFlags() & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) === 0).length === 1) {
+  const types = type.getTypes();
+  if (types.filter(x => (x.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) === 0).length === 1) {
     return false;
   }
 
-  for (const sub of type.types) {
+  for (const sub of types) {
     if (
       sub.isClassOrInterface() ||
-      (sub.isUnionOrIntersection() && hasComplexSubType(sub)) ||
-      sub.getFlags() & ts.TypeFlags.Object ||
-      sub.getFlags() & ts.TypeFlags.NonPrimitive
+      ((sub.isUnionType() || sub.isIntersectionType()) && hasComplexSubType(sub)) ||
+      sub.flags & ts.TypeFlags.Object ||
+      sub.flags & ts.TypeFlags.NonPrimitive
     ) {
       return true;
     }
@@ -71,7 +72,7 @@ const GLOBAL_COMPLEX: Record<string, Function> = {
 /**
  * List of global types that are simple
  */
-const UNDEFINED_GLOBAL = { undefined: 1, void: 1, null: 1 };
+const UNDEFINED_GLOBAL: Record<string, number> = { undefined: 1, void: 1, null: 1 };
 const SIMPLE_NAMES: Record<string, string> = { String: 'string', Number: 'number', Boolean: 'boolean', Object: 'object' };
 const GLOBAL_SIMPLE: Record<string, Function> = {
   RegExp,
@@ -110,8 +111,8 @@ export function TypeCategorize(
   type: ts.Type,
   context: { importName: string }
 ): { category: Category; type: ts.Type } {
-  const flags = type.getFlags();
-  const objectFlags = DeclarationUtil.getObjectFlags(type) ?? 0;
+  const flags = type.flags;
+  const objectFlags = DeclarationUtil.getObjectFlags(type);
 
   if (flags & ts.TypeFlags.TemplateLiteral) {
     return { category: 'template', type };
@@ -134,13 +135,14 @@ export function TypeCategorize(
   } else if (objectFlags & ts.ObjectFlags.Reference && !CoreUtil.getSymbol(type)) {
     // Tuple type?
     return { category: 'tuple', type };
-  } else if (type.isUnionOrIntersection()) {
-    if (type.isIntersection()) {
-      const primitive = type.types.find(
-        subType =>
-          (subType.getFlags() & (ts.TypeFlags.BigIntLike | ts.TypeFlags.BooleanLike | ts.TypeFlags.NumberLike | ts.TypeFlags.StringLike)) >
-          0
-      );
+  } else if (type.isUnionType() || type.isIntersectionType()) {
+    if (type.isIntersectionType()) {
+      const primitive = type
+        .getTypes()
+        .find(
+          subType =>
+            (subType.flags & (ts.TypeFlags.BigIntLike | ts.TypeFlags.BooleanLike | ts.TypeFlags.NumberLike | ts.TypeFlags.StringLike)) > 0
+        );
       if (primitive) {
         return { category: 'literal', type: primitive };
       }
@@ -159,14 +161,15 @@ export function TypeCategorize(
     } catch {}
 
     const text = resolver.getTypeAsString(type);
-    if (flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.ExportValue) && text?.startsWith('typeof')) {
+    const symbolFlags = CoreUtil.getSymbol(type)?.flags ?? 0;
+    if (symbolFlags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.ExportValue) && text?.startsWith('typeof')) {
       return { category: 'managed', type };
     }
     return { category: 'shape', type };
   } else if (objectFlags & (ts.ObjectFlags.Reference | ts.ObjectFlags.Class | ts.ObjectFlags.Interface)) {
     let resolvedType = type;
-    if (CoreUtil.hasTarget(resolvedType)) {
-      resolvedType = resolvedType.target;
+    if (resolvedType.isTypeReference()) {
+      resolvedType = resolvedType.getTarget();
       // If resolved target has a concrete type
       if (DocUtil.hasDocTag(resolvedType, 'concrete')) {
         return { category: 'concrete', type: resolvedType };
@@ -175,11 +178,11 @@ export function TypeCategorize(
 
     const source = DeclarationUtil.getPrimaryDeclarationNode(resolvedType).getSourceFile();
     const sourceFile = source.fileName;
-    if (sourceFile?.includes('typescript/lib')) {
+    if (resolver.isDefaultLibrary(source) || sourceFile?.includes('typescript/lib')) {
       return { category: 'literal', type };
     } else if (sourceFile && ManifestModuleUtil.TYPINGS_EXT_REGEX.test(sourceFile) && !resolver.isKnownFile(sourceFile)) {
       return { category: 'foreign', type: resolvedType };
-    } else if (!resolvedType.isClass()) {
+    } else if (!DeclarationUtil.isClassType(resolvedType)) {
       // Not a real type
       return { category: 'shape', type: resolvedType };
     } else {
@@ -187,11 +190,11 @@ export function TypeCategorize(
     }
   } else if (objectFlags & ts.ObjectFlags.Tuple) {
     return { category: 'tuple', type };
-  } else if (type.isLiteral()) {
+  } else if (type.isLiteralType()) {
     return { category: 'shape', type };
   } else if (objectFlags & ts.ObjectFlags.Mapped) {
     // Mapped types
-    if (type.getProperties().some(property => property.declarations || property.valueDeclaration)) {
+    if (type.getProperties().some(property => property.declarations.length > 0 || !!property.valueDeclaration)) {
       return { category: 'mapped', type };
     }
   }
@@ -208,28 +211,29 @@ export const TypeBuilder: {
   };
 } = {
   unknown: {
-    build: (resolver, type) => {
-      const optional = UNDEFINED in type;
+    build: (_resolver, _type, context) => {
+      const optional = !!context.optional;
       return { key: 'unknown', nullable: optional, undefinable: optional };
     }
   },
   tuple: {
-    build: (resolver, type) => ({ key: 'tuple', tsTupleTypes: resolver.getAllTypeArguments(type), subTypes: [] })
+    build: (resolver, type) => ({ key: 'tuple', tsSubTypes: resolver.getAllTypeArguments(type).map(([, item]) => item), subTypes: [] })
   },
   template: {
-    build: (resolver, type) => {
+    build: (_resolver, type) => {
       // If we are have a template literal type, we need to make our own type node
-      if (type.flags & ts.TypeFlags.TemplateLiteral) {
+      if (type.isTemplateLiteralType()) {
         const values: TemplateLiteralPart[] = [];
-        const texts = 'texts' in type && Array.isArray(type.texts) ? type.texts : undefined;
-        const types = 'types' in type && Array.isArray(type.types) ? type.types : undefined;
+        const texts = type.texts;
+        const types = type.getTypes();
         if (texts?.length && types?.length) {
-          for (let i = 0; i < texts?.length; i += 1) {
+          for (let i = 0; i < texts.length; i += 1) {
             if (texts[i] && texts[i] !== 'undefined') {
               values.push(texts[i]);
             }
-            if (types[i]) {
-              switch (types[i].intrinsicName) {
+            const subType = types[i];
+            if (subType?.isIntrinsicType()) {
+              switch (subType.intrinsicName) {
                 case 'number':
                   values.push(Number);
                   break;
@@ -257,7 +261,7 @@ export const TypeBuilder: {
     build: (resolver, type) => {
       // Handle void/undefined
       const name = (resolver.getTypeAsString(type) ?? '').split('<')[0]; // Ensure we strip off any type arguments for lookup
-      const complexName = CoreUtil.getSymbol(type)?.getName() ?? '';
+      const complexName = CoreUtil.getSymbol(type)?.name ?? '';
 
       if (name in UNDEFINED_GLOBAL) {
         return { key: 'literal', ctor: undefined, name };
@@ -289,15 +293,15 @@ export const TypeBuilder: {
     }
   },
   foreign: {
-    build: (resolver, type) => {
-      const name = CoreUtil.getSymbol(type)?.getName();
+    build: (_resolver, type) => {
+      const name = CoreUtil.getSymbol(type)?.name ?? 'Object';
       const source = DeclarationUtil.getPrimaryDeclarationNode(type).getSourceFile();
       return { key: 'foreign', name, source: source.fileName, classId: `${source.fileName.split('node_modules/')[1]}+${name}` };
     }
   },
   managed: {
     build: (resolver, type, context) => {
-      const name = CoreUtil.getSymbol(type)?.getName();
+      const name = CoreUtil.getSymbol(type)?.name;
       const importName = resolver.getTypeImportName(type)!;
       const tsTypeArguments = resolver.getAllTypeArguments(type);
       const docs = DocUtil.readDocTag(type, 'see');
@@ -307,14 +311,15 @@ export const TypeBuilder: {
 
       // Detect managed, but shapeable
       if (tsTypeArguments.length > 0) {
+        const constructSignatures = type.getConstructSignatures();
         const hasEmptyConstructor =
-          type.getConstructSignatures().some(signature => signature.parameters.length === 0) || type.getConstructSignatures().length === 0; // If no constructor, we can assume it's shapeable
-        const hasMethods = type.getProperties().some(property => property.getFlags() & ts.SymbolFlags.Method);
+          constructSignatures.some(signature => signature.getParameters().length === 0) || constructSignatures.length === 0; // If no constructor, we can assume it's shapeable
+        const hasMethods = type.getProperties().some(property => property.flags & ts.SymbolFlags.Method);
         if (hasEmptyConstructor && !hasMethods && allowsVirtualTemplate(type)) {
           return TypeBuilder.shape.build(resolver, type, {
             ...context,
             extendsFrom: managedType,
-            alias: type.aliasSymbol
+            alias: type.getAliasSymbol()
           });
         }
       }
@@ -323,17 +328,20 @@ export const TypeBuilder: {
     }
   },
   composition: {
-    build: (resolver, uType: ts.UnionOrIntersectionType) => {
+    build: (_resolver, uType) => {
+      if (!uType.isUnionType() && !uType.isIntersectionType()) {
+        return { key: 'unknown' };
+      }
       let undefinable = false;
       let nullable = false;
-      const remainder = uType.types.filter(ut => {
-        const isUndefined = (ut.getFlags() & ts.TypeFlags.Undefined) > 0;
-        const isNull = (ut.getFlags() & ts.TypeFlags.Null) > 0;
+      const remainder = uType.getTypes().filter(ut => {
+        const isUndefined = (ut.flags & ts.TypeFlags.Undefined) > 0;
+        const isNull = (ut.flags & ts.TypeFlags.Null) > 0;
         undefinable ||= isUndefined;
         nullable ||= isNull;
         return !(isUndefined || isNull);
       });
-      const name = CoreUtil.getSymbol(uType)?.getName();
+      const name = CoreUtil.getSymbol(uType)?.name;
       return {
         key: 'composition',
         name,
@@ -341,7 +349,7 @@ export const TypeBuilder: {
         nullable,
         tsSubTypes: remainder,
         subTypes: [],
-        operation: uType.isUnion() ? 'or' : 'and'
+        operation: uType.isUnionType() ? 'or' : 'and'
       };
     },
     finalize: (type: CompositionType) => {
@@ -364,6 +372,17 @@ export const TypeBuilder: {
         };
       } else if (subTypes.length === 1) {
         return { undefinable, nullable, ...first };
+      } else if (
+        subTypes.length === 2 &&
+        first.key === 'literal' &&
+        first.ctor === Boolean &&
+        subTypes[1].key === 'literal' &&
+        subTypes[1].ctor === Boolean &&
+        typeof first.value === 'boolean' &&
+        typeof subTypes[1].value === 'boolean' &&
+        first.value !== subTypes[1].value
+      ) {
+        return { key: 'literal', ctor: Boolean, name: 'boolean', undefinable, nullable };
       } else if (first.key === 'literal' && subTypes.every(item => item.name === first.name)) {
         // We have a common
         type.commonType = first;
@@ -388,6 +407,8 @@ export const TypeBuilder: {
 
       const declarations = DeclarationUtil.getDeclarations(type).filter(declaration => ts.isTypeAliasDeclaration(declaration));
       const ref = declarations[0]?.type;
+      const aliasTypeArguments = type.getAliasTypeArguments();
+      const aliasSymbol = type.getAliasSymbol();
 
       if (ref && ts.isTypeReferenceNode(ref) && ref.typeArguments && ref.typeArguments.length > 0) {
         const [first, second] = ref.typeArguments;
@@ -395,14 +416,14 @@ export const TypeBuilder: {
         operation = ref.typeName.getText();
         name = resolver.getTypeAsString(type)!;
         fields = !second ? [] : getMappedFields(resolver.getType(second));
-      } else if (type.aliasTypeArguments && type.aliasSymbol) {
-        mainType = type.aliasTypeArguments[0];
-        operation = type.aliasSymbol.escapedName.toString();
-        fields = type.aliasTypeArguments.length > 1 ? getMappedFields(type.aliasTypeArguments[1]) : [];
+      } else if (aliasTypeArguments.length > 0 && aliasSymbol) {
+        mainType = aliasTypeArguments[0];
+        operation = aliasSymbol.name;
+        fields = aliasTypeArguments.length > 1 ? getMappedFields(aliasTypeArguments[1]) : [];
         name = `${resolver.getTypeAsString(mainType)!}_${operation}_${fields?.join('_')}`;
       }
 
-      if (!isMappedType(operation) || fields === undefined || !mainType || !mainType.isClass()) {
+      if (!isMappedType(operation) || fields === undefined || !mainType || !DeclarationUtil.isClassType(mainType)) {
         return TypeBuilder.shape.build(resolver, type, context);
       }
 
@@ -421,8 +442,8 @@ export const TypeBuilder: {
       }
 
       const tsTypeArguments = resolver.getAllTypeArguments(type);
-      const name = CoreUtil.getSymbol(context?.alias ?? type)?.getName();
-      const tsFieldTypes: Record<string, ts.Type> = {};
+      const name = CoreUtil.getSymbol(context?.alias ?? type)?.name;
+      const tsFieldTypes: Record<string, { type: ts.Type; optional: boolean }> = {};
 
       for (const member of properties) {
         const declaration = DeclarationUtil.getPrimaryDeclarationNode(member);
@@ -430,13 +451,13 @@ export const TypeBuilder: {
           // IF public
           const memberType = resolver.getType(declaration);
           if (
-            !member.getName().includes('@') && // if not a symbol
+            !member.name.includes('@') && // if not a symbol
             !memberType.getCallSignatures().length // if not a function
           ) {
-            if ((ts.isPropertySignature(declaration) || ts.isPropertyDeclaration(declaration)) && declaration.questionToken) {
-              Object.defineProperty(memberType, UNDEFINED, { value: true });
-            }
-            tsFieldTypes[member.getName()] = memberType;
+            const optional =
+              (ts.isPropertySignature(declaration) || ts.isPropertyDeclaration(declaration)) &&
+              DeclarationUtil.isOptionalDeclaration(declaration);
+            tsFieldTypes[member.name] = { type: memberType, optional };
           }
         }
       }
@@ -484,9 +505,7 @@ export const TypeBuilder: {
       if (!importName || importName.startsWith('.')) {
         const rawSourceFile: string =
           DeclarationUtil.getDeclarations(type)
-            ?.find(
-              declaration => ts.getAllJSDocTags(declaration, (node): node is ts.JSDocTag => node.tagName.getText() === 'concrete').length
-            )
+            ?.find(declaration => ts.getAllJSDocTags(declaration, (node): node is ts.JSDocTag => node.tagName.text === 'concrete').length)
             ?.getSourceFile().fileName ?? '';
 
         if (!importName || importName === '.') {

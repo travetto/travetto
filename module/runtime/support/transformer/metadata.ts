@@ -1,6 +1,4 @@
-import ts from 'typescript';
-
-import { CoreUtil, type Import, SystemUtil, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, type Import, SystemUtil, type TransformerState, ts } from '@travetto/transformer';
 
 import type { FunctionMetadataTag } from '../../src/function.ts';
 
@@ -22,7 +20,7 @@ export class MetadataRegistrationUtil {
   }
 
   static tag(state: TransformerState, node: ts.Node): FunctionMetadataTag {
-    const text = node.getText();
+    const text = CoreUtil.getNodeText(node, state.source);
     const hash = SystemUtil.naiveHash(text);
     try {
       const range = CoreUtil.getRangeOf(state.source, node) ?? [0, 0];
@@ -69,7 +67,7 @@ export class MetadataRegistrationUtil {
   ): ts.ClassDeclaration {
     state[RegisterImportSymbol] ??= state.importFile(this.REGISTER_IMPORT);
 
-    const name = node.name?.escapedText.toString() ?? '';
+    const name = node.name?.text ?? '';
 
     const metadata = state.factory.createCallExpression(
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),

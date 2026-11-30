@@ -34,10 +34,13 @@
     "access": "public"
   },
   "dependencies": {
+    "@jridgewell/gen-mapping": "^0.3.13",
+    "@jridgewell/trace-mapping": "^0.3.31",
     "@parcel/watcher": "^2.6.0",
     "@travetto/manifest": "^8.1.0-rc.2",
     "@travetto/transformer": "^8.1.0-rc.2",
-    "chalk": "^6.0.1"
+    "chalk": "^6.0.1",
+    "magic-string": "^0.30.21"
   },
   "peerDependencies": {
     "@travetto/cli": "^8.1.0-rc.6"
