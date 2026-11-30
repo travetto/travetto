@@ -1,7 +1,6 @@
-import ts from 'typescript';
-
 import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/manifest';
 
+import * as ts from './ast/index.ts';
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
 import { CoreUtil } from './util/core.ts';
 
@@ -43,12 +42,9 @@ export class VisitorFactory<S extends State = State> {
   }
 
   #transformers = new Map<TransformerType, TransformerSet<S>>();
-  #getState: (context: ts.TransformationContext, source: ts.SourceFile) => S;
+  #getState: (source: ts.SourceFile) => S;
 
-  constructor(
-    getState: (context: ts.TransformationContext, source: ts.SourceFile) => S,
-    transformers: NodeTransformer<S, TransformerType, ts.Node>[]
-  ) {
+  constructor(getState: (source: ts.SourceFile) => S, transformers: NodeTransformer<S, TransformerType, ts.Node>[]) {
     this.#getState = getState;
     this.#init(transformers);
   }
@@ -73,57 +69,54 @@ export class VisitorFactory<S extends State = State> {
   }
 
   /**
-   * Produce a visitor for a given a file
+   * Transform a source file using registered transformers
    */
-  visitor(): ts.TransformerFactory<ts.SourceFile> {
-    return (context: ts.TransformationContext) =>
-      (file: ts.SourceFile): ts.SourceFile => {
-        const type = ManifestModuleUtil.getFileType(file.fileName);
-        if (type !== 'ts' || /^\/\/\s*@trv-no-transform/.test(file.getFullText())) {
-          // Skip all non-ts files
-          return file;
+  transform(file: ts.SourceFile): ts.SourceFile {
+    const type = ManifestModuleUtil.getFileType(file.fileName);
+    if (type !== 'ts' || /^\/\/\s*@trv-no-transform/.test(file.text)) {
+      // Skip all non-ts files
+      return file;
+    }
+
+    try {
+      const state = this.#getState(file);
+      // Skip transforming all the compiler related content
+      if (
+        /@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
+        COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, '')))
+      ) {
+        return state.finalize(file);
+      }
+
+      let node = this.visit(state, file);
+
+      // Process added content
+      const changed = state.added.size;
+      let statements: ts.Statement[] = [...node.statements];
+      while (state.added.size) {
+        for (const [idx, all] of [...state.added].toSorted(([idxA], [idxB]) => idxB - idxA)) {
+          statements = [
+            ...statements.slice(0, Math.max(idx, 0)),
+            ...all.map(value => this.visit(state, value)),
+            ...statements.slice(Math.max(idx, 0))
+          ];
+          state.added.delete(idx);
         }
+      }
 
-        try {
-          const state = this.#getState(context, file);
-          // Skip transforming all the compiler related content
-          if (
-            /@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
-            COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, '')))
-          ) {
-            return state.finalize(file);
-          }
-
-          let node = this.visit(state, context, file);
-
-          // Process added content
-          const changed = state.added.size;
-          let statements: ts.NodeArray<ts.Statement> | ts.Statement[] = node.statements;
-          while (state.added.size) {
-            for (const [idx, all] of [...state.added].toSorted(([idxA], [idxB]) => idxB - idxA)) {
-              statements = [
-                ...statements.slice(0, Math.max(idx, 0)),
-                ...all.map(value => this.visit(state, context, value)),
-                ...statements.slice(Math.max(idx, 0))
-              ];
-              state.added.delete(idx);
-            }
-          }
-
-          if (changed) {
-            node = CoreUtil.updateSource(context.factory, node, statements);
-          }
-          return state.finalize(node);
-        } catch (error) {
-          if (!(error instanceof Error)) {
-            throw error;
-          }
-          console!.error('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
-          const out = new Error(`Failed transforming: ${file.fileName}: ${error.message}`);
-          out.stack = error.stack;
-          throw out;
-        }
-      };
+      if (changed && 'factory' in state) {
+        node = CoreUtil.updateSource(state.factory as ts.NodeFactory, node, statements);
+      }
+      return state.finalize(node);
+    } catch (error) {
+      if (!(error instanceof Error)) {
+        throw error;
+      }
+      console!.error('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
+      const out = new Error(`Failed transforming: ${file.fileName}: ${error.message}`);
+      out.stack = error.stack;
+      throw out;
+    }
   }
 
   /**
@@ -177,18 +170,18 @@ export class VisitorFactory<S extends State = State> {
   /**
    * Visit an AST node, and check for valid decorators
    */
-  visit<T extends ts.Node>(state: S, context: ts.TransformationContext, node: T): T {
+  visit<T extends ts.Node>(state: S, node: T): T {
     const targetType = VisitorFactory.nodeToType(node)!;
     const target = this.#transformers.get(targetType);
 
     if (!target) {
-      return ts.visitEachChild(node, child => this.visit(state, context, child), context);
+      return ts.visitEachChild(node, child => this.visit(state, child));
     } else {
       // Before
       node = this.executePhaseAlways(state, target, 'before', node) ?? node;
       node = this.executePhase(state, target, 'before', node) ?? node;
 
-      node = ts.visitEachChild(node, child => this.visit(state, context, child), context);
+      node = ts.visitEachChild(node, child => this.visit(state, child));
       // After
       node = this.executePhaseAlways(state, target, 'after', node) ?? node;
       node = this.executePhase(state, target, 'after', node) ?? node;

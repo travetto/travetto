@@ -1,8 +1,14 @@
-import type ts from 'typescript';
-
+import type * as ts from '../ast/index.ts';
 import type { TemplateLiteral } from '../types/shared.ts';
 
 type TemplateArgument = [templateName: string, type: ts.Type];
+
+export type DecoratorTargetMeta = {
+  file?: string;
+  module?: string;
+  targets?: string[];
+  options?: string[];
+};
 
 /**
  * Base type for a simplistic type structure
@@ -79,7 +85,7 @@ export interface ShapeType extends Type<'shape'> {
   /**
    * Type Info
    */
-  tsFieldTypes?: Record<string, ts.Type>;
+  tsFieldTypes?: Record<string, { type: ts.Type; optional: boolean }>;
   /**
    * Type arguments
    */
@@ -241,13 +247,17 @@ export type AnyType =
  * Simple interface for checked methods
  */
 export interface TransformResolver {
+  getChecker(): ts.TypeChecker;
+  isDefaultLibrary(source: ts.SourceFile): boolean;
   isKnownFile(file: string): boolean;
   getFileImportName(file: string, removeExt?: boolean): string;
   getTypeImportName(type: ts.Type, removeExt?: boolean): string | undefined;
   getAllTypeArguments(type: ts.Type): TemplateArgument[];
-  getPropertiesOfType(type: ts.Type): ts.Symbol[];
+  getPropertiesOfType(type: ts.Type): readonly ts.Symbol[];
   getTypeAsString(type: ts.Type): string | undefined;
-  getType(node: ts.Node): ts.Type;
+  getType(node: ts.Node | ts.Type): ts.Type;
+  getJsDocTags(symbol: ts.Symbol): readonly ts.JSDocTagInfo[];
+  getDecoratorTarget(symbol: ts.Symbol): DecoratorTargetMeta;
 }
 
 export type ResolverContext = {
@@ -257,4 +267,5 @@ export type ResolverContext = {
   depth?: number;
   templateTypeName?: string;
   extendsFrom?: ManagedType;
+  optional?: boolean;
 };

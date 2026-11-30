@@ -1,5 +1,4 @@
-import ts from 'typescript';
-
+import * as ts from '../ast/index.ts';
 import { CoreUtil } from './core.ts';
 
 const isNamed = (value: ts.Declaration): value is ts.Declaration & { name: ts.Node } => 'name' in value && !!value.name;
@@ -13,11 +12,11 @@ export class DeclarationUtil {
    * and then checks the toString for `const `
    */
   static isConstantDeclaration(node: ts.Node): boolean {
-    let root: ts.Node = node;
-    while (root && !ts.isVariableDeclarationList(root)) {
-      root = root.parent;
+    let current: ts.Node | undefined = ts.getOriginalNode(node);
+    while (current && !ts.isVariableDeclarationList(current)) {
+      current = current.parent;
     }
-    return root?.getText().startsWith('const '); // Cheap out on check, ts is being weird
+    return !!current && !!(current.flags & ts.NodeFlags.Const);
   }
 
   /**
@@ -31,16 +30,31 @@ export class DeclarationUtil {
   }
 
   /**
+   * Check if a property/parameter declaration is marked optional (`?`)
+   */
+  static isOptionalDeclaration(node: ts.PropertyDeclaration | ts.PropertySignature | ts.ParameterDeclaration): boolean {
+    return ts.isParameterDeclaration(node) ? !!node.questionToken : node.postfixToken?.kind === ts.SyntaxKind.QuestionToken;
+  }
+
+  /**
+   * Check if a TS 7.1 Type represents a class
+   */
+  static isClassType(type: ts.Type): boolean {
+    return type.isObjectType() && !!(type.objectFlags & ts.ObjectFlags.Class);
+  }
+
+  /**
    * Find declaration for a type, symbol or a declaration
    */
   static getDeclarations(type: ts.Type | ts.Symbol | ts.Declaration[]): ts.Declaration[] {
-    let declarations: ts.Declaration[];
     if (Array.isArray(type)) {
-      declarations = type;
-    } else {
-      declarations = CoreUtil.getSymbol(type)?.getDeclarations?.() ?? [];
+      return type.filter(declaration => !!declaration);
     }
-    return declarations.filter(declaration => !!declaration);
+    const symbol = CoreUtil.getSymbol(type);
+    if (!symbol) {
+      return [];
+    }
+    return symbol.declarations.map(handle => handle.resolve()).filter((declaration): declaration is ts.Declaration => !!declaration);
   }
 
   /**
@@ -65,8 +79,7 @@ export class DeclarationUtil {
    * Resolve the `ts.ObjectFlags`
    */
   static getObjectFlags(type: ts.Type): ts.ObjectFlags {
-    const _ts: typeof ts & { getObjectFlags?(node: ts.Type): ts.ObjectFlags } = ts;
-    return _ts.getObjectFlags!(type) & ~ts.NodeFlags.ThisNodeOrAnySubNodesHasError;
+    return type.isObjectType() ? type.objectFlags : ts.ObjectFlags.None;
   }
 
   /**
@@ -83,9 +96,13 @@ export class DeclarationUtil {
       getter: ts.isGetAccessorDeclaration(node) ? node : undefined,
       setter: ts.isSetAccessorDeclaration(node) ? node : undefined
     };
-    if (ts.isClassDeclaration(node.parent)) {
-      for (const member of node.parent.members) {
-        if (member.name && member.name.getText() === node.name.getText()) {
+    const original = ts.getOriginalNode(node);
+    const parent = original.parent ?? node.parent;
+    if (parent && ts.isClassDeclaration(parent)) {
+      const targetName = CoreUtil.getNodeText(node.name);
+      for (const member of parent.members) {
+        const memberName = 'name' in member ? (member.name as ts.Node | undefined) : undefined;
+        if (memberName && ts.isRemoteNode(memberName) && memberName.getText() === targetName) {
           if (ts.isGetAccessor(member)) {
             pair.getter = member;
           } else if (ts.isSetAccessor(member)) {

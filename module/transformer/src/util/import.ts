@@ -1,7 +1,6 @@
-import ts from 'typescript';
-
 import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
+import * as ts from '../ast/index.ts';
 import type { Import } from '../types/shared.ts';
 
 /**
