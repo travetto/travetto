@@ -5,14 +5,8 @@ import { Registry } from '@travetto/registry';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 import { TrustProxyInterceptor, WebRequest, WebResponse } from '@travetto/web';
 
-const getContext = () =>
-  ({
-    httpMethod: 'GET',
-    path: '/',
-    httpQuery: {},
-    pathParams: {},
-    connection: { ip: 'green', httpProtocol: 'http' }
-  }) as const;
+const makeContext = () =>
+  ({ httpMethod: 'GET', path: '/', httpQuery: {}, pathParams: {}, connection: { ip: 'green', httpProtocol: 'http' } }) as const;
 
 @Suite()
 class TrustProxyInterceptorSuite {
@@ -27,7 +21,7 @@ class TrustProxyInterceptorSuite {
     interceptor.config.applies = true;
 
     const request = new WebRequest({
-      context: getContext(),
+      context: makeContext(),
       headers: { 'X-Forwarded-Proto': 'blah' }
     });
 
@@ -46,7 +40,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: getContext(),
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue',
         'X-Forwarded-Proto': 'blah'
@@ -69,7 +63,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: getContext(),
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue',
         'X-Forwarded-Proto': 'https',
@@ -96,7 +90,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: getContext(),
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue'
       }
