@@ -16,7 +16,8 @@ import {
   Post,
   QueryParam,
   WebHeaders,
-  WebRequest
+  WebRequest,
+  type WebRequestContext
 } from '@travetto/web';
 
 class User {
@@ -105,8 +106,17 @@ export class EndpointParameterTest {
   static getParentEndpoint(path: string, method: HttpMethod) {
     return ControllerRegistryIndex.getConfig(ParentParamController).endpoints.find(x => x.path === path && x.httpMethod === method)!;
   }
-  static async extract(ep: EndpointConfig, request: Partial<WebRequest>): Promise<unknown[]> {
-    return await EndpointUtil.extractParameters(ep, new WebRequest({ ...request }));
+  static async extract(
+    ep: EndpointConfig,
+    request: Partial<Omit<WebRequest, 'context'>> & { context?: Partial<WebRequestContext> }
+  ): Promise<unknown[]> {
+    return await EndpointUtil.extractParameters(
+      ep,
+      new WebRequest<unknown>({
+        ...request,
+        context: { httpMethod: 'POST', connection: {}, path: '', pathParams: {}, httpQuery: {}, ...request.context }
+      })
+    );
   }
 
   @BeforeAll()

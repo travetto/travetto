@@ -1,8 +1,9 @@
 import type { RegistryAdapter } from '@travetto/registry';
 import { asFull, type Class, castTo, RuntimeError, safeAssign, BinaryUtil } from '@travetto/runtime';
 import { type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
-import { WebHeaders } from '@travetto/web';
 
+import { HTTP_METHODS } from '../types/core.ts';
+import { WebHeaders } from '../types/headers.ts';
 import type { WebInterceptor, WebInterceptorConfigInput } from '../types/interceptor.ts';
 import type { ControllerConfig, EndpointConfig, EndpointParameterConfig, EndpointParamLocation } from './types.ts';
 
@@ -37,13 +38,16 @@ function combineEndpointConfigs(
 ): EndpointConfig {
   for (const override of overrides) {
     combineCommon(base, override);
+    if (override.httpMethod) {
+      override.cacheable ??= HTTP_METHODS[override.httpMethod].cacheable;
+      override.allowsBody ??= HTTP_METHODS[override.httpMethod].body;
+    }
     Object.assign(base, {
       cacheable: override.cacheable ?? base.cacheable,
       httpMethod: override.httpMethod ?? base.httpMethod,
       allowsBody: override.allowsBody ?? base.allowsBody,
       path: override.path || base.path,
-      parameters: (override.parameters ?? base.parameters).map(endpoint => ({ ...endpoint })),
-      responseFinalizer: override.responseFinalizer ?? base.responseFinalizer
+      parameters: (override.parameters ?? base.parameters).map(endpoint => ({ ...endpoint }))
     });
   }
   // Ensure we have full path
@@ -84,7 +88,7 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
   }
 
   register(...data: Partial<ControllerConfig>[]): ControllerConfig {
-    this.#config ??= {
+    this.#config ??= asFull<ControllerConfig>({
       class: this.#cls,
       filters: [],
       interceptorConfigs: [],
@@ -93,7 +97,7 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
       endpoints: [],
       contextParams: {},
       responseHeaders: {}
-    };
+    });
     combineClassConfigs(this.#config, ...data);
     return this.#config;
   }
@@ -106,7 +110,8 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
         path: '/',
         fullPath: '/',
         cacheable: false,
-        allowsBody: false,
+        allowsBody: true,
+        httpMethod: 'POST',
         class: this.#cls,
         filters: [],
         methodName: method,
@@ -114,8 +119,7 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
         parameters: [],
         interceptorConfigs: [],
         responseHeaders: {},
-        finalizedResponseHeaders: new WebHeaders(),
-        responseFinalizer: undefined
+        finalizedResponseHeaders: new WebHeaders()
       });
       this.#config.endpoints.push(endpointConfig);
       return endpointConfig;

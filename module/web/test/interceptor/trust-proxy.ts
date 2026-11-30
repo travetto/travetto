@@ -5,6 +5,9 @@ import { Registry } from '@travetto/registry';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 import { TrustProxyInterceptor, WebRequest, WebResponse } from '@travetto/web';
 
+const makeContext = () =>
+  ({ httpMethod: 'GET', path: '/', httpQuery: {}, pathParams: {}, connection: { ip: 'green', httpProtocol: 'http' } }) as const;
+
 @Suite()
 class TrustProxyInterceptorSuite {
   @BeforeAll()
@@ -18,17 +21,8 @@ class TrustProxyInterceptorSuite {
     interceptor.config.applies = true;
 
     const request = new WebRequest({
-      context: {
-        httpMethod: 'GET',
-        path: '/',
-        connection: {
-          ip: 'green',
-          httpProtocol: 'http'
-        }
-      },
-      headers: {
-        'X-Forwarded-Proto': 'blah'
-      }
+      context: makeContext(),
+      headers: { 'X-Forwarded-Proto': 'blah' }
     });
 
     await interceptor.filter({
@@ -37,7 +31,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'green');
+    assert(request.context.connection.ip === 'green');
     assert(!request.headers.has('X-Forwarded-Proto'));
   }
 
@@ -46,14 +40,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: {
-        httpMethod: 'GET',
-        path: '/',
-        connection: {
-          ip: 'green',
-          httpProtocol: 'http'
-        }
-      },
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue',
         'X-Forwarded-Proto': 'blah'
@@ -66,7 +53,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'green');
+    assert(request.context.connection.ip === 'green');
     assert(!request.headers.has('X-Forwarded-For'));
     assert(!request.headers.has('X-Forwarded-Proto'));
   }
@@ -76,14 +63,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: {
-        httpMethod: 'GET',
-        path: '/',
-        connection: {
-          ip: 'green',
-          httpProtocol: 'http'
-        }
-      },
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue',
         'X-Forwarded-Proto': 'https',
@@ -97,9 +77,9 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'blue');
+    assert(request.context.connection.ip === 'blue');
     assert(request.context.connection.host === 'google.com');
-    assert(request.context.connection?.httpProtocol === 'https');
+    assert(request.context.connection.httpProtocol === 'https');
     assert(!request.headers.has('X-Forwarded-For'));
     assert(!request.headers.has('X-Forwarded-Proto'));
     assert(!request.headers.has('X-Forwarded-Host'));
@@ -110,14 +90,7 @@ class TrustProxyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(TrustProxyInterceptor);
     interceptor.config.applies = true;
     const request = new WebRequest({
-      context: {
-        httpMethod: 'GET',
-        path: '/',
-        connection: {
-          ip: 'green',
-          httpProtocol: 'http'
-        }
-      },
+      context: makeContext(),
       headers: {
         'X-Forwarded-For': 'blue'
       }
@@ -129,7 +102,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'blue');
+    assert(request.context.connection.ip === 'blue');
     assert(!request.headers.has('X-Forwarded-For'));
   }
 }

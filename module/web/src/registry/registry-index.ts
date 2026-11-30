@@ -1,6 +1,6 @@
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { castTo, type Class, type ClassInstance, getClass, getConstructor, isClass } from '@travetto/runtime';
+import { type Class, type ClassInstance, getClass, getConstructor, isClass } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { WebAsyncContext } from '../context.ts';
@@ -66,7 +66,9 @@ export class ControllerRegistryIndex implements RegistryIndex {
     const fieldMap = SchemaRegistryIndex.get(cls).getFields();
     for (const field of Object.keys(map)) {
       const { type } = fieldMap[field];
-      Object.defineProperty(instance, field, { get: ctx.getSource(castTo(type)) });
+      if (isClass(type)) {
+        Object.defineProperty(instance, field, { get: ctx.getSource(type) });
+      }
     }
   }
 

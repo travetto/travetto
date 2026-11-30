@@ -29,7 +29,7 @@ export class ConnectRequest implements Pick<IncomingMessage, 'url' | 'headers'> 
   }
 
   get query(): UnknownRecord {
-    return this.#request.context.httpQuery ?? {};
+    return this.#request.context.httpQuery;
   }
 }
 

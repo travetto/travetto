@@ -16,7 +16,7 @@ class AsyncContextInterceptorSuite {
   async basicTest() {
     const interceptor = await DependencyRegistryIndex.getInstance(AsyncContextInterceptor);
 
-    const request = new WebRequest({ context: { path: '/', httpMethod: 'GET' } });
+    const request = new WebRequest({ context: { httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'GET', connection: {} } });
     const response = await interceptor.filter({
       request,
       next: async () => {

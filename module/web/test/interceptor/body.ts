@@ -8,6 +8,23 @@ import { BodyInterceptor, WebBodyUtil, WebError, WebRequest, WebResponse } from 
 
 @Suite()
 class BodyInterceptorSuite {
+  static buildRequest(contentType: string, body: unknown, length = -1): WebRequest {
+    return new WebRequest({
+      context: {
+        path: '/',
+        pathParams: {},
+        httpQuery: {},
+        httpMethod: 'POST',
+        connection: {}
+      },
+      headers: {
+        'Content-Type': contentType,
+        ...(length >= 0 ? { 'Content-Length': length } : {})
+      },
+      body
+    });
+  }
+
   @BeforeAll()
   async init() {
     await Registry.init();
@@ -18,16 +35,10 @@ class BodyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(BodyInterceptor);
     const config = { ...interceptor.config, applies: true };
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: WebBodyUtil.markRawBinary(CodecUtil.fromUTF8String('{ "hello": "world" }'))
-    });
+    const request = BodyInterceptorSuite.buildRequest(
+      'application/json',
+      WebBodyUtil.markRawBinary(CodecUtil.fromUTF8String('{ "hello": "world" }'))
+    );
 
     const response = await interceptor.filter({
       request,
@@ -43,16 +54,10 @@ class BodyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(BodyInterceptor);
     const config = { ...interceptor.config, applies: true };
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'text/plain'
-      },
-      body: WebBodyUtil.markRawBinary(CodecUtil.fromUTF8String('{ "hello": "world" }'))
-    });
+    const request = BodyInterceptorSuite.buildRequest(
+      'text/plain',
+      WebBodyUtil.markRawBinary(CodecUtil.fromUTF8String('{ "hello": "world" }'))
+    );
 
     const response = await interceptor.filter({
       request,
@@ -69,16 +74,7 @@ class BodyInterceptorSuite {
     const config = { ...interceptor.config, applies: true };
 
     const stream = BinaryUtil.toReadableStream(BinaryUtil.makeBinaryArray(1000, 'A'));
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'image/jpeg'
-      },
-      body: WebBodyUtil.markRawBinary(stream)
-    });
+    const request = BodyInterceptorSuite.buildRequest('image/jpeg', WebBodyUtil.markRawBinary(stream));
 
     const response = await interceptor.filter({
       request,
@@ -100,16 +96,7 @@ class BodyInterceptorSuite {
     const koreanInput = await fixtures.readBinaryArray('/korean.eu-ckr.txt');
     const koreanOutput = await fixtures.readBinaryArray('/korean.utf8.txt');
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'text/plain; charset=euc-kr'
-      },
-      body: WebBodyUtil.markRawBinary(koreanInput)
-    });
+    const request = BodyInterceptorSuite.buildRequest('text/plain; charset=euc-kr', WebBodyUtil.markRawBinary(koreanInput));
 
     const response = await interceptor.filter({
       request,
@@ -129,16 +116,7 @@ class BodyInterceptorSuite {
     const fixtures = new TestFixtures();
     const koreanInput = await fixtures.readBinaryArray('/korean.eu-ckr.txt');
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'binary/ignore'
-      },
-      body: WebBodyUtil.markRawBinary(koreanInput)
-    });
+    const request = BodyInterceptorSuite.buildRequest('binary/ignore', WebBodyUtil.markRawBinary(koreanInput));
 
     const response = await interceptor.filter({
       request,
@@ -158,16 +136,10 @@ class BodyInterceptorSuite {
     const fixtures = new TestFixtures();
     const koreanInput = await fixtures.readBinaryArray('/korean.eu-ckr.txt');
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'text/plain' // Will use utf8
-      },
-      body: WebBodyUtil.markRawBinary(koreanInput)
-    });
+    const request = BodyInterceptorSuite.buildRequest(
+      'text/plain', // Will use utf8
+      WebBodyUtil.markRawBinary(koreanInput)
+    );
 
     const response = await interceptor.filter({
       request,
@@ -185,16 +157,10 @@ class BodyInterceptorSuite {
     const interceptor = await DependencyRegistryIndex.getInstance(BodyInterceptor);
     const config = { ...interceptor.config, applies: true };
 
-    const request = new WebRequest({
-      context: {
-        path: '/',
-        httpMethod: 'POST'
-      },
-      headers: {
-        'Content-Type': 'text/plain; charset=orange'
-      },
-      body: WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(0))
-    });
+    const request = BodyInterceptorSuite.buildRequest(
+      'text/plain; charset=orange',
+      WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(0))
+    );
 
     await assert.rejects(
       () =>
@@ -215,17 +181,7 @@ class BodyInterceptorSuite {
     await assert.rejects(
       () =>
         interceptor.filter({
-          request: new WebRequest({
-            context: {
-              path: '/',
-              httpMethod: 'POST'
-            },
-            headers: {
-              'Content-Type': 'text/plain',
-              'Content-Length': '20000'
-            },
-            body: WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20000))
-          }),
+          request: BodyInterceptorSuite.buildRequest('text/plain', WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20000)), 20000),
           next: async () => null!,
           config
         }),
@@ -235,16 +191,7 @@ class BodyInterceptorSuite {
     await assert.rejects(
       () =>
         interceptor.filter({
-          request: new WebRequest({
-            context: {
-              path: '/',
-              httpMethod: 'POST'
-            },
-            headers: {
-              'Content-Type': 'text/plain'
-            },
-            body: WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20000))
-          }),
+          request: BodyInterceptorSuite.buildRequest('text/plain', WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20000))),
           next: async () => null!,
           config
         }),
@@ -260,17 +207,7 @@ class BodyInterceptorSuite {
     await assert.rejects(
       () =>
         interceptor.filter({
-          request: new WebRequest({
-            context: {
-              path: '/',
-              httpMethod: 'POST'
-            },
-            headers: {
-              'Content-Type': 'text/plain',
-              'Content-Length': '20000'
-            },
-            body: WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20001))
-          }),
+          request: BodyInterceptorSuite.buildRequest('text/plain', WebBodyUtil.markRawBinary(BinaryUtil.makeBinaryArray(20001)), 20000),
           next: async () => null!,
           config
         }),

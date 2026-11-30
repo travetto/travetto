@@ -6,7 +6,7 @@ import type { WebChainedFilter, WebFilter } from '../types/filter.ts';
 import type { WebHeaders } from '../types/headers.ts';
 import type { WebInterceptor } from '../types/interceptor.ts';
 import type { WebRequest } from '../types/request.ts';
-import type { WebResponse, WebResponseContext } from '../types/response.ts';
+import type { WebResponseContext } from '../types/response.ts';
 
 export type EndpointFunction = TypedFunction<Any, unknown>;
 export type EndpointFunctionDescriptor = TypedPropertyDescriptor<EndpointFunction>;
@@ -30,7 +30,7 @@ interface CoreConfig {
   /**
    * The actual class instance
    */
-  instance?: unknown;
+  instance: object;
   /**
    * List of filters to run on request
    */
@@ -99,11 +99,11 @@ export interface EndpointConfig extends CoreConfig {
   /**
    * Instance the endpoint is for
    */
-  instance?: unknown;
+  instance: object;
   /**
    * Method alias for the endpoint
    */
-  httpMethod?: HttpMethod;
+  httpMethod: HttpMethod;
   /**
    * Is this endpoint cacheable
    */
@@ -119,7 +119,7 @@ export interface EndpointConfig extends CoreConfig {
   /**
    * The compiled and finalized handler
    */
-  filter?: WebFilter;
+  filter: WebFilter;
   /**
    * List of params for the endpoint
    */
@@ -128,10 +128,6 @@ export interface EndpointConfig extends CoreConfig {
    * Full path including controller
    */
   fullPath: string;
-  /**
-   * Response finalizer
-   */
-  responseFinalizer?: (response: WebResponse) => WebResponse;
   /**
    * Response headers finalized
    */

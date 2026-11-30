@@ -24,7 +24,7 @@ export class WebTestDispatchUtil {
       }
       request.body = WebBodyUtil.markRawBinary(sample.body);
     }
-    Object.assign(request.context, { httpQuery: BindUtil.flattenPaths(request.context.httpQuery ?? {}) });
+    Object.assign(request.context, { httpQuery: BindUtil.flattenPaths(request.context.httpQuery) });
     return castTo(request);
   }
 
@@ -68,7 +68,7 @@ export class WebTestDispatchUtil {
 
   static buildPath(request: WebRequest): string {
     const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(request.context.httpQuery ?? {})) {
+    for (const [k, v] of Object.entries(request.context.httpQuery)) {
       params.set(k, v === null || v === undefined ? '' : `${v}`);
     }
     return [request.context.path, params.toString()].join('?').replace(/[?]$/, '');
