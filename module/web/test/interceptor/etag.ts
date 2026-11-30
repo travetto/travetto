@@ -7,6 +7,7 @@ import { BeforeAll, Suite, Test } from '@travetto/test';
 import { EtagInterceptor, WebRequest, WebResponse } from '@travetto/web';
 
 const makeData = () => BinaryUtil.makeBinaryArray(3000, '123');
+const makeContext = () => ({ httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'POST', connection: {} }) as const;
 
 @Suite()
 class EtagInterceptorSuite {
@@ -21,9 +22,8 @@ class EtagInterceptorSuite {
     interceptor.config.applies = true;
     interceptor.config.minimumSize = 1;
 
-    const context = { httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'POST', connection: {} } as const;
-
     const data = makeData();
+    const context = makeContext();
 
     const post1 = await interceptor.filter({
       request: new WebRequest({ context }),
@@ -51,7 +51,7 @@ class EtagInterceptorSuite {
     interceptor.config.minimumSize = 1;
 
     const data = makeData();
-    const context = { httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'GET', connection: {} } as const;
+    const context = makeContext();
 
     const get1 = await interceptor.filter({
       request: new WebRequest({ context, headers: {} }),
@@ -64,7 +64,7 @@ class EtagInterceptorSuite {
     assert(get1.headers.get('ETag') === `"${interceptor.computeTag(data)}"`);
 
     const get2 = await interceptor.filter({
-      request: new WebRequest({ context, headers: { 'If-None-Match': get1.headers.get('ETag') } }),
+      request: new WebRequest({ context: makeContext(), headers: { 'If-None-Match': get1.headers.get('ETag') } }),
       config: { ...interceptor.config, cacheable: true },
       next: async () =>
         new WebResponse({
@@ -88,7 +88,7 @@ class EtagInterceptorSuite {
     interceptor.config.applies = true;
 
     const data = makeData();
-    const context = { httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'GET', connection: {} } as const;
+    const context = makeContext();
 
     const get = await interceptor.filter({
       request: new WebRequest({
@@ -112,7 +112,7 @@ class EtagInterceptorSuite {
     interceptor.config.minimumSize = 1;
 
     const data = makeData();
-    const context = { httpQuery: {}, pathParams: {}, path: '/', httpMethod: 'GET', connection: {} } as const;
+    const context = makeContext();
 
     const get = await interceptor.filter({
       request: new WebRequest({
