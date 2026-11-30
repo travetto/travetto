@@ -64,7 +64,8 @@ class DecompressInterceptorSuite {
       const request = new WebRequest({
         context: {
           path: '/',
-          httpMethod: 'POST'
+          httpMethod: 'POST',
+          connection: {}
         },
         body: WebBodyUtil.markRawBinary(data),
         headers: requestHeaders

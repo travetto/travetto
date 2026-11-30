@@ -1,10 +1,10 @@
 import { DependencyRegistryIndex } from '@travetto/di';
-import { asConstructable, type Class, castKey, castTo, TypedObject, type UnknownRecord, isClass } from '@travetto/runtime';
+import { asConstructable, type Class, castKey, castTo, TypedObject, type UnknownRecord, isClass, BinaryUtil } from '@travetto/runtime';
 import { BindUtil, type SchemaParameterConfig, SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
 
 import { ControllerRegistryIndex } from '../registry/registry-index.ts';
 import type { ControllerConfig, EndpointConfig, EndpointFunction, EndpointParameterConfig } from '../registry/types.ts';
-import { WEB_INTERCEPTOR_CATEGORIES } from '../types/core.ts';
+import { HTTP_METHODS, WEB_INTERCEPTOR_CATEGORIES } from '../types/core.ts';
 import type { WebChainedContext, WebChainedFilter, WebFilter } from '../types/filter.ts';
 import type { WebInterceptor } from '../types/interceptor.ts';
 import type { WebRequest } from '../types/request.ts';
@@ -172,7 +172,7 @@ export class EndpointUtil {
   static async invokeEndpoint(endpoint: EndpointConfig, { request }: WebChainedContext): Promise<WebResponse> {
     try {
       const params = await this.extractParameters(endpoint, request);
-      const body = await castTo<EndpointFunction>(endpoint.instance![castKey(endpoint.methodName)]).apply(endpoint.instance, params);
+      const body = await castTo<EndpointFunction>(endpoint.instance[castKey(endpoint.methodName)]).apply(endpoint.instance, params);
       const headers = endpoint.finalizedResponseHeaders;
       let response: WebResponse;
       if (body instanceof WebResponse) {
@@ -185,7 +185,9 @@ export class EndpointUtil {
       } else {
         response = new WebResponse({ body, headers, context: { ...endpoint.responseContext } });
       }
-      return endpoint.responseFinalizer?.(response) ?? response;
+      // Set status based on response
+      response.context.httpStatusCode ??= WebCommonUtil.isEmptyBody(response) ? HTTP_METHODS[endpoint.httpMethod].emptyStatusCode : 200;
+      return response;
     } catch (error) {
       throw WebCommonUtil.catchResponse(error);
     }
@@ -197,9 +199,9 @@ export class EndpointUtil {
    * @param endpoint The endpoint to call
    * @param controller The controller to tie to
    */
-  static createEndpointHandler(interceptors: WebInterceptor[], endpoint: EndpointConfig, controller?: ControllerConfig): WebFilter {
+  static createEndpointHandler(interceptors: WebInterceptor[], endpoint: EndpointConfig, controller: ControllerConfig): WebFilter {
     // Filter interceptors if needed
-    for (const filter of [controller?.interceptorExclude, endpoint.interceptorExclude]) {
+    for (const filter of [controller.interceptorExclude, endpoint.interceptorExclude]) {
       interceptors = filter ? interceptors.filter(interceptor => !filter(interceptor)) : interceptors;
     }
 
@@ -208,7 +210,7 @@ export class EndpointUtil {
       .map(([inst, config]) => ({ filter: inst.filter.bind(inst), config }));
 
     const endpointFilters = [
-      ...(controller?.filters ?? []).map(fn => fn.bind(controller?.instance)),
+      ...(controller.filters ?? []).map(fn => fn.bind(controller.instance)),
       ...(endpoint.filters ?? []).map(fn => fn.bind(endpoint.instance)),
       ...endpoint.parameters.filter(config => config.resolve).map(fn => fn.resolve!)
     ].map(fn => ({ filter: fn }));

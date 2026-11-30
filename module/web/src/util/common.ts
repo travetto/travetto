@@ -1,4 +1,4 @@
-import { type ErrorCategory, hasProperty, RuntimeError, Util } from '@travetto/runtime';
+import { BinaryUtil, type ErrorCategory, hasProperty, RuntimeError, Util } from '@travetto/runtime';
 
 import type { WebError } from '../types/error.ts';
 import type { WebRequest } from '../types/request.ts';
@@ -150,5 +150,12 @@ export class WebCommonUtil {
     }
     const [, value, unit] = input.toLowerCase().split(/(\d+)/);
     return parseInt(value, 10) * (UNIT_MAPPING[unit] ?? 1);
+  }
+
+  /**
+   * Is the body empty on the response
+   */
+  static isEmptyBody({ body }: WebResponse): boolean {
+    return body === null || body === undefined || body === '' || (BinaryUtil.isBinaryArray(body) && body.byteLength === 0);
   }
 }

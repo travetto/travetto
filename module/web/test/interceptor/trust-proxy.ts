@@ -37,7 +37,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'green');
+    assert(request.context.connection.ip === 'green');
     assert(!request.headers.has('X-Forwarded-Proto'));
   }
 
@@ -66,7 +66,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'green');
+    assert(request.context.connection.ip === 'green');
     assert(!request.headers.has('X-Forwarded-For'));
     assert(!request.headers.has('X-Forwarded-Proto'));
   }
@@ -97,9 +97,9 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'blue');
+    assert(request.context.connection.ip === 'blue');
     assert(request.context.connection.host === 'google.com');
-    assert(request.context.connection?.httpProtocol === 'https');
+    assert(request.context.connection.httpProtocol === 'https');
     assert(!request.headers.has('X-Forwarded-For'));
     assert(!request.headers.has('X-Forwarded-Proto'));
     assert(!request.headers.has('X-Forwarded-Host'));
@@ -129,7 +129,7 @@ class TrustProxyInterceptorSuite {
       next: async () => new WebResponse()
     });
 
-    assert(request.context.connection?.ip === 'blue');
+    assert(request.context.connection.ip === 'blue');
     assert(!request.headers.has('X-Forwarded-For'));
   }
 }

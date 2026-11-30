@@ -110,7 +110,7 @@ export class WebHttpUtil {
           httpProtocol: secure ? 'https' : 'http',
           port: request.socket.localPort
         },
-        httpMethod: castTo(request.method?.toUpperCase()),
+        httpMethod: castTo(request.method?.toUpperCase()) ?? 'POST',
         path,
         httpQuery: Object.fromEntries(new URLSearchParams(query))
       },

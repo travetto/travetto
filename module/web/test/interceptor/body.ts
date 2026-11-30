@@ -21,7 +21,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'application/json'
@@ -46,7 +47,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'text/plain'
@@ -72,7 +74,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'image/jpeg'
@@ -103,7 +106,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'text/plain; charset=euc-kr'
@@ -132,7 +136,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'binary/ignore'
@@ -161,7 +166,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'text/plain' // Will use utf8
@@ -188,7 +194,8 @@ class BodyInterceptorSuite {
     const request = new WebRequest({
       context: {
         path: '/',
-        httpMethod: 'POST'
+        httpMethod: 'POST',
+        connection: {}
       },
       headers: {
         'Content-Type': 'text/plain; charset=orange'
@@ -218,7 +225,8 @@ class BodyInterceptorSuite {
           request: new WebRequest({
             context: {
               path: '/',
-              httpMethod: 'POST'
+              httpMethod: 'POST',
+              connection: {}
             },
             headers: {
               'Content-Type': 'text/plain',
@@ -238,7 +246,8 @@ class BodyInterceptorSuite {
           request: new WebRequest({
             context: {
               path: '/',
-              httpMethod: 'POST'
+              httpMethod: 'POST',
+              connection: {}
             },
             headers: {
               'Content-Type': 'text/plain'
@@ -263,7 +272,8 @@ class BodyInterceptorSuite {
           request: new WebRequest({
             context: {
               path: '/',
-              httpMethod: 'POST'
+              httpMethod: 'POST',
+              connection: {}
             },
             headers: {
               'Content-Type': 'text/plain',

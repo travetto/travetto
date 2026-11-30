@@ -2,7 +2,6 @@ import { type ClassInstance, getConstructor } from '@travetto/runtime';
 
 import { ControllerRegistryIndex } from '../registry/registry-index.ts';
 import type { EndpointConfig, EndpointFunctionDescriptor } from '../registry/types.ts';
-import { HTTP_METHODS, type HttpMethod } from '../types/core.ts';
 
 type EndpointFunctionDecorator = <T>(instance: T, property: string, descriptor: EndpointFunctionDescriptor) => EndpointFunctionDescriptor;
 
@@ -18,20 +17,6 @@ export function Endpoint(config: EndpointDecConfig): EndpointFunctionDecorator {
   };
 }
 
-function HttpEndpoint(method: HttpMethod, path: string): EndpointFunctionDecorator {
-  const { body: allowsBody, cacheable, emptyStatusCode } = HTTP_METHODS[method];
-  return Endpoint({
-    path,
-    allowsBody,
-    cacheable,
-    httpMethod: method,
-    responseFinalizer: value => {
-      value.context.httpStatusCode ??= value.body === null || value.body === undefined || value.body === '' ? emptyStatusCode : 200;
-      return value;
-    }
-  });
-}
-
 /**
  * Registers GET requests
  * @param path The endpoint path for the request
@@ -39,7 +24,7 @@ function HttpEndpoint(method: HttpMethod, path: string): EndpointFunctionDecorat
  * @kind decorator
  */
 export function Get(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('GET', path);
+  return Endpoint({ httpMethod: 'GET', path });
 }
 /**
  * Registers POST requests
@@ -48,7 +33,7 @@ export function Get(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Post(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('POST', path);
+  return Endpoint({ httpMethod: 'POST', path });
 }
 /**
  * Registers PUT requests
@@ -57,7 +42,7 @@ export function Post(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Put(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('PUT', path);
+  return Endpoint({ httpMethod: 'PUT', path });
 }
 /**
  * Registers PATCH requests
@@ -66,7 +51,7 @@ export function Put(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Patch(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('PATCH', path);
+  return Endpoint({ httpMethod: 'PATCH', path });
 }
 /**
  * Registers DELETE requests
@@ -75,7 +60,7 @@ export function Patch(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Delete(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('DELETE', path);
+  return Endpoint({ httpMethod: 'DELETE', path });
 }
 /**
  * Registers HEAD requests
@@ -84,7 +69,7 @@ export function Delete(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Head(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('HEAD', path);
+  return Endpoint({ httpMethod: 'HEAD', path });
 }
 /**
  * Registers OPTIONS requests
@@ -93,7 +78,7 @@ export function Head(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Options(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('OPTIONS', path);
+  return Endpoint({ httpMethod: 'OPTIONS', path });
 }
 /**
  * Registers QUERY requests
@@ -102,5 +87,5 @@ export function Options(path = '/'): EndpointFunctionDecorator {
  * @kind decorator
  */
 export function Query(path = '/'): EndpointFunctionDecorator {
-  return HttpEndpoint('QUERY', path);
+  return Endpoint({ httpMethod: 'QUERY', path });
 }

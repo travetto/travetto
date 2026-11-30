@@ -24,7 +24,7 @@ class EtagInterceptorSuite {
     const data = makeData();
 
     const post1 = await interceptor.filter({
-      request: new WebRequest({ context: { path: '/', httpMethod: 'POST' } }),
+      request: new WebRequest({ context: { path: '/', httpMethod: 'POST', connection: {} } }),
       config: interceptor.config,
       next: async () => new WebResponse({ body: data })
     });
@@ -35,7 +35,7 @@ class EtagInterceptorSuite {
 
     const post2 = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'POST' },
+        context: { path: '/', httpMethod: 'POST', connection: {} },
         headers: {
           'If-None-Match': post1.headers.get('ETag')
         }
@@ -57,7 +57,7 @@ class EtagInterceptorSuite {
 
     const get1 = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'GET' },
+        context: { path: '/', httpMethod: 'GET', connection: {} },
         headers: {}
       }),
       config: { ...interceptor.config, cacheable: true },
@@ -70,7 +70,7 @@ class EtagInterceptorSuite {
 
     const get2 = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'GET' },
+        context: { path: '/', httpMethod: 'GET', connection: {} },
         headers: {
           'If-None-Match': get1.headers.get('ETag')
         }
@@ -101,7 +101,7 @@ class EtagInterceptorSuite {
 
     const get = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'GET' },
+        context: { path: '/', httpMethod: 'GET', connection: {} },
         headers: {
           'Cache-Control': 'no-cache',
           Etag: `"${interceptor.computeTag(data)}"`
@@ -124,7 +124,7 @@ class EtagInterceptorSuite {
 
     const get = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'GET' },
+        context: { path: '/', httpMethod: 'GET', connection: {} },
         headers: {
           'If-Modified-Since': TimeUtil.fromNow('1y').toUTCString(),
           'If-None-Match': `"${interceptor.computeTag(data)}"`
@@ -144,7 +144,7 @@ class EtagInterceptorSuite {
 
     const get2 = await interceptor.filter({
       request: new WebRequest({
-        context: { path: '/', httpMethod: 'GET' },
+        context: { path: '/', httpMethod: 'GET', connection: {} },
         headers: {
           'If-Modified-Since': TimeUtil.fromNow('-1y').toUTCString(),
           'If-None-Match': `"${interceptor.computeTag(data)}"`

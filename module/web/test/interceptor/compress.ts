@@ -38,7 +38,8 @@ class CompressInterceptorSuite {
         request: new WebRequest({
           context: {
             path: '/',
-            httpMethod: 'POST'
+            httpMethod: 'POST',
+            connection: {}
           },
           headers: requestHeaders
         }),

@@ -89,7 +89,7 @@ export class TestController {
 
   @Get('/ip')
   getIp() {
-    return { ip: this.request.context.connection?.ip };
+    return { ip: this.request.context.connection.ip };
   }
 
   @Post('/ip')

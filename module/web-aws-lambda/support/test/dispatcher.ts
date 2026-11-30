@@ -40,7 +40,7 @@ function toLambdaEvent(request: WebRequest<BinaryArray>): APIGatewayProxyEvent {
     pathParameters: {},
     stageVariables: {},
     path: request.context.path,
-    httpMethod: request.context.httpMethod ?? 'POST',
+    httpMethod: request.context.httpMethod,
     queryStringParameters,
     multiValueQueryStringParameters,
     headers,

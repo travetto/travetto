@@ -9,8 +9,6 @@ import type { WebFilterContext } from '../types/filter.ts';
 import { WebResponse } from '../types/response.ts';
 import { BaseWebRouter } from './base.ts';
 
-const DEFAULT_HTTP_METHOD = 'POST';
-
 /**
  * The web router
  */
@@ -27,7 +25,7 @@ export class StandardWebRouter extends BaseWebRouter {
       const fullPath = endpoint.fullPath.replace(/[*][^*]+/g, '*'); // Flatten wildcards
       const handler = (): void => {};
       this.#cache.set(handler, endpoint);
-      this.raw.on(endpoint.httpMethod ?? DEFAULT_HTTP_METHOD, fullPath, handler);
+      this.raw.on(endpoint.httpMethod, fullPath, handler);
     }
   }
 
@@ -35,7 +33,7 @@ export class StandardWebRouter extends BaseWebRouter {
    * Route and execute the request
    */
   async dispatch({ request }: WebFilterContext): Promise<WebResponse> {
-    const httpMethod = request.context.httpMethod ?? DEFAULT_HTTP_METHOD;
+    const { httpMethod } = request.context;
     const { params, handler } = this.raw.find(httpMethod, request.context.path) ?? {};
     const endpoint = this.#cache.get(handler!);
     if (!endpoint) {
@@ -44,6 +42,6 @@ export class StandardWebRouter extends BaseWebRouter {
       });
     }
     Object.assign(request.context, { pathParams: params });
-    return endpoint.filter!({ request });
+    return endpoint.filter({ request });
   }
 }

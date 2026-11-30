@@ -12,7 +12,7 @@ class ContextController {
   @Get('/ip')
   async getIp() {
     return new WebResponse({
-      body: { ip: this.request.context.connection?.ip },
+      body: { ip: this.request.context.connection.ip },
       headers: {
         'Content-Type': 'application/json+ip'
       }

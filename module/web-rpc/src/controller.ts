@@ -75,7 +75,7 @@ export class WebRpcController {
   async onRequest(target: string, @HeaderParam(HEADER_PARAM) paramInput?: string, @Body() body?: Any): Promise<unknown> {
     const endpoint = ControllerRegistryIndex.getEndpointConfigById(target);
 
-    if (!endpoint?.filter) {
+    if (!endpoint) {
       throw new RuntimeError('Unknown endpoint', { category: 'notfound' });
     }
 
