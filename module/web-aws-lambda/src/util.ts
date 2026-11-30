@@ -23,7 +23,7 @@ export class AwsLambdaWebUtil {
           ip: event.requestContext.identity?.sourceIp
         },
         httpMethod: castTo(event.httpMethod.toUpperCase()),
-        httpQuery: event.queryStringParameters! ?? {},
+        httpQuery: event.queryStringParameters ?? {},
         pathParams: {},
         path: event.path
       },
