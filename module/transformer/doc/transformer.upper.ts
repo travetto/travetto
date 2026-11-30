@@ -1,6 +1,4 @@
-import type ts from 'typescript';
-
-import { TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
 
 export class MakeUpper {
   static isValid(state: TransformerState): boolean {
@@ -19,7 +17,7 @@ export class MakeUpper {
       : state.factory.updatePropertyDeclaration(
           node,
           node.modifiers,
-          node.name.getText().toUpperCase(),
+          CoreUtil.getNodeText(node.name, state.source).toUpperCase(),
           undefined,
           node.type,
           node.initializer ?? state.createIdentifier('undefined')
@@ -32,7 +30,7 @@ export class MakeUpper {
       : state.factory.updateClassDeclaration(
           node,
           node.modifiers,
-          state.createIdentifier(node.name!.getText().toUpperCase()),
+          state.createIdentifier(CoreUtil.getNodeText(node.name!, state.source).toUpperCase()),
           node.typeParameters,
           node.heritageClauses,
           node.members
@@ -46,7 +44,7 @@ export class MakeUpper {
           node,
           node.modifiers,
           undefined,
-          state.createIdentifier(node.name.getText().toUpperCase()),
+          state.createIdentifier(CoreUtil.getNodeText(node.name, state.source).toUpperCase()),
           undefined,
           node.typeParameters,
           node.parameters,

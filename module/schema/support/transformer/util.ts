@@ -1,15 +1,15 @@
-import ts from 'typescript';
-
 import {
   type UnknownRecord,
   type AnyType,
+  CoreUtil,
   DeclarationUtil,
   DecoratorUtil,
   DocUtil,
   LiteralUtil,
   type ParamDocumentation,
   type TransformerState,
-  transformCast
+  transformCast,
+  ts
 } from '@travetto/transformer';
 
 export type ComputeConfig = { type?: AnyType; root?: ts.Node; name?: string; index?: number };
@@ -72,11 +72,14 @@ export class SchemaTransformUtil {
             [state.factory.createHeritageClause(ts.SyntaxKind.ExtendsKeyword, [state.factory.createExpressionWithTypeArguments(base, [])])],
             []
           );
-          cls.getText = (): string => `
+          CoreUtil.setSyntheticText(
+            cls,
+            `
 class ${uniqueId} extends ${type.mappedClassName} { 
   fields: ${type.fields?.join(', ')} 
   operation: ${type.operation}
-}`;
+}`
+          );
           state.addStatements([cls], root || node);
         }
         return id;
@@ -124,12 +127,14 @@ class ${uniqueId} extends ${type.mappedClassName} {
               )
             )
           );
-          cls.getText = (): string =>
+          CoreUtil.setSyntheticText(
+            cls,
             [
               `class ${uniqueId} {`,
               ...Object.entries(type.fieldTypes).map(([key, value]) => `  ${key}${value.nullable ? '?' : ''}: ${value.name};`),
               '}'
-            ].join('\n');
+            ].join('\n')
+          );
           state.addStatements([cls], root || node);
         }
         return id;
@@ -162,7 +167,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
     if (!ts.isGetAccessorDeclaration(node) && !ts.isSetAccessorDeclaration(node)) {
       if ((ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Readonly) > 0) {
         attrs.access = 'readonly';
-      } else if (node.questionToken || typeExpr.undefinable || node.initializer) {
+      } else if (DeclarationUtil.isOptionalDeclaration(node) || typeExpr.undefinable || node.initializer) {
         attrs.required = { active: false };
       }
       if (
@@ -187,7 +192,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
       }
     }
 
-    const rawName = node.getSourceFile()?.text ? (node.name.getText() ?? undefined) : undefined;
+    const rawName = ts.isRemoteNode(node) ? node.name.getText(state.source) : undefined;
     const providedName = config?.name ?? rawName!;
     attrs.name = providedName;
 
@@ -222,7 +227,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
     if (ts.isParameter(node)) {
       const parentComments = DocUtil.describeDocs(node.parent);
       const paramComments: Partial<ParamDocumentation> =
-        (parentComments.params ?? []).find(param => param.name === node.name.getText()) || {};
+        (parentComments.params ?? []).find(param => param.name === CoreUtil.getNodeText(node.name, state.source)) || {};
 
       if (paramComments.description) {
         attrs.description = paramComments.description;
@@ -302,7 +307,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
 
     let result: unknown;
     if (ts.isPropertyDeclaration(node)) {
-      result = state.factory.updatePropertyDeclaration(node, modifiers, node.name, node.questionToken, node.type, node.initializer);
+      result = state.factory.updatePropertyDeclaration(node, modifiers, node.name, node.postfixToken, node.type, node.initializer);
     } else if (ts.isParameter(node)) {
       result = state.factory.updateParameterDeclaration(
         node,
@@ -379,7 +384,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
   static findInnerReturnMethod(state: TransformerState, node: ts.MethodDeclaration, methodName: string): ts.MethodDeclaration | undefined {
     // Process returnType
     const { type } = this.unwrapType(state.resolveReturnType(node));
-    let cls: ts.Type | ts.ClassDeclaration | undefined;
+    let cls: Parameters<TransformerState['findMethodByName']>[0] | undefined;
     switch (type?.key) {
       case 'managed': {
         const [decorator] = DeclarationUtil.getDeclarations(type.original!);

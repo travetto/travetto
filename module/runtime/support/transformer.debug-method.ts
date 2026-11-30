@@ -1,6 +1,4 @@
-import type ts from 'typescript';
-
-import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
 
 const DebugSymbol = Symbol();
 
@@ -30,7 +28,7 @@ export class DebugEntryTransformer {
       node.modifiers,
       node.asteriskToken,
       node.name,
-      node.questionToken,
+      node.postfixToken,
       node.typeParameters,
       node.parameters,
       node.type,

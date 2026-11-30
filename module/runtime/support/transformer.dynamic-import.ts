@@ -1,6 +1,4 @@
-import ts from 'typescript';
-
-import { TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 /**
  * Dynamic Import Transformer

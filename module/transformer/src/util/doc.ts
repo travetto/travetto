@@ -1,5 +1,4 @@
-import ts from 'typescript';
-
+import * as ts from '../ast/index.ts';
 import { type DeclDocumentation, transformCast } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
@@ -11,7 +10,7 @@ export class DocUtil {
   /**
    * See if node has js docs
    */
-  static hasJSDoc(node: ts.Node): node is ts.Node & { jsDoc: ts.JSDoc[] } {
+  static hasJSDoc(node: ts.Node): node is ts.Node & { jsDoc: readonly ts.JSDoc[] } {
     return 'jsDoc' in node && node.jsDoc !== null && node.jsDoc !== undefined && Array.isArray(node.jsDoc) && node.jsDoc.length > 0;
   }
 
@@ -19,14 +18,15 @@ export class DocUtil {
    * Read doc comment for node
    */
   static getDocComment(node: ts.JSDoc | ts.JSDocTag, def?: string): string | undefined {
-    return (typeof node.comment === 'string' ? node.comment : undefined) ?? def;
+    const text = typeof node.comment === 'string' ? node.comment : ts.getTextOfJSDocComment(node.comment);
+    return text || def;
   }
 
   /**
-   * Read JS Docs from a `ts.Declaration`
+   * Read JS Docs from a `ts.Node` or `ts.Type`
    */
-  static describeDocs(node: ts.Declaration | ts.Type): DeclDocumentation {
-    let toDescribe = node && !('getSourceFile' in node) ? DeclarationUtil.getOptionalPrimaryDeclarationNode(node) : node;
+  static describeDocs(node: ts.Node | ts.Type): DeclDocumentation {
+    let toDescribe: ts.Node | undefined = node && !('kind' in node) ? DeclarationUtil.getOptionalPrimaryDeclarationNode(node) : node;
 
     const out: DeclDocumentation = {
       description: undefined,
@@ -37,14 +37,18 @@ export class DocUtil {
 
     if (toDescribe) {
       while (!this.hasJSDoc(toDescribe) && CoreUtil.hasOriginal(toDescribe)) {
-        toDescribe = transformCast<ts.Declaration>(toDescribe.original);
+        toDescribe = transformCast<ts.Declaration>(ts.getOriginalNode(toDescribe));
+      }
+
+      if (!ts.isRemoteNode(toDescribe)) {
+        return out;
       }
 
       const tags = ts.getJSDocTags(toDescribe);
 
       const docs = this.hasJSDoc(toDescribe) ? toDescribe.jsDoc : undefined;
 
-      if (docs) {
+      if (docs?.length) {
         const top = docs.at(-1)!;
         if (ts.isJSDoc(top)) {
           out.description = this.getDocComment(top, out.description);
@@ -60,7 +64,7 @@ export class DocUtil {
               name: tag.name?.getText(),
               description: this.getDocComment(tag, '')!
             });
-          } else if (tag.tagName.getText() === 'example') {
+          } else if (tag.tagName.text === 'example') {
             (out.examples ??= []).push(this.getDocComment(tag, '')!);
           }
         }
@@ -73,20 +77,23 @@ export class DocUtil {
    * Read JS Doc tags for a type
    */
   static readDocTag(type: ts.Type | ts.Symbol, name: string): string[] {
-    const tags = CoreUtil.getSymbol(type)?.getJsDocTags() ?? [];
-    return tags.filter(tag => tag.name === name && !!tag.text).map(tag => tag.text!.map(part => part.text).join('')); // Join all text
+    return CoreUtil.getSymbolTags(type)
+      .filter(tag => tag.name === name && !!tag.text)
+      .map(tag => tag.text!);
   }
 
   /**
    * Read JS Doc tags for a node
    */
   static readNodeDocTags(node: ts.Node, name: string): string[] {
+    const original = ts.getOriginalNode(node);
+    if (!ts.isRemoteNode(original)) {
+      return [];
+    }
     return ts
-      .getJSDocTags(node)
-      .filter(tag => tag.tagName.getText() === name)
-      .map(tag =>
-        typeof tag.comment === 'string' ? tag.comment : Array.isArray(tag.comment) ? tag.comment.map(part => part.text).join('') : ''
-      )
+      .getJSDocTags(original)
+      .filter(tag => tag.tagName.text === name)
+      .map(tag => this.getDocComment(tag, '') ?? '')
       .filter(Boolean);
   }
 
@@ -94,8 +101,7 @@ export class DocUtil {
    * Has JS Doc tags for a type
    */
   static hasDocTag(type: ts.Type | ts.Symbol, name: string): boolean {
-    const tags = CoreUtil.getSymbol(type)?.getJsDocTags() ?? [];
-    return tags.some(tag => tag.name === name);
+    return CoreUtil.getSymbolTags(type).some(tag => tag.name === name);
   }
 
   /**

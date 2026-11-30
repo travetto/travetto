@@ -1,30 +1,70 @@
-import ts from 'typescript';
+import * as ts from '../ast/index.ts';
+
+type TagLookup = (symbol: ts.Symbol) => readonly ts.JSDocTagInfo[];
+
+const syntheticTextMap = new WeakMap<ts.Node, string>();
 
 /**
  * Core utilities util
  */
 export class CoreUtil {
+  static #tagLookup?: TagLookup;
+
+  /**
+   * Register the active snapshot's cached JSDoc tag lookup
+   */
+  static setTagLookup(lookup?: TagLookup): void {
+    this.#tagLookup = lookup;
+  }
+  /**
+   * Store synthetic source text for generated AST nodes (replaces monkey-patching `.getText`)
+   */
+  static setSyntheticText<T extends ts.Node>(node: T, text: string): T {
+    syntheticTextMap.set(node, text);
+    return node;
+  }
+
+  /**
+   * Read source text for either synthetic or remote AST nodes
+   */
+  static getNodeText(node: ts.Node, sourceFile?: ts.SourceFile): string {
+    const synthetic = syntheticTextMap.get(node);
+    if (synthetic !== undefined) {
+      return synthetic;
+    }
+    const original = ts.getOriginalNode(node);
+    const syntheticOriginal = syntheticTextMap.get(original);
+    if (syntheticOriginal !== undefined) {
+      return syntheticOriginal;
+    }
+    if (ts.isRemoteNode(original)) {
+      return original.getText(sourceFile);
+    }
+    return '';
+  }
+
   /**
    * See if inbound node has an original property
    */
-  static hasOriginal(value: ts.Node): value is ts.Node & { original: ts.Node } {
-    return 'original' in value && !!value.original;
+  static hasOriginal(value: ts.Node): boolean {
+    return ts.getOriginalNode(value) !== value;
   }
 
   /**
    * See if type has target
    */
-  static hasTarget(value: ts.Type): value is ts.Type & { target: ts.Type } {
-    return 'target' in value && !!value.target;
+  static hasTarget(value: ts.Type): boolean {
+    return value.isTypeReference();
   }
 
   /**
    * Get code range of node
    */
   static getRangeOf<T extends ts.Node>(source: ts.SourceFile, value: T | undefined): [start: number, end: number] | undefined {
-    if (value && value.pos >= 0) {
-      const start = ts.getLineAndCharacterOfPosition(source, value.getStart(source));
-      const end = ts.getLineAndCharacterOfPosition(source, value.getEnd());
+    const target = value ? ts.getOriginalNode(value) : undefined;
+    if (target && ts.isRemoteNode(target) && target.pos >= 0) {
+      const start = ts.getLineAndCharacterOfPosition(source, target.getStart(source));
+      const end = ts.getLineAndCharacterOfPosition(source, target.getEnd());
       return [start.line + 1, end.line + 1];
     }
   }
@@ -58,16 +98,21 @@ export class CoreUtil {
   }
 
   /**
-   * Get `ts.Symbol` from a `ts.Type`
+   * Get `ts.Symbol` from a `ts.Type` or `ts.Symbol`
    */
-  static getSymbol(type: ts.Type | ts.Symbol | ts.TypeReference): ts.Symbol {
-    if ('valueDeclaration' in type || 'escapedName' in type) {
+  static getSymbol(type: ts.Type | ts.Symbol): ts.Symbol | undefined {
+    if ('escapedName' in type) {
       return type;
-    } else if ('aliasSymbol' in type && type.aliasSymbol) {
-      return type.aliasSymbol;
-    } else {
-      return type.symbol;
     }
+    return type.getAliasSymbol() ?? type.getSymbol();
+  }
+
+  /**
+   * Read JSDoc tag infos for a type or symbol via the active snapshot lookup
+   */
+  static getSymbolTags(type: ts.Type | ts.Symbol): readonly ts.JSDocTagInfo[] {
+    const symbol = this.getSymbol(type);
+    return symbol ? (this.#tagLookup?.(symbol) ?? []) : [];
   }
 
   /**
@@ -80,14 +125,7 @@ export class CoreUtil {
     source: ts.SourceFile,
     statements: ts.NodeArray<ts.Statement> | ts.Statement[]
   ): ts.SourceFile {
-    return factory.updateSourceFile(
-      source,
-      statements,
-      source.isDeclarationFile,
-      source.referencedFiles,
-      source.typeReferenceDirectives,
-      source.hasNoDefaultLib
-    );
+    return factory.updateSourceFile(source, statements);
   }
 
   /**

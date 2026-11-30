@@ -1,5 +1,4 @@
-import ts from 'typescript';
-
+import * as ts from '../ast/index.ts';
 import { type TemplateLiteral, transformCast, type UnknownRecord } from '../types/shared.ts';
 
 const TypedObject: {
@@ -20,7 +19,7 @@ export class LiteralUtil {
    * @param type
    */
   static isLiteralType(type: ts.Type): type is ts.LiteralType {
-    const flags = type.getFlags();
+    const flags = type.flags;
     return (flags & (ts.TypeFlags.BooleanLiteral | ts.TypeFlags.NumberLiteral | ts.TypeFlags.StringLiteral)) > 0;
   }
 
@@ -88,10 +87,10 @@ export class LiteralUtil {
     } else if (ts.isArrayLiteralExpression(value)) {
       return value.elements.map(item => this.toLiteral(item, strict));
     } else if (ts.isIdentifier(value)) {
-      if (value.getText() === 'undefined') {
+      if (value.text === 'undefined') {
         return undefined;
       } else if (!strict) {
-        return value.getText();
+        return value.text;
       }
     } else if (value.kind === ts.SyntaxKind.NullKeyword) {
       return null;
@@ -121,7 +120,8 @@ export class LiteralUtil {
       const out: UnknownRecord = {};
       for (const pair of value.properties) {
         if (ts.isPropertyAssignment(pair)) {
-          out[pair.name.getText()] = this.toLiteral(pair.initializer, strict);
+          const key = ts.isIdentifier(pair.name) || ts.isStringLiteral(pair.name) ? pair.name.text : pair.name.getText();
+          out[key] = this.toLiteral(pair.initializer, strict);
         }
       }
       return out;
@@ -155,11 +155,19 @@ export class LiteralUtil {
   static getObjectValue(node: ts.Expression | undefined, key: string): ts.Expression | undefined {
     if (node && ts.isObjectLiteralExpression(node) && node.properties) {
       for (const property of node.properties) {
-        if (property.name!.getText() === key) {
+        const propertyName =
+          'name' in property && property.name
+            ? ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
+              ? property.name.text
+              : ts.isRemoteNode(property.name)
+                ? property.name.getText()
+                : undefined
+            : undefined;
+        if (propertyName === key) {
           if (ts.isPropertyAssignment(property)) {
             return property.initializer;
           } else if (ts.isShorthandPropertyAssignment(property)) {
-            return property.name;
+            return property.name as ts.Expression;
           }
         }
       }

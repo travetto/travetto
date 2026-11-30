@@ -105,6 +105,7 @@ export class Compiler {
     // No longer listen to disconnect
     process.removeAllListeners('disconnect');
     process.removeAllListeners('message');
+    this.#state.dispose();
     this.#shutdownController.abort();
     if (process.connected) {
       process.disconnect?.();

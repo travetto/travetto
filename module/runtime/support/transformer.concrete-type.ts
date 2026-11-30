@@ -1,6 +1,4 @@
-import ts from 'typescript';
-
-import { TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';
 
@@ -16,15 +14,15 @@ export class ConcreteTransformer {
     TransformerHandler(this, this.onToConcreteCall, 'before', 'call');
   }
 
-  static #isConcreteSimple(node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration): boolean {
-    return /^\s*[*]\s+@concrete\s*$/gm.test(node.getFullText());
+  static #isConcreteSimple(state: TransformerState, node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration): boolean {
+    return /^\s*[*]\s+@concrete\s*$/gm.test(ts.getOriginalNode(node).getFullText(state.source));
   }
 
   static #createConcreteFunction(state: TransformerState, name: string | ts.Identifier): ts.FunctionDeclaration {
-    const final = typeof name === 'string' ? name : name.getText();
+    const final = typeof name === 'string' ? name : CoreUtil.getNodeText(name, state.source);
 
     const declaration = state.factory.createFunctionDeclaration(
-      state.factory.createModifiersFromModifierFlags(ts.ModifierFlags.Export | ts.ModifierFlags.Const),
+      [state.factory.createToken(ts.SyntaxKind.ExportKeyword)],
       undefined,
       `${final}$Concrete`,
       [],
@@ -51,7 +49,7 @@ export class ConcreteTransformer {
    * Handle concrete interface
    */
   static onInterface(state: TransformerState, node: ts.InterfaceDeclaration): typeof node {
-    if (this.#isConcreteSimple(node)) {
+    if (this.#isConcreteSimple(state, node)) {
       const func = this.#createConcreteFunction(state, node.name);
       MetadataRegistrationUtil.registerFunction(state, func, node);
     }
@@ -62,7 +60,7 @@ export class ConcreteTransformer {
    * Handle type alias
    */
   static onTypeAlias(state: TransformerState, node: ts.TypeAliasDeclaration): typeof node {
-    if (this.#isConcreteSimple(node)) {
+    if (this.#isConcreteSimple(state, node)) {
       const func = this.#createConcreteFunction(state, node.name);
       MetadataRegistrationUtil.registerFunction(state, func, node);
     }
