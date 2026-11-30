@@ -11,7 +11,7 @@ export class PassportUtil {
    */
   static decodeState<T = UnknownRecord>(input?: string | WebRequest): T | undefined {
     const state =
-      typeof input === 'string' ? input : typeof input?.context.httpQuery?.state === 'string' ? input?.context.httpQuery?.state : '';
+      typeof input === 'string' ? input : typeof input?.context.httpQuery.state === 'string' ? input?.context.httpQuery.state : '';
     if (state) {
       try {
         return JSONUtil.fromBase64(state);

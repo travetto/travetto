@@ -112,6 +112,7 @@ export class WebHttpUtil {
         },
         httpMethod: castTo(request.method?.toUpperCase()) ?? 'POST',
         path,
+        pathParams: {},
         httpQuery: Object.fromEntries(new URLSearchParams(query))
       },
       headers: request.headers,

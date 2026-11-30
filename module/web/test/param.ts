@@ -114,7 +114,7 @@ export class EndpointParameterTest {
       ep,
       new WebRequest<unknown>({
         ...request,
-        context: { httpMethod: 'POST', connection: {}, path: '', ...request.context }
+        context: { httpMethod: 'POST', connection: {}, path: '', pathParams: {}, httpQuery: {}, ...request.context }
       })
     );
   }

@@ -12,8 +12,8 @@ export interface WebConnection {
 
 export interface WebRequestContext {
   path: string;
-  pathParams?: Record<string, Primitive>;
-  httpQuery?: UnknownRecord;
+  pathParams: Record<string, Primitive>;
+  httpQuery: UnknownRecord;
   httpMethod: HttpMethod;
   connection: WebConnection;
 }

@@ -12,6 +12,8 @@ class BodyInterceptorSuite {
     return new WebRequest({
       context: {
         path: '/',
+        pathParams: {},
+        httpQuery: {},
         httpMethod: 'POST',
         connection: {}
       },

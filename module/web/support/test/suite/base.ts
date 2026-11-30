@@ -59,7 +59,10 @@ export abstract class BaseWebSuite {
 
   async request<T>(cfg: WebMessageInit<unknown, Partial<WebRequestContext>>, throwOnError: boolean = true): Promise<WebResponse<T>> {
     const response = await this.#dispatcher.dispatch({
-      request: new WebRequest({ ...cfg, context: { connection: {}, httpMethod: 'POST', path: '', ...cfg.context } })
+      request: new WebRequest({
+        ...cfg,
+        context: { httpQuery: {}, pathParams: {}, connection: {}, httpMethod: 'POST', path: '', ...cfg.context }
+      })
     });
     if (throwOnError && response.context.httpStatusCode && response.context.httpStatusCode >= 400) {
       throw response.body;

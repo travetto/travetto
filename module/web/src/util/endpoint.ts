@@ -88,12 +88,12 @@ export class EndpointUtil {
       case 'body':
         return request.body;
       case 'path':
-        return request.context.pathParams?.[name];
+        return request.context.pathParams[name];
       case 'header':
         return isArray ? request.headers.getList(name) : request.headers.get(name);
       case 'query': {
         const withQuery: typeof request & { [WebQueryExpandedSymbol]?: UnknownRecord } = request;
-        const query = (withQuery[WebQueryExpandedSymbol] ??= BindUtil.expandPaths(request.context.httpQuery ?? {}));
+        const query = (withQuery[WebQueryExpandedSymbol] ??= BindUtil.expandPaths(request.context.httpQuery));
         return query[name];
       }
     }
@@ -111,7 +111,7 @@ export class EndpointUtil {
     } else if (param.location === 'query') {
       // TODO: Revisit the prefix logic/structure in general
       const withQuery: typeof request & { [WebQueryExpandedSymbol]?: UnknownRecord } = request;
-      const query = (withQuery[WebQueryExpandedSymbol] ??= BindUtil.expandPaths(request.context.httpQuery ?? {}));
+      const query = (withQuery[WebQueryExpandedSymbol] ??= BindUtil.expandPaths(request.context.httpQuery));
       if (param.prefix) {
         // Has a prefix provided
         return query[param.prefix];
