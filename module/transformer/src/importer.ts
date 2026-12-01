@@ -179,42 +179,42 @@ export class ImportManager {
     }
   }
 
-  #collectSpecifierSymbols(statements: readonly ts.Statement[]): Map<ts.Node, ts.Symbol | undefined> {
-    const queryNodes: ts.Node[] = [];
-    const nodeMap = new Map<ts.Node, ts.Node>();
+  #isFilterableModule(specifier: ts.Expression | undefined): boolean {
+    return !specifier || !ts.isStringLiteral(specifier) || this.#isKnownImport(specifier);
+  }
 
-    const track = (node: ts.Node): void => {
-      const original = ts.getOriginalNode(node);
-      if (ts.isRemoteNode(original)) {
-        queryNodes.push(original);
-        nodeMap.set(node, original);
-      }
-    };
+  #getFilterableSpecifiers(statement: ts.Statement): readonly (ts.ImportSpecifier | ts.ExportSpecifier)[] | undefined {
+    if (ts.isImportDeclaration(statement)) {
+      const bindings =
+        statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword ? statement.importClause?.namedBindings : undefined;
+      return bindings && ts.isNamedImports(bindings) && this.#isFilterableModule(statement.moduleSpecifier) ? bindings.elements : undefined;
+    }
+    if (ts.isExportDeclaration(statement)) {
+      const clause = !statement.isTypeOnly ? statement.exportClause : undefined;
+      return clause && ts.isNamedExports(clause) && this.#isFilterableModule(statement.moduleSpecifier) ? clause.elements : undefined;
+    }
+  }
+
+  #filterSpecifiers<T extends ts.ImportSpecifier | ts.ExportSpecifier>(
+    elements: readonly T[],
+    symbolMap: Map<ts.Node, ts.Symbol | undefined>
+  ): T[] {
+    return elements.filter(
+      element => !element.isTypeOnly && (!symbolMap.has(element.name) || this.#isValueSymbol(symbolMap.get(element.name)))
+    );
+  }
+
+  #collectSpecifierSymbols(statements: readonly ts.Statement[]): Map<ts.Node, ts.Symbol | undefined> {
+    const nodes: ts.Node[] = [];
+    const queryNodes: ts.Node[] = [];
 
     for (const statement of statements) {
-      if (ts.isImportDeclaration(statement) && statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
-        const clause = statement.importClause;
-        if (
-          clause?.namedBindings &&
-          ts.isNamedImports(clause.namedBindings) &&
-          (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier) || this.#isKnownImport(statement.moduleSpecifier))
-        ) {
-          for (const element of clause.namedBindings.elements) {
-            if (!element.isTypeOnly) {
-              track(element.name);
-            }
-          }
-        }
-      } else if (ts.isExportDeclaration(statement) && !statement.isTypeOnly) {
-        if (
-          statement.exportClause &&
-          ts.isNamedExports(statement.exportClause) &&
-          (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier) || this.#isKnownImport(statement.moduleSpecifier))
-        ) {
-          for (const element of statement.exportClause.elements) {
-            if (!element.isTypeOnly) {
-              track(element.name);
-            }
+      for (const element of this.#getFilterableSpecifiers(statement) ?? []) {
+        if (!element.isTypeOnly) {
+          const original = ts.getOriginalNode(element.name);
+          if (ts.isRemoteNode(original)) {
+            nodes.push(element.name);
+            queryNodes.push(original);
           }
         }
       }
@@ -223,50 +223,26 @@ export class ImportManager {
     const result = new Map<ts.Node, ts.Symbol | undefined>();
     if (queryNodes.length) {
       const symbols = this.#resolver.getChecker().getSymbolAtLocation(queryNodes);
-      const originalToSymbol = new Map<ts.Node, ts.Symbol | undefined>();
-      for (let i = 0; i < queryNodes.length; i += 1) {
-        originalToSymbol.set(queryNodes[i], symbols[i]);
-      }
-      for (const [node, original] of nodeMap.entries()) {
-        result.set(node, originalToSymbol.get(original));
+      for (let index = 0; index < nodes.length; index += 1) {
+        result.set(nodes[index], symbols[index]);
       }
     }
     return result;
   }
 
   #filterImports(statement: ts.ImportDeclaration, symbolMap: Map<ts.Node, ts.Symbol | undefined>): ts.ImportDeclaration | undefined {
-    const clause = statement.importClause;
-    if (!clause) {
-      return this.factory.updateImportDeclaration(
-        statement,
-        statement.modifiers,
-        undefined,
-        this.normalizeModuleSpecifier(statement.moduleSpecifier),
-        statement.attributes
-      );
-    }
-
-    let nextClause = clause;
-    if (
-      clause.namedBindings &&
-      ts.isNamedImports(clause.namedBindings) &&
-      (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier) || this.#isKnownImport(statement.moduleSpecifier))
-    ) {
-      const bindings = clause.namedBindings;
-      const newBindings: ts.ImportSpecifier[] = [];
-      for (const element of bindings.elements) {
-        if (!element.isTypeOnly && (!symbolMap.has(element.name) || this.#isValueSymbol(symbolMap.get(element.name)))) {
-          newBindings.push(element);
-        }
-      }
-      if (newBindings.length === 0 && !clause.name) {
+    let clause = statement.importClause;
+    if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings) && this.#isFilterableModule(statement.moduleSpecifier)) {
+      const elements = clause.namedBindings.elements;
+      const filtered = this.#filterSpecifiers(elements, symbolMap);
+      if (filtered.length === 0 && !clause.name) {
         return undefined;
       }
-      if (newBindings.length !== bindings.elements.length) {
-        nextClause = this.factory.updateImportClause(
+      if (filtered.length !== elements.length) {
+        clause = this.factory.updateImportClause(
           clause,
           clause.name,
-          newBindings.length ? this.factory.createNamedImports(newBindings) : undefined
+          filtered.length ? this.factory.createNamedImports(filtered) : undefined
         );
       }
     }
@@ -274,38 +250,29 @@ export class ImportManager {
     return this.factory.updateImportDeclaration(
       statement,
       statement.modifiers,
-      nextClause,
+      clause,
       this.normalizeModuleSpecifier(statement.moduleSpecifier),
       statement.attributes
     );
   }
 
   #filterExports(statement: ts.ExportDeclaration, symbolMap: Map<ts.Node, ts.Symbol | undefined>): ts.ExportDeclaration | undefined {
-    let nextClause = statement.exportClause;
-    if (
-      statement.exportClause &&
-      ts.isNamedExports(statement.exportClause) &&
-      (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier) || this.#isKnownImport(statement.moduleSpecifier))
-    ) {
-      const bindings = statement.exportClause;
-      const newBindings: ts.ExportSpecifier[] = [];
-      for (const element of bindings.elements) {
-        if (!element.isTypeOnly && (!symbolMap.has(element.name) || this.#isValueSymbol(symbolMap.get(element.name)))) {
-          newBindings.push(element);
-        }
-      }
-      if (newBindings.length === 0) {
+    let clause = statement.exportClause;
+    if (clause && ts.isNamedExports(clause) && this.#isFilterableModule(statement.moduleSpecifier)) {
+      const elements = clause.elements;
+      const filtered = this.#filterSpecifiers(elements, symbolMap);
+      if (filtered.length === 0) {
         return undefined;
       }
-      if (newBindings.length !== bindings.elements.length) {
-        nextClause = this.factory.createNamedExports(newBindings);
+      if (filtered.length !== elements.length) {
+        clause = this.factory.createNamedExports(filtered);
       }
     }
 
     return this.factory.updateExportDeclaration(
       statement,
       statement.modifiers,
-      nextClause,
+      clause,
       this.normalizeModuleSpecifier(statement.moduleSpecifier),
       statement.attributes
     );
