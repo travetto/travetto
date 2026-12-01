@@ -57,10 +57,7 @@ export class TransformerManager {
    */
   init(checker: ts.TypeChecker, program: ts.Program): void {
     const resolver = new SimpleResolver(checker, this.#manifestIndex, program);
-    this.#visitor = new VisitorFactory(
-      source => new TransformerState(source, ts.createAstFactory(), resolver, this.#manifestIndex),
-      this.#transformers
-    );
+    this.#visitor = new VisitorFactory(source => new TransformerState(source, ts.createAstFactory(), resolver), this.#transformers);
   }
 
   /**
