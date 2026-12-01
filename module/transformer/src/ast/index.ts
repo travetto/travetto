@@ -1,4 +1,4 @@
-import { type CanHaveDecorators, type Decorator, type Node, type SourceFile, type TypeNode, getJSDocTags } from 'typescript/ast';
+import { type Decorator, type Node, type SourceFile, type TypeNode, getJSDocTags } from 'typescript/ast';
 import { canHaveDecorators, isDecorator, isJSDocReturnTag, isJSDocTypeExpression } from 'typescript/ast/is';
 
 export { type AstFactory, createAstFactory, type AstFactory as NodeFactory } from './factory.ts';
@@ -45,7 +45,7 @@ export function getDecorators(node: Node): readonly Decorator[] | undefined {
   if (!canHaveDecorators(node)) {
     return undefined;
   }
-  const decorators = (node as CanHaveDecorators).modifiers?.filter(isDecorator);
+  const decorators = node.modifiers?.filter(isDecorator);
   return decorators?.length ? decorators : undefined;
 }
 

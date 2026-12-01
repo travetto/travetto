@@ -156,7 +156,12 @@ export function createAstFactory() {
       type?: TypeNode,
       initializer?: Expression
     ): VariableDeclaration {
-      return factory.createVariableDeclaration(toIdentifier(name as string | Identifier), exclamationToken, type, initializer);
+      return factory.createVariableDeclaration(
+        typeof name === 'string' ? factory.createIdentifier(name) : name,
+        exclamationToken,
+        type,
+        initializer
+      );
     },
     createVariableDeclarationList(declarations: readonly VariableDeclaration[], flags = NodeFlags.None): VariableDeclarationList {
       return factory.createVariableDeclarationList(declarations, flags);

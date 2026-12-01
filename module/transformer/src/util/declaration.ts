@@ -101,11 +101,14 @@ export class DeclarationUtil {
     if (parent && ts.isClassDeclaration(parent)) {
       const targetName = CoreUtil.getNodeText(node.name);
       for (const member of parent.members) {
-        const memberName = 'name' in member ? (member.name as ts.Node | undefined) : undefined;
-        if (memberName && ts.isRemoteNode(memberName) && memberName.getText() === targetName) {
+        if (
+          (ts.isGetAccessor(member) || ts.isSetAccessor(member)) &&
+          ts.isRemoteNode(member.name) &&
+          member.name.getText() === targetName
+        ) {
           if (ts.isGetAccessor(member)) {
             pair.getter = member;
-          } else if (ts.isSetAccessor(member)) {
+          } else {
             pair.setter = member;
           }
           if (pair.getter && pair.setter) {
