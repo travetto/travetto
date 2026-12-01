@@ -1,5 +1,5 @@
 import * as ts from '../ast/index.ts';
-import { type DeclDocumentation, transformCast } from '../types/shared.ts';
+import type { DeclDocumentation } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
 
@@ -37,7 +37,7 @@ export class DocUtil {
 
     if (toDescribe) {
       while (!this.hasJSDoc(toDescribe) && CoreUtil.hasOriginal(toDescribe)) {
-        toDescribe = transformCast<ts.Declaration>(ts.getOriginalNode(toDescribe));
+        toDescribe = ts.getOriginalNode(toDescribe);
       }
 
       if (!ts.isRemoteNode(toDescribe)) {

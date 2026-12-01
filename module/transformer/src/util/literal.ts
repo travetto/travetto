@@ -166,8 +166,8 @@ export class LiteralUtil {
         if (propertyName === key) {
           if (ts.isPropertyAssignment(property)) {
             return property.initializer;
-          } else if (ts.isShorthandPropertyAssignment(property)) {
-            return property.name as ts.Expression;
+          } else if (ts.isShorthandPropertyAssignment(property) && ts.isIdentifier(property.name)) {
+            return property.name;
           }
         }
       }

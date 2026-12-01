@@ -40,7 +40,7 @@ export class DecoratorUtil {
     if (!ts.canHaveDecorators(node)) {
       return [];
     }
-    const modifiers = (node as ts.CanHaveDecorators).modifiers;
+    const modifiers = node.modifiers;
     if (idx < 0 && target) {
       idx = modifiers?.indexOf(target) ?? -1;
     }

@@ -104,8 +104,8 @@ export class VisitorFactory<S extends State = State> {
         }
       }
 
-      if (changed && 'factory' in state) {
-        node = CoreUtil.updateSource(state.factory as ts.NodeFactory, node, statements);
+      if (changed) {
+        node = CoreUtil.updateSource(state.factory, node, statements);
       }
       return state.finalize(node);
     } catch (error) {

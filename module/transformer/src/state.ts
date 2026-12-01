@@ -13,8 +13,16 @@ import { DocUtil } from './util/doc.ts';
 import { LiteralUtil } from './util/literal.ts';
 import { SystemUtil } from './util/system.ts';
 
-function canRedeclare(node: ts.Node): node is ts.Declaration & { name?: ts.Identifier } {
-  return ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node);
+function isNode(value: unknown): value is ts.Node {
+  return !!value && typeof value === 'object' && 'kind' in value;
+}
+
+function hasIdentifierName(node: ts.Node): node is ts.Node & { name: ts.Identifier } {
+  return 'name' in node && isNode(node.name) && ts.isIdentifier(node.name);
+}
+
+function canRedeclare(node: ts.Node): node is ts.Declaration & { name: ts.Identifier } {
+  return (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) && !!node.name;
 }
 
 const FOREIGN_TYPE_REGISTRY_FILE = '@travetto/runtime/src/function';
@@ -36,7 +44,7 @@ export class TransformerState implements State {
   source: ts.SourceFile;
   factory: ts.NodeFactory;
 
-  constructor(source: ts.SourceFile, factory: ts.NodeFactory, resolver: SimpleResolver, _manifestIndex: ManifestIndex) {
+  constructor(source: ts.SourceFile, factory: ts.NodeFactory, resolver: SimpleResolver) {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, factory, this.#resolver);
     this.file = path.toPosix(source.fileName);
@@ -330,8 +338,8 @@ export class TransformerState implements State {
   generateUniqueIdentifier(node: ts.Node, type: AnyType, suffix?: string): string {
     let unique: string[] = [];
     let name = type.name && !type.name.startsWith('_') ? type.name : '';
-    if (!name && 'name' in node && node.name && ts.isIdentifier(node.name as ts.Node)) {
-      name = (node.name as ts.Identifier).text;
+    if (!name && hasIdentifierName(node)) {
+      name = node.name.text;
     }
     name ||= 'Shape';
 
@@ -345,7 +353,7 @@ export class TransformerState implements State {
         // if in same file suffix with location
         let child: ts.Node = tgt;
         while (child && !ts.isSourceFile(child)) {
-          if ((canRedeclare(child) || ts.isMethodDeclaration(child) || ts.isParameter(child)) && child.name) {
+          if (canRedeclare(child) || ts.isMethodDeclaration(child) || ts.isParameter(child)) {
             unique.push(CoreUtil.getNodeText(child.name, targetSource));
           }
           child = child.parent;

@@ -4,6 +4,8 @@ import MagicString from 'magic-string';
 
 import { ts } from '@travetto/transformer';
 
+import { CompilerUtil, type SourceMapMetadata } from './util.ts';
+
 type PatchEdit =
   | { kind: 'overwrite'; start: number; end: number; node: ts.Node; suffix?: string }
   | { kind: 'prepend'; index: number; nodes: readonly ts.Node[]; prefix?: string; suffix?: string; separator?: string }
@@ -12,11 +14,7 @@ type PatchEdit =
   | { kind: 'overwrite-nodes'; start: number; end: number; nodes: readonly ts.Node[]; separator: string }
   | { kind: 'remove'; start: number; end: number };
 
-export interface PatchTranspileMetadata {
-  outputFileName: string;
-  sourceRoot: string;
-  relativeSourcePath: string;
-}
+export type PatchTranspileMetadata = SourceMapMetadata;
 
 export interface PatchTranspileResult {
   outputText: string;
@@ -28,10 +26,23 @@ interface HasModifiersNode extends ts.Node {
   modifiers?: ts.NodeArray<ts.ModifierLike>;
 }
 
-interface HasParametersAndBodyNode extends HasModifiersNode {
-  parameters: ts.NodeArray<ts.Node>;
-  body?: ts.Node;
-}
+type FunctionLikeNode =
+  | ts.MethodDeclaration
+  | ts.ConstructorDeclaration
+  | ts.GetAccessorDeclaration
+  | ts.SetAccessorDeclaration
+  | ts.FunctionDeclaration
+  | ts.FunctionExpression
+  | ts.ArrowFunction;
+
+const isFunctionLike = (node: ts.Node): node is FunctionLikeNode =>
+  ts.isMethodDeclaration(node) ||
+  ts.isConstructorDeclaration(node) ||
+  ts.isGetAccessorDeclaration(node) ||
+  ts.isSetAccessorDeclaration(node) ||
+  ts.isFunctionDeclaration(node) ||
+  ts.isFunctionExpression(node) ||
+  ts.isArrowFunction(node);
 
 const LEADING_JSX_PRAGMA_PATTERN = /^\s*(?:\/\*\*?[^]*?@jsx[^\n*]*?\*\/\s*)+/;
 
@@ -84,7 +95,7 @@ export class AstPatcher {
     const composedMapText =
       !usedFallback && patchMapJson
         ? this.#composeSourceMaps(patchMapJson, transpiled.sourceMapText, metadata)
-        : this.#formatRawSourceMap(transpiled.sourceMapText, metadata);
+        : CompilerUtil.formatSourceMap(transpiled.sourceMapText, metadata);
 
     return {
       outputText: transpiled.outputText,
@@ -131,26 +142,7 @@ export class AstPatcher {
 
       return JSON.stringify(toEncodedMap(generator));
     } catch {
-      return this.#formatRawSourceMap(transpileMapJson, metadata);
-    }
-  }
-
-  static #formatRawSourceMap(rawMapText: string, metadata: PatchTranspileMetadata): string {
-    try {
-      const parsed = JSON.parse(rawMapText) as {
-        version: number;
-        file?: string;
-        sourceRoot?: string;
-        sources?: string[];
-        names?: string[];
-        mappings: string;
-      };
-      parsed.file = metadata.outputFileName;
-      parsed.sourceRoot = metadata.sourceRoot;
-      parsed.sources = [metadata.relativeSourcePath];
-      return JSON.stringify(parsed);
-    } catch {
-      return rawMapText;
+      return CompilerUtil.formatSourceMap(transpileMapJson, metadata);
     }
   }
 
@@ -297,7 +289,7 @@ export class AstPatcher {
     }
   }
 
-  #collectFunctionLike(transformed: HasParametersAndBodyNode, original: HasParametersAndBodyNode): void {
+  #collectFunctionLike(transformed: FunctionLikeNode, original: FunctionLikeNode): void {
     if (transformed.parameters !== original.parameters) {
       if (transformed.parameters.length !== original.parameters.length) {
         this.#pushOverwrite(transformed, original);
@@ -342,16 +334,8 @@ export class AstPatcher {
       return;
     }
 
-    if (
-      (ts.isMethodDeclaration(transformed) && ts.isMethodDeclaration(original)) ||
-      (ts.isConstructorDeclaration(transformed) && ts.isConstructorDeclaration(original)) ||
-      (ts.isGetAccessorDeclaration(transformed) && ts.isGetAccessorDeclaration(original)) ||
-      (ts.isSetAccessorDeclaration(transformed) && ts.isSetAccessorDeclaration(original)) ||
-      (ts.isFunctionDeclaration(transformed) && ts.isFunctionDeclaration(original)) ||
-      (ts.isFunctionExpression(transformed) && ts.isFunctionExpression(original)) ||
-      (ts.isArrowFunction(transformed) && ts.isArrowFunction(original))
-    ) {
-      this.#collectFunctionLike(transformed as HasParametersAndBodyNode, original as HasParametersAndBodyNode);
+    if (isFunctionLike(transformed) && isFunctionLike(original)) {
+      this.#collectFunctionLike(transformed, original);
       return;
     }
 
