@@ -20,14 +20,12 @@ export class SimpleResolver implements TransformResolver {
   #tsChecker: ts.TypeChecker;
   #program: ts.Program;
   #manifestIndex: ManifestIndex;
-  #jsDocTagCache = new Map<number, readonly ts.JSDocTagInfo[]>();
   #decoratorCache = new Map<number, DecoratorTargetMeta>();
 
   constructor(tsChecker: ts.TypeChecker, manifestIndex: ManifestIndex, program: ts.Program) {
     this.#tsChecker = tsChecker;
     this.#manifestIndex = manifestIndex;
     this.#program = program;
-    DocUtil.setTagLookup(symbol => this.getJsDocTags(symbol));
   }
 
   /**
@@ -46,13 +44,6 @@ export class SimpleResolver implements TransformResolver {
   }
 
   /**
-   * Snapshot-cached JSDoc tags for a symbol
-   */
-  getJsDocTags(symbol: ts.Symbol): readonly ts.JSDocTagInfo[] {
-    return this.#jsDocTagCache.getOrInsertComputed(symbol.id, () => symbol.getJsDocTags(this.#tsChecker));
-  }
-
-  /**
    * Snapshot-cached decorator target metadata keyed by decorator symbol id
    */
   getDecoratorTarget(symbol: ts.Symbol): DecoratorTargetMeta {
@@ -64,8 +55,8 @@ export class SimpleResolver implements TransformResolver {
       return {
         file,
         module: file ? moduleImport : undefined,
-        targets: DocUtil.readAugments(symbol),
-        options: DocUtil.readExample(symbol)
+        targets: DocUtil.readAugments(symbol, this.#tsChecker),
+        options: DocUtil.readExample(symbol, this.#tsChecker)
       };
     });
   }

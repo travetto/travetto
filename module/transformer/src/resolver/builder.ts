@@ -20,7 +20,8 @@ import type {
 } from './types.ts';
 
 const MAPPED_TYPE_SET = new Set(['Omit', 'Pick', 'Required', 'Partial']);
-const allowsVirtualTemplate = (type: ts.Type): boolean => DocUtil.readDocTag(type, 'virtual')?.[0]?.trim() === 'true';
+const allowsVirtualTemplate = (resolver: TransformResolver, type: ts.Type): boolean =>
+  DocUtil.readDocTag(type, 'virtual', resolver.getChecker())?.[0]?.trim() === 'true';
 const isMappedType = (type: string | undefined): type is MappedType['operation'] => MAPPED_TYPE_SET.has(type!);
 const getMappedFields = (type: ts.Type): string[] | undefined => {
   if (type.isStringLiteralType()) {
@@ -127,7 +128,7 @@ export function TypeCategorize(
       ts.TypeFlags.Void)
   ) {
     return { category: 'literal', type };
-  } else if (DocUtil.hasDocTag(type, 'concrete')) {
+  } else if (DocUtil.hasDocTag(type, 'concrete', resolver.getChecker())) {
     return { category: 'concrete', type };
   } else if (flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never)) {
     // Any or unknown
@@ -171,7 +172,7 @@ export function TypeCategorize(
     if (resolvedType.isTypeReference()) {
       resolvedType = resolvedType.getTarget();
       // If resolved target has a concrete type
-      if (DocUtil.hasDocTag(resolvedType, 'concrete')) {
+      if (DocUtil.hasDocTag(resolvedType, 'concrete', resolver.getChecker())) {
         return { category: 'concrete', type: resolvedType };
       }
     }
@@ -304,7 +305,7 @@ export const TypeBuilder: {
       const name = CoreUtil.getSymbol(type)?.name;
       const importName = resolver.getTypeImportName(type)!;
       const tsTypeArguments = resolver.getAllTypeArguments(type);
-      const docs = DocUtil.readDocTag(type, 'see');
+      const docs = DocUtil.readDocTag(type, 'see', resolver.getChecker());
       const innerTypeProperty = docs.find(doc => doc.includes('#target'))?.split(' ')?.[0];
 
       const managedType: ManagedType = { key: 'managed', name, importName, tsTypeArguments, innerTypeProperty };
@@ -315,7 +316,7 @@ export const TypeBuilder: {
         const hasEmptyConstructor =
           constructSignatures.some(signature => signature.getParameters().length === 0) || constructSignatures.length === 0; // If no constructor, we can assume it's shapeable
         const hasMethods = type.getProperties().some(property => property.flags & ts.SymbolFlags.Method);
-        if (hasEmptyConstructor && !hasMethods && allowsVirtualTemplate(type)) {
+        if (hasEmptyConstructor && !hasMethods && allowsVirtualTemplate(resolver, type)) {
           return TypeBuilder.shape.build(resolver, type, {
             ...context,
             extendsFrom: managedType,
@@ -461,7 +462,7 @@ export const TypeBuilder: {
         tsTypeArguments,
         fieldTypes: {},
         extendsFrom: context.extendsFrom,
-        canTemplate: allowsVirtualTemplate(type)
+        canTemplate: allowsVirtualTemplate(resolver, type)
       };
     },
     finalize: (type: ShapeType) => {
@@ -486,11 +487,11 @@ export const TypeBuilder: {
   },
   concrete: {
     build: (resolver, type) => {
-      if (!DocUtil.hasDocTag(type, 'concrete')) {
+      if (!DocUtil.hasDocTag(type, 'concrete', resolver.getChecker())) {
         return;
       }
 
-      const [tag] = DocUtil.readDocTag(type, 'concrete');
+      const [tag] = DocUtil.readDocTag(type, 'concrete', resolver.getChecker());
       let [importName, name] = tag?.split('#') ?? [];
 
       // Resolving relative to source file
