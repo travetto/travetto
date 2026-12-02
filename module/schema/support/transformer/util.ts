@@ -23,12 +23,6 @@ export class SchemaTransformUtil {
   static TYPES_IMPORT = '@travetto/schema/src/types.ts';
   static BIND_UTIL_IMPORT = '@travetto/schema/src/bind-util.ts';
 
-  static readTags(node: ts.Node, typeExpression: AnyType, name: string): string[] {
-    const typeSpecifiers = typeExpression.original ? DocUtil.readDocTag(typeExpression.original, name) : [];
-    const nodeSpecifiers = DocUtil.readDocTag(node, name);
-    return [...new Set([...typeSpecifiers, ...nodeSpecifiers])];
-  }
-
   /**
    * Produce concrete type given transformer type
    */
@@ -239,8 +233,8 @@ class ${uniqueId} extends ${type.mappedClassName} {
       }
     }
 
-    attrs.specifiers = this.readTags(node, typeExpr, 'specifier');
-    attrs.aliases = this.readTags(node, typeExpr, 'alias');
+    attrs.specifiers = state.readDocTag([typeExpr, node], 'specifier');
+    attrs.aliases = state.readDocTag([typeExpr, node], 'alias');
 
     const params: ts.Expression[] = [];
 

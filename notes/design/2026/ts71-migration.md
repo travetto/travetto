@@ -1,33 +1,32 @@
 # TypeScript 7.1 Compiler Integration & Transformer Migration Architecture
 
-> **Feasibility Verdict: 100% Portable — with a clean architectural split between native checking/declarations and client-side AST transformation + JS emit.**
+> **Status: Completed (`typescript@7.1.0-dev.20261129.1`)** — Native Go checking/declarations decoupled from client-side AST transformation and surgical AST-patched JS emit with composed exact `.js.map` source maps.
 >
-> All API details in this document were verified directly against the published **`typescript@7.1.0-dev.20261129.1`** `.d.ts` definitions and JS runtime internals, and audited against Travetto's `typescript@6.0.3` codebase.
+> Upstream tracking issue for native custom transformer support: [`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861) (*No replacement for `ts.transform` / `TransformationContext` / custom transformers in `program.emit`*).
 
 ---
 
 ## 1. Executive Summary & Architectural Shift
 
-TypeScript 7.0 replaced the monolithic JS compiler with the native Go binary (`tsc`/`tsgo`), removing the in-process `ts.createProgram()` and `program.emit(..., customTransformers)` hooks. **TypeScript 7.1** restores a modular programmatic API over a persistent Go IPC server — **without** `customTransformers` on emit, **but with** full client-side AST traversal/synthesis (`typescript/ast/*`), server-side AST printing (`api.printer`), single-file transpilation (`api.transpileModule`), layered virtual filesystems (`typescript/fs`), and incremental `Snapshot` updates.
+TypeScript 7.0 replaced the monolithic JS compiler with the native Go binary (`tsgo`), removing in-process `ts.createProgram()` and `program.emit(..., customTransformers)`. **TypeScript 7.1** restores a modular programmatic API over a persistent Go IPC server — **without** `customTransformers` on emit, **but with** client-side AST traversal/synthesis (`typescript/ast/*`), server-side AST printing (`api.printer`), single-file transpilation (`api.transpileModule`), and incremental `Snapshot` updates.
 
-| Capability | TS 6.x (`typescript`) | TS 7.1 (`typescript/*`) | Travetto Migration Impact |
+| Capability | TS 6.x (`typescript`) | TS 7.1 (`typescript/*`) | Travetto Implementation |
 |---|---|---|---|
-| **Program / Checker / Diagnostics** | In-process `ts.createProgram` + `CompilerHost` | `API` + `Snapshot` + `Program` + `Checker` (`typescript/sync`) | Replace `CompilerHost` with `Snapshot` + `fileNotifications` |
-| **AST Nodes, Guards, Visitors, Factory** | Monolithic `ts.*` / `ts.factory.*` | `typescript/ast`, `/is`, `/factory`, `/visitor`, `/utils`, `/clone` | Client-side `visitEachChild` + AST synthesis still work |
-| **Custom Transformers on `emit()`** | `program.emit(..., customTransformers)` | **Removed** on `emit()`, `getJavaScriptEmit()`, `getDeclarationEmit()`, and `transpileModule()` | Decouple `.d.ts` + diagnostics (native Go on original `Program`) from transformed `.js` emit |
-| **AST Printing** | `ts.createPrinter().printFile()` | `api.printer.printFile(sf)` / `api.printer.printNode(node)` | Encodes JS AST to binary, prints in Go |
-| **Compiler Options Used by Travetto** | `experimentalDecorators`, `importHelpers`, `noEmitHelpers`, `jsx: react-jsx`, `allowImportingTsExtensions`, `erasableSyntaxOnly`, `sourceMap`, `declaration`, `declarationMap` | **All verified present** in `compilerOptions.generated.d.ts` | Zero compiler-option blockers |
-| **Content Mappers (`contentMappers`)** | N/A | Pre-parse JSON-RPC protocol for `.vue`/`.svelte` | **Not suitable** for Travetto (runs pre-type-check with no `Checker` access) |
+| **Program / Checker / Diagnostics** | In-process `ts.createProgram` + `CompilerHost` | `API` + `Snapshot` + `Program` + `Project.checker` (`typescript/sync`) | [`CompilerProgram`](file:///Users/arcsine/Code/travetto/module/compiler/src/program.ts) manages `API`, `Snapshot`, and `fileNotifications` without `CompilerHost` |
+| **AST Facade & Guards** | Direct `import ts from 'typescript'` | `typescript/ast`, `/ast/is`, `/ast/factory`, `/ast/visitor`, `typescript/sync` | Exported `ts` namespace facade in [`module/transformer/src/ast/index.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/index.ts) reused by `@travetto/compiler` and all transformers |
+| **Custom Transformers on `emit()`** | `program.emit(..., customTransformers)` | Removed on `emit()`, `getDeclarationEmit()`, `getJavaScriptEmit()`, and `transpileModule()` | Decoupled `.d.ts` + diagnostics (native Go on original `Program`) from transformed `.js` emit |
+| **AST Printing & Source Maps** | `program.emit()` | `api.printer.printNode` / `printFile` + `api.transpileModule` | [`AstPatcher`](file:///Users/arcsine/Code/travetto/module/compiler/src/patcher.ts) splices modified subtrees via `magic-string` and composes source maps with `@jridgewell/trace-mapping` + `@jridgewell/gen-mapping` |
+| **Compiler Options** | `experimentalDecorators`, `importHelpers`, `noEmitHelpers`, `jsx: react-jsx`, `allowImportingTsExtensions`, `erasableSyntaxOnly`, `sourceMap`, `declaration`, `declarationMap` | All supported in `RawCompilerOptions` | Configured via `api.parseConfigFile()` in `CompilerProgram` |
 
 ### Why `.d.ts` Emit Stays 100% Native Go
 
-In `module/transformer/src/manager.ts`, Travetto only registers `before: [visitor.visitor()]` and **never** uses `afterDeclarations`. Because `before` transformers only affect JS output (never `.d.ts`), `program.getDeclarationEmit([file])` on the unmodified TS 7.1 `Program` produces equivalent `.d.ts` and `.d.ts.map` files at native Go speed.
+In `@travetto/transformer`, Travetto only registers `before` AST transformers and **never** uses `afterDeclarations`. Because `before` transformers only affect JS output, `program.getDeclarationEmit([sourcePath])` on the unmodified TS 7.1 `Program` emits `.d.ts` and `.d.ts.map` directly at native Go speed.
 
 ### Pipeline Comparison
 
 ```mermaid
 flowchart LR
-    subgraph TS6["Current: TypeScript 6.x (In-Process)"]
+    subgraph TS6["Before: TypeScript 6.x (In-Process)"]
         S6[".ts Source"] --> P6["ts.Program + CompilerHost"]
         P6 --> D6["Diagnostics"]
         P6 --> E6["program.emit(before: VisitorFactory)"]
@@ -35,16 +34,18 @@ flowchart LR
         E6 --> DTS6[".d.ts + .d.ts.map"]
     end
 
-    subgraph TS71["Target: TypeScript 7.1 (Go IPC + Client AST)"]
-        S7[".ts Source"] --> SN["Snapshot / Program (typescript/sync)"]
+    subgraph TS71["Shipped: TypeScript 7.1 (Go IPC + Client AST)"]
+        S7[".ts Source"] --> SN["CompilerProgram: API + Snapshot (typescript/sync)"]
         SN --> B1["api.batch(): Diagnostics + getDeclarationEmit"]
         B1 --> D7["Diagnostics"]
         B1 --> DTS7[".d.ts + .d.ts.map (Native Go)"]
-        SN --> AST["RemoteSourceFile + Checker"]
+        SN --> AST["RemoteSourceFile + Project.checker"]
         AST --> VF["VisitorFactory (typescript/ast/visitor)"]
         VF --> TAST["Transformed AST"]
-        TAST --> EM["JS Emit (Print/Splice + transpileModule)"]
-        EM --> JS7[".js + .js.map"]
+        TAST -->|"Unchanged"| NJ["program.getJavaScriptEmit()"]
+        TAST -->|"Modified"| EM["AstPatcher + transpileModule + composed .js.map"]
+        NJ --> JS7[".js + .js.map"]
+        EM --> JS7
     end
 ```
 
@@ -52,429 +53,172 @@ flowchart LR
 
 ## 2. Architectural Decisions
 
-1. **JS Emit & Source Maps (`.js.map`) — Two-Stage Rollout:**
-   Because `api.printer.printFile(transformedAst)` returns plain TypeScript text without a source map, feeding its output straight to `api.transpileModule(printedTs, { sourceMap: true })` produces a `.js.map` pointing to `printedTs` lines rather than `original.ts` lines (drifting whenever imports, `Δm`, `static {}` blocks, decorators, or synthetic schema classes are inserted). Since `module/compiler/bin/hook.js` enables `--enable-source-maps` and `module/pack/support/rollup/rollup-travetto-sourcemaps.ts` consumes `.js.map`:
-   - **Stage 1 (MVP Parity):** `api.printer.printFile(transformedAst, { preserveSourceNewlines: true })` → `api.transpileModule(tsText, { compilerOptions, fileName })`. Fast to build (~50 lines) and immediately proves the monorepo compiles and passes tests.
-   - **Stage 2 (Exact `.js.map` Source Maps):** Replace whole-file `printFile` with an **AST-Diff Surgical Splicer (`AstPatcher`)** using `magic-string` + batched `api.printer.printNode.gen(...)` + `@jridgewell/remapping` (composing `M1: original.ts → transformed.ts` with `M2: transformed.ts → output.js`).
-2. **`typescript/sync` vs `typescript/async` — Use `typescript/sync`:**
-   Keeps `VisitorFactory`, `TransformerState`, `SimpleResolver`, and all 8 `TransformerHandler` callbacks synchronous while still supporting `api.batch(...)` with `.gen()` generators to collapse hot-path RPC loops into single IPC round trips.
-3. **Factory Ergonomics — Lightweight `AstFactory` Facade on `TransformerState`:**
-   Wraps `typescript/ast/factory` with TS 7.1 defaults (`TokenFlags.None`, `NodeFlags.None`, `questionDotToken: undefined`) and restores missing/changed helpers (`createTrue`, `createFalse`, `createNull`, `createThis`, `createSuper`, `createPrefixMinus`, `createUniqueName`, `createModifiersFromModifierFlags`), minimizing churn across all 8 transformers and user-authored plugins.
-4. **Target TypeScript Package Version — `7.1.0-beta` (then `^7.1.0` at GA):**
-   Develop and validate against `typescript@7.1.0-beta` (or pinned `7.1.0-dev.*`) on a feature branch / stacked PR chain, then bump to `^7.1.0` once 7.1 GA lands.
+1. **Unified `ts` Facade (`@travetto/transformer`):**
+   TS 7.1's root `'typescript'` export only exposes `{ version }`; actual APIs live under `'typescript/ast'`, `'typescript/ast/is'`, `'typescript/ast/factory'`, `'typescript/ast/visitor'`, and `'typescript/sync'`. Rather than duplicating adapter shims across packages, [`module/transformer/src/ast/index.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/index.ts) re-exports the unified `ts` namespace (exported from `@travetto/transformer`) and is consumed by `@travetto/compiler` and every `support/transformer*` file.
+2. **Exact `.js.map` Source Maps via `AstPatcher`:**
+   Because `api.transpileModule(printedTs)` on a full `api.printer.printFile(...)` output produces source maps pointing at synthetic lines, [`AstPatcher`](file:///Users/arcsine/Code/travetto/module/compiler/src/patcher.ts) walks original vs. transformed ASTs, slices unchanged `RemoteNode` subtrees verbatim with `magic-string`, batch-prints only added/rewritten subtrees via `api.printer.printNode.gen(...)` (falling back to `printFile` when needed), transpiles via `api.transpileModule(code, { compilerOptions, fileName })`, and composes the final source map (`original.ts → patched.ts → output.js`) using `@jridgewell/trace-mapping` and `@jridgewell/gen-mapping`, normalized with [`CompilerUtil.formatSourceMap`](file:///Users/arcsine/Code/travetto/module/compiler/src/util.ts#L167-L184).
+3. **Lightweight `createAstFactory()` Facade:**
+   [`createAstFactory()`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/factory.ts) (~300 lines) spreads `typescript/ast/factory` and overrides only methods whose defaults or signatures changed (`TokenFlags.None`, `NodeFlags.None`, `postfixToken`, `questionDotToken`, string-to-identifier conversions, `createTrue`/`createFalse`/`createNull`/`createThis`/`createSuper`/`createPrefixMinus`, and per-factory `createUniqueName`). `createModifiersFromModifierFlags` was dropped in favor of explicit `createToken(...)` modifier arrays.
+4. **`typescript/sync` + Targeted `api.batch()`:**
+   Keeps `VisitorFactory`, `TransformerState`, `SimpleResolver`, `ImportManager`, and all `TransformerHandler` callbacks synchronous while using `api.batch(...)` with `.gen()` for per-file emit/diagnostics and subtree printing, plus plural `checker.getSymbolAtLocation(queryNodes)` in `ImportManager`.
+5. **Modularized `@travetto/compiler` Internals & Clean Shutdown:**
+   Compiler lifecycle, emit/diagnostics, and AST patching were split out of `CompilerState` into [`CompilerProgram`](file:///Users/arcsine/Code/travetto/module/compiler/src/program.ts), [`CompilerEmitUtil`](file:///Users/arcsine/Code/travetto/module/compiler/src/emit.ts), and [`AstPatcher`](file:///Users/arcsine/Code/travetto/module/compiler/src/patcher.ts). [`CompilerServer`](file:///Users/arcsine/Code/travetto/module/compiler/src/server/server.ts) cleanly tears down HTTP/SSE sockets on close without stripping Node's internal `listening` bookkeeping, and [`Compiler`](file:///Users/arcsine/Code/travetto/module/compiler/src/compiler.ts) calls `state.dispose()` on shutdown so no orphaned `tsgo` processes remain.
 
 ---
 
-## 3. TypeScript 7.1 Compiler Integration API Deep Dive
+## 3. TypeScript 7.1 API & Breaking Changes Reference
 
-### 3.1 Modular Entry Points
+### 3.1 `Program`, `Checker`, `Type`, `Symbol`, `Signature`
 
-```ts
-// Compiler client, Program, Snapshot, Checker, Printer, Diagnostics, Flags
-import {
-  API,
-  type Checker,
-  type CompilerOptions,
-  DiagnosticCategory,
-  flattenDiagnosticMessage,
-  isRemoteNode,
-  JsxEmit,
-  ModifierFlags,
-  ModuleKind,
-  ModuleResolutionKind,
-  type NodeHandle,
-  ObjectFlags,
-  type Program,
-  type Project,
-  type RawCompilerOptions,
-  type Signature,
-  type Snapshot,
-  type Symbol as TsSymbol,
-  SymbolFlags,
-  type Type as TsType,
-  TypeFlags
-} from 'typescript/sync';
-
-// Virtual / layered filesystems
-import { createFileSystemLayer, type FileSystemCallbacks, serverFS } from 'typescript/fs';
-
-// AST types, enums, guards, visitors, factory, utils
-import {
-  formatSyntaxKind,
-  getAllJSDocTags,
-  getCombinedModifierFlags,
-  getCombinedNodeFlags,
-  getJSDocTags,
-  getOriginalNode,
-  type Node,
-  NodeFlags,
-  setOriginalNode,
-  type SourceFile,
-  SyntaxKind,
-  TokenFlags
-} from 'typescript/ast';
-import * as astFactory from 'typescript/ast/factory';
-import * as astIs from 'typescript/ast/is';
-import { visitEachChild, visitNode, visitNodes } from 'typescript/ast/visitor';
-```
-
-### 3.2 Process, Snapshot, and Watch Lifecycle
-
-1. **`API` (`new API({ cwd, fs })`)**:
-   - Spawns a persistent Go `tsc` server process communicating over synchronous IPC.
-   - **MUST be explicitly disposed** (`api.close()` / `[Symbol.dispose]()`) in `Compiler.#shutdown()` and in unit tests (`CompilerState.dispose()`), otherwise orphaned Go child processes keep Node alive.
-   - Supports optional host `fs?: FileSystemCallbacks` (`serverFS.useOS` falls back directly to the Go server's OS filesystem, avoiding reverse-IPC overhead for normal files).
-2. **`Snapshot` (Do NOT use `api.createProgram` for incremental/watch builds)**:
-   - `api.createProgram(...)` wraps an internal single-use owned snapshot that cannot be updated incrementally.
-   - Instead, create an explicit `Snapshot` with a synthetic program:
-     ```ts
-     let snapshot = api.createSnapshot({
-       createPrograms: [{ rootFiles: this.getAllFiles(), compilerOptions: rawOptions }]
-     });
-     let program = snapshot.operation.createdPrograms[0];
-     let project = program.getProject(); // exposes .program, .checker, .languageService
-     ```
-   - On watch batches or file changes:
-     ```ts
-     const nextSnapshot = snapshot.update({
-       fileNotifications: { changed, created, deleted },
-       ...(rootFilesChanged
-         ? { reconfigurePrograms: [{ id: program.id, rootFiles: this.getAllFiles(), compilerOptions: rawOptions }] }
-         : {})
-     });
-     snapshot.dispose(); // Release old Go snapshot memory
-     snapshot = nextSnapshot;
-     program = snapshot.getProgram(program.id)!;
-     project = program.getProject();
-     ```
-   - **Critical:** `Checker`, `Type`, `Symbol`, `Signature`, and `NodeHandle` objects are scoped to a `Snapshot`. Whenever `snapshot` is replaced, call `transformerManager.init(project.checker, program)` and clear all snapshot-scoped caches.
-3. **Config Parsing**:
-   - `api.parseConfigFile(tsconfigFile)` replaces `ts.readJsonConfigFile` + `ts.parseJsonSourceFileConfigFileContent`.
-   - `rawOptions` (`RawCompilerOptions`) supports all options in `module/compiler/tsconfig.trv.json` (`experimentalDecorators`, `importHelpers`, `noEmitHelpers`, `allowImportingTsExtensions`, `erasableSyntaxOnly`, `jsx: JsxEmit.ReactJSX`, `declaration`, `declarationMap`, `sourceMap`).
-4. **Module Resolution**:
-   - `program.getResolvedModuleFromModuleSpecifier(specifier, tsSourceFile)` replaces `ts.resolveModuleName(...)`, directly reusing the active program's resolution cache.
-5. **Diagnostics**:
-   - `DiagnosticResponse` provides `category`, `text`, `messageChain`, `startPosition?: { line, character }` (0-based), `pos`, `end`, `fileName`, and `code`.
-   - Use `flattenDiagnosticMessage(diagnostic)` (exported from `typescript/sync`) and `diagnostic.startPosition` (`line + 1`, `character + 1`) without needing to fetch the source file.
-
-### 3.3 Complete TS 6.x → TS 7.1 Breaking Changes Matrix
-
-#### A. `Program`, `Checker`, `Type`, `Symbol`, `Signature`
-
-| TS 6.x Pattern (Current Code) | TS 7.1 Equivalent | Notes / Critical Pitfall |
+| TS 6.x Pattern | TS 7.1 Shipped Pattern | Notes / Pitfall |
 |---|---|---|
 | `program.getTypeChecker()` | `program.getProject().checker` | Removed from `Program` |
-| `type.getFlags()` | `type.flags` | Method removed; readonly property only |
-| `ts.getObjectFlags(type)` (internal) | `type.isObjectType() ? type.objectFlags : 0` | Official public property on `ObjectType` |
-| `type.symbol` | `type.getSymbol()` | `.symbol` is an internal `CompactSymbolReference`, NOT a `Symbol` |
-| `type.aliasSymbol` / `type.aliasTypeArguments` | `type.getAliasSymbol()` / `type.getAliasTypeArguments()` | Methods returning `Symbol \| undefined` / `readonly Type[]` |
-| `type.target` | `type.isTypeReference() ? type.getTarget() : undefined` | Method call (`GenericType` / `TupleType`) |
-| `type.types` (Union/Intersection/Template) | `type.getTypes()` | Method call returning `readonly Type[]` |
-| `type.isUnion()` / `isIntersection()` / `isLiteral()` / `isStringLiteral()` | `isUnionType()` / `isIntersectionType()` / `isLiteralType()` / `isStringLiteralType()` | Renamed |
-| `type.isUnionOrIntersection()` | `type.isUnionType() \|\| type.isIntersectionType()` | Method removed |
-| `type.isClass()` | `type.isObjectType() && !!(type.objectFlags & ObjectFlags.Class)` | **`isClass()` removed!** Only `isClassOrInterface()` exists |
-| `resType.resolvedTypeArguments` (internal) | `resType.isTypeReference() ? checker.getTypeArguments(resType) : []` | Internal property removed |
-| `Object.defineProperty(memberType, UNDEFINED, ...)` | Pass `optional: boolean` in `ResolverContext` / `WeakSet` | **CRITICAL:** TS 7.1 `TypeObject`s are shared singletons in `ProjectObjectRegistry`! Never mutate them |
-| `symbol.getName()` / `symbol.getFlags()` | `symbol.name` / `symbol.flags` | Readonly properties only |
-| `symbol.getDeclarations()` | `symbol.declarations.map(h => h.resolve()).filter(Boolean)` | `declarations` is `readonly NodeHandle<Declaration>[]` |
-| `symbol.valueDeclaration` | `symbol.valueDeclaration?.resolve()` | `NodeHandle<Declaration> \| undefined` |
-| `symbol.getJsDocTags()` | `symbol.getJsDocTags(checker)` | **Requires `checker` arg** AND `tag.text` is `string \| undefined` (NOT `SymbolDisplayPart[]`) |
-| `signature.parameters` | `signature.getParameters()` | `.parameters` is internal `CompactSymbolReference[]` |
-| `sourceFile.includes('typescript/lib')` | `program.isSourceFileDefaultLibrary(source)` | **CRITICAL:** TS 7.1 embedded libs may live at virtual paths (e.g. `bundled:///libs/...`) |
+| `type.getFlags()` | `type.flags` | Readonly property |
+| `ts.getObjectFlags(type)` | `type.isObjectType() ? type.objectFlags : ts.ObjectFlags.None` | Wrapped in `DeclarationUtil.getObjectFlags` |
+| `type.symbol` | `type.getSymbol()` | `.symbol` is an internal reference, not `Symbol` |
+| `type.aliasSymbol` / `aliasTypeArguments` | `type.getAliasSymbol()` / `type.getAliasTypeArguments()` | Methods on `Type` |
+| `type.target` | `type.isTypeReference() ? type.getTarget() : undefined` | Guarded by `isTypeReference()` |
+| `type.types` | `type.getTypes()` | Method on `UnionOrIntersectionType` / `TemplateLiteralType` |
+| `type.isUnion()` / `isIntersection()` / `isLiteral()` / `isStringLiteral()` | `isUnionType()` / `isIntersectionType()` / `isLiteralType()` / `isStringLiteralType()` | Renamed predicates |
+| `type.isClass()` | `type.isObjectType() && !!(type.objectFlags & ts.ObjectFlags.Class)` | `isClass()` removed; wrapped in `DeclarationUtil.isClassType` |
+| `resType.resolvedTypeArguments` | `resType.isTypeReference() ? checker.getTypeArguments(resType) : []` | Resolved through `Checker` |
+| `Object.defineProperty(memberType, UNDEFINED, ...)` | Pass `{ optional }` in `ResolverContext` / `tsFieldTypes` | **Critical:** TS 7.1 `TypeObject`s are shared singletons; never mutate them |
+| `symbol.getName()` / `symbol.getFlags()` | `symbol.name` / `symbol.flags` | Readonly properties |
+| `symbol.declarations` / `valueDeclaration` | `symbol.declarations.map(h => h.resolve()).filter(...)` | `NodeHandle<Declaration>` requires `.resolve()` |
+| `symbol.getJsDocTags()` | `symbol.getJsDocTags(checker)` | Requires `checker`; `tag.text` is `string \| undefined` |
+| `signature.parameters` | `signature.getParameters()` | Method on `Signature` |
+| `sourceFile.includes('typescript/lib')` | `program.isSourceFileDefaultLibrary(source)` | **Critical:** TS 7.1 ships libs in platform packages (e.g. `@typescript/typescript-darwin-arm64/lib/lib.*.d.ts`), so `includes('typescript/lib')` returns `false`; dead string fallback removed from `builder.ts` |
+| `BooleanLiteral` had no `.value` | `BooleanLiteral.value` is `false` / `true` | `boolean \| undefined` / `boolean \| null` expands to `[false, true]` after filtering nullish members; `TypeBuilder.composition.build` collapses 2-element `BooleanLiteral` unions directly to `{ key: 'literal', ctor: Boolean, name: 'boolean', undefinable, nullable }` |
 
-#### B. AST Nodes, Guards, and Utilities
+### 3.2 AST Nodes, Guards, and Utilities
 
-| TS 6.x Pattern (Current Code) | TS 7.1 Equivalent | Notes / Critical Pitfall |
+| TS 6.x Pattern | TS 7.1 Shipped Pattern | Notes / Pitfall |
 |---|---|---|
 | `identifier.escapedText` | `identifier.text` | `escapedText` removed on `Identifier` |
-| `node.questionToken` on `PropertyDeclaration` / `MethodDeclaration` / `PropertySignature` | `node.postfixToken?.kind === SyntaxKind.QuestionToken` | **CRITICAL:** `NamedMemberBase` uses `postfixToken?: QuestionToken \| ExclamationToken`! Checking truthiness alone breaks `prop!: T` (`ParameterDeclaration` still uses `questionToken`) |
-| `node.original` | `getOriginalNode(node)` from `typescript/ast` | Stored in a `WeakMap` |
-| `checker.getTypeAtLocation(node)` | `checker.getTypeAtLocation(getOriginalNode(node))` | **CRITICAL:** `Checker` throws if passed a synthesized/updated `NodeObject` instead of a `RemoteNode`! Always unwrap `getOriginalNode(node)` first |
-| `ts.getDecorators(node)` | `canHaveDecorators(node) ? node.modifiers?.filter(isDecorator) : undefined` | Removed (`node.getModifiers()` returns non-decorator modifiers; `node.modifiers` includes both) |
-| `ts.getJSDocReturnType(node)` | `getJSDocTags(node).find(isJSDocReturnTag)?.typeExpression?.type` | Helper removed |
-| `ts.getLineAndCharacterOfPosition(sf, pos)` | `sf.getLineAndCharacterOfPosition(pos)` | Method on `SourceFile` |
-| `ts.isParameter` / `isGetAccessor` / `isSetAccessor` / `isPropertySignature` / `isClassLike` | `isParameterDeclaration` / `isGetAccessorDeclaration` / `isSetAccessorDeclaration` / `isPropertySignatureDeclaration` / `isClassLikeDeclaration` | Renamed in `typescript/ast/is` |
-| `ts.visitEachChild(node, visitor, ctx)` | `visitEachChild(node, visitor)` (`typescript/ast/visitor`) | No `TransformationContext` parameter |
-| `DeclarationUtil.isConstantDeclaration` (`.getText().startsWith('const ')`) | `Boolean(getCombinedNodeFlags(node) & NodeFlags.Const)` | Works reliably in TS 7.1 |
-| `JSDoc.comment` as `string` | `getTextOfJSDocComment(doc.comment)` | TS 7.1 `JSDoc.comment` is `NodeArray<JSDocComment>` |
-| `node.getSourceFile()` truthiness on synthetic node | `isRemoteNode(node)` | On synthetic `NodeObject`, `getSourceFile()` walks to root `this`, NOT `undefined` |
-| `cls.getText = () => ...` | `WeakMap<Node, string>` (`CoreUtil.setSyntheticText` / `getNodeText`) | Avoids mutating `NodeObject` methods |
-
-#### C. `typescript/ast/factory` Signature Differences
-
-| TS 6.x `ts.factory.*` | TS 7.1 `typescript/ast/factory` |
-|---|---|
-| `createStringLiteral(text)` | `createStringLiteral(text, TokenFlags.None)` |
-| `createNumericLiteral(num)` | `createNumericLiteral(`${num}`, TokenFlags.None)` |
-| `createBigIntLiteral(str)` | `createBigIntLiteral(str.endsWith('n') ? str : `${str}n`, TokenFlags.None)` |
-| `createRegularExpressionLiteral(text)` | `createRegularExpressionLiteral(text, TokenFlags.None)` |
-| `createTrue()` / `createFalse()` / `createNull()` / `createThis()` / `createSuper()` | `createKeywordExpression(SyntaxKind.TrueKeyword \| FalseKeyword \| NullKeyword \| ThisKeyword \| SuperKeyword)` |
-| `createPrefixMinus(expr)` | `createPrefixUnaryExpression(SyntaxKind.MinusToken, expr)` |
-| `createCallExpression(expr, typeArgs, args)` | `createCallExpression(expr, undefined, typeArgs, args, NodeFlags.None)` |
-| `updateCallExpression(node, expr, typeArgs, args)` | `updateCallExpression(node, expr, node.questionDotToken, typeArgs, args)` |
-| `createPropertyAccessExpression(expr, name)` | `createPropertyAccessExpression(expr, undefined, typeof name === 'string' ? createIdentifier(name) : name, NodeFlags.None)` |
-| `createElementAccessExpression(expr, index)` | `createElementAccessExpression(expr, undefined, typeof index === 'number' ? createNumericLiteral(`${index}`, TokenFlags.None) : index, NodeFlags.None)` |
-| `createPropertyAssignment(name, init)` | `createPropertyAssignment(undefined, typeof name === 'string' ? createIdentifier(name) : name, undefined, undefined, init)` |
-| `createPropertyDeclaration(mods, name, qToken, type, init)` | `createPropertyDeclaration(mods, typeof name === 'string' ? createIdentifier(name) : name, postfixToken, type, init)` |
-| `createFunctionDeclaration(mods, star, name, tp, params, type, body)` | `name` MUST be `Identifier \| undefined` (not `string`) |
-| `createClassStaticBlockDeclaration(body)` | `createClassStaticBlockDeclaration(undefined, body)` |
-| `createConstructorDeclaration(mods, params, body)` | `createConstructorDeclaration(mods, undefined, params, undefined, body)` |
-| `updateConstructorDeclaration(node, mods, params, body)` | `updateConstructorDeclaration(node, mods, node.typeParameters, params, node.type, body)` |
-| `updateGetAccessorDeclaration(node, mods, name, params, type, body)` | `updateGetAccessorDeclaration(node, mods, name, node.typeParameters, params, type, body)` |
-| `updateSetAccessorDeclaration(node, mods, name, params, body)` | `updateSetAccessorDeclaration(node, mods, name, node.typeParameters, params, undefined, body)` |
-| `updateMethodDeclaration(node, mods, star, name, qToken, ...)` | `postfixToken` replaces `questionToken` |
-| `updateSourceFile(sf, stmts, ...)` | `updateSourceFile(sf, stmts, sf.endOfFileToken)` |
-| `updateImportClause(clause, isTypeOnly, name, bindings)` | `updateImportClause(clause, name, bindings)` (use `createImportClause` if changing `phaseModifier`) |
-| `updateExportDeclaration(node, mods, isTypeOnly, clause, spec, attrs)` | `updateExportDeclaration(node, mods, clause, spec, attrs)` |
-| `createUniqueName(text)` | **Removed** — implement per-file unique identifier generator in `TransformerState` |
-| `createModifiersFromModifierFlags(flags)` | **Removed** — implement helper converting `ModifierFlags` bits to `createToken(SyntaxKind.*Keyword)[]` |
+| `node.questionToken` on `PropertyDeclaration` / `MethodDeclaration` / `PropertySignature` | `DeclarationUtil.isOptionalDeclaration(node)` (`postfixToken?.kind === SyntaxKind.QuestionToken` for properties/signatures, `questionToken` for parameters) | Prevents `prop!: T` (`ExclamationToken`) from registering as optional |
+| `node.original` | `ts.getOriginalNode(node)` | Always unwrap before passing to `Checker`, `getJSDocTags`, or `getStart` / `getEnd` |
+| `ts.getDecorators(node)` | `ts.getDecorators(node)` in `ast/index.ts` (`canHaveDecorators(node) ? node.modifiers?.filter(isDecorator) : undefined`) | `node.getModifiers()` excludes decorators; `node.modifiers` contains both |
+| `ts.getJSDocReturnType(node)` | `ts.getJSDocReturnType(node)` in `ast/index.ts` | Uses `getJSDocTags(node).find(isJSDocReturnTag)` |
+| `ts.getLineAndCharacterOfPosition(sf, pos)` | `sourceFile.getLineAndCharacterOfPosition(pos)` or `state.getLine(node)` / `state.getRange(node)` | Compatibility wrapper removed from `ast/index.ts` |
+| `DeclarationUtil.isConstantDeclaration` | Walk `parent` to `VariableDeclarationList` and check `!!(current.flags & ts.NodeFlags.Const)` | No text scanning |
+| `DeclarationUtil.isStatic` | `!!(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static)` | Matches `CoreUtil.isAbstract` |
+| `JSDoc.comment` as `string` | `typeof node.comment === 'string' ? node.comment : ts.getTextOfJSDocComment(node.comment)` with `text \|\| def` | `text \|\| def` ensures tag-only JSDoc comments don't emit `description: ""` |
+| `node.getSourceFile()` truthiness on synthetic node | `ts.isRemoteNode(ts.getOriginalNode(node))` | Synthetic `NodeObject.getSourceFile()` never returns `undefined` |
+| `cls.getText = () => ...` | `CoreUtil.setSyntheticText(cls, text)` + `CoreUtil.getNodeText` / `state.getText(node)` | Uses `WeakMap<Node, string>`, falls through to `.text` on `Identifier`/`PrivateIdentifier`, then remote `original.getText(sourceFile)` |
 
 ---
 
-## 4. IPC Performance & Type-Only Re-Export Correctness
+## 4. IPC Optimizations, Type-Only Re-Exports & Source Map Architecture
 
-### 4.1 Mandatory IPC Optimizations
+### 4.1 IPC Caching & Batching
 
-In TS 7.1, every uncached `Checker` / `Symbol` / `Printer` call crosses a synchronous IPC boundary (~20–100µs). Build these 5 optimizations into core `@travetto/transformer` and `@travetto/compiler` from Day 1:
+1. **Snapshot-Scoped Caches (`SimpleResolver` & `DocUtil`) + `WeakMap` / `getOrInsertComputed`:**
+   `DocUtil` stores a stateless `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>` keyed by explicit `checker` on `ts.Type | ts.Symbol` overloads (and automatically GC'd with each `Snapshot`), while `SimpleResolver.#decoratorCache` (`Map<number, DecoratorTargetMeta>`) is keyed by `symbol.id` and `TransformerState.#decoratorListCache` (`WeakMap<ts.Node, DecoratorMeta[]>`) uses `getOrInsertComputed`.
+2. **Batched Specifier Resolution (`ImportManager.#collectSpecifierSymbols`):**
+   Walks filterable top-level `ImportDeclaration` / `ExportDeclaration` specifiers in a file and issues a single `checker.getSymbolAtLocation(queryNodes)` call using parallel `nodes` / `queryNodes` arrays.
+3. **Batched Per-File Emit & Diagnostics (`CompilerEmitUtil.emitSourceFile`):**
+   Issues `[getDeclarationEmit.gen, getSemanticDiagnostics.gen, getSyntacticDiagnostics.gen, getDeclarationDiagnostics.gen]` in a single `api.batch(...)` call.
+4. **Untransformed Fast Path & Surgical Patching:**
+   Unmodified files (`transformed === sourceFile`) use `program.getJavaScriptEmit([sourcePath])`; modified files use [`AstPatcher.patchAndTranspile`](file:///Users/arcsine/Code/travetto/module/compiler/src/patcher.ts), which batches all added/replaced subtree `printNode.gen` calls in a single `api.batch(...)`.
 
-1. **Snapshot-Scoped `DecoratorMeta` Cache (`SimpleResolver`) + Per-File `WeakMap<Node, DecoratorMeta[]>` (`TransformerState`):**
-   Today, `state.getDecoratorList(node)` is called up to **9 times on the exact same property node** during `@Schema` processing, each issuing 4–5 checker/JSDoc calls. Caching `getDecoratorList(node)` per node AND caching resolved decorator metadata (`{ file, module, targets, options }`) by `Symbol.id` across the entire `Snapshot` eliminates ~90% of decorator IPC traffic.
-2. **Snapshot-Scoped `JSDocTagInfo` Cache (`SimpleResolver`):**
-   TS 7.1's `Symbol.getJsDocTags(checker)` is **not** cached internally by `Symbol`. Memoize `Map<number, readonly JSDocTagInfo[]>` by `symbol.id` inside `SimpleResolver`.
-3. **Plural Batch Queries in `ImportManager`:**
-   Use TS 7.1 `Checker`'s plural overloads (`checker.getSymbolAtLocation(nodes: readonly Node[])`) to resolve all import/export specifiers in a file in **1 IPC call**.
-4. **Batched Per-File Diagnostics & `.d.ts` Emit (`api.batch()`):**
-   In `CompilerState.compileSourceFile`, issue all 4 read-only Go requests in **1 IPC round trip**:
-   ```ts
-   const [declEmit, semantic, syntactic, declaration] = this.#api.batch(
-     program.getDeclarationEmit.gen([sourceFile]),
-     program.getSemanticDiagnostics.gen(sourceFile),
-     program.getSyntacticDiagnostics.gen(sourceFile),
-     program.getDeclarationDiagnostics.gen(sourceFile)
-   );
-   ```
-5. **Untransformed Fast-Path:**
-   If `transformed === originalSourceFile` (no AST changes), skip `printer` + `transpileModule` and call `program.getJavaScriptEmit([sourceFile])` directly.
+### 4.2 Type-Only Import & Re-Export Stripping (`ImportManager`)
 
-### 4.2 Critical Catch: Type-Only Re-Exports Under `transpileModule`
+Because `api.transpileModule()` compiles one file in isolation without cross-file type info, files such as `module/test/__index__.ts` (`export { TestWatchEvent } from './src/worker/types.ts'`) would otherwise emit runtime ESM re-exports for type aliases/interfaces and crash Node at load time.
 
-Files such as `module/test/__index__.ts` contain type-only re-exports without the `type` keyword:
-```ts
-export { TestWatchEvent } from './src/worker/types.ts';
-```
-Because `api.transpileModule()` has **no TypeChecker**, it cannot elide `TestWatchEvent` and would emit an invalid runtime ESM export that crashes Node.js.
+[`ImportManager`](file:///Users/arcsine/Code/travetto/module/transformer/src/importer.ts) handles both `ImportDeclaration` and `ExportDeclaration` uniformly using shared helpers (`#isFilterableModule`, `#getFilterableSpecifiers`, `#filterSpecifiers`, `#collectSpecifierSymbols`):
+- Resolves alias chains via `checker.getAliasedSymbol(symbol)` when `symbol.flags & ts.SymbolFlags.Alias`.
+- Retains bindings if `checker.isUnknownSymbol(resolved)` or `(resolved.flags & ts.SymbolFlags.Value) !== 0`.
+- Drops empty `ImportDeclaration` (when `!clause.name`) and empty `ExportDeclaration` statements after filtering.
 
-**Required Fix in `module/transformer/src/importer.ts`:**
-Extend `finalizeImportExportExtension` to strip type-only specifiers from **both** `ImportDeclaration` (`NamedImports`) and `ExportDeclaration` (`NamedExports`):
-1. Batch-resolve `checker.getSymbolAtLocation(specifierIdentifiers)` in one IPC call.
-2. For each specifier: resolve aliases via `symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol`.
-3. Keep the specifier if `checker.isUnknownSymbol(resolved)` (safe fallback) OR `(resolved.flags & SymbolFlags.Value) !== 0`.
-4. Drop any `ImportDeclaration` whose `NamedImports` becomes empty (when there is no default `clause.name`), and drop any `ExportDeclaration` whose `NamedExports` becomes empty.
-*(This also fixes the latent bug in current `importer.ts` that bit-masked `ObjectFlags` with `SymbolFlags`.)*
-
-### 4.3 Stage 2 Exact Source-Map Emit Architecture (`AstPatcher`)
+### 4.3 `AstPatcher` Exact Source-Map Emit Flow
 
 ```mermaid
 flowchart TD
-    O["Original RemoteSourceFile (original.text)"] --> D["AST-Diff Walker (original, transformed)"]
+    O["Original RemoteSourceFile (sourceFile.text)"] --> D["AST Diff Walker"]
     T["Transformed SourceFile"] --> D
-    D -->|"Unchanged RemoteNode (newNode === oldNode)"| K["Keep verbatim slice in MagicString (1:1 map)"]
-    D -->|"Modified container (SourceFile, Class, Method, Block, Constructor)"| R["Recurse into statements/members/modifiers/params"]
-    D -->|"Added / Replaced node"| B["Collect into print batch"]
-    B --> P["1x api.batch(...printNode.gen(node))"]
+    D -->|"Unchanged RemoteNode"| K["Keep verbatim slice in MagicString (1:1 map)"]
+    D -->|"Modified container / statement / member"| R["Recurse into children & modifiers"]
+    D -->|"Added / rewritten node"| B["Queue PrintRequest"]
+    B --> P["1x api.batch(...printNode.gen)"]
     P --> MS["MagicString.overwrite / prependLeft / appendRight"]
     K --> MS
-    MS --> TS["transformedTs + M1 (original.ts -> transformed.ts)"]
-    TS --> TM["api.transpileModule(transformedTs, { sourceMap: true })"]
-    TM --> JS["output.js + M2 (transformed.ts -> output.js)"]
-    M1["M1"] --> RM["@jridgewell/remapping(M2, M1)"]
-    JS --> RM
-    RM --> MAP["Exact output.js.map (output.js -> original.ts)"]
+    MS --> TS["patchedTs + M1 (MagicString.generateMap)"]
+    TS --> TM["api.transpileModule(patchedTs, { sourceMap: true })"]
+    TM --> JS["output.js + M2"]
+    M1["M1"] --> COMP["@jridgewell/trace-mapping + @jridgewell/gen-mapping"]
+    M2["M2"] --> COMP
+    COMP --> FMT["CompilerUtil.formatSourceMap()"]
+    FMT --> MAP["Exact output.js.map (output.js -> original.ts)"]
 ```
 
-- Unchanged `RemoteNode` subtrees stay verbatim from `original.text` (preserving 1:1 line/column mappings and shrinking IPC payloads).
-- Structural insertions (`import * as Δ...`, `const Δm = [...]`, `static { ... }`, decorators, debugger guard) use `prependLeft`/`appendRight` at exact token anchors.
-- Arbitrary rewrites (`MakeUpper`, `ConsoleLogTransformer`, `AssertTransformer`) fall back cleanly to `magicString.overwrite(oldNode.getStart(source), oldNode.getEnd(), printedNewNode)`.
+- JSX runtime imports (`support/jsx-runtime` and `./jsx-runtime`) are rewritten via `/(support\/|\.\/)jsx-runtime(?:\.ts)?"/g` → `'$1jsx-runtime.js"'` so both `.js` and `.d.ts` files resolve `.js`.
 
 ---
 
-## 5. Core Migration Blueprint (`@travetto/transformer` & `@travetto/compiler`)
+## 5. Shipped Module Structure (`@travetto/transformer` & `@travetto/compiler`)
 
 ### 5.1 `@travetto/transformer`
 
-- **`module/transformer/package.json`**: Bump `"typescript"` to `"7.1.0-beta"` (and in Stage 2 add `"magic-string"` + `"@jridgewell/remapping"`).
-- **NEW `module/transformer/src/ast/factory.ts` & `module/transformer/src/ast/index.ts`**:
-  - Implement `AstFactory` wrapping `typescript/ast/factory` with ergonomic defaults and `createTrue`/`createFalse`/`createNull`/`createThis`/`createSuper`/`createPrefixMinus`/`createModifiersFromModifierFlags`/`createUniqueName`.
-  - Re-export TS 7.1 AST types, enums (`SyntaxKind`, `ModifierFlags`, `NodeFlags`, `TokenFlags`), `typescript/ast/is` guards, `getDecorators`, `getJSDocReturnType`, `getOriginalNode`, `isRemoteNode`.
-- **`module/transformer/src/manager.ts`**:
-  - Replace `ts.CustomTransformers` with `init(checker: Checker, program: Program)` and `transform(sourceFile: SourceFile): SourceFile`.
-  - Share a single `SimpleResolver` instance per snapshot across all files so decorator/JSDoc caches persist across the build.
-- **`module/transformer/src/visitor.ts`**:
-  - Remove `ts.TransformationContext`.
-  - Use `visitEachChild(node, child => this.visit(state, child))` from `typescript/ast/visitor`.
-  - Update `nodeToType` to use `isParameterDeclaration`, `isGetAccessorDeclaration`, `isSetAccessorDeclaration`, `getCombinedModifierFlags`.
-- **`module/transformer/src/state.ts`**:
-  - Use `AstFactory`, shared `SimpleResolver`, per-state `WeakMap<Node, DecoratorMeta[]>`, `getOriginalNode`, `Identifier.text`, `DecoratorUtil.getDecorators`, `getJSDocTags` return-type lookup, `sourceFile.getLineAndCharacterOfPosition`, `property.declarations[0]?.resolve()`, and per-file `Δm_1` unique name generation.
-- **`module/transformer/src/importer.ts`**:
-  - Batched `checker.getSymbolAtLocation` + type-only binding stripping on both `ImportDeclaration` and `ExportDeclaration`.
-- **`module/transformer/src/resolver/cache.ts`**:
-  - Key `VisitCache` by `tsType.id` (`Map<number, AnyType>`).
-- **`module/transformer/src/resolver/service.ts`**:
-  - Unwrap `getOriginalNode` in `getType()`.
-  - Hold `Program` for `program.isSourceFileDefaultLibrary(source)`.
-  - Add snapshot-scoped `JSDocTagInfo` and `DecoratorMeta` caches keyed by `symbol.id`.
-  - Replace `'resolvedTypeArguments' in resType` with `resType.isTypeReference() ? checker.getTypeArguments(resType) : []`.
-  - Resolve `NodeHandle` declarations via `.resolve()`.
-- **`module/transformer/src/resolver/builder.ts`**:
-  - Port all `Type`/`Symbol`/`Signature` property→method changes.
-  - Replace `type.isClass()` with `DeclarationUtil.isClassType(type)` (`type.isObjectType() && !!(type.objectFlags & ObjectFlags.Class)`).
-  - Replace `sourceFile?.includes('typescript/lib')` with `resolver.isDefaultLibrary(source)`.
-  - Replace `declaration.questionToken` with `declaration.postfixToken?.kind === SyntaxKind.QuestionToken`.
-  - Replace `Object.defineProperty(memberType, UNDEFINED, { value: true })` with `optional: boolean` in `ResolverContext`.
-- **`module/transformer/src/util/*.ts`**:
-  - `core.ts`: `getOriginalNode`, `isTypeReference()`, `setSyntheticText`/`getNodeText` `WeakMap`, `getSymbol` via `getAliasSymbol() ?? getSymbol()`, 3-arg `updateSourceFile`, `createStaticField`.
-  - `declaration.ts`: `getCombinedNodeFlags & NodeFlags.Const`, `NodeHandle.resolve()`, `type.objectFlags`, `isClassType`, `isOptionalDeclaration`, `isGetAccessorDeclaration`/`isSetAccessorDeclaration`, `AstFactory` `ensureConstructor`.
-  - `decorator.ts`: `getDecorators(node)` (`canHaveDecorators(node) ? node.modifiers?.filter(isDecorator) : []`), `canHaveDecorators` from `typescript/ast/is`.
-  - `doc.ts`: `getOriginalNode`, `getJSDocTags`, `isJSDoc`, `isJSDocReturnTag`, `isJSDocParameterTag`, `getTextOfJSDocComment`, `symbol.getJsDocTags(checker)` with `tag.text` as `string`.
-  - `import.ts` & `literal.ts`: `typescript/ast` + `typescript/ast/is` + `TypeFlags` + `AstFactory`.
+- [`package.json`](file:///Users/arcsine/Code/travetto/module/transformer/package.json): `typescript` set to `7.1.0-dev.20261129.1`.
+- [`__index__.ts`](file:///Users/arcsine/Code/travetto/module/transformer/__index__.ts) & [`src/ast/index.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/index.ts) + [`src/ast/factory.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/factory.ts): Exports `ts` namespace facade, `createAstFactory()`, `getDecorators()`, and `getJSDocReturnType()`.
+- [`src/manager.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/manager.ts): `init(checker, program)` and `transform(sourceFile)` backed by snapshot-scoped `SimpleResolver`.
+- [`src/visitor.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/visitor.ts): Uses `visitEachChild` from `typescript/ast/visitor`, `nodeToType` without `TransformationContext`, and `state.factory.updateSourceFile`.
+- [`src/state.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/state.ts): Exposes `getText(node)`, `getRange(node)`, `getLine(node)`, `createIdentifier(string | ts.Node)`, narrowed `importDecorator`, snapshot-cached `getDecoratorList` (`WeakMap.getOrInsertComputed`), `canRedeclare`/`hasIdentifierName` type guards, and per-file `Δm_N` unique names.
+- [`src/importer.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/importer.ts): Batched specifier symbol resolution, shared import/export filtering, and `factory.updateSourceFile`.
+- [`src/resolver/service.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/resolver/service.ts), [`src/resolver/builder.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/resolver/builder.ts), [`src/resolver/cache.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/resolver/cache.ts):
+  - `VisitCache` keyed by `tsType.id`.
+  - `SimpleResolver` provides `isDefaultLibrary(source)`, unwraps `getOriginalNode` in `getType`, resolves `NodeHandle` declarations, and passes `optional` via `tsFieldTypes` rather than mutating `Type` objects.
+  - `TypeCategorize` uses `resolver.isDefaultLibrary(source)` directly; `TypeBuilder.composition.build` collapses 2-element `BooleanLiteral` unions early.
+- [`src/util/doc.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/doc.ts): Stateless `DocUtil` using a `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>`; overloaded `readDocTag` and `hasDocTag` accept `ts.Node` directly or `ts.Type | ts.Symbol` with explicit `checker`; `getDocComment` uses `text || def`.
+- [`src/util/core.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/core.ts), [`src/util/declaration.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/declaration.ts), [`src/util/decorator.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/decorator.ts), [`src/util/literal.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/literal.ts), [`src/util/import.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/import.ts):
+  - `CoreUtil`: `setSyntheticText`/`getNodeText` (checks synthetic `WeakMap`, then `Identifier`/`PrivateIdentifier.text`, then remote `original.getText`), `getRangeOf`, `getSymbol`, `createAccess`, `createStaticField`, `isAbstract`.
+  - `DeclarationUtil`: `isConstantDeclaration`, `isPublic`, `isOptionalDeclaration`, `isClassType`, `getDeclarations` (`handle.resolve()`), `getAccessorPair` (`CoreUtil.getNodeText`), `isStatic` (`getCombinedModifierFlags`), `ensureConstructor`.
+  - `LiteralUtil`: Shared `getPropertyName` helper for `toLiteral` and `getObjectValue`.
 
 ### 5.2 `@travetto/compiler`
 
-- **`module/compiler/src/ts-proxy.ts`**:
-  - Lazily import `'typescript/sync'`, `'typescript/ast'`, `'typescript/ast/is'` (TS 7.1's root `'typescript'` export only exposes `{ version }`).
-- **`module/compiler/src/state.ts`**:
-  - Drop `implements CompilerHost`. Manage `#api`, `#snapshot`, `#program`, `#project`, `#rawCompilerOptions`, and pending file change sets (`changed`/`created`/`deleted`).
-  - Add `dispose(): void` to close `#snapshot` and `#api`.
-  - In `compileSourceFile` (`case 'ts'`):
-    1. Fetch `tsSourceFile = program.getSourceFile(sourceFile)`.
-    2. Run `transformed = this.#transformerManager.transform(tsSourceFile)`.
-    3. Batch `[getDeclarationEmit.gen([sourceFile]), getSemanticDiagnostics.gen(sourceFile), getSyntacticDiagnostics.gen(sourceFile), getDeclarationDiagnostics.gen(sourceFile)]`.
-    4. Emit JS + `.js.map` via `program.getJavaScriptEmit([sourceFile])` (if unchanged) or `printer` + `api.transpileModule` (Stage 1) / `AstPatcher` + `@jridgewell/remapping` (Stage 2).
-    5. Format diagnostics with `flattenDiagnosticMessage(diagnostic)` and `diagnostic.startPosition`.
-  - Keep `realpath()` and `writeFile()` methods intact (directly exercised by `module/compiler/test/state.ts`).
-- **`module/compiler/src/compiler.ts` & `module/compiler/test/state.ts`**:
-  - Call `state.dispose()` in `Compiler.#shutdown()` and in test `finally` blocks so the Go server process always exits cleanly.
+- [`package.json`](file:///Users/arcsine/Code/travetto/module/compiler/package.json): Adds `magic-string`, `@jridgewell/gen-mapping`, and `@jridgewell/trace-mapping`.
+- [`src/program.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/program.ts): Extracted `CompilerProgram` managing `API`, `Snapshot` lifecycle/reconfiguration, `fileNotifications`, `TransformerManager.init`, and `dispose()`.
+- [`src/emit.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/emit.ts): Extracted `CompilerEmitUtil` handling batched `api.batch()` `.d.ts`/diagnostics, untransformed fast path, `AstPatcher` invocation, diagnostic filtering/formatting (`flattenDiagnosticMessage` + `startPosition`), module specifier extraction, and JSX runtime `.js` rewrite.
+- [`src/patcher.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/patcher.ts): `AstPatcher` AST-diff splicer and composed source-map generator.
+- [`src/util.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/util.ts): Adds `CompilerUtil.formatSourceMap` and `SourceMapMetadata`.
+- [`src/state.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/state.ts): Slimmed orchestration state delegating TS 7.1 lifecycle and emit to `CompilerProgram` and `CompilerEmitUtil`, keeping `realpath` and `writeFile` intact (zero test file changes).
+- [`src/server/server.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/server/server.ts) & [`src/compiler.ts`](file:///Users/arcsine/Code/travetto/module/compiler/src/compiler.ts): Safe `once`/`off` listen handling, explicit SSE listener teardown on close, and `dispose()` on shutdown.
 
 ---
 
-## 6. Per-File Deep Dive: All 8 Transformers (+ Helpers & Doc Example)
+## 6. Per-File Transformer Summary
 
-| # | File | Phases / Targets | Checker Intensity | Effort |
-|---|---|---|---|---|
-| 1 | `module/runtime/support/transformer.rewrite-path-import.ts` | `before: file` | None | Trivial |
-| 2 | `module/runtime/support/transformer.dynamic-import.ts` | `before: call` | None | Trivial |
-| 3 | `module/runtime/support/transformer.debug-method.ts` | `before: method [DebugBreak]` | Decorator only | Trivial |
-| 4 | `module/runtime/support/transformer.console-log.ts` | `before/after: class, method, static-method, function`; `before: call` | None | Easy |
-| 5 | `module/runtime/support/transformer.function-metadata.ts` + `module/runtime/support/transformer/metadata.ts` | `before/after: class`; `before: method, function` | None | Easy |
-| 6 | `module/runtime/support/transformer.concrete-type.ts` | `before: interface, type, call` | Medium | Easy |
-| 7 | `module/test/support/transformer.assert.ts` | `before/after: method [AssertCheck]`; `before: call` | Medium | Easy-Mod |
-| 8 | `module/schema/support/transformer.schema.ts` + `module/schema/support/transformer/util.ts` | `before/after: class [Schema]`; `before: method, static-method, property, getter, setter` | **Heavy** | Moderate |
-| 9 | `module/transformer/doc/transformer.upper.ts` | `before: class, method, property` | None | Trivial |
+All concrete transformers import `ts` from `@travetto/transformer` and use `state.*` helpers instead of direct `typescript` imports or raw `.getText()` calls:
 
-### 6.1 `module/runtime/support/transformer.rewrite-path-import.ts`
-- Replace `import ts from 'typescript'` with `@travetto/transformer` / `typescript/ast/is` guards (`isImportDeclaration`, `isStringLiteral`).
-- Use `CoreUtil.updateSource(state.factory, node, ...)` (adapting to 3-arg `updateSourceFile`).
-- `createStringLiteral(PATH_IMPORT)` uses `AstFactory` (`TokenFlags.None`).
-
-### 6.2 `module/runtime/support/transformer.dynamic-import.ts`
-- Switch guards to `typescript/ast/is` (`isCallExpression`, `isLiteralExpression`, `SyntaxKind.ImportKeyword`).
-- `updateCallExpression` forwards `node.questionDotToken` via `AstFactory`.
-
-### 6.3 `module/runtime/support/transformer.debug-method.ts`
-- `node.questionToken` → `node.postfixToken` on `MethodDeclaration`.
-- `updateMethodDeclaration` via `AstFactory`.
-
-### 6.4 `module/runtime/support/transformer.console-log.ts`
-- `expr.escapedText` → `expr.text`; `name.escapedText` → `name.text`.
-- `state.source.getLineAndCharacterOfPosition(getOriginalNode(node).getStart(state.source)).line + 1`.
-- `updateCallExpression` & `createStringLiteral` via `AstFactory`. (`PrivateIdentifier.text` retains `#` in TS 7.1.)
-
-### 6.5 `module/runtime/support/transformer.function-metadata.ts` & `module/runtime/support/transformer/metadata.ts`
-- `node.name.escapedText.toString()` → `node.name.text` in both files.
-- `metadata.ts`: Replace `node.getText()` in `tag()` with `CoreUtil.getNodeText(node, state.source)` (checks synthetic text `WeakMap` before `getOriginalNode(node).getText(source)`).
-- `metadata.ts`: `createClassStaticBlockDeclaration` takes `(undefined, body)` in TS 7.1 (wrapped by `AstFactory`).
-- Child `MethodDeclaration` nodes remain `RemoteNode`s with original `parent` even if a `before: class` transformer updated the enclosing `ClassDeclaration`, so `isClassDeclaration(node.parent)` continues to hold.
-
-### 6.6 `module/runtime/support/transformer.concrete-type.ts`
-- `getOriginalNode(node).getFullText(state.source)` in `#isConcreteSimple`.
-- Replace `state.factory.createModifiersFromModifierFlags(ts.ModifierFlags.Export | ts.ModifierFlags.Const)` with `[state.factory.createToken(SyntaxKind.ExportKeyword)]` (`Const` was invalid on `FunctionDeclaration` and ignored in TS 6.x).
-- Pass `state.factory.createIdentifier(`${final}$Concrete`)` instead of a bare string to `createFunctionDeclaration`.
-- `createCallExpression` / `updateCallExpression` via `AstFactory`.
-- Newly added `FunctionDeclaration` has `parent === undefined`, so `RegisterTransformer.registerFunctionMetadata` (`isSourceFile(node.parent)`) still cleanly skips double-registering it.
-
-### 6.7 `module/test/support/transformer.assert.ts`
-- Replace `Object.keys(ts.SyntaxKind)` reverse-enum scan in `lookupOpToken` with a static `Map<SyntaxKind, string>`.
-- Replace `ts.getLineAndCharacterOfPosition(state.source, node.getStart())` with `state.source.getLineAndCharacterOfPosition(getOriginalNode(node).getStart(state.source))`.
-- Replace `exp.getSourceFile() && exp.getText() === ASSERT_CMD` with `isRemoteNode(exp) && exp.text === ASSERT_CMD` (**critical:** `NodeObject.getSourceFile()` never returns `undefined`).
-- Replace `.escapedText` → `.text`.
-- Use `CoreUtil.getNodeText(first, state.source)` defensively.
-- `DeclarationUtil.isConstantDeclaration` uses `Boolean(getCombinedNodeFlags(declaration) & NodeFlags.Const)`.
-
-### 6.8 `module/schema/support/transformer.schema.ts` & `module/schema/support/transformer/util.ts`
-- In `transformer.schema.ts`:
-  - Fix `ts.factory.createNodeArray([...])` leak → `state.factory.createNodeArray([...])`.
-  - `updateConstructorDeclaration` via `AstFactory` (preserves `typeParameters` & `type`).
-  - `node.questionToken` → `node.postfixToken` on `MethodDeclaration`.
-- In `transformer/util.ts`:
-  - Replace `cls.getText = () => ...` with `CoreUtil.setSyntheticText(cls, ...)`.
-  - Wrap `key` string in `state.factory.createIdentifier(key)` in `createPropertyDeclaration`.
-  - **CRITICAL:** Replace `node.questionToken` with `DeclarationUtil.isOptionalDeclaration(node)` (`isParameterDeclaration(node) ? !!node.questionToken : node.postfixToken?.kind === SyntaxKind.QuestionToken`) so definite-assignment `prop!: string` is NOT treated as optional.
-  - Replace `node.getSourceFile()?.text ? node.name.getText() : undefined` with `isRemoteNode(node) ? node.name.getText(state.source) : undefined`.
-  - Port `isSetAccessorDeclaration`, `isParameterDeclaration`, `updatePropertyDeclaration` (`node.postfixToken`), `updateGetAccessorDeclaration` & `updateSetAccessorDeclaration` (preserving `typeParameters`), and `state.factory.createThis()`.
-  - Ensure `DocUtil.describeDocs` and `DocUtil.readNodeDocTags` short-circuit cleanly on synthetic `PropertyDeclaration` nodes (`isRemoteNode(node) === false`).
-
-### 6.9 `module/transformer/doc/transformer.upper.ts`
-- Wrap `node.name.getText().toUpperCase()` in `state.createIdentifier(...)` and use `AstFactory` `update*` wrappers (`node.postfixToken`).
-- Regenerate docs (`npx trv repo:exec -cf DOC.tsx trv doc`).
+| File | Key TS 7.1 Adaptations & Post-Rollout Cleanups |
+|---|---|
+| [`transformer.rewrite-path-import.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.rewrite-path-import.ts) | `node.moduleSpecifier.text` + `state.factory.updateSourceFile(...)` |
+| [`transformer.dynamic-import.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.dynamic-import.ts) | `AstFactory` `updateCallExpression` forwarding `questionDotToken` |
+| [`transformer.debug-method.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.debug-method.ts) | `node.postfixToken` + `AstFactory` `updateMethodDeclaration` |
+| [`transformer.console-log.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.console-log.ts) | `.text` instead of `.escapedText`, `state.getLine(node)`, and `state.fromLiteral(...)` |
+| [`transformer.function-metadata.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.function-metadata.ts) + [`metadata.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer/metadata.ts) | `node.name.text`, `state.getText(node)`, and `state.getRange(...)` |
+| [`transformer.concrete-type.ts`](file:///Users/arcsine/Code/travetto/module/runtime/support/transformer.concrete-type.ts) | `#isConcreteSimple` via `DocUtil.hasDocTag(node, 'concrete') && DocUtil.readDocTag(node, 'concrete').length === 0`, `state.getText(name)`, explicit `[SyntaxKind.ExportKeyword]` modifier |
+| [`transformer.assert.ts`](file:///Users/arcsine/Code/travetto/module/test/support/transformer.assert.ts) | Static `SyntaxKind` operator map, `isRemoteNode(getOriginalNode(exp)) && exp.text === 'assert'`, `state.getText(...)`, `state.getLine(node)`, `state.createAccess(...)` |
+| [`transformer.schema.ts`](file:///Users/arcsine/Code/travetto/module/schema/support/transformer.schema.ts) + [`transformer/util.ts`](file:///Users/arcsine/Code/travetto/module/schema/support/transformer/util.ts) | `state.factory.createNodeArray`, `DeclarationUtil.isStatic`, `DeclarationUtil.isOptionalDeclaration`, `CoreUtil.setSyntheticText`, `isRemoteNode(node)`, `state.getText(node.name)`, `DocUtil.readDocTag(node, name)` |
+| [`doc/transformer.upper.ts`](file:///Users/arcsine/Code/travetto/module/transformer/doc/transformer.upper.ts) + [`global-test/.../transformer.upper-case.ts`](file:///Users/arcsine/Code/travetto/global-test/transformer-test/support/transformer.upper-case.ts) | `state.getText(...)`, `state.createIdentifier(...)`, and `node.postfixToken` |
 
 ---
 
-## 7. Phased Execution Roadmap & Verification Plan
+## 7. Benchmarks & Verification
 
-### Ordered Phases (Dependency-First)
-1. **Phase 1 — `@travetto/transformer` AST & Utils:** Bump `typescript` to `7.1.0-beta`, add `src/ast/factory.ts` + `src/ast/index.ts`, port `src/util/*.ts`.
-2. **Phase 2 — `@travetto/transformer` Resolver, Importer, Visitor, State, Manager:** Port `resolver/*` (with snapshot caches, `isSourceFileDefaultLibrary`, `getOriginalNode`, no `TypeObject` mutation), `importer.ts` (including type-only `ExportDeclaration` stripping), `state.ts`, `visitor.ts`, `manager.ts`.
-3. **Phase 3 — `@travetto/compiler` Core:** Port `ts-proxy.ts`, `state.ts` (`API` + `Snapshot` + `api.batch()` + Stage 1 `printFile` → `transpileModule`), `compiler.ts` (`dispose()`), and `test/state.ts`.
-4. **Phase 4 — Port All 8 Transformers + Doc Example:** Port in order `rewrite-path-import` → `dynamic-import` → `debug-method` → `console-log` → `function-metadata` → `concrete-type` → `assert` → `schema` → `upper`.
-5. **Phase 5 — Stage 1 Gate (Full Monorepo Build & Test):** Run `npx trvc clean` and full test suites; benchmark cold & watch timings vs TS 6.0.3 baseline.
-6. **Phase 6 — Stage 2 Exact Source Maps:** Implement `AstPatcher` (`magic-string` + batched `printNode.gen` + `@jridgewell/remapping`) and verify `--enable-source-maps` stack traces and Rollup source maps map to exact original `.ts` lines.
-7. **Phase 7 — Finalization:** Run `npx trv lint --fix` and `npx trv repo:exec -cf DOC.tsx trv doc`.
+### 7.1 Build Performance vs. `main` (TS 6.0.3)
 
-### Automated Verification Commands
+| Metric | `main` (TS 6.0.3) | `feat/ts71-migration` (TS 7.1) | Delta |
+|---|---|---|---|
+| **Cold clean build** (`npx trvc clean && npx trvc build`) | 15.14s | **~7.05s – 9.55s** (latest post-cleanup runs: 7.05s–7.38s warm OS cache / ~9.25s–9.55s cold) | **~1.6x–2.1x faster** |
+| **No-op build** | 0.82s | **0.81s** | On par |
+| **1-file incremental build** | 3.32s | **1.17s** | **2.83x faster (-64.7%)** |
 
-```bash
-# 1. Clean & rebuild entire monorepo with TS 7.1 compiler daemon
-npx trvc clean
-npx trvc info   # Must show state: "watch-start" or "compile-end", zero errors
+### 7.2 Verification Commands & Results
 
-# 2. Core compiler & transformer-heavy module test suites
-npx trv test module/compiler/test/
-npx trv test module/runtime/test/
-npx trv test module/schema/test/
-npx trv test module/test/test/
-npx trv test module/di/test/
-npx trv test module/email-inky/test/   # Validates TSX (react-jsx) emit
-npx trv test module/pack/test/         # Validates Rollup source-map loading
-
-# 3. Full monorepo test suite
-npm test
-
-# 4. Linter & docs
-npx trv lint --fix
-npx trv repo:exec -cf DOC.tsx trv doc
-```
-
-### Targeted Edge-Case Verification Checklist
-- **Zero orphaned Go `tsc` processes** after `npx trvc stop` and after `module/compiler/test/`.
-- **Type-only re-exports elided:** `.trv/output/node_modules/@travetto/test/__index__.js` does not emit `export { TestWatchEvent }`.
-- **Definite assignment (`prop!: string`) vs optional (`prop?: string`):** `@Schema` marks `prop!: string` as `required: { active: true }`.
-- **Default libs:** `Date`, `RegExp`, `Array<T>`, `Map`, `Set` classify as `'literal'`, not `'foreign'`.
-- **JSX & `tslib`:** `module/email-inky/test/*.tsx` emits valid `react-jsx` + `support/jsx-runtime.js` rewrite, and decorated classes emit `import { __decorate } from "tslib"`.
-- **Watch mode propagation:** `verifyWorkspaceScopedLazyDependencyTracking` passes via `Snapshot.update({ fileNotifications })`.
-
-### Re-Plan Triggers (For Execution Agent)
-Stop and re-plan if any of these occur:
-1. `api.transpileModule` diverges on `experimentalDecorators` + `importHelpers` + `noEmitHelpers` or `jsx: react-jsx`.
-2. Any synthesized `AstFactory` node fails binary encoding in `api.printer.printFile` / `printNode`.
-3. Cold build latency regresses vs TS 6.0.3 (diagnose immediately using `new API({ collectTiming: true })` → `api.getTimingInfo()`).
-4. A newer 7.1 RC/GA build alters `typescript/sync` or `typescript/ast/factory` signatures.
+- **Format & Lint (`npm run format`, `npm run lint`):** 0 warnings, 0 errors across 1,081 files.
+- **Full Clean Build (`npx trvc clean && time npx trvc build`):** 0 errors across 1,132 files in 7.05s.
+- **Test Suites:**
+  - `npx trv test -f tap-summary`: 1,438/1,477 passed, 0 failed, 0 errored, 39 skipped (after final refactor pass, `module/transformer/test/**`, `module/runtime/test/**`, `module/schema/test/**`, `module/di/test/**` passed 221/221 and `module/compiler/test/**` + `module/test/test/**` + `global-test/transformer-test/**` passed cleanly).
+- **Daemon & Process Cleanup (`npx trvc stop`):** Exits cleanly with zero orphaned `tsgo` / `tsc` processes.
