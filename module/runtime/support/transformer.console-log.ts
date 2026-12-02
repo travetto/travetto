@@ -1,4 +1,4 @@
-import { LiteralUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import { TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 const CONSOLE_IMPORT = '@travetto/runtime/src/console.ts';
 
@@ -89,12 +89,11 @@ export class ConsoleLogTransformer {
 
     if (VALID_LEVELS[level]) {
       const identifier = (state.imported ??= state.importFile(CONSOLE_IMPORT).identifier);
-      const original = ts.getOriginalNode(node);
       return state.factory.updateCallExpression(node, state.createAccess(identifier, 'log'), node.typeArguments, [
-        LiteralUtil.fromLiteral(state.factory, {
+        state.fromLiteral({
           level: state.factory.createStringLiteral(VALID_LEVELS[level]),
           import: state.getModuleIdentifier(),
-          line: state.source.getLineAndCharacterOfPosition(original.getStart(state.source)).line + 1,
+          line: state.getLine(node),
           scope: state.scope?.map(part => part.name).join(':'),
           args: node.arguments.slice(0)
         })

@@ -1,4 +1,4 @@
-import { TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import { DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';
 
@@ -14,8 +14,8 @@ export class ConcreteTransformer {
     TransformerHandler(this, this.onToConcreteCall, 'before', 'call');
   }
 
-  static #isConcreteSimple(state: TransformerState, node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration): boolean {
-    return /^\s*[*]\s+@concrete\s*$/gm.test(ts.getOriginalNode(node).getFullText(state.source));
+  static #isConcreteSimple(node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration): boolean {
+    return DocUtil.hasDocTag(node, 'concrete') && DocUtil.readDocTag(node, 'concrete').length === 0;
   }
 
   static #createConcreteFunction(state: TransformerState, name: string | ts.Identifier): ts.FunctionDeclaration {
@@ -49,7 +49,7 @@ export class ConcreteTransformer {
    * Handle concrete interface
    */
   static onInterface(state: TransformerState, node: ts.InterfaceDeclaration): typeof node {
-    if (this.#isConcreteSimple(state, node)) {
+    if (this.#isConcreteSimple(node)) {
       const func = this.#createConcreteFunction(state, node.name);
       MetadataRegistrationUtil.registerFunction(state, func, node);
     }
@@ -60,7 +60,7 @@ export class ConcreteTransformer {
    * Handle type alias
    */
   static onTypeAlias(state: TransformerState, node: ts.TypeAliasDeclaration): typeof node {
-    if (this.#isConcreteSimple(state, node)) {
+    if (this.#isConcreteSimple(node)) {
       const func = this.#createConcreteFunction(state, node.name);
       MetadataRegistrationUtil.registerFunction(state, func, node);
     }

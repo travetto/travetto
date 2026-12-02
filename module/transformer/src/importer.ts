@@ -3,7 +3,6 @@ import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 import * as ts from './ast/index.ts';
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
-import { CoreUtil } from './util/core.ts';
 import { ImportUtil } from './util/import.ts';
 import { LiteralUtil } from './util/literal.ts';
 
@@ -164,7 +163,7 @@ export class ImportManager {
         return importStmt;
       });
 
-      return CoreUtil.updateSource(this.factory, file, [
+      return this.factory.updateSourceFile(file, [
         ...importStmts,
         ...file.statements.filter((node: ts.Statement & { remove?: boolean }) => !node.remove) // Exclude culled imports
       ]);
@@ -301,7 +300,7 @@ export class ImportManager {
         toAdd.push(statement);
       }
     }
-    return CoreUtil.updateSource(this.factory, source, toAdd);
+    return this.factory.updateSourceFile(source, toAdd);
   }
 
   /**

@@ -2,7 +2,6 @@ import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/man
 
 import * as ts from './ast/index.ts';
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
-import { CoreUtil } from './util/core.ts';
 
 const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index']);
 
@@ -105,7 +104,7 @@ export class VisitorFactory<S extends State = State> {
       }
 
       if (changed) {
-        node = CoreUtil.updateSource(state.factory, node, statements);
+        node = state.factory.updateSourceFile(node, statements);
       }
       return state.finalize(node);
     } catch (error) {

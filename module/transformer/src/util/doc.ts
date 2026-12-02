@@ -3,10 +3,25 @@ import type { DeclDocumentation } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
 
+type TagLookup = (symbol: ts.Symbol) => readonly ts.JSDocTagInfo[];
+
 /**
  * Utilities for dealing with docs
  */
 export class DocUtil {
+  static #tagLookup?: TagLookup;
+
+  /**
+   * Register the active snapshot's cached JSDoc tag lookup
+   */
+  static setTagLookup(lookup?: TagLookup): void {
+    this.#tagLookup = lookup;
+  }
+
+  static #getSymbolTags(target: ts.Type | ts.Symbol): readonly ts.JSDocTagInfo[] {
+    const symbol = CoreUtil.getSymbol(target);
+    return symbol ? (this.#tagLookup?.(symbol) ?? []) : [];
+  }
   /**
    * See if node has js docs
    */
@@ -73,35 +88,33 @@ export class DocUtil {
     return out;
   }
 
+  static #getNodeDocTags(node: ts.Node, name: string): readonly ts.JSDocTag[] {
+    const original = ts.getOriginalNode(node);
+    return ts.isRemoteNode(original) ? ts.getJSDocTags(original).filter(tag => tag.tagName.text === name) : [];
+  }
+
   /**
-   * Read JS Doc tags for a type
+   * Read JS Doc tags for a node, type, or symbol
    */
-  static readDocTag(type: ts.Type | ts.Symbol, name: string): string[] {
-    return CoreUtil.getSymbolTags(type)
+  static readDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string): string[] {
+    if ('kind' in target) {
+      return this.#getNodeDocTags(target, name)
+        .map(tag => this.getDocComment(tag, '') ?? '')
+        .filter(text => !!text);
+    }
+    return this.#getSymbolTags(target)
       .filter(tag => tag.name === name && !!tag.text)
       .map(tag => tag.text!);
   }
 
   /**
-   * Read JS Doc tags for a node
+   * Has JS Doc tags for a node, type, or symbol
    */
-  static readNodeDocTags(node: ts.Node, name: string): string[] {
-    const original = ts.getOriginalNode(node);
-    if (!ts.isRemoteNode(original)) {
-      return [];
+  static hasDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string): boolean {
+    if ('kind' in target) {
+      return this.#getNodeDocTags(target, name).length > 0;
     }
-    return ts
-      .getJSDocTags(original)
-      .filter(tag => tag.tagName.text === name)
-      .map(tag => this.getDocComment(tag, '') ?? '')
-      .filter(Boolean);
-  }
-
-  /**
-   * Has JS Doc tags for a type
-   */
-  static hasDocTag(type: ts.Type | ts.Symbol, name: string): boolean {
-    return CoreUtil.getSymbolTags(type).some(tag => tag.name === name);
+    return this.#getSymbolTags(target).some(tag => tag.name === name);
   }
 
   /**

@@ -145,7 +145,7 @@ export class TransformerState implements State {
   /**
    * Import a decorator, generally to handle erasure
    */
-  importDecorator(location: string, name: string): ts.PropertyAccessExpression | undefined {
+  importDecorator(location: string, name: string): ts.PropertyAccessExpression {
     return this.#decorators.getOrInsertComputed(`${location}:${name}`, () => {
       const ref = this.#imports.importFile(location);
       const identifier = this.factory.createIdentifier(name);
@@ -157,8 +157,7 @@ export class TransformerState implements State {
    * Create a decorator to add functionality to a declaration
    */
   createDecorator(location: string, name: string, ...contents: (ts.Expression | undefined)[]): ts.Decorator {
-    this.importDecorator(location, name);
-    return CoreUtil.createDecorator(this.factory, this.#decorators.get(`${location}:${name}`)!, ...contents);
+    return CoreUtil.createDecorator(this.factory, this.importDecorator(location, name), ...contents);
   }
 
   /**
@@ -279,11 +278,25 @@ export class TransformerState implements State {
   }
 
   /**
+   * Get 1-based line range for a node within this source file
+   */
+  getRange(node: ts.Node | undefined): [start: number, end: number] | undefined {
+    return CoreUtil.getRangeOf(this.source, node);
+  }
+
+  /**
+   * Get 1-based start line number for a node within this source file
+   */
+  getLine(node: ts.Node): number {
+    return this.getRange(node)?.[0] ?? 0;
+  }
+
+  /**
    * Create identifier from node or text
    * @param name
    */
-  createIdentifier(name: string | { getText(): string }): ts.Identifier {
-    return this.factory.createIdentifier(typeof name === 'string' ? name : name.getText());
+  createIdentifier(name: string | ts.Node): ts.Identifier {
+    return this.factory.createIdentifier(typeof name === 'string' ? name : this.getText(name));
   }
 
   /**
@@ -367,7 +380,7 @@ export class TransformerState implements State {
         }
 
         if (!unique.length) {
-          unique.push(ts.getLineAndCharacterOfPosition(targetSource, tgt.getStart(targetSource)).line.toString());
+          unique.push(targetSource.getLineAndCharacterOfPosition(tgt.getStart(targetSource)).line.toString());
         }
       } else {
         // Otherwise treat it as external and add nothing to it

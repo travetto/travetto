@@ -25,7 +25,7 @@ export class SchemaTransformUtil {
 
   static readTags(node: ts.Node, typeExpression: AnyType, name: string): string[] {
     const typeSpecifiers = typeExpression.original ? DocUtil.readDocTag(typeExpression.original, name) : [];
-    const nodeSpecifiers = DocUtil.readNodeDocTags(node, name);
+    const nodeSpecifiers = DocUtil.readDocTag(node, name);
     return [...new Set([...typeSpecifiers, ...nodeSpecifiers])];
   }
 
