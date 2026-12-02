@@ -1,4 +1,4 @@
-import { type Decorator, type Node, type SourceFile, type TypeNode, getJSDocTags } from 'typescript/ast';
+import { type Decorator, type Node, type TypeNode, getJSDocTags } from 'typescript/ast';
 import { canHaveDecorators, isDecorator, isJSDocReturnTag, isJSDocTypeExpression } from 'typescript/ast/is';
 
 export { type AstFactory, createAstFactory, type AstFactory as NodeFactory } from './factory.ts';
@@ -58,11 +58,4 @@ export function getJSDocReturnType(node: Node): TypeNode | undefined {
     return undefined;
   }
   return isJSDocTypeExpression(tag.typeExpression) ? tag.typeExpression.type : tag.typeExpression;
-}
-
-/**
- * Resolve line and character position from a SourceFile offset
- */
-export function getLineAndCharacterOfPosition(sourceFile: SourceFile, position: number): { line: number; character: number } {
-  return sourceFile.getLineAndCharacterOfPosition(position);
 }
