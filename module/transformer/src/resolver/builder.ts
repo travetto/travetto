@@ -178,7 +178,7 @@ export function TypeCategorize(
 
     const source = DeclarationUtil.getPrimaryDeclarationNode(resolvedType).getSourceFile();
     const sourceFile = source.fileName;
-    if (resolver.isDefaultLibrary(source) || sourceFile?.includes('typescript/lib')) {
+    if (resolver.isDefaultLibrary(source)) {
       return { category: 'literal', type };
     } else if (sourceFile && ManifestModuleUtil.TYPINGS_EXT_REGEX.test(sourceFile) && !resolver.isKnownFile(sourceFile)) {
       return { category: 'foreign', type: resolvedType };
@@ -341,6 +341,9 @@ export const TypeBuilder: {
         nullable ||= isNull;
         return !(isUndefined || isNull);
       });
+      if (uType.isUnionType() && remainder.length === 2 && remainder.every(subType => (subType.flags & ts.TypeFlags.BooleanLiteral) > 0)) {
+        return { key: 'literal', ctor: Boolean, name: 'boolean', undefinable, nullable };
+      }
       const name = CoreUtil.getSymbol(uType)?.name;
       return {
         key: 'composition',
@@ -372,17 +375,6 @@ export const TypeBuilder: {
         };
       } else if (subTypes.length === 1) {
         return { undefinable, nullable, ...first };
-      } else if (
-        subTypes.length === 2 &&
-        first.key === 'literal' &&
-        first.ctor === Boolean &&
-        subTypes[1].key === 'literal' &&
-        subTypes[1].ctor === Boolean &&
-        typeof first.value === 'boolean' &&
-        typeof subTypes[1].value === 'boolean' &&
-        first.value !== subTypes[1].value
-      ) {
-        return { key: 'literal', ctor: Boolean, name: 'boolean', undefinable, nullable };
       } else if (first.key === 'literal' && subTypes.every(item => item.name === first.name)) {
         // We have a common
         type.commonType = first;
