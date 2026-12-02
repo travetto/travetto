@@ -256,7 +256,6 @@ export interface TransformResolver {
   getPropertiesOfType(type: ts.Type): readonly ts.Symbol[];
   getTypeAsString(type: ts.Type): string | undefined;
   getType(node: ts.Node | ts.Type): ts.Type;
-  getJsDocTags(symbol: ts.Symbol): readonly ts.JSDocTagInfo[];
   getDecoratorTarget(symbol: ts.Symbol): DecoratorTargetMeta;
 }
 
