@@ -1,4 +1,4 @@
-import { CoreUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import { TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';
 
@@ -19,7 +19,7 @@ export class ConcreteTransformer {
   }
 
   static #createConcreteFunction(state: TransformerState, name: string | ts.Identifier): ts.FunctionDeclaration {
-    const final = typeof name === 'string' ? name : CoreUtil.getNodeText(name, state.source);
+    const final = typeof name === 'string' ? name : state.getText(name);
 
     const declaration = state.factory.createFunctionDeclaration(
       [state.factory.createToken(ts.SyntaxKind.ExportKeyword)],
