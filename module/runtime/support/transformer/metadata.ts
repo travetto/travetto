@@ -23,9 +23,9 @@ export class MetadataRegistrationUtil {
     const text = state.getText(node);
     const hash = SystemUtil.naiveHash(text);
     try {
-      const range = CoreUtil.getRangeOf(state.source, node) ?? [0, 0];
+      const range = state.getRange(node) ?? [0, 0];
       if (ts.isMethodDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
-        const bodyStart = CoreUtil.getRangeOf(state.source, node?.body?.statements[0])?.[0];
+        const bodyStart = state.getRange(node?.body?.statements[0])?.[0];
         if (bodyStart) {
           range.push(bodyStart);
         }

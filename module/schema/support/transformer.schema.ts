@@ -177,14 +177,7 @@ export class SchemaTransformer {
    * Handle explicitly registered methods
    */
   static processSchemaMethod(state: TransformerState & AutoState, node: ts.MethodDeclaration): ts.MethodDeclaration {
-    if (
-      this.isInvisible(
-        state,
-        node,
-        node.modifiers?.some(m => m.kind === ts.SyntaxKind.StaticKeyword)
-      ) &&
-      !state[AutoEnrollMethods]?.has(state.getText(node.name))
-    ) {
+    if (this.isInvisible(state, node, DeclarationUtil.isStatic(node)) && !state[AutoEnrollMethods]?.has(state.getText(node.name))) {
       return node;
     }
 

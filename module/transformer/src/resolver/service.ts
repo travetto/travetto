@@ -27,7 +27,7 @@ export class SimpleResolver implements TransformResolver {
     this.#tsChecker = tsChecker;
     this.#manifestIndex = manifestIndex;
     this.#program = program;
-    CoreUtil.setTagLookup(symbol => this.getJsDocTags(symbol));
+    DocUtil.setTagLookup(symbol => this.getJsDocTags(symbol));
   }
 
   /**

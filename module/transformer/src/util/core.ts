@@ -1,21 +1,11 @@
 import * as ts from '../ast/index.ts';
 
-type TagLookup = (symbol: ts.Symbol) => readonly ts.JSDocTagInfo[];
-
 const syntheticTextMap = new WeakMap<ts.Node, string>();
 
 /**
  * Core utilities util
  */
 export class CoreUtil {
-  static #tagLookup?: TagLookup;
-
-  /**
-   * Register the active snapshot's cached JSDoc tag lookup
-   */
-  static setTagLookup(lookup?: TagLookup): void {
-    this.#tagLookup = lookup;
-  }
   /**
    * Store synthetic source text for generated AST nodes (replaces monkey-patching `.getText`)
    */
@@ -31,6 +21,9 @@ export class CoreUtil {
     const synthetic = syntheticTextMap.get(node);
     if (synthetic !== undefined) {
       return synthetic;
+    }
+    if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
+      return node.text;
     }
     const original = ts.getOriginalNode(node);
     const syntheticOriginal = syntheticTextMap.get(original);
@@ -51,33 +44,14 @@ export class CoreUtil {
   }
 
   /**
-   * See if type has target
-   */
-  static hasTarget(value: ts.Type): boolean {
-    return value.isTypeReference();
-  }
-
-  /**
    * Get code range of node
    */
   static getRangeOf<T extends ts.Node>(source: ts.SourceFile, value: T | undefined): [start: number, end: number] | undefined {
     const target = value ? ts.getOriginalNode(value) : undefined;
     if (target && ts.isRemoteNode(target) && target.pos >= 0) {
-      const start = ts.getLineAndCharacterOfPosition(source, target.getStart(source));
-      const end = ts.getLineAndCharacterOfPosition(source, target.getEnd());
+      const start = source.getLineAndCharacterOfPosition(target.getStart(source));
+      const end = source.getLineAndCharacterOfPosition(target.getEnd());
       return [start.line + 1, end.line + 1];
-    }
-  }
-
-  /**
-   * Find the primary argument of a call expression, or decorator.
-   */
-  static findArgument<T extends ts.Expression = ts.Expression>(
-    node: ts.CallExpression | undefined,
-    pred: (expr: ts.Expression) => expr is T
-  ): T | undefined {
-    if (node?.arguments?.length) {
-      return node.arguments.find(pred);
     }
   }
 
@@ -105,27 +79,6 @@ export class CoreUtil {
       return type;
     }
     return type.getAliasSymbol() ?? type.getSymbol();
-  }
-
-  /**
-   * Read JSDoc tag infos for a type or symbol via the active snapshot lookup
-   */
-  static getSymbolTags(type: ts.Type | ts.Symbol): readonly ts.JSDocTagInfo[] {
-    const symbol = this.getSymbol(type);
-    return symbol ? (this.#tagLookup?.(symbol) ?? []) : [];
-  }
-
-  /**
-   * Updates source
-   * @param source
-   * @param statements
-   */
-  static updateSource(
-    factory: ts.NodeFactory,
-    source: ts.SourceFile,
-    statements: ts.NodeArray<ts.Statement> | ts.Statement[]
-  ): ts.SourceFile {
-    return factory.updateSourceFile(source, statements);
   }
 
   /**
