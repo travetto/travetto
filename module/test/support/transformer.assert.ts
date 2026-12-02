@@ -121,7 +121,7 @@ export class AssertTransformer {
     let found =
       ts.isArrayLiteralExpression(node) ||
       ts.isObjectLiteralExpression(node) ||
-      (ts.isNewExpression(node) && DEEP_LITERAL_TYPES.has(CoreUtil.getNodeText(node.expression, state.source)));
+      (ts.isNewExpression(node) && DEEP_LITERAL_TYPES.has(state.getText(node.expression)));
 
     // If looking at an identifier, see if it's in a diff file or if its const
     if (!found && ts.isIdentifier(node)) {
@@ -157,7 +157,7 @@ export class AssertTransformer {
     this.initState(state);
 
     const first = CoreUtil.firstArgument(node);
-    const firstText = first ? CoreUtil.getNodeText(first, state.source) : CoreUtil.getNodeText(node, state.source);
+    const firstText = first ? state.getText(first) : state.getText(node);
     const original = ts.getOriginalNode(node);
 
     cmd.args = cmd.args.filter(arg => arg !== undefined && arg !== null);
@@ -184,7 +184,7 @@ export class AssertTransformer {
    */
   static doThrows(state: TransformerState & AssertState, node: ts.CallExpression, key: string, args: ts.Expression[]): ts.CallExpression {
     const first = CoreUtil.firstArgument(node)!;
-    const firstText = CoreUtil.getNodeText(first, state.source);
+    const firstText = state.getText(first);
     const original = ts.getOriginalNode(node);
 
     this.initState(state);

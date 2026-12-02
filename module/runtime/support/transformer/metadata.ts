@@ -20,7 +20,7 @@ export class MetadataRegistrationUtil {
   }
 
   static tag(state: TransformerState, node: ts.Node): FunctionMetadataTag {
-    const text = CoreUtil.getNodeText(node, state.source);
+    const text = state.getText(node);
     const hash = SystemUtil.naiveHash(text);
     try {
       const range = CoreUtil.getRangeOf(state.source, node) ?? [0, 0];

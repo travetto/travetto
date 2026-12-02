@@ -227,7 +227,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
     if (ts.isParameter(node)) {
       const parentComments = DocUtil.describeDocs(node.parent);
       const paramComments: Partial<ParamDocumentation> =
-        (parentComments.params ?? []).find(param => param.name === CoreUtil.getNodeText(node.name, state.source)) || {};
+        (parentComments.params ?? []).find(param => param.name === state.getText(node.name)) || {};
 
       if (paramComments.description) {
         attrs.description = paramComments.description;
