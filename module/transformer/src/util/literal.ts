@@ -1,5 +1,6 @@
 import * as ts from '../ast/index.ts';
 import { type TemplateLiteral, transformCast, type UnknownRecord } from '../types/shared.ts';
+import { CoreUtil } from './core.ts';
 
 const TypedObject: {
   keys<T = unknown, K extends keyof T = keyof T>(value: T): K[];
@@ -9,6 +10,8 @@ const KNOWN_FNS = new Set<unknown>([String, Number, Boolean, Date, RegExp]);
 
 const isNode = (item: unknown): item is ts.Node => typeof item === 'object' && !!item && 'kind' in item;
 const isKnownFn = (value: unknown): value is Function => KNOWN_FNS.has(value);
+const getPropertyName = (name: ts.PropertyName): string | undefined =>
+  ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : CoreUtil.getNodeText(name) || undefined;
 
 /**
  * Utilities for dealing with literals
@@ -120,7 +123,7 @@ export class LiteralUtil {
       const out: UnknownRecord = {};
       for (const pair of value.properties) {
         if (ts.isPropertyAssignment(pair)) {
-          const key = ts.isIdentifier(pair.name) || ts.isStringLiteral(pair.name) ? pair.name.text : pair.name.getText();
+          const key = getPropertyName(pair.name) ?? '';
           out[key] = this.toLiteral(pair.initializer, strict);
         }
       }
@@ -155,15 +158,7 @@ export class LiteralUtil {
   static getObjectValue(node: ts.Expression | undefined, key: string): ts.Expression | undefined {
     if (node && ts.isObjectLiteralExpression(node) && node.properties) {
       for (const property of node.properties) {
-        const propertyName =
-          'name' in property && property.name
-            ? ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
-              ? property.name.text
-              : ts.isRemoteNode(property.name)
-                ? property.name.getText()
-                : undefined
-            : undefined;
-        if (propertyName === key) {
+        if ('name' in property && property.name && getPropertyName(property.name) === key) {
           if (ts.isPropertyAssignment(property)) {
             return property.initializer;
           } else if (ts.isShorthandPropertyAssignment(property) && ts.isIdentifier(property.name)) {

@@ -1,4 +1,4 @@
-import { CoreUtil, TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
+import { TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
 
 export class MakeUpper {
   static {
@@ -19,9 +19,7 @@ export class MakeUpper {
       node.typeParameters,
       node.parameters,
       node.type,
-      state.factory.createBlock([
-        state.factory.createReturnStatement(state.fromLiteral(CoreUtil.getNodeText(node.name, state.source).toUpperCase()))
-      ])
+      state.factory.createBlock([state.factory.createReturnStatement(state.fromLiteral(state.getText(node.name).toUpperCase()))])
     );
   }
 }

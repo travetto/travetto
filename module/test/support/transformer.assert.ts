@@ -143,9 +143,9 @@ export class AssertTransformer {
       const assertion = state.importFile('@travetto/test/src/assert/check.ts').identifier;
       state[AssertSymbol] = {
         assert: assertion,
-        assertCheck: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'check'),
-        checkThrow: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'checkThrow'),
-        checkThrowAsync: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'checkThrowAsync')
+        assertCheck: state.createAccess(assertion, ASSERT_UTIL, 'check'),
+        checkThrow: state.createAccess(assertion, ASSERT_UTIL, 'checkThrow'),
+        checkThrowAsync: state.createAccess(assertion, ASSERT_UTIL, 'checkThrowAsync')
       };
     }
   }
@@ -158,7 +158,6 @@ export class AssertTransformer {
 
     const first = CoreUtil.firstArgument(node);
     const firstText = first ? state.getText(first) : state.getText(node);
-    const original = ts.getOriginalNode(node);
 
     cmd.args = cmd.args.filter(arg => arg !== undefined && arg !== null);
     const check = state.factory.createCallExpression(
@@ -167,7 +166,7 @@ export class AssertTransformer {
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
-          line: state.fromLiteral(ts.getLineAndCharacterOfPosition(state.source, original.getStart(state.source)).line + 1),
+          line: state.fromLiteral(state.getLine(node)),
           text: state.fromLiteral(firstText),
           operator: state.fromLiteral(cmd.fn)
         }),
@@ -185,7 +184,6 @@ export class AssertTransformer {
   static doThrows(state: TransformerState & AssertState, node: ts.CallExpression, key: string, args: ts.Expression[]): ts.CallExpression {
     const first = CoreUtil.firstArgument(node)!;
     const firstText = state.getText(first);
-    const original = ts.getOriginalNode(node);
 
     this.initState(state);
     return state.factory.createCallExpression(
@@ -194,7 +192,7 @@ export class AssertTransformer {
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
-          line: state.fromLiteral(ts.getLineAndCharacterOfPosition(state.source, original.getStart(state.source)).line + 1),
+          line: state.fromLiteral(state.getLine(node)),
           text: state.fromLiteral(`${key} ${firstText}`),
           operator: state.fromLiteral(`${key}`)
         }),

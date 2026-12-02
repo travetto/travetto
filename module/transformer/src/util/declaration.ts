@@ -100,19 +100,17 @@ export class DeclarationUtil {
     const parent = original.parent ?? node.parent;
     if (parent && ts.isClassDeclaration(parent)) {
       const targetName = CoreUtil.getNodeText(node.name);
-      for (const member of parent.members) {
-        if (
-          (ts.isGetAccessor(member) || ts.isSetAccessor(member)) &&
-          ts.isRemoteNode(member.name) &&
-          member.name.getText() === targetName
-        ) {
-          if (ts.isGetAccessor(member)) {
-            pair.getter = member;
-          } else {
-            pair.setter = member;
-          }
-          if (pair.getter && pair.setter) {
-            return pair;
+      if (targetName) {
+        for (const member of parent.members) {
+          if ((ts.isGetAccessor(member) || ts.isSetAccessor(member)) && CoreUtil.getNodeText(member.name) === targetName) {
+            if (ts.isGetAccessor(member)) {
+              pair.getter = member;
+            } else {
+              pair.setter = member;
+            }
+            if (pair.getter && pair.setter) {
+              return pair;
+            }
           }
         }
       }
@@ -121,10 +119,7 @@ export class DeclarationUtil {
   }
 
   static isStatic(node: ts.Declaration): boolean {
-    if ('modifiers' in node && Array.isArray(node.modifiers)) {
-      return node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword) ?? false;
-    }
-    return false;
+    return !!(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static);
   }
 
   /**
