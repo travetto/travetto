@@ -3,24 +3,19 @@ import type { DeclDocumentation } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
 
-type TagLookup = (symbol: ts.Symbol) => readonly ts.JSDocTagInfo[];
+const checkerTagCache = new WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>();
 
 /**
  * Utilities for dealing with docs
  */
 export class DocUtil {
-  static #tagLookup?: TagLookup;
-
-  /**
-   * Register the active snapshot's cached JSDoc tag lookup
-   */
-  static setTagLookup(lookup?: TagLookup): void {
-    this.#tagLookup = lookup;
-  }
-
-  static #getSymbolTags(target: ts.Type | ts.Symbol): readonly ts.JSDocTagInfo[] {
+  static #getSymbolTags(target: ts.Type | ts.Symbol, checker: ts.TypeChecker): readonly ts.JSDocTagInfo[] {
     const symbol = CoreUtil.getSymbol(target);
-    return symbol ? (this.#tagLookup?.(symbol) ?? []) : [];
+    if (!symbol) {
+      return [];
+    }
+    const cache = checkerTagCache.getOrInsertComputed(checker, () => new Map());
+    return cache.getOrInsertComputed(symbol.id, () => symbol.getJsDocTags(checker));
   }
   /**
    * See if node has js docs
@@ -96,13 +91,15 @@ export class DocUtil {
   /**
    * Read JS Doc tags for a node, type, or symbol
    */
-  static readDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string): string[] {
+  static readDocTag(target: ts.Node, name: string): string[];
+  static readDocTag(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): string[];
+  static readDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string, checker?: ts.TypeChecker): string[] {
     if ('kind' in target) {
       return this.#getNodeDocTags(target, name)
         .map(tag => this.getDocComment(tag, '') ?? '')
         .filter(text => !!text);
     }
-    return this.#getSymbolTags(target)
+    return this.#getSymbolTags(target, checker!)
       .filter(tag => tag.name === name && !!tag.text)
       .map(tag => tag.text!);
   }
@@ -110,26 +107,28 @@ export class DocUtil {
   /**
    * Has JS Doc tags for a node, type, or symbol
    */
-  static hasDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string): boolean {
+  static hasDocTag(target: ts.Node, name: string): boolean;
+  static hasDocTag(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): boolean;
+  static hasDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string, checker?: ts.TypeChecker): boolean {
     if ('kind' in target) {
       return this.#getNodeDocTags(target, name).length > 0;
     }
-    return this.#getSymbolTags(target).some(tag => tag.name === name);
+    return this.#getSymbolTags(target, checker!).some(tag => tag.name === name);
   }
 
   /**
    * Read augments information
    * @param type
    */
-  static readAugments(type: ts.Type | ts.Symbol): string[] {
-    return this.readDocTag(type, 'augments').map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static readAugments(type: ts.Type | ts.Symbol, checker: ts.TypeChecker): string[] {
+    return this.readDocTag(type, 'augments', checker).map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
   }
 
   /**
    * Read example information
    * @param type
    */
-  static readExample(type: ts.Type | ts.Symbol): string[] {
-    return this.readDocTag(type, 'example').map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static readExample(type: ts.Type | ts.Symbol, checker: ts.TypeChecker): string[] {
+    return this.readDocTag(type, 'example', checker).map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
   }
 }

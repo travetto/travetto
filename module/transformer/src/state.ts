@@ -27,6 +27,8 @@ function canRedeclare(node: ts.Node): node is ts.Declaration & { name: ts.Identi
 
 const FOREIGN_TYPE_REGISTRY_FILE = '@travetto/runtime/src/function';
 
+type DocTagTarget = ts.Node | ts.Type | ts.Symbol | AnyType;
+
 /**
  * Transformer runtime state
  */
@@ -128,15 +130,34 @@ export class TransformerState implements State {
   /**
    * Read all JSDoc tags
    */
-  readDocTag(node: ts.Declaration, name: string): string[] {
-    return DocUtil.readDocTag(this.#resolver.getType(node), name);
+  readDocTag(target: DocTagTarget | (DocTagTarget | undefined)[], name: string): string[] {
+    const checker = this.#resolver.getChecker();
+    const targets = Array.isArray(target) ? target : [target];
+    const tags = new Set<string>();
+    for (const item of targets) {
+      if (!item) {
+        continue;
+      }
+      let found: string[] = [];
+      if ('kind' in item) {
+        found = DocUtil.readDocTag(item, name);
+      } else if ('key' in item) {
+        found = item.original ? DocUtil.readDocTag(item.original, name, checker) : [];
+      } else {
+        found = DocUtil.readDocTag(item, name, checker);
+      }
+      for (const value of found) {
+        tags.add(value);
+      }
+    }
+    return [...tags];
   }
 
   /**
    * Read all JSDoc tags as a list, with split support
    */
-  readDocTagList(node: ts.Declaration, name: string): string[] {
-    return this.readDocTag(node, name)
+  readDocTagList(target: DocTagTarget | (DocTagTarget | undefined)[], name: string): string[] {
+    return this.readDocTag(target, name)
       .flatMap(tag => tag.split(/\s*,\s*/g))
       .map(tag => tag.replace(/`/g, ''))
       .filter(tag => !!tag);
