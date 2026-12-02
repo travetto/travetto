@@ -1,4 +1,4 @@
-import { CoreUtil, DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
 
 import { SchemaTransformUtil } from './transformer/util.ts';
 
@@ -50,7 +50,7 @@ export class SchemaTransformer {
       return false;
     }
     if (ts.isMethodDeclaration(node)) {
-      if (!node.body || !state[AutoEnrollMethods]?.has(CoreUtil.getNodeText(node.name, state.source))) {
+      if (!node.body || !state[AutoEnrollMethods]?.has(state.getText(node.name))) {
         return true;
       }
     }
@@ -183,7 +183,7 @@ export class SchemaTransformer {
         node,
         node.modifiers?.some(m => m.kind === ts.SyntaxKind.StaticKeyword)
       ) &&
-      !state[AutoEnrollMethods]?.has(CoreUtil.getNodeText(node.name, state.source))
+      !state[AutoEnrollMethods]?.has(state.getText(node.name))
     ) {
       return node;
     }
@@ -230,7 +230,7 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    const name = CoreUtil.getNodeText(node.name, state.source);
+    const name = state.getText(node.name);
     state[GettersSymbol]?.add(name);
     if (state[AccessorsSymbol]?.has(name)) {
       return node;
@@ -247,7 +247,7 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    const name = CoreUtil.getNodeText(node.name, state.source);
+    const name = state.getText(node.name);
     if (state[AccessorsSymbol]?.has(name)) {
       return node;
     } else {

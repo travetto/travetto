@@ -91,7 +91,7 @@ export class TransformerState implements State {
     if (resolved.key !== 'managed') {
       const file = node.getSourceFile().fileName;
       const source = this.#resolver.getFileImportName(file);
-      throw new Error(`Unable to import non-external type: ${CoreUtil.getNodeText(node, this.source)} ${resolved.key}: ${source}`);
+      throw new Error(`Unable to import non-external type: ${this.getText(node)} ${resolved.key}: ${source}`);
     }
     return resolved;
   }
@@ -272,6 +272,13 @@ export class TransformerState implements State {
   }
 
   /**
+   * Read source text for a node within this source file
+   */
+  getText(node: ts.Node): string {
+    return CoreUtil.getNodeText(node, this.source);
+  }
+
+  /**
    * Create identifier from node or text
    * @param name
    */
@@ -442,11 +449,11 @@ export class TransformerState implements State {
       } else if (type.key === 'foreign') {
         return this.getForeignTarget(type);
       } else {
-        const targetId = this.buildClassId(CoreUtil.getNodeText(node, this.source));
+        const targetId = this.buildClassId(this.getText(node));
         if (this.#resolver.isKnownFile(node.getSourceFile().fileName)) {
           return this.getForeignTarget(targetId);
         } else {
-          throw new Error(`Unable to import non - external type: ${CoreUtil.getNodeText(node, this.source)} ${type.key}: ${targetId} `);
+          throw new Error(`Unable to import non - external type: ${this.getText(node)} ${type.key}: ${targetId} `);
         }
       }
     } catch (err) {
