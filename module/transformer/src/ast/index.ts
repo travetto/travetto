@@ -1,6 +1,3 @@
-import { type Decorator, type Node, type TypeNode, getJSDocTags } from 'typescript/ast';
-import { canHaveDecorators, isDecorator, isJSDocReturnTag, isJSDocTypeExpression } from 'typescript/ast/is';
-
 export { type AstFactory, createAstFactory, type AstFactory as NodeFactory } from './factory.ts';
 export * from 'typescript/ast';
 export {
@@ -37,25 +34,3 @@ export {
   type TypeReference,
   type UnionOrIntersectionType
 } from 'typescript/sync';
-
-/**
- * Retrieve decorators attached to a node (excluding non-decorator modifiers)
- */
-export function getDecorators(node: Node): readonly Decorator[] | undefined {
-  if (!canHaveDecorators(node)) {
-    return undefined;
-  }
-  const decorators = node.modifiers?.filter(isDecorator);
-  return decorators?.length ? decorators : undefined;
-}
-
-/**
- * Retrieve the JSDoc `@returns` / `@return` type node if present
- */
-export function getJSDocReturnType(node: Node): TypeNode | undefined {
-  const tag = getJSDocTags(node).find(isJSDocReturnTag);
-  if (!tag?.typeExpression) {
-    return undefined;
-  }
-  return isJSDocTypeExpression(tag.typeExpression) ? tag.typeExpression.type : tag.typeExpression;
-}
