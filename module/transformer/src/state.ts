@@ -1,4 +1,4 @@
-import { type ManifestIndex, path } from '@travetto/manifest';
+import { path } from '@travetto/manifest';
 
 import * as ts from './ast/index.ts';
 import { ImportManager } from './importer.ts';
