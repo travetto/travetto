@@ -86,19 +86,6 @@ export class TransformerState implements State {
   }
 
   /**
-   * Resolve external type
-   */
-  resolveManagedType(node: ts.Node): ManagedType {
-    const resolved = this.resolveType(node);
-    if (resolved.key !== 'managed') {
-      const file = node.getSourceFile().fileName;
-      const source = this.#resolver.getFileImportName(file);
-      throw new Error(`Unable to import non-external type: ${this.getText(node)} ${resolved.key}: ${source}`);
-    }
-    return resolved;
-  }
-
-  /**
    * Convert a type to it's identifier, will return undefined if none match
    */
   typeToIdentifier(node: ts.Type | AnyType): ts.Identifier | ts.PropertyAccessExpression | undefined {
@@ -142,25 +129,15 @@ export class TransformerState implements State {
       if ('kind' in item) {
         found = DocUtil.readDocTag(item, name);
       } else if ('key' in item) {
-        found = item.original ? DocUtil.readDocTag(item.original, name, checker) : [];
+        found = item.original ? DocUtil.readDocTagType(item.original, name, checker) : [];
       } else {
-        found = DocUtil.readDocTag(item, name, checker);
+        found = DocUtil.readDocTagType(item, name, checker);
       }
       for (const value of found) {
         tags.add(value);
       }
     }
     return [...tags];
-  }
-
-  /**
-   * Read all JSDoc tags as a list, with split support
-   */
-  readDocTagList(target: DocTagTarget | (DocTagTarget | undefined)[], name: string): string[] {
-    return this.readDocTag(target, name)
-      .flatMap(tag => tag.split(/\s*,\s*/g))
-      .map(tag => tag.replace(/`/g, ''))
-      .filter(tag => !!tag);
   }
 
   /**
