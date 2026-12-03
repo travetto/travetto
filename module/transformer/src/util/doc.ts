@@ -89,46 +89,41 @@ export class DocUtil {
   }
 
   /**
-   * Read JS Doc tags for a node, type, or symbol
+   * Read JS Doc tags for a node
    */
-  static readDocTag(target: ts.Node, name: string): string[];
-  static readDocTag(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): string[];
-  static readDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string, checker?: ts.TypeChecker): string[] {
-    if ('kind' in target) {
-      return this.#getNodeDocTags(target, name)
-        .map(tag => this.getDocComment(tag, '') ?? '')
-        .filter(text => !!text);
-    }
-    return this.#getSymbolTags(target, checker!)
+  static readDocTag(node: ts.Node, name: string): string[] {
+    return this.#getNodeDocTags(node, name)
+      .map(tag => this.getDocComment(tag, '') ?? '')
+      .filter(text => !!text);
+  }
+
+  /**
+   * Read JS Doc tags for a type or symbol
+   */
+  static readDocTagType(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): string[] {
+    return this.#getSymbolTags(target, checker)
       .filter(tag => tag.name === name && !!tag.text)
       .map(tag => tag.text!);
   }
 
   /**
-   * Has JS Doc tags for a node, type, or symbol
+   * Has JS Doc tags for a node
    */
-  static hasDocTag(target: ts.Node, name: string): boolean;
-  static hasDocTag(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): boolean;
-  static hasDocTag(target: ts.Node | ts.Type | ts.Symbol, name: string, checker?: ts.TypeChecker): boolean {
-    if ('kind' in target) {
-      return this.#getNodeDocTags(target, name).length > 0;
-    }
-    return this.#getSymbolTags(target, checker!).some(tag => tag.name === name);
+  static hasDocTag(node: ts.Node, name: string): boolean {
+    return this.#getNodeDocTags(node, name).length > 0;
   }
 
   /**
-   * Read augments information
-   * @param type
+   * Has JS Doc tags for a type or symbol
    */
-  static readAugments(type: ts.Type | ts.Symbol, checker: ts.TypeChecker): string[] {
-    return this.readDocTag(type, 'augments', checker).map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static hasDocTagType(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): boolean {
+    return this.#getSymbolTags(target, checker).some(tag => tag.name === name);
   }
 
   /**
-   * Read example information
-   * @param type
+   * Extract a quoted token from a JS Doc tag value
    */
-  static readExample(type: ts.Type | ts.Symbol, checker: ts.TypeChecker): string[] {
-    return this.readDocTag(type, 'example', checker).map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static extractQuoted(line: string): string {
+    return line.replace(/^.*?([^` ]+).*?$/, (_, value) => value);
   }
 }

@@ -11,7 +11,7 @@ import type { AnyType, BuildContext, CompositionType, ManagedType, MappedType, S
 
 const MAPPED_TYPE_SET = new Set(['Omit', 'Pick', 'Required', 'Partial']);
 const allowsVirtualTemplate = ({ checker, type }: Pick<BuildContext, 'checker' | 'type'>): boolean =>
-  DocUtil.readDocTag(type, 'virtual', checker)?.[0]?.trim() === 'true';
+  DocUtil.readDocTagType(type, 'virtual', checker)?.[0]?.trim() === 'true';
 const isMappedType = (type: string | undefined): type is MappedType['operation'] => MAPPED_TYPE_SET.has(type!);
 const getMappedFields = (type: ts.Type): string[] | undefined => {
   if (type.isStringLiteralType()) {
@@ -117,7 +117,7 @@ export function TypeCategorize({ resolver, checker, type }: Pick<BuildContext, '
       ts.TypeFlags.Void)
   ) {
     return { category: 'literal', type };
-  } else if (DocUtil.hasDocTag(type, 'concrete', checker)) {
+  } else if (DocUtil.hasDocTagType(type, 'concrete', checker)) {
     return { category: 'concrete', type };
   } else if (flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never)) {
     // Any or unknown
@@ -161,7 +161,7 @@ export function TypeCategorize({ resolver, checker, type }: Pick<BuildContext, '
     if (resolvedType.isTypeReference()) {
       resolvedType = resolvedType.getTarget();
       // If resolved target has a concrete type
-      if (DocUtil.hasDocTag(resolvedType, 'concrete', checker)) {
+      if (DocUtil.hasDocTagType(resolvedType, 'concrete', checker)) {
         return { category: 'concrete', type: resolvedType };
       }
     }
@@ -295,7 +295,7 @@ export const TypeBuilder: {
       const name = CoreUtil.getSymbol(type)?.name;
       const importName = resolver.getTypeImportName(type)!;
       const tsTypeArguments = resolver.getAllTypeArguments(type);
-      const docs = DocUtil.readDocTag(type, 'see', checker);
+      const docs = DocUtil.readDocTagType(type, 'see', checker);
       const innerTypeProperty = docs.find(doc => doc.includes('#target'))?.split(' ')?.[0];
 
       const managedType: ManagedType = { key: 'managed', name, importName, tsTypeArguments, innerTypeProperty };
@@ -479,11 +479,11 @@ export const TypeBuilder: {
   },
   concrete: {
     build: ({ resolver, checker, type }) => {
-      if (!DocUtil.hasDocTag(type, 'concrete', checker)) {
+      if (!DocUtil.hasDocTagType(type, 'concrete', checker)) {
         return;
       }
 
-      const [tag] = DocUtil.readDocTag(type, 'concrete', checker);
+      const [tag] = DocUtil.readDocTagType(type, 'concrete', checker);
       let [importName, name] = tag?.split('#') ?? [];
 
       // Resolving relative to source file

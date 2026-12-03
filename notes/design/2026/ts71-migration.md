@@ -113,7 +113,7 @@ flowchart LR
 ### 4.1 IPC Caching & Batching
 
 1. **Snapshot-Scoped Caches (`SimpleResolver` & `DocUtil`) + `WeakMap` / `getOrInsertComputed`:**
-   `DocUtil` stores a stateless `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>` keyed by explicit `checker` on `ts.Type | ts.Symbol` overloads (and automatically GC'd with each `Snapshot`), while `SimpleResolver.#decoratorCache` (`Map<number, DecoratorTargetMeta>`) is keyed by `symbol.id` and `TransformerState.#decoratorListCache` (`WeakMap<ts.Node, DecoratorMeta[]>`) uses `getOrInsertComputed`.
+   `DocUtil` stores a stateless `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>` keyed by explicit `checker` on `readDocTagType` / `hasDocTagType` (and automatically GC'd with each `Snapshot`), while `SimpleResolver.#decoratorCache` (`Map<number, DecoratorTargetMeta>`) is keyed by `symbol.id` and `TransformerState.#decoratorListCache` (`WeakMap<ts.Node, DecoratorMeta[]>`) uses `getOrInsertComputed`.
 2. **Batched Specifier Resolution (`ImportManager.#collectSpecifierSymbols`):**
    Walks filterable top-level `ImportDeclaration` / `ExportDeclaration` specifiers in a file and issues a single `checker.getSymbolAtLocation(queryNodes)` call using parallel `nodes` / `queryNodes` arrays.
 3. **Batched Per-File Emit & Diagnostics (`CompilerEmitUtil.emitSourceFile`):**
@@ -169,7 +169,7 @@ flowchart TD
   - `VisitCache` keyed by `tsType.id`.
   - `SimpleResolver` provides `isDefaultLibrary(source)`, unwraps `getOriginalNode` in `getType`, resolves `NodeHandle` declarations, and passes `optional` via `tsFieldTypes` rather than mutating `Type` objects.
   - `TypeCategorize` uses `resolver.isDefaultLibrary(source)` directly; `TypeBuilder.composition.build` collapses 2-element `BooleanLiteral` unions early.
-- [`src/util/doc.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/doc.ts): Stateless `DocUtil` using a `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>`; overloaded `readDocTag` and `hasDocTag` accept `ts.Node` directly or `ts.Type | ts.Symbol` with explicit `checker`; `getDocComment` uses `text || def`.
+- [`src/util/doc.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/doc.ts): Stateless `DocUtil` using a `WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>`; `readDocTag` and `hasDocTag` accept `ts.Node` directly while `readDocTagType` and `hasDocTagType` take `ts.Type | ts.Symbol` with explicit `checker`; `extractQuoted` extracts quoted tag tokens; `getDocComment` uses `text || def`.
 - [`src/util/core.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/core.ts), [`src/util/declaration.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/declaration.ts), [`src/util/decorator.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/decorator.ts), [`src/util/literal.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/literal.ts), [`src/util/import.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/util/import.ts):
   - `CoreUtil`: `setSyntheticText`/`getNodeText` (checks synthetic `WeakMap`, then `Identifier`/`PrivateIdentifier.text`, then remote `original.getText`), `getRangeOf`, `getSymbol`, `createAccess`, `createStaticField`, `isAbstract`.
   - `DeclarationUtil`: `isConstantDeclaration`, `isPublic`, `isOptionalDeclaration`, `isClassType`, `getDeclarations` (`handle.resolve()`), `getAccessorPair` (`CoreUtil.getNodeText`), `isStatic` (`getCombinedModifierFlags`), `ensureConstructor`.
