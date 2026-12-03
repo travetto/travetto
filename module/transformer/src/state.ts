@@ -113,7 +113,14 @@ export class TransformerState implements State {
    */
   resolveReturnType(node: ts.MethodDeclaration): AnyType {
     const original = ts.getOriginalNode(node);
-    const typeNode = ts.isRemoteNode(original) ? ts.getJSDocReturnType(original) : undefined;
+    let typeNode;
+    if (ts.isRemoteNode(original)) {
+      const tag = ts.getJSDocTags(node).find(ts.isJSDocReturnTag);
+      if (tag?.typeExpression) {
+        typeNode = ts.isJSDocTypeExpression(tag.typeExpression) ? tag.typeExpression.type : tag.typeExpression;
+      }
+    }
+
     if (typeNode) {
       const resolved = this.#resolver.getChecker().getTypeFromTypeNode(typeNode);
       return this.resolveType(resolved);
@@ -193,8 +200,16 @@ export class TransformerState implements State {
    * Get list of all #decorators for a node
    */
   getDecoratorList(node: ts.Node): DecoratorMeta[] {
-    return this.#decoratorListCache.getOrInsertComputed(node, () =>
-      (ts.getDecorators(node) ?? []).map(decorator => this.getDecoratorMeta(decorator)).filter(metadata => !!metadata)
+    if (!ts.canHaveDecorators(node)) {
+      return [];
+    }
+    return this.#decoratorListCache.getOrInsertComputed(
+      node,
+      () =>
+        node.modifiers
+          ?.filter(ts.isDecorator)
+          ?.map(decorator => this.getDecoratorMeta(decorator))
+          .filter(metadata => !!metadata) ?? []
     );
   }
 
