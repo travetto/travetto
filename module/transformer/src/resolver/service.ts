@@ -168,10 +168,17 @@ export class SimpleResolver implements TransformResolver {
         throw new Error(`Object structure too nested: ${'kind' in node ? CoreUtil.getNodeText(node) : ''}`);
       }
 
-      const { category, type } = TypeCategorize(this, resType, { importName });
+      const { category, type } = TypeCategorize({ resolver: this, checker: this.#tsChecker, type: resType });
       const typeArguments: readonly ts.Type[] = resType.isTypeReference() ? this.#tsChecker.getTypeArguments(resType) : [];
 
-      let result = TypeBuilder[category].build(this, type, { ...context, node: node && 'kind' in node ? node : undefined, importName });
+      let result = TypeBuilder[category].build({
+        ...context,
+        resolver: this,
+        checker: this.#tsChecker,
+        type,
+        node: node && 'kind' in node ? node : undefined,
+        importName
+      });
 
       // Convert via cache if needed
       result = visited.getOrSet(type, result);
