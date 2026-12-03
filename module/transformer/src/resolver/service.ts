@@ -55,8 +55,8 @@ export class SimpleResolver implements TransformResolver {
       return {
         file,
         module: file ? moduleImport : undefined,
-        targets: DocUtil.readAugments(symbol, this.#tsChecker),
-        options: DocUtil.readExample(symbol, this.#tsChecker)
+        targets: DocUtil.readDocTagType(symbol, 'augments', this.#tsChecker).map(DocUtil.extractQuoted),
+        options: DocUtil.readDocTagType(symbol, 'example', this.#tsChecker).map(DocUtil.extractQuoted)
       };
     });
   }

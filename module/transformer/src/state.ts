@@ -1,4 +1,4 @@
-import { type ManifestIndex, path } from '@travetto/manifest';
+import { path } from '@travetto/manifest';
 
 import * as ts from './ast/index.ts';
 import { ImportManager } from './importer.ts';
@@ -56,6 +56,14 @@ export class TransformerState implements State {
   }
 
   /**
+   * Gets the module identifier target
+   */
+  #getModuleIdentifierTarget(): [string | undefined, string] {
+    const entry = this.#resolver.getFileImport(this.source.fileName);
+    return [entry?.module, entry?.relativeFile ?? ''];
+  }
+
+  /**
    * Rewrite module specifier normalizing output
    */
   normalizeModuleSpecifier<T extends ts.Expression | undefined>(spec: T): T {
@@ -86,19 +94,6 @@ export class TransformerState implements State {
   }
 
   /**
-   * Resolve external type
-   */
-  resolveManagedType(node: ts.Node): ManagedType {
-    const resolved = this.resolveType(node);
-    if (resolved.key !== 'managed') {
-      const file = node.getSourceFile().fileName;
-      const source = this.#resolver.getFileImportName(file);
-      throw new Error(`Unable to import non-external type: ${this.getText(node)} ${resolved.key}: ${source}`);
-    }
-    return resolved;
-  }
-
-  /**
    * Convert a type to it's identifier, will return undefined if none match
    */
   typeToIdentifier(node: ts.Type | AnyType): ts.Identifier | ts.PropertyAccessExpression | undefined {
@@ -118,7 +113,14 @@ export class TransformerState implements State {
    */
   resolveReturnType(node: ts.MethodDeclaration): AnyType {
     const original = ts.getOriginalNode(node);
-    const typeNode = ts.isRemoteNode(original) ? ts.getJSDocReturnType(original) : undefined;
+    let typeNode;
+    if (ts.isRemoteNode(original)) {
+      const tag = ts.getJSDocTags(node).find(ts.isJSDocReturnTag);
+      if (tag?.typeExpression) {
+        typeNode = ts.isJSDocTypeExpression(tag.typeExpression) ? tag.typeExpression.type : tag.typeExpression;
+      }
+    }
+
     if (typeNode) {
       const resolved = this.#resolver.getChecker().getTypeFromTypeNode(typeNode);
       return this.resolveType(resolved);
@@ -142,25 +144,15 @@ export class TransformerState implements State {
       if ('kind' in item) {
         found = DocUtil.readDocTag(item, name);
       } else if ('key' in item) {
-        found = item.original ? DocUtil.readDocTag(item.original, name, checker) : [];
+        found = item.original ? DocUtil.readDocTagType(item.original, name, checker) : [];
       } else {
-        found = DocUtil.readDocTag(item, name, checker);
+        found = DocUtil.readDocTagType(item, name, checker);
       }
       for (const value of found) {
         tags.add(value);
       }
     }
     return [...tags];
-  }
-
-  /**
-   * Read all JSDoc tags as a list, with split support
-   */
-  readDocTagList(target: DocTagTarget | (DocTagTarget | undefined)[], name: string): string[] {
-    return this.readDocTag(target, name)
-      .flatMap(tag => tag.split(/\s*,\s*/g))
-      .map(tag => tag.replace(/`/g, ''))
-      .filter(tag => !!tag);
   }
 
   /**
@@ -208,8 +200,16 @@ export class TransformerState implements State {
    * Get list of all #decorators for a node
    */
   getDecoratorList(node: ts.Node): DecoratorMeta[] {
-    return this.#decoratorListCache.getOrInsertComputed(node, () =>
-      (ts.getDecorators(node) ?? []).map(decorator => this.getDecoratorMeta(decorator)).filter(metadata => !!metadata)
+    if (!ts.canHaveDecorators(node)) {
+      return [];
+    }
+    return this.#decoratorListCache.getOrInsertComputed(
+      node,
+      () =>
+        node.modifiers
+          ?.filter(ts.isDecorator)
+          ?.map(decorator => this.getDecoratorMeta(decorator))
+          .filter(metadata => !!metadata) ?? []
     );
   }
 
@@ -285,13 +285,6 @@ export class TransformerState implements State {
   }
 
   /**
-   * Create a static field for a class
-   */
-  createStaticField(name: string, value: ts.Expression): ts.PropertyDeclaration {
-    return CoreUtil.createStaticField(this.factory, name, value);
-  }
-
-  /**
    * Read source text for a node within this source file
    */
   getText(node: ts.Node): string {
@@ -321,18 +314,10 @@ export class TransformerState implements State {
   }
 
   /**
-   * Gets the module identifier target
-   */
-  getModuleIdentifierTarget(): [string | undefined, string] {
-    const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, entry?.relativeFile ?? ''];
-  }
-
-  /**
    * Build a class identifier string
    */
   buildClassId(text: string): string {
-    const [module, source] = this.getModuleIdentifierTarget();
+    const [module, source] = this.#getModuleIdentifierTarget();
     return `${module}:${source}#${text}`;
   }
 
@@ -346,7 +331,7 @@ export class TransformerState implements State {
         this.#moduleIdentifier,
         undefined,
         undefined,
-        this.fromLiteral(this.getModuleIdentifierTarget())
+        this.fromLiteral(this.#getModuleIdentifierTarget())
       );
       this.addStatements(
         [this.factory.createVariableStatement([], this.factory.createVariableDeclarationList([declaration], ts.NodeFlags.Const))],
@@ -429,35 +414,6 @@ export class TransformerState implements State {
       return this.factory.createIdentifier(id);
     });
     return [resolved, exists];
-  }
-
-  /**
-   * Find a method declaration, by name
-   * @param cls
-   * @param method
-   */
-  findMethodByName(cls: ts.ClassLikeDeclaration | ts.Type, method: string): ts.MethodDeclaration | undefined {
-    if ('kind' in cls) {
-      return cls.members.find(
-        (value): value is ts.MethodDeclaration => ts.isMethodDeclaration(value) && ts.isIdentifier(value.name) && value.name.text === method
-      );
-    } else {
-      const properties = this.#resolver.getPropertiesOfType(cls);
-      for (const property of properties) {
-        const declaration = property.declarations[0]?.resolve();
-        if (declaration && property.name === method && ts.isMethodDeclaration(declaration)) {
-          return declaration;
-        }
-      }
-    }
-  }
-
-  /**
-   * Get import name for a given file
-   * @param file
-   */
-  getFileImportName(file: string): string {
-    return this.#resolver.getFileImportName(file);
   }
 
   /**

@@ -369,32 +369,6 @@ class ${uniqueId} extends ${type.mappedClassName} {
   }
 
   /**
-   * Find inner return method
-   * @param state
-   * @param node
-   * @param methodName
-   * @returns
-   */
-  static findInnerReturnMethod(state: TransformerState, node: ts.MethodDeclaration, methodName: string): ts.MethodDeclaration | undefined {
-    // Process returnType
-    const { type } = this.unwrapType(state.resolveReturnType(node));
-    let cls: Parameters<TransformerState['findMethodByName']>[0] | undefined;
-    switch (type?.key) {
-      case 'managed': {
-        const [decorator] = DeclarationUtil.getDeclarations(type.original!);
-        cls = decorator && ts.isClassDeclaration(decorator) ? decorator : undefined;
-        break;
-      }
-      case 'shape':
-        cls = type.original;
-        break;
-    }
-    if (cls) {
-      return state.findMethodByName(cls, methodName);
-    }
-  }
-
-  /**
    * Compute return type decorator params
    */
   static computeReturnTypeDecoratorParams(state: TransformerState, node: ts.MethodDeclaration): ts.Expression[] {
