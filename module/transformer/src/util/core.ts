@@ -65,13 +65,6 @@ export class CoreUtil {
   }
 
   /**
-   * Create a static field for a class
-   */
-  static createStaticField(factory: ts.NodeFactory, name: string, value: ts.Expression): ts.PropertyDeclaration {
-    return factory.createPropertyDeclaration([factory.createToken(ts.SyntaxKind.StaticKeyword)], name, undefined, undefined, value);
-  }
-
-  /**
    * Get `ts.Symbol` from a `ts.Type` or `ts.Symbol`
    */
   static getSymbol(type: ts.Type | ts.Symbol): ts.Symbol | undefined {
