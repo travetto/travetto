@@ -56,6 +56,14 @@ export class TransformerState implements State {
   }
 
   /**
+   * Gets the module identifier target
+   */
+  #getModuleIdentifierTarget(): [string | undefined, string] {
+    const entry = this.#resolver.getFileImport(this.source.fileName);
+    return [entry?.module, entry?.relativeFile ?? ''];
+  }
+
+  /**
    * Rewrite module specifier normalizing output
    */
   normalizeModuleSpecifier<T extends ts.Expression | undefined>(spec: T): T {
@@ -262,13 +270,6 @@ export class TransformerState implements State {
   }
 
   /**
-   * Create a static field for a class
-   */
-  createStaticField(name: string, value: ts.Expression): ts.PropertyDeclaration {
-    return CoreUtil.createStaticField(this.factory, name, value);
-  }
-
-  /**
    * Read source text for a node within this source file
    */
   getText(node: ts.Node): string {
@@ -298,18 +299,10 @@ export class TransformerState implements State {
   }
 
   /**
-   * Gets the module identifier target
-   */
-  getModuleIdentifierTarget(): [string | undefined, string] {
-    const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, entry?.relativeFile ?? ''];
-  }
-
-  /**
    * Build a class identifier string
    */
   buildClassId(text: string): string {
-    const [module, source] = this.getModuleIdentifierTarget();
+    const [module, source] = this.#getModuleIdentifierTarget();
     return `${module}:${source}#${text}`;
   }
 
@@ -323,7 +316,7 @@ export class TransformerState implements State {
         this.#moduleIdentifier,
         undefined,
         undefined,
-        this.fromLiteral(this.getModuleIdentifierTarget())
+        this.fromLiteral(this.#getModuleIdentifierTarget())
       );
       this.addStatements(
         [this.factory.createVariableStatement([], this.factory.createVariableDeclarationList([declaration], ts.NodeFlags.Const))],
@@ -406,35 +399,6 @@ export class TransformerState implements State {
       return this.factory.createIdentifier(id);
     });
     return [resolved, exists];
-  }
-
-  /**
-   * Find a method declaration, by name
-   * @param cls
-   * @param method
-   */
-  findMethodByName(cls: ts.ClassLikeDeclaration | ts.Type, method: string): ts.MethodDeclaration | undefined {
-    if ('kind' in cls) {
-      return cls.members.find(
-        (value): value is ts.MethodDeclaration => ts.isMethodDeclaration(value) && ts.isIdentifier(value.name) && value.name.text === method
-      );
-    } else {
-      const properties = this.#resolver.getPropertiesOfType(cls);
-      for (const property of properties) {
-        const declaration = property.declarations[0]?.resolve();
-        if (declaration && property.name === method && ts.isMethodDeclaration(declaration)) {
-          return declaration;
-        }
-      }
-    }
-  }
-
-  /**
-   * Get import name for a given file
-   * @param file
-   */
-  getFileImportName(file: string): string {
-    return this.#resolver.getFileImportName(file);
   }
 
   /**
