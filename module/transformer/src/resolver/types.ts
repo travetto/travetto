@@ -268,3 +268,9 @@ export type ResolverContext = {
   extendsFrom?: ManagedType;
   optional?: boolean;
 };
+
+export type BuildContext = ResolverContext & {
+  resolver: TransformResolver;
+  checker: ts.TypeChecker;
+  type: ts.Type;
+};
