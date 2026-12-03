@@ -124,10 +124,9 @@ import * as Δcheck from "@travetto/test/src/assert/check.js";
 import * as Δfunction from "@travetto/runtime/src/function.js";
 import * as Δschema from "@travetto/schema/src/decorator/schema.js";
 const Δm_1 = ["@travetto/test", "doc/assert-example.ts"];
-import assert from 'node:assert';
 import { Suite, Test } from '@travetto/test';
 let SimpleTest = class SimpleTest {
-    static { Δfunction.registerFunction(SimpleTest, Δm_1, { hash: 539050626, lines: [5, 11] }, { test: { hash: 102834457, lines: [7, 10, 9] } }, false); }
+    static { Δfunction.registerFunction(this, Δm_1, { hash: 539050626, lines: [5, 11] }, { test: { hash: 102834457, lines: [7, 10, 9] } }, false); }
     async test() {
         if (Δdebug.tryDebugger)
             debugger;

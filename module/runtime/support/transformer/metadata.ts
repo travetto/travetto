@@ -67,13 +67,11 @@ export class MetadataRegistrationUtil {
   ): ts.ClassDeclaration {
     state[RegisterImportSymbol] ??= state.importFile(this.REGISTER_IMPORT);
 
-    const name = node.name?.text ?? '';
-
     const metadata = state.factory.createCallExpression(
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
       [],
       [
-        state.createIdentifier(name),
+        state.factory.createThis(),
         state.getModuleIdentifier(),
         state.fromLiteral(cls),
         state.extendObjectLiteral(methods ?? {}),

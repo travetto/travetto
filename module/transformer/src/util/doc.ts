@@ -124,6 +124,6 @@ export class DocUtil {
    * Extract a quoted token from a JS Doc tag value
    */
   static extractQuoted(line: string): string {
-    return line.replace(/^.*?([^` ]+).*?$/, (_, value) => value);
+    return line.replace(/^.{0,10}?([^` ]{0,100}).{0,10}?$/, (_, value) => value);
   }
 }
