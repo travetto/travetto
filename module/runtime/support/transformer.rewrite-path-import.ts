@@ -1,4 +1,6 @@
-import { TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+
+import { TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 const PATH_IMPORT = '@travetto/manifest/src/path.ts';
 

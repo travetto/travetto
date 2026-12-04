@@ -1,4 +1,6 @@
-import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+
+import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 import { SchemaTransformUtil } from './transformer/util.ts';
 
