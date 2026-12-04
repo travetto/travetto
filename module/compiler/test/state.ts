@@ -638,7 +638,11 @@ class CompilerStateTests {
       await fs.promises.mkdir(srcDir, { recursive: true });
       const alphaFile = path.toPosix(path.join(srcDir, 'alpha.ts'));
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
-      await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022' } }), 'utf8');
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022' } }),
+        'utf8'
+      );
 
       // Block output directory creation with a regular file so program.emit throws
       const blockingOutput = path.join(tempDirectory, '.trv/output/node_modules/test-app');

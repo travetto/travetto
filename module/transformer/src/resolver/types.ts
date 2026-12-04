@@ -1,8 +1,16 @@
-import type ts from 'typescript';
+import type * as ts from 'typescript/ast';
+import type * as tss from 'typescript/sync';
 
 import type { TemplateLiteral } from '../types/shared.ts';
 
-type TemplateArgument = [templateName: string, type: ts.Type];
+type TemplateArgument = [templateName: string, type: tss.Type];
+
+export type DecoratorTargetMeta = {
+  file?: string;
+  module?: string;
+  targets?: string[];
+  options?: string[];
+};
 
 /**
  * Base type for a simplistic type structure
@@ -35,7 +43,7 @@ export interface Type<K extends string> {
   /**
    * Original type
    */
-  original?: ts.Type;
+  original?: tss.Type;
   /**
    * Template name if this type is derived from a template
    */
@@ -79,7 +87,7 @@ export interface ShapeType extends Type<'shape'> {
   /**
    * Type Info
    */
-  tsFieldTypes?: Record<string, ts.Type>;
+  tsFieldTypes?: Record<string, { type: tss.Type; optional: boolean }>;
   /**
    * Type arguments
    */
@@ -171,7 +179,7 @@ export interface CompositionType extends Type<'composition'> {
   /**
    * Type Info
    */
-  tsSubTypes?: ts.Type[];
+  tsSubTypes?: tss.Type[];
   /**
    * Operation to perform
    */
@@ -189,7 +197,7 @@ export interface TupleType extends Type<'tuple'> {
   /**
    * Type Info
    */
-  tsSubTypes?: ts.Type[];
+  tsSubTypes?: tss.Type[];
 }
 
 /**
@@ -241,20 +249,30 @@ export type AnyType =
  * Simple interface for checked methods
  */
 export interface TransformResolver {
+  getChecker(): tss.Checker;
+  isDefaultLibrary(source: ts.SourceFile): boolean;
   isKnownFile(file: string): boolean;
   getFileImportName(file: string, removeExt?: boolean): string;
-  getTypeImportName(type: ts.Type, removeExt?: boolean): string | undefined;
-  getAllTypeArguments(type: ts.Type): TemplateArgument[];
-  getPropertiesOfType(type: ts.Type): ts.Symbol[];
-  getTypeAsString(type: ts.Type): string | undefined;
-  getType(node: ts.Node): ts.Type;
+  getTypeImportName(type: tss.Type, removeExt?: boolean): string | undefined;
+  getAllTypeArguments(type: tss.Type): TemplateArgument[];
+  getPropertiesOfType(type: tss.Type): readonly tss.Symbol[];
+  getTypeAsString(type: tss.Type): string | undefined;
+  getType(node: ts.Node | tss.Type): tss.Type;
+  getDecoratorTarget(symbol: tss.Symbol): DecoratorTargetMeta;
 }
 
 export type ResolverContext = {
-  alias?: ts.Symbol;
+  alias?: tss.Symbol;
   node?: ts.Node;
   importName: string;
   depth?: number;
   templateTypeName?: string;
   extendsFrom?: ManagedType;
+  optional?: boolean;
+};
+
+export type BuildContext = ResolverContext & {
+  resolver: TransformResolver;
+  checker: tss.Checker;
+  type: tss.Type;
 };

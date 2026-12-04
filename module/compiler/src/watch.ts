@@ -243,7 +243,9 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
     for (const { folder, filter, recursive } of targets) {
       if (await fs.stat(folder, { throwIfNoEntry: false })) {
         try {
-          watchers.push(watch(folder, { encoding: 'utf8', recursive }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError));
+          watchers.push(
+            watch(folder, { encoding: 'utf8', recursive }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError)
+          );
         } catch {
           watchers.push(watch(folder, { encoding: 'utf8' }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError));
         }
