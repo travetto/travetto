@@ -1,4 +1,4 @@
-import type * as ts from '../ast/index.ts';
+import type * as ts from 'typescript/ast';
 
 /**
  * Param documentation

@@ -1,4 +1,7 @@
-import * as ts from '../ast/index.ts';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
+import type { AstFactory } from '../factory.ts';
 import { type TemplateLiteral, transformCast, type UnknownRecord } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 
@@ -21,23 +24,23 @@ export class LiteralUtil {
    * Determine if a type is a literal type
    * @param type
    */
-  static isLiteralType(type: ts.Type): type is ts.LiteralType {
+  static isLiteralType(type: tss.Type): type is tss.LiteralType {
     const flags = type.flags;
-    return (flags & (ts.TypeFlags.BooleanLiteral | ts.TypeFlags.NumberLiteral | ts.TypeFlags.StringLiteral)) > 0;
+    return (flags & (tss.TypeFlags.BooleanLiteral | tss.TypeFlags.NumberLiteral | tss.TypeFlags.StringLiteral)) > 0;
   }
 
   /**
    * Convert literal to a `ts.Node` type
    */
-  static fromLiteral<T extends ts.Expression>(factory: ts.NodeFactory, value: T): T;
-  static fromLiteral(factory: ts.NodeFactory, value: undefined): ts.Identifier;
-  static fromLiteral(factory: ts.NodeFactory, value: null): ts.NullLiteral;
-  static fromLiteral(factory: ts.NodeFactory, value: object): ts.ObjectLiteralExpression;
-  static fromLiteral(factory: ts.NodeFactory, value: unknown[]): ts.ArrayLiteralExpression;
-  static fromLiteral(factory: ts.NodeFactory, value: string): ts.StringLiteral;
-  static fromLiteral(factory: ts.NodeFactory, value: number): ts.NumericLiteral;
-  static fromLiteral(factory: ts.NodeFactory, value: boolean): ts.BooleanLiteral;
-  static fromLiteral(factory: ts.NodeFactory, value: unknown): ts.Node {
+  static fromLiteral<T extends ts.Expression>(factory: AstFactory, value: T): T;
+  static fromLiteral(factory: AstFactory, value: undefined): ts.Identifier;
+  static fromLiteral(factory: AstFactory, value: null): ts.NullLiteral;
+  static fromLiteral(factory: AstFactory, value: object): ts.ObjectLiteralExpression;
+  static fromLiteral(factory: AstFactory, value: unknown[]): ts.ArrayLiteralExpression;
+  static fromLiteral(factory: AstFactory, value: string): ts.StringLiteral;
+  static fromLiteral(factory: AstFactory, value: number): ts.NumericLiteral;
+  static fromLiteral(factory: AstFactory, value: boolean): ts.BooleanLiteral;
+  static fromLiteral(factory: AstFactory, value: unknown): ts.Node {
     if (isNode(value)) {
       // If already a node
       return value;
@@ -138,7 +141,7 @@ export class LiteralUtil {
    * Extend object literal, whether JSON or ts.ObjectLiteralExpression
    */
   static extendObjectLiteral(
-    factory: ts.NodeFactory,
+    factory: AstFactory,
     source: object | ts.Expression,
     ...rest: (object | ts.Expression)[]
   ): ts.ObjectLiteralExpression {

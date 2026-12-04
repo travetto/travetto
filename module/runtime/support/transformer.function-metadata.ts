@@ -1,4 +1,6 @@
-import { CoreUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+
+import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 import type { FunctionMetadataTag } from '../src/function.ts';
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';

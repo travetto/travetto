@@ -1,4 +1,6 @@
-import { TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
+import type * as ts from 'typescript/ast';
+
+import { TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 export class MakeUpper {
   static isValid(state: TransformerState): boolean {

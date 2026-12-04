@@ -1,5 +1,7 @@
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import { ManifestModuleUtil, path } from '@travetto/manifest';
-import { ts } from '@travetto/transformer';
 
 import { AstPatcher } from './patcher.ts';
 import type { CompilerDiagnosticItem } from './types.ts';
@@ -13,11 +15,11 @@ export interface EmitOutputEntry {
 }
 
 export interface EmitSourceOptions {
-  api: ts.API;
-  program: ts.Program;
+  api: tss.API;
+  program: tss.Program;
   sourceFile: ts.SourceFile;
   transformed: ts.SourceFile;
-  compilerOptions: ts.RawCompilerOptions;
+  compilerOptions: tss.RawCompilerOptions;
   outputFile: string;
   moduleFile: string;
   outputPath: string;
@@ -74,13 +76,13 @@ export class CompilerEmitUtil {
   /**
    * Filter and format TS 7.1 diagnostics into compiler diagnostic items
    */
-  static formatDiagnostics(rawDiagnostics: readonly ts.Diagnostic[]): CompilerDiagnosticItem[] {
+  static formatDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): CompilerDiagnosticItem[] {
     const diagnostics: CompilerDiagnosticItem[] = [];
     for (const diagnostic of rawDiagnostics) {
-      if (diagnostic.category !== ts.DiagnosticCategory.Error) {
+      if (diagnostic.category !== tss.DiagnosticCategory.Error) {
         continue;
       }
-      const message = ts.flattenDiagnosticMessage(diagnostic, '\n');
+      const message = tss.flattenDiagnosticMessage(diagnostic, '\n');
       if (
         IGNORED_DIAGNOSTIC_SUBSTRINGS.some(fragment => message.includes(fragment)) ||
         IGNORED_DIAGNOSTIC_PREFIXES.some(prefix => message.startsWith(prefix))

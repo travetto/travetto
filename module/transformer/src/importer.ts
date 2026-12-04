@@ -1,6 +1,9 @@
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
-import * as ts from './ast/index.ts';
+import type { AstFactory } from './factory.ts';
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
 import { ImportUtil } from './util/import.ts';
@@ -20,9 +23,9 @@ export class ImportManager {
   #resolver: TransformResolver;
 
   source: ts.SourceFile;
-  factory: ts.NodeFactory;
+  factory: AstFactory;
 
-  constructor(source: ts.SourceFile, factory: ts.NodeFactory, resolver: TransformResolver) {
+  constructor(source: ts.SourceFile, factory: AstFactory, resolver: TransformResolver) {
     this.#imports = ImportUtil.collectImports(source);
     this.#resolver = resolver;
     this.#importName = this.#resolver.getFileImportName(source.fileName);
@@ -30,16 +33,16 @@ export class ImportManager {
     this.factory = factory;
   }
 
-  #isValueSymbol(symbol: ts.Symbol | undefined): boolean {
+  #isValueSymbol(symbol: tss.Symbol | undefined): boolean {
     if (!symbol) {
       return true;
     }
     const checker = this.#resolver.getChecker();
-    const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    const resolved = symbol.flags & tss.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     if (checker.isUnknownSymbol(resolved)) {
       return true;
     }
-    return (resolved.flags & ts.SymbolFlags.Value) !== 0;
+    return (resolved.flags & tss.SymbolFlags.Value) !== 0;
   }
 
   /**
@@ -196,14 +199,14 @@ export class ImportManager {
 
   #filterSpecifiers<T extends ts.ImportSpecifier | ts.ExportSpecifier>(
     elements: readonly T[],
-    symbolMap: Map<ts.Node, ts.Symbol | undefined>
+    symbolMap: Map<ts.Node, tss.Symbol | undefined>
   ): T[] {
     return elements.filter(
       element => !element.isTypeOnly && (!symbolMap.has(element.name) || this.#isValueSymbol(symbolMap.get(element.name)))
     );
   }
 
-  #collectSpecifierSymbols(statements: readonly ts.Statement[]): Map<ts.Node, ts.Symbol | undefined> {
+  #collectSpecifierSymbols(statements: readonly ts.Statement[]): Map<ts.Node, tss.Symbol | undefined> {
     const nodes: ts.Node[] = [];
     const queryNodes: ts.Node[] = [];
 
@@ -211,7 +214,7 @@ export class ImportManager {
       for (const element of this.#getFilterableSpecifiers(statement) ?? []) {
         if (!element.isTypeOnly) {
           const original = ts.getOriginalNode(element.name);
-          if (ts.isRemoteNode(original)) {
+          if (tss.isRemoteNode(original)) {
             nodes.push(element.name);
             queryNodes.push(original);
           }
@@ -219,7 +222,7 @@ export class ImportManager {
       }
     }
 
-    const result = new Map<ts.Node, ts.Symbol | undefined>();
+    const result = new Map<ts.Node, tss.Symbol | undefined>();
     if (queryNodes.length) {
       const symbols = this.#resolver.getChecker().getSymbolAtLocation(queryNodes);
       for (let index = 0; index < nodes.length; index += 1) {
@@ -229,7 +232,7 @@ export class ImportManager {
     return result;
   }
 
-  #filterImports(statement: ts.ImportDeclaration, symbolMap: Map<ts.Node, ts.Symbol | undefined>): ts.ImportDeclaration | undefined {
+  #filterImports(statement: ts.ImportDeclaration, symbolMap: Map<ts.Node, tss.Symbol | undefined>): ts.ImportDeclaration | undefined {
     let clause = statement.importClause;
     if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings) && this.#isFilterableModule(statement.moduleSpecifier)) {
       const elements = clause.namedBindings.elements;
@@ -255,7 +258,7 @@ export class ImportManager {
     );
   }
 
-  #filterExports(statement: ts.ExportDeclaration, symbolMap: Map<ts.Node, ts.Symbol | undefined>): ts.ExportDeclaration | undefined {
+  #filterExports(statement: ts.ExportDeclaration, symbolMap: Map<ts.Node, tss.Symbol | undefined>): ts.ExportDeclaration | undefined {
     let clause = statement.exportClause;
     if (clause && ts.isNamedExports(clause) && this.#isFilterableModule(statement.moduleSpecifier)) {
       const elements = clause.elements;
@@ -315,7 +318,7 @@ export class ImportManager {
   /**
    * Get the identifier and import if needed
    */
-  getOrImport(factory: ts.NodeFactory, type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {
+  getOrImport(factory: AstFactory, type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {
     const targetName = type.key === 'managed' ? type.name! : type.mappedClassName!;
     // In same file already
     if (type.importName === this.#importName) {

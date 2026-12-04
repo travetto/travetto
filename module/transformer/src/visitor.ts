@@ -1,6 +1,7 @@
+import * as ts from 'typescript/ast';
+
 import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/manifest';
 
-import * as ts from './ast/index.ts';
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
 
 const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index']);
@@ -23,13 +24,13 @@ export class VisitorFactory<S extends State = State> {
       return 'call';
     } else if (ts.isClassDeclaration(node)) {
       return 'class';
-    } else if (ts.isParameter(node)) {
+    } else if (ts.isParameterDeclaration(node)) {
       return 'parameter';
     } else if ((ts.isFunctionDeclaration(node) && node.body) || (ts.isFunctionExpression(node) && !ts.isArrowFunction(node))) {
       return 'function';
-    } else if (ts.isGetAccessor(node)) {
+    } else if (ts.isGetAccessorDeclaration(node)) {
       return 'getter';
-    } else if (ts.isSetAccessor(node)) {
+    } else if (ts.isSetAccessorDeclaration(node)) {
       return 'setter';
     } else if (ts.isSourceFile(node)) {
       return 'file';

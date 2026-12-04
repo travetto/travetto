@@ -1,6 +1,9 @@
+import type * as ts from 'typescript/ast';
+import type * as tss from 'typescript/sync';
+
 import type { ManifestIndex } from '@travetto/manifest';
 
-import * as ts from './ast/index.ts';
+import { createAstFactory } from './factory.ts';
 import { getAllTransformers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
@@ -55,9 +58,9 @@ export class TransformerManager {
   /**
    * Initialize with type checker and program for the active snapshot
    */
-  init(checker: ts.TypeChecker, program: ts.Program): void {
+  init(checker: tss.Checker, program: tss.Program): void {
     const resolver = new SimpleResolver(checker, this.#manifestIndex, program);
-    this.#visitor = new VisitorFactory(source => new TransformerState(source, ts.createAstFactory(), resolver), this.#transformers);
+    this.#visitor = new VisitorFactory(source => new TransformerState(source, createAstFactory(), resolver), this.#transformers);
   }
 
   /**
