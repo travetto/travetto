@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 
+import * as tss from 'typescript/sync';
+
 import { type ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
-import { TransformerManager, ts } from '@travetto/transformer';
+import { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
 
@@ -13,11 +15,11 @@ export class CompilerProgram {
   #manifest: ManifestRoot;
   #outputPath: string;
   #transformerManager?: TransformerManager;
-  #compilerOptions?: ts.RawCompilerOptions;
-  #api?: ts.API;
-  #snapshot?: ts.Snapshot;
-  #project?: ts.Project;
-  #program?: ts.Program<ts.SyntheticProjectId>;
+  #compilerOptions?: tss.RawCompilerOptions;
+  #api?: tss.API;
+  #snapshot?: tss.Snapshot;
+  #project?: tss.Project;
+  #program?: tss.Program<tss.SyntheticProjectId>;
   #pendingChanged = new Set<string>();
   #pendingCreated = new Set<string>();
   #pendingDeleted = new Set<string>();
@@ -29,11 +31,11 @@ export class CompilerProgram {
     this.#outputPath = outputPath;
   }
 
-  get api(): ts.API {
+  get api(): tss.API {
     return this.#api!;
   }
 
-  get compilerOptions(): ts.RawCompilerOptions {
+  get compilerOptions(): tss.RawCompilerOptions {
     return this.#compilerOptions!;
   }
 
@@ -41,7 +43,7 @@ export class CompilerProgram {
     return this.#transformerManager!;
   }
 
-  #initCompilerOptions(): ts.RawCompilerOptions {
+  #initCompilerOptions(): tss.RawCompilerOptions {
     const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
     if (!fs.existsSync(tsconfigFile)) {
       fs.mkdirSync(path.dirname(tsconfigFile), { recursive: true });
@@ -56,8 +58,8 @@ export class CompilerProgram {
       allowJs: true,
       sourceRoot: this.#manifest.workspace.path,
       rootDir: this.#manifest.workspace.path,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      module: ts.ModuleKind.ESNext,
+      moduleResolution: tss.ModuleResolutionKind.Bundler,
+      module: tss.ModuleKind.ESNext,
       outDir: this.#outputPath
     };
   }
@@ -67,7 +69,7 @@ export class CompilerProgram {
    */
   async initialize(): Promise<void> {
     if (!this.#api) {
-      this.#api = new ts.API({ cwd: this.#manifest.workspace.path });
+      this.#api = new tss.API({ cwd: this.#manifest.workspace.path });
     }
     this.#compilerOptions ??= this.#initCompilerOptions();
     this.#transformerManager ??= await TransformerManager.create(this.#manifestIndex);
@@ -76,7 +78,7 @@ export class CompilerProgram {
   /**
    * Create or incrementally update the TS 7.1 snapshot and return the active program
    */
-  async getProgram(getRootFiles: () => string[], force = false): Promise<ts.Program> {
+  async getProgram(getRootFiles: () => string[], force = false): Promise<tss.Program> {
     if (force || !this.#program || !this.#snapshot) {
       await this.initialize();
 

@@ -1,6 +1,9 @@
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import { path } from '@travetto/manifest';
 
-import * as ts from './ast/index.ts';
+import type { AstFactory } from './factory.ts';
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
 import type { AnyType, ForeignType, ManagedType, MappedType } from './resolver/types.ts';
@@ -27,7 +30,7 @@ function canRedeclare(node: ts.Node): node is ts.Declaration & { name: ts.Identi
 
 const FOREIGN_TYPE_REGISTRY_FILE = '@travetto/runtime/src/function';
 
-type DocTagTarget = ts.Node | ts.Type | ts.Symbol | AnyType;
+type DocTagTarget = ts.Node | tss.Type | tss.Symbol | AnyType;
 
 /**
  * Transformer runtime state
@@ -44,9 +47,9 @@ export class TransformerState implements State {
   importName: string;
   file: string;
   source: ts.SourceFile;
-  factory: ts.NodeFactory;
+  factory: AstFactory;
 
-  constructor(source: ts.SourceFile, factory: ts.NodeFactory, resolver: SimpleResolver) {
+  constructor(source: ts.SourceFile, factory: AstFactory, resolver: SimpleResolver) {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, factory, this.#resolver);
     this.file = path.toPosix(source.fileName);
@@ -85,9 +88,9 @@ export class TransformerState implements State {
   }
 
   /**
-   * Resolve an `AnyType` from a `ts.Type` or `ts.Node`
+   * Resolve an `AnyType` from a `tss.Type` or `ts.Node`
    */
-  resolveType(node: ts.Type | ts.Node): AnyType {
+  resolveType(node: tss.Type | ts.Node): AnyType {
     const resolved = this.#resolver.resolveType(node, this.importName);
     this.#imports.importFromResolved(resolved);
     return resolved;
@@ -96,7 +99,7 @@ export class TransformerState implements State {
   /**
    * Convert a type to it's identifier, will return undefined if none match
    */
-  typeToIdentifier(node: ts.Type | AnyType): ts.Identifier | ts.PropertyAccessExpression | undefined {
+  typeToIdentifier(node: tss.Type | AnyType): ts.Identifier | ts.PropertyAccessExpression | undefined {
     const type = 'flags' in node ? this.resolveType(node) : node;
     switch (type.key) {
       case 'literal':
@@ -114,7 +117,7 @@ export class TransformerState implements State {
   resolveReturnType(node: ts.MethodDeclaration): AnyType {
     const original = ts.getOriginalNode(node);
     let typeNode;
-    if (ts.isRemoteNode(original)) {
+    if (tss.isRemoteNode(original)) {
       const tag = ts.getJSDocTags(node).find(ts.isJSDocReturnTag);
       if (tag?.typeExpression) {
         typeNode = ts.isJSDocTypeExpression(tag.typeExpression) ? tag.typeExpression.type : tag.typeExpression;
@@ -379,7 +382,7 @@ export class TransformerState implements State {
         // if in same file suffix with location
         let child: ts.Node = tgt;
         while (child && !ts.isSourceFile(child)) {
-          if (canRedeclare(child) || ts.isMethodDeclaration(child) || ts.isParameter(child)) {
+          if (canRedeclare(child) || ts.isMethodDeclaration(child) || ts.isParameterDeclaration(child)) {
             unique.push(CoreUtil.getNodeText(child.name, targetSource));
           }
           child = child.parent;
@@ -458,7 +461,7 @@ export class TransformerState implements State {
   /**
    * Get apparent type of requested field
    */
-  getApparentTypeOfField(value: ts.Type, field: string): AnyType | undefined {
+  getApparentTypeOfField(value: tss.Type, field: string): AnyType | undefined {
     const checker = this.#resolver.getChecker();
     const property = checker
       .getApparentType(value)

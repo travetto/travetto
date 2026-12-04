@@ -1,4 +1,5 @@
-import type * as ts from '../ast/index.ts';
+import type * as tss from 'typescript/sync';
+
 import type { AnyType } from './types.ts';
 
 /**
@@ -12,7 +13,7 @@ export class VisitCache {
    * @param tsType
    * @param type
    */
-  getOrSet(tsType: ts.Type, type?: AnyType): AnyType | undefined {
+  getOrSet(tsType: tss.Type, type?: AnyType): AnyType | undefined {
     switch (type?.key) {
       case 'shape':
       case 'managed': {

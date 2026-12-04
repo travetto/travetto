@@ -1,8 +1,8 @@
 import { addMapping, GenMapping, toEncodedMap } from '@jridgewell/gen-mapping';
 import { eachMapping, originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import MagicString from 'magic-string';
-
-import { ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+import type * as tss from 'typescript/sync';
 
 import { CompilerUtil, type SourceMapMetadata } from './util.ts';
 
@@ -55,10 +55,10 @@ export class AstPatcher {
    * Patch transformed AST onto original source, transpile to JS, and compose exact source map
    */
   static patchAndTranspile(
-    api: ts.API,
+    api: tss.API,
     originalSourceFile: ts.SourceFile,
     transformedSourceFile: ts.SourceFile,
-    compilerOptions: ts.RawCompilerOptions,
+    compilerOptions: tss.RawCompilerOptions,
     metadata: PatchTranspileMetadata
   ): PatchTranspileResult {
     let patchedCode: string | undefined;
@@ -499,7 +499,7 @@ export class AstPatcher {
     this.#pushOverwrite(transformed, original);
   }
 
-  #applyEdits(api: ts.API, relativeSourcePath: string): { code: string; mapJson: string } {
+  #applyEdits(api: tss.API, relativeSourcePath: string): { code: string; mapJson: string } {
     const nodesToPrint: ts.Node[] = [];
     for (const edit of this.#edits) {
       switch (edit.kind) {
