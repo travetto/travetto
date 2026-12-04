@@ -105,7 +105,7 @@ export class VisitorFactory<S extends State = State> {
       }
 
       if (changed) {
-        node = state.factory.updateSourceFile(node, statements);
+        node = state.factory.updateSourceFile(node, statements, node.endOfFileToken);
       }
       return state.finalize(node);
     } catch (error) {

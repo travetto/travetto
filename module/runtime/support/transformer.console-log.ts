@@ -91,9 +91,9 @@ export class ConsoleLogTransformer {
 
     if (VALID_LEVELS[level]) {
       const identifier = (state.imported ??= state.importFile(CONSOLE_IMPORT).identifier);
-      return state.factory.updateCallExpression(node, state.createAccess(identifier, 'log'), node.typeArguments, [
+      return state.factory.updateCallExpression(node, state.createAccess(identifier, 'log'), node.questionDotToken, node.typeArguments, [
         state.fromLiteral({
-          level: state.factory.createStringLiteral(VALID_LEVELS[level]),
+          level: state.factory.createStringLiteral(VALID_LEVELS[level], ts.TokenFlags.None),
           import: state.getModuleIdentifier(),
           line: state.getLine(node),
           scope: state.scope?.map(part => part.name).join(':'),
