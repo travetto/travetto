@@ -1,4 +1,7 @@
-import * as ts from '../ast/index.ts';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
+import type { AstFactory } from '../factory.ts';
 
 const syntheticTextMap = new WeakMap<ts.Node, string>();
 
@@ -30,7 +33,7 @@ export class CoreUtil {
     if (syntheticOriginal !== undefined) {
       return syntheticOriginal;
     }
-    if (ts.isRemoteNode(original)) {
+    if (tss.isRemoteNode(original)) {
       return original.getText(sourceFile);
     }
     return '';
@@ -48,7 +51,7 @@ export class CoreUtil {
    */
   static getRangeOf<T extends ts.Node>(source: ts.SourceFile, value: T | undefined): [start: number, end: number] | undefined {
     const target = value ? ts.getOriginalNode(value) : undefined;
-    if (target && ts.isRemoteNode(target) && target.pos >= 0) {
+    if (target && tss.isRemoteNode(target) && target.pos >= 0) {
       const start = source.getLineAndCharacterOfPosition(target.getStart(source));
       const end = source.getLineAndCharacterOfPosition(target.getEnd());
       return [start.line + 1, end.line + 1];
@@ -65,9 +68,9 @@ export class CoreUtil {
   }
 
   /**
-   * Get `ts.Symbol` from a `ts.Type` or `ts.Symbol`
+   * Get `tss.Symbol` from a `tss.Type` or `tss.Symbol`
    */
-  static getSymbol(type: ts.Type | ts.Symbol): ts.Symbol | undefined {
+  static getSymbol(type: tss.Type | tss.Symbol): tss.Symbol | undefined {
     if ('escapedName' in type) {
       return type;
     }
@@ -78,7 +81,7 @@ export class CoreUtil {
    * Create property access
    */
   static createAccess(
-    factory: ts.NodeFactory,
+    factory: AstFactory,
     first: string | ts.Expression,
     second: string | ts.Identifier,
     ...items: (string | number | ts.Identifier)[]
@@ -98,7 +101,7 @@ export class CoreUtil {
   /**
    * Create a decorator with a given name, and arguments
    */
-  static createDecorator(factory: ts.NodeFactory, name: ts.Expression, ...contents: (ts.Expression | undefined)[]): ts.Decorator {
+  static createDecorator(factory: AstFactory, name: ts.Expression, ...contents: (ts.Expression | undefined)[]): ts.Decorator {
     return factory.createDecorator(
       factory.createCallExpression(
         name,

@@ -1,4 +1,6 @@
-import { CoreUtil, TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
+import type * as ts from 'typescript/ast';
+
+import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 const DebugSymbol = Symbol();
 

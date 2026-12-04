@@ -1,4 +1,4 @@
-export * as ts from './src/ast/index.ts';
+export * from './src/factory.ts';
 export * from './src/manager.ts';
 export * from './src/register.ts';
 export type {

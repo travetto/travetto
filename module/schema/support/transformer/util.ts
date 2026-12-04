@@ -1,3 +1,6 @@
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import {
   type UnknownRecord,
   type AnyType,
@@ -8,8 +11,7 @@ import {
   LiteralUtil,
   type ParamDocumentation,
   type TransformerState,
-  transformCast,
-  ts
+  transformCast
 } from '@travetto/transformer';
 
 export type ComputeConfig = { type?: AnyType; root?: ts.Node; name?: string; index?: number };
@@ -155,7 +157,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
   static computeInputDecoratorParams<
     T extends ts.PropertyDeclaration | ts.ParameterDeclaration | ts.GetAccessorDeclaration | ts.SetAccessorDeclaration
   >(state: TransformerState, node: T, config?: ComputeConfig): ts.Expression[] {
-    const typeExpr = config?.type ?? state.resolveType(ts.isSetAccessor(node) ? node.parameters[0] : node);
+    const typeExpr = config?.type ?? state.resolveType(ts.isSetAccessorDeclaration(node) ? node.parameters[0] : node);
     const attrs: Record<string, string | boolean | object | number | ts.Expression> = {};
 
     if (!ts.isGetAccessorDeclaration(node) && !ts.isSetAccessorDeclaration(node)) {
@@ -186,7 +188,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
       }
     }
 
-    const rawName = ts.isRemoteNode(node) ? node.name.getText(state.source) : undefined;
+    const rawName = tss.isRemoteNode(node) ? node.name.getText(state.source) : undefined;
     const providedName = config?.name ?? rawName!;
     attrs.name = providedName;
 
@@ -218,7 +220,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
       };
     }
 
-    if (ts.isParameter(node)) {
+    if (ts.isParameterDeclaration(node)) {
       const parentComments = DocUtil.describeDocs(node.parent);
       const paramComments: Partial<ParamDocumentation> =
         (parentComments.params ?? []).find(param => param.name === state.getText(node.name)) || {};
@@ -302,7 +304,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
     let result: unknown;
     if (ts.isPropertyDeclaration(node)) {
       result = state.factory.updatePropertyDeclaration(node, modifiers, node.name, node.postfixToken, node.type, node.initializer);
-    } else if (ts.isParameter(node)) {
+    } else if (ts.isParameterDeclaration(node)) {
       result = state.factory.updateParameterDeclaration(
         node,
         modifiers,

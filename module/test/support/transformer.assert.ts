@@ -1,4 +1,7 @@
-import { CoreUtil, DeclarationUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
+import { CoreUtil, DeclarationUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 /**
  * Which types are candidates for deep literal checking
@@ -298,7 +301,7 @@ export class AssertTransformer {
     const exp = node.expression;
 
     // Determine if calling assert directly
-    if (ts.isIdentifier(exp) && ts.isRemoteNode(ts.getOriginalNode(exp)) && exp.text === ASSERT_CMD) {
+    if (ts.isIdentifier(exp) && tss.isRemoteNode(ts.getOriginalNode(exp)) && exp.text === ASSERT_CMD) {
       // Straight assert
       const cmd = this.getCommand(state, node.arguments);
       if (cmd) {

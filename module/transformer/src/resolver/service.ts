@@ -1,6 +1,8 @@
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
 
-import * as ts from '../ast/index.ts';
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
 import { DeclarationUtil } from '../util/declaration.ts';
@@ -17,12 +19,12 @@ const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
  * Implementation of TransformResolver
  */
 export class SimpleResolver implements TransformResolver {
-  #tsChecker: ts.TypeChecker;
-  #program: ts.Program;
+  #tsChecker: tss.Checker;
+  #program: tss.Program;
   #manifestIndex: ManifestIndex;
   #decoratorCache = new Map<number, DecoratorTargetMeta>();
 
-  constructor(tsChecker: ts.TypeChecker, manifestIndex: ManifestIndex, program: ts.Program) {
+  constructor(tsChecker: tss.Checker, manifestIndex: ManifestIndex, program: tss.Program) {
     this.#tsChecker = tsChecker;
     this.#manifestIndex = manifestIndex;
     this.#program = program;
@@ -32,7 +34,7 @@ export class SimpleResolver implements TransformResolver {
    * Get type checker
    * @private
    */
-  getChecker(): ts.TypeChecker {
+  getChecker(): tss.Checker {
     return this.#tsChecker;
   }
 
@@ -46,7 +48,7 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Snapshot-cached decorator target metadata keyed by decorator symbol id
    */
-  getDecoratorTarget(symbol: ts.Symbol): DecoratorTargetMeta {
+  getDecoratorTarget(symbol: tss.Symbol): DecoratorTargetMeta {
     return this.#decoratorCache.getOrInsertComputed(symbol.id, () => {
       const declaration = DeclarationUtil.getOptionalPrimaryDeclarationNode(symbol);
       const source = declaration?.getSourceFile().fileName;
@@ -92,7 +94,7 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Resolve an import name (e.g. @module/path/file) for a type
    */
-  getTypeImportName(type: ts.Type, removeExt?: boolean): string | undefined {
+  getTypeImportName(type: tss.Type, removeExt?: boolean): string | undefined {
     const ogSource = DeclarationUtil.getOptionalPrimaryDeclarationNode(type)?.getSourceFile()?.fileName;
     return ogSource ? this.getFileImportName(ogSource, removeExt) : undefined;
   }
@@ -108,10 +110,10 @@ export class SimpleResolver implements TransformResolver {
    * Get type from element (always unwrapping to original RemoteNode for TS 7.1 Checker)
    * @param value
    */
-  getType(value: ts.Type | ts.Node): ts.Type {
+  getType(value: tss.Type | ts.Node): tss.Type {
     if ('kind' in value) {
       const original = ts.getOriginalNode(value);
-      return ts.isRemoteNode(original) ? this.#tsChecker.getTypeAtLocation(original) : this.#tsChecker.getAnyType();
+      return tss.isRemoteNode(original) ? this.#tsChecker.getTypeAtLocation(original) : this.#tsChecker.getAnyType();
     }
     return value;
   }
@@ -119,14 +121,14 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Fetch all type arguments for a give type
    */
-  getAllTypeArguments(ref: ts.Type): [templateName: string, type: ts.Type][] {
+  getAllTypeArguments(ref: tss.Type): [templateName: string, type: tss.Type][] {
     if (!ref.isTypeReference()) {
       return [];
     }
     const types = this.#tsChecker.getTypeArguments(ref);
     let names: string[] | undefined;
     const first = ref.getSymbol()?.declarations[0]?.resolve();
-    if (first && (ts.isClassLike(first) || ts.isInterfaceDeclaration(first) || ts.isTypeAliasDeclaration(first))) {
+    if (first && (ts.isClassLikeDeclaration(first) || ts.isInterfaceDeclaration(first) || ts.isTypeAliasDeclaration(first))) {
       names = first.typeParameters?.map(tp => tp.name.text) ?? [];
     }
     return transformCast(types.map((type, i) => [names?.[i] ?? '$', type]));
@@ -135,7 +137,7 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Resolve the return type for a method
    */
-  getReturnType(node: ts.MethodDeclaration): ts.Type {
+  getReturnType(node: ts.MethodDeclaration): tss.Type {
     const type = this.getType(node);
     const [sig] = type.getCallSignatures();
     return sig ? this.#tsChecker.getReturnTypeOfSignature(sig) : this.#tsChecker.getAnyType();
@@ -144,23 +146,23 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Get type as a string representation
    */
-  getTypeAsString(type: ts.Type): string | undefined {
+  getTypeAsString(type: tss.Type): string | undefined {
     return this.#tsChecker.typeToString(this.#tsChecker.getApparentType(type)) || undefined;
   }
 
   /**
    * Get list of properties
    */
-  getPropertiesOfType(type: ts.Type): readonly ts.Symbol[] {
+  getPropertiesOfType(type: tss.Type): readonly tss.Symbol[] {
     return this.#tsChecker.getPropertiesOfType(type).filter(property => !UNSAFE_PROPERTIES.includes(property.name));
   }
 
   /**
-   * Resolve an `AnyType` from a `ts.Type` or a `ts.Node`
+   * Resolve an `AnyType` from a `tss.Type` or a `ts.Node`
    */
-  resolveType(node: ts.Type | ts.Node | ts.TypeReference, importName: string): AnyType {
+  resolveType(node: tss.Type | ts.Node | tss.TypeReference, importName: string): AnyType {
     const visited = new VisitCache();
-    const resolve = (resType: ts.Type, context?: Omit<ResolverContext, 'node' | 'importName'>): AnyType => {
+    const resolve = (resType: tss.Type, context?: Omit<ResolverContext, 'node' | 'importName'>): AnyType => {
       const { depth = 0 } = context ?? {};
 
       if (depth > 20) {
@@ -169,7 +171,7 @@ export class SimpleResolver implements TransformResolver {
       }
 
       const { category, type } = TypeCategorize({ resolver: this, checker: this.#tsChecker, type: resType });
-      const typeArguments: readonly ts.Type[] = resType.isTypeReference() ? this.#tsChecker.getTypeArguments(resType) : [];
+      const typeArguments: readonly tss.Type[] = resType.isTypeReference() ? this.#tsChecker.getTypeArguments(resType) : [];
 
       let result = TypeBuilder[category].build({
         ...context,

@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 
+import type * as ts from 'typescript/ast';
+import type * as tss from 'typescript/sync';
+
 import {
   type DeltaEvent,
   type ManifestIndex,
@@ -9,7 +12,6 @@ import {
   ManifestUtil,
   path
 } from '@travetto/manifest';
-import type { ts } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
@@ -123,7 +125,7 @@ export class CompilerState {
     return this.getBySource(randomSource)!.sourceFile;
   }
 
-  async getProgram(force = false): Promise<ts.Program> {
+  async getProgram(force = false): Promise<tss.Program> {
     return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
   }
 
@@ -154,7 +156,7 @@ export class CompilerState {
     specifierNode: ts.StringLiteral,
     sourceFile: string,
     tsSourceFile: ts.SourceFile,
-    program: ts.Program
+    program: tss.Program
   ): string | undefined {
     if (specifierText.startsWith('.')) {
       const candidate = path.resolve(path.dirname(sourceFile), specifierText);
@@ -171,7 +173,7 @@ export class CompilerState {
     return resolved?.resolvedFileName;
   }
 
-  #updateFileDependencies(sourceFile: string, program?: ts.Program): void {
+  #updateFileDependencies(sourceFile: string, program?: tss.Program): void {
     const previousDependencies = this.#fileToDependencies.get(sourceFile);
     if (previousDependencies) {
       for (const dependency of previousDependencies) {

@@ -1,15 +1,17 @@
-import * as ts from '../ast/index.ts';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
 import type { DeclDocumentation } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
 
-const checkerTagCache = new WeakMap<ts.TypeChecker, Map<number, readonly ts.JSDocTagInfo[]>>();
+const checkerTagCache = new WeakMap<tss.Checker, Map<number, readonly tss.JSDocTagInfo[]>>();
 
 /**
  * Utilities for dealing with docs
  */
 export class DocUtil {
-  static #getSymbolTags(target: ts.Type | ts.Symbol, checker: ts.TypeChecker): readonly ts.JSDocTagInfo[] {
+  static #getSymbolTags(target: tss.Type | tss.Symbol, checker: tss.Checker): readonly tss.JSDocTagInfo[] {
     const symbol = CoreUtil.getSymbol(target);
     if (!symbol) {
       return [];
@@ -33,9 +35,9 @@ export class DocUtil {
   }
 
   /**
-   * Read JS Docs from a `ts.Node` or `ts.Type`
+   * Read JS Docs from a `ts.Node` or `tss.Type`
    */
-  static describeDocs(node: ts.Node | ts.Type): DeclDocumentation {
+  static describeDocs(node: ts.Node | tss.Type): DeclDocumentation {
     let toDescribe: ts.Node | undefined = node && !('kind' in node) ? DeclarationUtil.getOptionalPrimaryDeclarationNode(node) : node;
 
     const out: DeclDocumentation = {
@@ -50,7 +52,7 @@ export class DocUtil {
         toDescribe = ts.getOriginalNode(toDescribe);
       }
 
-      if (!ts.isRemoteNode(toDescribe)) {
+      if (!tss.isRemoteNode(toDescribe)) {
         return out;
       }
 
@@ -85,7 +87,7 @@ export class DocUtil {
 
   static #getNodeDocTags(node: ts.Node, name: string): readonly ts.JSDocTag[] {
     const original = ts.getOriginalNode(node);
-    return ts.isRemoteNode(original) ? ts.getJSDocTags(original).filter(tag => tag.tagName.text === name) : [];
+    return tss.isRemoteNode(original) ? ts.getJSDocTags(original).filter(tag => tag.tagName.text === name) : [];
   }
 
   /**
@@ -100,7 +102,7 @@ export class DocUtil {
   /**
    * Read JS Doc tags for a type or symbol
    */
-  static readDocTagType(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): string[] {
+  static readDocTagType(target: tss.Type | tss.Symbol, name: string, checker: tss.Checker): string[] {
     return this.#getSymbolTags(target, checker)
       .filter(tag => tag.name === name && !!tag.text)
       .map(tag => tag.text!);
@@ -116,7 +118,7 @@ export class DocUtil {
   /**
    * Has JS Doc tags for a type or symbol
    */
-  static hasDocTagType(target: ts.Type | ts.Symbol, name: string, checker: ts.TypeChecker): boolean {
+  static hasDocTagType(target: tss.Type | tss.Symbol, name: string, checker: tss.Checker): boolean {
     return this.#getSymbolTags(target, checker).some(tag => tag.name === name);
   }
 

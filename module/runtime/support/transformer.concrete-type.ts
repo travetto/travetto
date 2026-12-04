@@ -1,4 +1,6 @@
-import { DocUtil, TransformerHandler, type TransformerState, ts } from '@travetto/transformer';
+import * as ts from 'typescript/ast';
+
+import { DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';
 

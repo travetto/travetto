@@ -1,4 +1,5 @@
-import * as ts from '../ast/index.ts';
+import * as ts from 'typescript/ast';
+
 import { CoreUtil } from './core.ts';
 
 /**

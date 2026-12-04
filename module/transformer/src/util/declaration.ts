@@ -1,4 +1,7 @@
-import * as ts from '../ast/index.ts';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
+
+import type { AstFactory } from '../factory.ts';
 import { CoreUtil } from './core.ts';
 
 const isNamed = (value: ts.Declaration): value is ts.Declaration & { name: ts.Node } => 'name' in value && !!value.name;
@@ -32,21 +35,21 @@ export class DeclarationUtil {
   /**
    * Check if a property/parameter declaration is marked optional (`?`)
    */
-  static isOptionalDeclaration(node: ts.PropertyDeclaration | ts.PropertySignature | ts.ParameterDeclaration): boolean {
+  static isOptionalDeclaration(node: ts.PropertyDeclaration | ts.PropertySignatureDeclaration | ts.ParameterDeclaration): boolean {
     return ts.isParameterDeclaration(node) ? !!node.questionToken : node.postfixToken?.kind === ts.SyntaxKind.QuestionToken;
   }
 
   /**
    * Check if a TS 7.1 Type represents a class
    */
-  static isClassType(type: ts.Type): boolean {
-    return type.isObjectType() && !!(type.objectFlags & ts.ObjectFlags.Class);
+  static isClassType(type: tss.Type): boolean {
+    return type.isObjectType() && !!(type.objectFlags & tss.ObjectFlags.Class);
   }
 
   /**
    * Find declaration for a type, symbol or a declaration
    */
-  static getDeclarations(type: ts.Type | ts.Symbol | ts.Declaration[]): ts.Declaration[] {
+  static getDeclarations(type: tss.Type | tss.Symbol | ts.Declaration[]): ts.Declaration[] {
     if (Array.isArray(type)) {
       return type.filter(declaration => !!declaration);
     }
@@ -60,7 +63,7 @@ export class DeclarationUtil {
   /**
    * Find primary declaration out of a list of declarations
    */
-  static getPrimaryDeclarationNode(node: ts.Type | ts.Symbol): ts.Declaration {
+  static getPrimaryDeclarationNode(node: tss.Type | tss.Symbol): ts.Declaration {
     const declarations = this.getDeclarations(node);
     if (!declarations.length) {
       throw new Error('No declarations found for type');
@@ -71,15 +74,15 @@ export class DeclarationUtil {
   /**
    * Find primary declaration out of a list of declarations
    */
-  static getOptionalPrimaryDeclarationNode(node: ts.Type | ts.Symbol): ts.Declaration | undefined {
+  static getOptionalPrimaryDeclarationNode(node: tss.Type | tss.Symbol): ts.Declaration | undefined {
     return this.getDeclarations(node)[0];
   }
 
   /**
-   * Resolve the `ts.ObjectFlags`
+   * Resolve the `tss.ObjectFlags`
    */
-  static getObjectFlags(type: ts.Type): ts.ObjectFlags {
-    return type.isObjectType() ? type.objectFlags : ts.ObjectFlags.None;
+  static getObjectFlags(type: tss.Type): tss.ObjectFlags {
+    return type.isObjectType() ? type.objectFlags : tss.ObjectFlags.None;
   }
 
   /**
@@ -102,8 +105,11 @@ export class DeclarationUtil {
       const targetName = CoreUtil.getNodeText(node.name);
       if (targetName) {
         for (const member of parent.members) {
-          if ((ts.isGetAccessor(member) || ts.isSetAccessor(member)) && CoreUtil.getNodeText(member.name) === targetName) {
-            if (ts.isGetAccessor(member)) {
+          if (
+            (ts.isGetAccessorDeclaration(member) || ts.isSetAccessorDeclaration(member)) &&
+            CoreUtil.getNodeText(member.name) === targetName
+          ) {
+            if (ts.isGetAccessorDeclaration(member)) {
               pair.getter = member;
             } else {
               pair.setter = member;
@@ -125,7 +131,7 @@ export class DeclarationUtil {
   /**
    * Ensures a constructor exists in the class declaration, synthesizing one if necessary
    */
-  static ensureConstructor(factory: ts.NodeFactory, node: ts.ClassDeclaration): ts.ClassDeclaration {
+  static ensureConstructor(factory: AstFactory, node: ts.ClassDeclaration): ts.ClassDeclaration {
     const hasCons = node.members.some(member => ts.isConstructorDeclaration(member));
     if (hasCons) {
       return node;
