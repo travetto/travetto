@@ -1,9 +1,9 @@
 import * as ts from 'typescript/ast';
+import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
 import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
-import type { AstFactory } from './factory.ts';
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
 import { ImportUtil } from './util/import.ts';
@@ -23,14 +23,12 @@ export class ImportManager {
   #resolver: TransformResolver;
 
   source: ts.SourceFile;
-  factory: AstFactory;
 
-  constructor(source: ts.SourceFile, factory: AstFactory, resolver: TransformResolver) {
+  constructor(source: ts.SourceFile, resolver: TransformResolver) {
     this.#imports = ImportUtil.collectImports(source);
     this.#resolver = resolver;
     this.#importName = this.#resolver.getFileImportName(source.fileName);
     this.source = source;
-    this.factory = factory;
   }
 
   #isValueSymbol(symbol: tss.Symbol | undefined): boolean {
@@ -70,9 +68,9 @@ export class ImportManager {
 
       const type = ManifestModuleUtil.getFileType(specText);
       if (type === 'js' || type === 'ts') {
-        return LiteralUtil.fromLiteral(this.factory, ManifestModuleUtil.withOutputExtension(specText)) as unknown as T;
+        return LiteralUtil.fromLiteral(factory, ManifestModuleUtil.withOutputExtension(specText)) as unknown as T;
       } else {
-        return LiteralUtil.fromLiteral(this.factory, `${specText}${ManifestModuleUtil.OUTPUT_EXT}`) as unknown as T;
+        return LiteralUtil.fromLiteral(factory, `${specText}${ManifestModuleUtil.OUTPUT_EXT}`) as unknown as T;
       }
     }
     return specifier;
@@ -84,11 +82,11 @@ export class ImportManager {
   getIdentifier(file: string, name?: string): ts.Identifier {
     return this.#identifiers.getOrInsertComputed(file, () => {
       if (name) {
-        return this.factory.createIdentifier(name);
+        return factory.createIdentifier(name);
       } else {
         const key = path.basename(file, path.extname(file)).replace(/\W+/g, '_');
         const suffix = (this.#idx[key] = (this.#idx[key] ?? -1) + 1);
-        return this.factory.createIdentifier(`Δ${key}${suffix ? suffix : ''}`);
+        return factory.createIdentifier(`Δ${key}${suffix ? suffix : ''}`);
       }
     });
   }
@@ -158,18 +156,22 @@ export class ImportManager {
 
     try {
       const importStmts = [...this.#newImports.values()].map(({ path: resolved, identifier }) => {
-        const importStmt = this.factory.createImportDeclaration(
+        const importStmt = factory.createImportDeclaration(
           undefined,
-          this.factory.createImportClause(undefined, undefined, this.factory.createNamespaceImport(identifier)),
-          this.factory.createStringLiteral(resolved)
+          factory.createImportClause(undefined, undefined, factory.createNamespaceImport(identifier)),
+          factory.createStringLiteral(resolved, ts.TokenFlags.None)
         );
         return importStmt;
       });
 
-      return this.factory.updateSourceFile(file, [
-        ...importStmts,
-        ...file.statements.filter((node: ts.Statement & { remove?: boolean }) => !node.remove) // Exclude culled imports
-      ]);
+      return factory.updateSourceFile(
+        file,
+        [
+          ...importStmts,
+          ...file.statements.filter((node: ts.Statement & { remove?: boolean }) => !node.remove) // Exclude culled imports
+        ],
+        file.endOfFileToken
+      );
     } catch (error) {
       // Missing import
       if (!(error instanceof Error)) {
@@ -241,15 +243,11 @@ export class ImportManager {
         return undefined;
       }
       if (filtered.length !== elements.length) {
-        clause = this.factory.updateImportClause(
-          clause,
-          clause.name,
-          filtered.length ? this.factory.createNamedImports(filtered) : undefined
-        );
+        clause = factory.updateImportClause(clause, clause.name, filtered.length ? factory.createNamedImports(filtered) : undefined);
       }
     }
 
-    return this.factory.updateImportDeclaration(
+    return factory.updateImportDeclaration(
       statement,
       statement.modifiers,
       clause,
@@ -267,11 +265,11 @@ export class ImportManager {
         return undefined;
       }
       if (filtered.length !== elements.length) {
-        clause = this.factory.createNamedExports(filtered);
+        clause = factory.createNamedExports(filtered);
       }
     }
 
-    return this.factory.updateExportDeclaration(
+    return factory.updateExportDeclaration(
       statement,
       statement.modifiers,
       clause,
@@ -303,7 +301,7 @@ export class ImportManager {
         toAdd.push(statement);
       }
     }
-    return this.factory.updateSourceFile(source, toAdd);
+    return factory.updateSourceFile(source, toAdd, source.endOfFileToken);
   }
 
   /**
@@ -318,14 +316,14 @@ export class ImportManager {
   /**
    * Get the identifier and import if needed
    */
-  getOrImport(factory: AstFactory, type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {
+  getOrImport(type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {
     const targetName = type.key === 'managed' ? type.name! : type.mappedClassName!;
     // In same file already
     if (type.importName === this.#importName) {
       return factory.createIdentifier(targetName);
     } else {
       const { identifier } = this.#imports.get(type.importName) ?? this.importFile(type.importName);
-      return factory.createPropertyAccessExpression(identifier, targetName);
+      return factory.createPropertyAccessExpression(identifier, undefined, factory.createIdentifier(targetName), ts.NodeFlags.None);
     }
   }
 }

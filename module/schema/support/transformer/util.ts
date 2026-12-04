@@ -114,7 +114,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
                 state,
                 state.factory.createPropertyDeclaration(
                   [],
-                  /\W/.test(key) ? state.factory.createComputedPropertyName(state.fromLiteral(key)) : key,
+                  /\W/.test(key) ? state.factory.createComputedPropertyName(state.fromLiteral(key)) : state.factory.createIdentifier(key),
                   value.undefinable || value.nullable ? state.factory.createToken(ts.SyntaxKind.QuestionToken) : undefined,
                   value.key === 'unknown' ? state.factory.createKeywordTypeNode(ts.SyntaxKind.UnknownKeyword) : undefined,
                   undefined
@@ -315,9 +315,25 @@ class ${uniqueId} extends ${type.mappedClassName} {
         node.initializer
       );
     } else if (ts.isGetAccessorDeclaration(node)) {
-      result = state.factory.updateGetAccessorDeclaration(node, modifiers, node.name, node.parameters, node.type, node.body);
+      result = state.factory.updateGetAccessorDeclaration(
+        node,
+        modifiers,
+        node.name,
+        node.typeParameters,
+        node.parameters,
+        node.type,
+        node.body
+      );
     } else {
-      result = state.factory.updateSetAccessorDeclaration(node, modifiers, node.name, node.parameters, node.body);
+      result = state.factory.updateSetAccessorDeclaration(
+        node,
+        modifiers,
+        node.name,
+        node.typeParameters,
+        node.parameters,
+        node.type,
+        node.body
+      );
     }
     return transformCast(result);
   }
@@ -397,10 +413,16 @@ class ${uniqueId} extends ${type.mappedClassName} {
   static createAccessorDefineProperty(state: TransformerState, accessorName: string): ts.Statement {
     const bindUtilImport = state.importFile(this.BIND_UTIL_IMPORT);
     return state.factory.createExpressionStatement(
-      state.factory.createCallExpression(state.createAccess(bindUtilImport.identifier, 'BindUtil', 'registerAccessor'), undefined, [
-        state.factory.createThis(),
-        state.factory.createStringLiteral(accessorName)
-      ])
+      state.factory.createCallExpression(
+        state.createAccess(bindUtilImport.identifier, 'BindUtil', 'registerAccessor'),
+        undefined,
+        undefined,
+        [
+          state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword),
+          state.factory.createStringLiteral(accessorName, ts.TokenFlags.None)
+        ],
+        ts.NodeFlags.None
+      )
     );
   }
 }

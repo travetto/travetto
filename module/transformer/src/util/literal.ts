@@ -1,9 +1,11 @@
 import * as ts from 'typescript/ast';
+import type * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import type { AstFactory } from '../factory.ts';
 import { type TemplateLiteral, transformCast, type UnknownRecord } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
+
+const VALID_IDENTIFIER_PATTERN = /^[A-Za-z_$][\w$]*$/;
 
 const TypedObject: {
   keys<T = unknown, K extends keyof T = keyof T>(value: T): K[];
@@ -32,15 +34,15 @@ export class LiteralUtil {
   /**
    * Convert literal to a `ts.Node` type
    */
-  static fromLiteral<T extends ts.Expression>(factory: AstFactory, value: T): T;
-  static fromLiteral(factory: AstFactory, value: undefined): ts.Identifier;
-  static fromLiteral(factory: AstFactory, value: null): ts.NullLiteral;
-  static fromLiteral(factory: AstFactory, value: object): ts.ObjectLiteralExpression;
-  static fromLiteral(factory: AstFactory, value: unknown[]): ts.ArrayLiteralExpression;
-  static fromLiteral(factory: AstFactory, value: string): ts.StringLiteral;
-  static fromLiteral(factory: AstFactory, value: number): ts.NumericLiteral;
-  static fromLiteral(factory: AstFactory, value: boolean): ts.BooleanLiteral;
-  static fromLiteral(factory: AstFactory, value: unknown): ts.Node {
+  static fromLiteral<T extends ts.Expression>(factory: typeof AstFactory, value: T): T;
+  static fromLiteral(factory: typeof AstFactory, value: undefined): ts.Identifier;
+  static fromLiteral(factory: typeof AstFactory, value: null): ts.NullLiteral;
+  static fromLiteral(factory: typeof AstFactory, value: object): ts.ObjectLiteralExpression;
+  static fromLiteral(factory: typeof AstFactory, value: unknown[]): ts.ArrayLiteralExpression;
+  static fromLiteral(factory: typeof AstFactory, value: string): ts.StringLiteral;
+  static fromLiteral(factory: typeof AstFactory, value: number): ts.NumericLiteral;
+  static fromLiteral(factory: typeof AstFactory, value: boolean): ts.BooleanLiteral;
+  static fromLiteral(factory: typeof AstFactory, value: unknown): ts.Node {
     if (isNode(value)) {
       // If already a node
       return value;
@@ -49,18 +51,19 @@ export class LiteralUtil {
     } else if (value === undefined) {
       value = factory.createIdentifier('undefined');
     } else if (value === null) {
-      value = factory.createNull();
+      value = factory.createKeywordExpression(ts.SyntaxKind.NullKeyword);
     } else if (typeof value === 'string') {
-      value = factory.createStringLiteral(value);
+      value = factory.createStringLiteral(value, ts.TokenFlags.None);
     } else if (typeof value === 'number') {
-      const number = factory.createNumericLiteral(Math.abs(value));
-      value = value < 0 ? factory.createPrefixMinus(number) : number;
+      const number = factory.createNumericLiteral(`${Math.abs(value)}`, ts.TokenFlags.None);
+      value = value < 0 ? factory.createPrefixUnaryExpression(ts.SyntaxKind.MinusToken, number) : number;
     } else if (typeof value === 'bigint') {
-      value = factory.createBigIntLiteral(value.toString());
+      const text = value.toString();
+      value = factory.createBigIntLiteral(text.endsWith('n') ? text : `${text}n`, ts.TokenFlags.None);
     } else if (typeof value === 'boolean') {
-      value = value ? factory.createTrue() : factory.createFalse();
+      value = factory.createKeywordExpression(value ? ts.SyntaxKind.TrueKeyword : ts.SyntaxKind.FalseKeyword);
     } else if (value instanceof RegExp) {
-      value = factory.createRegularExpressionLiteral(`/${value.source}/${value.flags ?? ''}`);
+      value = factory.createRegularExpressionLiteral(`/${value.source}/${value.flags ?? ''}`, ts.TokenFlags.None);
     } else if (isKnownFn(value)) {
       value = factory.createIdentifier(value.name);
     } else {
@@ -68,7 +71,10 @@ export class LiteralUtil {
       const pairs: ts.PropertyAssignment[] = [];
       for (const key of TypedObject.keys(ov)) {
         if (ov[key] !== undefined) {
-          pairs.push(factory.createPropertyAssignment(key, this.fromLiteral(factory, ov[key])));
+          const propertyName = VALID_IDENTIFIER_PATTERN.test(key)
+            ? factory.createIdentifier(key)
+            : factory.createStringLiteral(key, ts.TokenFlags.None);
+          pairs.push(factory.createPropertyAssignment(undefined, propertyName, undefined, undefined, this.fromLiteral(factory, ov[key])));
         }
       }
       return factory.createObjectLiteralExpression(pairs);
@@ -141,7 +147,7 @@ export class LiteralUtil {
    * Extend object literal, whether JSON or ts.ObjectLiteralExpression
    */
   static extendObjectLiteral(
-    factory: AstFactory,
+    factory: typeof AstFactory,
     source: object | ts.Expression,
     ...rest: (object | ts.Expression)[]
   ): ts.ObjectLiteralExpression {

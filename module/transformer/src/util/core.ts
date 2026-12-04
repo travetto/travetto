@@ -1,7 +1,6 @@
 import * as ts from 'typescript/ast';
+import type * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
-
-import type { AstFactory } from '../factory.ts';
 
 const syntheticTextMap = new WeakMap<ts.Node, string>();
 
@@ -81,7 +80,7 @@ export class CoreUtil {
    * Create property access
    */
   static createAccess(
-    factory: AstFactory,
+    factory: typeof AstFactory,
     first: string | ts.Expression,
     second: string | ts.Identifier,
     ...items: (string | number | ts.Identifier)[]
@@ -92,21 +91,38 @@ export class CoreUtil {
     return items.reduce<ts.Expression>(
       (expr, value) =>
         typeof value === 'number'
-          ? factory.createElementAccessExpression(expr, value)
-          : factory.createPropertyAccessExpression(expr, value),
-      factory.createPropertyAccessExpression(first, second)
+          ? factory.createElementAccessExpression(
+              expr,
+              undefined,
+              factory.createNumericLiteral(`${value}`, ts.TokenFlags.None),
+              ts.NodeFlags.None
+            )
+          : factory.createPropertyAccessExpression(
+              expr,
+              undefined,
+              typeof value === 'string' ? factory.createIdentifier(value) : value,
+              ts.NodeFlags.None
+            ),
+      factory.createPropertyAccessExpression(
+        first,
+        undefined,
+        typeof second === 'string' ? factory.createIdentifier(second) : second,
+        ts.NodeFlags.None
+      )
     );
   }
 
   /**
    * Create a decorator with a given name, and arguments
    */
-  static createDecorator(factory: AstFactory, name: ts.Expression, ...contents: (ts.Expression | undefined)[]): ts.Decorator {
+  static createDecorator(factory: typeof AstFactory, name: ts.Expression, ...contents: (ts.Expression | undefined)[]): ts.Decorator {
     return factory.createDecorator(
       factory.createCallExpression(
         name,
         undefined,
-        contents.filter(expr => !!expr)
+        undefined,
+        contents.filter(expr => !!expr),
+        ts.NodeFlags.None
       )
     );
   }

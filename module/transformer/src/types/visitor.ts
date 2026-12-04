@@ -1,6 +1,5 @@
 import type * as ts from 'typescript/ast';
-
-import type { AstFactory } from '../factory.ts';
+import type * as AstFactory from 'typescript/ast/factory';
 
 /**
  * Decorator metadata
@@ -17,7 +16,7 @@ export type DecoratorMeta = {
 
 export type State = {
   source: ts.SourceFile;
-  factory: AstFactory;
+  factory: typeof AstFactory;
   importName: string;
   added: Map<number, ts.Statement[]>;
   getDecoratorList(node: ts.Node): DecoratorMeta[];

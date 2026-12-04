@@ -24,12 +24,13 @@ export class PathImportTransformer {
         statement,
         statement.modifiers,
         statement.importClause,
-        state.factory.createStringLiteral(PATH_IMPORT),
+        state.factory.createStringLiteral(PATH_IMPORT, ts.TokenFlags.None),
         statement.attributes
       );
       return state.factory.updateSourceFile(
         node,
-        node.statements.map(item => (item === statement ? updated : item))
+        node.statements.map(item => (item === statement ? updated : item)),
+        node.endOfFileToken
       );
     }
     return node;

@@ -1,7 +1,7 @@
 import * as ts from 'typescript/ast';
+import type * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import type { AstFactory } from '../factory.ts';
 import { CoreUtil } from './core.ts';
 
 const isNamed = (value: ts.Declaration): value is ts.Declaration & { name: ts.Node } => 'name' in value && !!value.name;
@@ -131,7 +131,7 @@ export class DeclarationUtil {
   /**
    * Ensures a constructor exists in the class declaration, synthesizing one if necessary
    */
-  static ensureConstructor(factory: AstFactory, node: ts.ClassDeclaration): ts.ClassDeclaration {
+  static ensureConstructor(factory: typeof AstFactory, node: ts.ClassDeclaration): ts.ClassDeclaration {
     const hasCons = node.members.some(member => ts.isConstructorDeclaration(member));
     if (hasCons) {
       return node;
@@ -153,11 +153,23 @@ export class DeclarationUtil {
       ];
       newConsStatements.push(
         factory.createExpressionStatement(
-          factory.createCallExpression(factory.createSuper(), undefined, [factory.createSpreadElement(factory.createIdentifier('args'))])
+          factory.createCallExpression(
+            factory.createKeywordExpression(ts.SyntaxKind.SuperKeyword),
+            undefined,
+            undefined,
+            [factory.createSpreadElement(factory.createIdentifier('args'))],
+            ts.NodeFlags.None
+          )
         )
       );
     }
-    const newCons = factory.createConstructorDeclaration(undefined, parameters, factory.createBlock(newConsStatements, true));
+    const newCons = factory.createConstructorDeclaration(
+      undefined,
+      undefined,
+      parameters,
+      undefined,
+      factory.createBlock(newConsStatements, true)
+    );
     return factory.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, [
       ...node.members,
       newCons

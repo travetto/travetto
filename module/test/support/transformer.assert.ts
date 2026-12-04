@@ -166,6 +166,7 @@ export class AssertTransformer {
     const check = state.factory.createCallExpression(
       state[AssertSymbol]!.assertCheck,
       undefined,
+      undefined,
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
@@ -175,7 +176,8 @@ export class AssertTransformer {
         }),
         state.fromLiteral(!cmd.negate),
         ...cmd.args
-      ])
+      ]),
+      ts.NodeFlags.None
     );
 
     return check;
@@ -192,6 +194,7 @@ export class AssertTransformer {
     return state.factory.createCallExpression(
       /reject/i.test(key) ? state[AssertSymbol]!.checkThrowAsync : state[AssertSymbol]!.checkThrow,
       undefined,
+      undefined,
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
@@ -201,7 +204,8 @@ export class AssertTransformer {
         }),
         state.fromLiteral(key.startsWith('doesNot')),
         ...args
-      ])
+      ]),
+      ts.NodeFlags.None
     );
   }
 

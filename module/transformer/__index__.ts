@@ -1,4 +1,3 @@
-export * from './src/factory.ts';
 export * from './src/manager.ts';
 export * from './src/register.ts';
 export type {
