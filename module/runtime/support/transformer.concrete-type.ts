@@ -26,7 +26,7 @@ export class ConcreteTransformer {
     const declaration = state.factory.createFunctionDeclaration(
       [state.factory.createToken(ts.SyntaxKind.ExportKeyword)],
       undefined,
-      `${final}$Concrete`,
+      state.factory.createIdentifier(`${final}$Concrete`),
       [],
       [],
       undefined,
@@ -36,11 +36,13 @@ export class ConcreteTransformer {
     state.addStatements([
       declaration,
       state.factory.createExpressionStatement(
-        state.factory.createCallExpression(state.createAccess('Object', 'defineProperty'), undefined, [
-          declaration.name!,
-          state.fromLiteral('name'),
-          state.fromLiteral({ value: final })
-        ])
+        state.factory.createCallExpression(
+          state.createAccess('Object', 'defineProperty'),
+          undefined,
+          undefined,
+          [declaration.name!, state.fromLiteral('name'), state.fromLiteral({ value: final })],
+          ts.NodeFlags.None
+        )
       )
     ]);
 
@@ -79,7 +81,9 @@ export class ConcreteTransformer {
       const type = state.resolveType(node.expression);
       if ('importName' in type && type.importName === SRC) {
         const [target] = node.typeArguments;
-        return state.factory.updateCallExpression(node, node.expression, node.typeArguments, [state.getConcreteType(target)]);
+        return state.factory.updateCallExpression(node, node.expression, node.questionDotToken, node.typeArguments, [
+          state.getConcreteType(target)
+        ]);
       }
     }
 

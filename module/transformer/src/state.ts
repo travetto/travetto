@@ -1,9 +1,9 @@
 import * as ts from 'typescript/ast';
+import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
 import { path } from '@travetto/manifest';
 
-import type { AstFactory } from './factory.ts';
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
 import type { AnyType, ForeignType, ManagedType, MappedType } from './resolver/types.ts';
@@ -47,15 +47,14 @@ export class TransformerState implements State {
   importName: string;
   file: string;
   source: ts.SourceFile;
-  factory: AstFactory;
+  factory = AstFactory;
 
-  constructor(source: ts.SourceFile, factory: AstFactory, resolver: SimpleResolver) {
+  constructor(source: ts.SourceFile, resolver: SimpleResolver) {
     this.#resolver = resolver;
-    this.#imports = new ImportManager(source, factory, this.#resolver);
+    this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
     this.importName = this.#resolver.getFileImportName(this.file);
     this.source = source;
-    this.factory = factory;
   }
 
   /**
@@ -77,7 +76,7 @@ export class TransformerState implements State {
    * Get or import the node or external type
    */
   getOrImport(type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {
-    return this.#imports.getOrImport(this.factory, type);
+    return this.#imports.getOrImport(type);
   }
 
   /**
@@ -165,7 +164,7 @@ export class TransformerState implements State {
     return this.#decorators.getOrInsertComputed(`${location}:${name}`, () => {
       const ref = this.#imports.importFile(location);
       const identifier = this.factory.createIdentifier(name);
-      return this.factory.createPropertyAccessExpression(ref.identifier, identifier);
+      return this.factory.createPropertyAccessExpression(ref.identifier, undefined, identifier, ts.NodeFlags.None);
     });
   }
 
@@ -329,7 +328,7 @@ export class TransformerState implements State {
    */
   getModuleIdentifier(): ts.Expression {
     if (this.#moduleIdentifier === undefined) {
-      this.#moduleIdentifier = this.factory.createUniqueName('Δm');
+      this.#moduleIdentifier = this.factory.createIdentifier('Δm_1');
       const declaration = this.factory.createVariableDeclaration(
         this.#moduleIdentifier,
         undefined,
@@ -426,8 +425,10 @@ export class TransformerState implements State {
     const file = this.importFile(FOREIGN_TYPE_REGISTRY_FILE);
     return this.factory.createCallExpression(
       this.createAccess(file.identifier, this.factory.createIdentifier('foreignType')),
-      [],
-      [this.fromLiteral(typeof typeOrClassId === 'string' ? typeOrClassId : typeOrClassId.classId)]
+      undefined,
+      undefined,
+      [this.fromLiteral(typeof typeOrClassId === 'string' ? typeOrClassId : typeOrClassId.classId)],
+      ts.NodeFlags.None
     );
   }
 

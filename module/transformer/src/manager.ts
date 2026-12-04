@@ -3,7 +3,6 @@ import type * as tss from 'typescript/sync';
 
 import type { ManifestIndex } from '@travetto/manifest';
 
-import { createAstFactory } from './factory.ts';
 import { getAllTransformers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
@@ -60,7 +59,7 @@ export class TransformerManager {
    */
   init(checker: tss.Checker, program: tss.Program): void {
     const resolver = new SimpleResolver(checker, this.#manifestIndex, program);
-    this.#visitor = new VisitorFactory(source => new TransformerState(source, createAstFactory(), resolver), this.#transformers);
+    this.#visitor = new VisitorFactory(source => new TransformerState(source, resolver), this.#transformers);
   }
 
   /**

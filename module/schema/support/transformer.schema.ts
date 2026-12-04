@@ -153,7 +153,9 @@ export class SchemaTransformer {
       const updatedCons = state.factory.updateConstructorDeclaration(
         consNode,
         consNode.modifiers,
+        consNode.typeParameters,
         consNode.parameters,
+        consNode.type,
         state.factory.createBlock(newStatements, true)
       );
       newMembers = state.factory.createNodeArray([...node.members.slice(0, consIndex), updatedCons, ...node.members.slice(consIndex + 1)]);
