@@ -19,7 +19,7 @@ export class MakeUpper {
       : state.factory.updatePropertyDeclaration(
           node,
           node.modifiers,
-          state.getText(node.name).toUpperCase(),
+          state.createIdentifier(state.getText(node.name).toUpperCase()),
           undefined,
           node.type,
           node.initializer ?? state.createIdentifier('undefined')

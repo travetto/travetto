@@ -52,8 +52,10 @@ export class MetadataRegistrationUtil {
     const tag = this.tag(state, source ?? node);
     const metadata = state.factory.createCallExpression(
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
-      [],
-      [state.createIdentifier(node.name!.text), state.getModuleIdentifier(), state.fromLiteral(tag)]
+      undefined,
+      undefined,
+      [state.createIdentifier(node.name!.text), state.getModuleIdentifier(), state.fromLiteral(tag)],
+      ts.NodeFlags.None
     );
     state.addStatements([state.factory.createExpressionStatement(metadata)]);
   }
@@ -71,18 +73,23 @@ export class MetadataRegistrationUtil {
 
     const metadata = state.factory.createCallExpression(
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
-      [],
+      undefined,
+      undefined,
       [
-        state.factory.createThis(),
+        state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword),
         state.getModuleIdentifier(),
         state.fromLiteral(cls),
         state.extendObjectLiteral(methods ?? {}),
         state.fromLiteral(CoreUtil.isAbstract(node))
-      ]
+      ],
+      ts.NodeFlags.None
     );
 
     return state.factory.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, [
-      state.factory.createClassStaticBlockDeclaration(state.factory.createBlock([state.factory.createExpressionStatement(metadata)])),
+      state.factory.createClassStaticBlockDeclaration(
+        undefined,
+        state.factory.createBlock([state.factory.createExpressionStatement(metadata)])
+      ),
       ...node.members
     ]);
   }

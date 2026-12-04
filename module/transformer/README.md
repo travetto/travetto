@@ -27,7 +27,9 @@ Below is an example of a transformer that upper cases all `class`, `method` and 
 
 **Code: Sample Transformer - Upper case all declarations**
 ```typescript
-import { TransformerHandler, type TransformerState, type ts } from '@travetto/transformer';
+import type * as ts from 'typescript/ast';
+
+import { TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 export class MakeUpper {
   static isValid(state: TransformerState): boolean {
@@ -46,7 +48,7 @@ export class MakeUpper {
       : state.factory.updatePropertyDeclaration(
           node,
           node.modifiers,
-          state.getText(node.name).toUpperCase(),
+          state.createIdentifier(state.getText(node.name).toUpperCase()),
           undefined,
           node.type,
           node.initializer ?? state.createIdentifier('undefined')
