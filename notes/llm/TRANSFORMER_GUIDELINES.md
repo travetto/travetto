@@ -18,7 +18,7 @@ Transformers are **not** runtime code. They execute during the compilation phase
 
 1. **Discovery**: The `TransformerManager` loads all files from the `$transformer` manifest folder (i.e., files matching `support/transformer.*` in each module).
 2. **Registration**: Each transformer file exports a class that registers handler methods via `TransformerHandler()` in a `static {}` block.
-3. **Initialization**: The manager creates a `VisitorFactory` with the collected transformers and a `TypeChecker`.
+3. **Initialization**: The manager creates a `VisitorFactory` with the collected transformers and a `tss.Checker`.
 4. **Execution**: For each source file, the visitor walks the AST. At each node, it:
    - Determines the node type (`class`, `method`, `property`, `call`, `file`, etc.)
    - Runs `before` phase handlers (both global and decorator-targeted)
@@ -92,7 +92,7 @@ Every transformer is a class with:
 2. Static handler methods that receive `TransformerState` and a `ts.Node`, and return the (possibly modified) node.
 
 ```typescript
-import type ts from 'typescript';
+import type * as ts from 'typescript/ast';
 import { type TransformerState, TransformerHandler } from '@travetto/transformer';
 
 export class MyTransformer {
@@ -204,11 +204,11 @@ The `TransformerState` object is the primary interface for transformer implement
 
 | Property     | Type                          | Description                                                                                   |
 | ------------ | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `source`     | `ts.SourceFile`               | The current source file being transformed                                                     |
-| `factory`    | `ts.NodeFactory`              | TypeScript's node factory for creating AST nodes                                              |
-| `importName` | `string`                      | The module import path of the current file (e.g., `@travetto/schema/src/decorator/schema.ts`) |
-| `file`       | `string`                      | Physical file path                                                                            |
-| `added`      | `Map<number, ts.Statement[]>` | Statements queued for insertion                                                               |
+| `source`     | `ts.SourceFile`                      | The current source file being transformed                                                     |
+| `factory`    | `typeof import('typescript/ast/factory')` | TypeScript's node factory (`typescript/ast/factory`) for creating AST nodes              |
+| `importName` | `string`                             | The module import path of the current file (e.g., `@travetto/schema/src/decorator/schema.ts`) |
+| `file`       | `string`                             | Physical file path                                                                            |
+| `added`      | `Map<number, ts.Statement[]>`        | Statements queued for insertion                                                               |
 
 ### Creating Nodes
 
@@ -217,7 +217,6 @@ The `TransformerState` object is the primary interface for transformer implement
 | `fromLiteral(value)`                       | Convert a JS literal (string, number, boolean, object, array, RegExp, null, undefined) to a `ts.Node` |
 | `extendObjectLiteral(source, ...rest)`     | Merge object literals together                                                                        |
 | `createAccess(first, second, ...items)`    | Create property access chains (e.g., `obj.prop.sub`)                                                  |
-| `createStaticField(name, value)`           | Create a static property declaration                                                                  |
 | `createIdentifier(name)`                   | Create a `ts.Identifier`                                                                              |
 | `createDecorator(location, name, ...args)` | Create a decorator expression (also imports the decorator)                                            |
 
@@ -259,8 +258,10 @@ The `TransformerState` object is the primary interface for transformer implement
 
 | Method                                          | Description                                                            |
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `getText(node)`                                 | Read source or synthetic text for a node within the current file       |
+| `getRange(node)`                                | Get 1-based `[start, end]` line range for a node within the file       |
+| `getLine(node)`                                 | Get 1-based start line number for a node within the file               |
 | `getDeclarations(node)`                         | Get all declarations for a node's type                                 |
-| `findMethodByName(cls, name)`                   | Find a method declaration by name in a class                           |
 | `buildClassId(node)`                            | Build a unique class identifier string                                 |
 | `generateUniqueIdentifier(node, type, suffix?)` | Generate a unique identifier for synthetic nodes                       |
 | `registerIdentifier(id)`                        | Register a synthetic identifier, returns `[identifier, alreadyExists]` |
@@ -293,7 +294,7 @@ Each type variant can carry:
 - `comment`: JSDoc description
 - `undefinable`: Whether the type can be undefined
 - `nullable`: Whether the type can be null
-- `original`: The original `ts.Type` for back-reference
+- `original`: The original `tss.Type` for back-reference
 
 ---
 
@@ -417,7 +418,7 @@ static {
 static onCall(state: TransformerState, node: ts.CallExpression): typeof node {
   if (ts.isIdentifier(node.expression) && node.expression.text === 'toConcrete') {
     // Rewrite the call
-    return state.factory.updateCallExpression(node, node.expression, node.typeArguments, [newArg]);
+    return state.factory.updateCallExpression(node, node.expression, node.questionDotToken, node.typeArguments, [newArg]);
   }
   return node;
 }
@@ -434,7 +435,7 @@ static {
 
 static rewriteImport(state: TransformerState, node: ts.SourceFile): ts.SourceFile {
   // Inspect and modify top-level statements
-  return state.factory.updateSourceFile(node, modifiedStatements);
+  return state.factory.updateSourceFile(node, modifiedStatements, node.endOfFileToken);
 }
 ```
 
@@ -444,14 +445,14 @@ static rewriteImport(state: TransformerState, node: ts.SourceFile): ts.SourceFil
 
 The transformer module provides several utility classes importable from `@travetto/transformer`:
 
-| Utility           | Key Methods                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------------- |
-| `CoreUtil`        | `createAccess`, `createDecorator`, `createStaticField`, `isAbstract`, `getRangeOf`, `firstArgument` |
-| `DeclarationUtil` | `isPublic`, `isStatic`, `isConstantDeclaration`, `getDeclarations`, `getAccessorPair`               |
-| `DecoratorUtil`   | `getDecoratorIdentifier`, `spliceDecorators`, `getPrimaryArgument`, `getArguments`                  |
-| `DocUtil`         | `describeDocs`, `readDocTag`, `hasDocTag`, `readAugments`, `getDocComment`                          |
-| `LiteralUtil`     | `fromLiteral`, `toLiteral`, `extendObjectLiteral`, `isLiteralType`, `templateLiteralToRegex`        |
-| `SystemUtil`      | `naiveHash`, `naiveHashString`                                                                      |
+| Utility           | Key Methods                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `CoreUtil`        | `setSyntheticText`, `getNodeText`, `createAccess`, `createDecorator`, `isAbstract`, `getRangeOf`, `firstArgument` |
+| `DeclarationUtil` | `isPublic`, `isStatic`, `isConstantDeclaration`, `getDeclarations`, `getAccessorPair`                            |
+| `DecoratorUtil`   | `getDecoratorIdentifier`, `spliceDecorators`, `getPrimaryArgument`, `getArguments`                               |
+| `DocUtil`         | `describeDocs`, `readDocTag`, `readDocTagType`, `hasDocTag`, `hasDocTagType`, `extractQuoted`, `getDocComment`   |
+| `LiteralUtil`     | `fromLiteral`, `toLiteral`, `extendObjectLiteral`, `isLiteralType`, `templateLiteralToRegex`                     |
+| `SystemUtil`      | `naiveHash`, `naiveHashString`                                                                                   |
 
 ---
 
@@ -486,6 +487,6 @@ The transformer module itself has `"roles": ["compile"]` in its travetto config,
 
 4. **Single pass**: All transformers run in a single AST walk. Order within a phase is determined by registration order. Design handlers to be independent or use state symbols to coordinate.
 
-5. **Type imports**: The `import type ts from 'typescript'` pattern should be used when the transformer only needs TypeScript types (not runtime values). Use `import ts from 'typescript'` when you need runtime access to `ts.SyntaxKind` or similar.
+5. **Type imports**: Use `import type * as ts from 'typescript/ast'` when the transformer only needs TypeScript AST types, or `import * as ts from 'typescript/ast'` when runtime access to `ts.SyntaxKind`, guards (`ts.isIdentifier`), or `ts.TokenFlags` is needed. When checker or remote-node APIs (such as `tss.isRemoteNode`) are needed, import `* as tss from 'typescript/sync'` to avoid colliding with built-in JS `Symbol` or local `Type` names.
 
 6. **Synthetic nodes**: When creating new AST nodes (classes, functions, etc.) that should be treated as if they exist in source, use `state.addStatements()` so they get properly visited and finalized.
