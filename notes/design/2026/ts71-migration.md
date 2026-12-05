@@ -1,6 +1,6 @@
 # TypeScript 7.1 Compiler Integration & Transformer Migration Architecture
 
-> **Status: Completed (`typescript@7.1.0-dev.20261129.1`)** — Native Go checking/declarations decoupled from client-side AST transformation and surgical AST-patched JS emit with composed exact `.js.map` source maps.
+> **Status: Completed (`typescript@7.1.1-rc`)** — Native Go checking/declarations decoupled from client-side AST transformation and surgical AST-patched JS emit with composed exact `.js.map` source maps.
 >
 > Upstream tracking issue for native custom transformer support: [`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861) (*No replacement for `ts.transform` / `TransformationContext` / custom transformers in `program.emit`*).
 
@@ -159,7 +159,7 @@ flowchart TD
 
 ### 5.1 `@travetto/transformer`
 
-- [`package.json`](file:///Users/arcsine/Code/travetto/module/transformer/package.json): `typescript` set to `7.1.0-dev.20261129.1`.
+- [`package.json`](file:///Users/arcsine/Code/travetto/module/transformer/package.json): `typescript` set to `^7.1.1-rc`.
 - [`__index__.ts`](file:///Users/arcsine/Code/travetto/module/transformer/__index__.ts) & [`src/ast/index.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/index.ts) + [`src/ast/factory.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/ast/factory.ts): Exports `ts` namespace facade, `createAstFactory()`, `getDecorators()`, and `getJSDocReturnType()`.
 - [`src/manager.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/manager.ts): `init(checker, program)` and `transform(sourceFile)` backed by snapshot-scoped `SimpleResolver`.
 - [`src/visitor.ts`](file:///Users/arcsine/Code/travetto/module/transformer/src/visitor.ts): Uses `visitEachChild` from `typescript/ast/visitor`, `nodeToType` without `TransformationContext`, and `state.factory.updateSourceFile`.
