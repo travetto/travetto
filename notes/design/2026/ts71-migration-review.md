@@ -1,7 +1,7 @@
 # TypeScript 7.1 Migration — PR #591 Review Guide
 
-> Companion to [`ts71-migration.md`](./ts71-migration.md) and [`ts71-migration-checklist.md`](./ts71-migration-checklist.md).
-> Filters the 41 changed files down to the 9 files with architectural tradeoffs or subtle semantics, separating them from mechanical TS 7.1 API updates.
+> Companion to [`ts71-migration.md`](./ts71-migration.md).
+> Filters the changed files down to the core architectural tradeoffs and subtle TS 7.1 semantics, separating them from mechanical API updates.
 
 ---
 
@@ -27,13 +27,13 @@
 
 ## Worth Reviewing (Public Surface & Caching Semantics)
 
-5. **[`module/transformer/src/ast/index.ts`](../../../module/transformer/src/ast/index.ts) & [`module/transformer/src/ast/factory.ts`](../../../module/transformer/src/ast/factory.ts)** — *Compatibility facade (`ts` namespace & `AstFactory`)*
-   - Re-exported as `export * as ts` from [`module/transformer/__index__.ts`](../../../module/transformer/__index__.ts) so downstream transformers keep `ts.*` conventions and TS 6 factory helpers (`createTrue`, `createFalse`, `createNull`, `createThis`, `createSuper`, `createPrefixMinus`, `createUniqueName`, `createModifiersFromModifierFlags`).
-   - Confirm you are comfortable supporting this exported surface transitionally (or long-term).
+5. **[`module/transformer/src/util/core.ts`](../../../module/transformer/src/util/core.ts) & [`module/runtime/support/transformer/metadata.ts`](../../../module/runtime/support/transformer/metadata.ts)** — *Direct TS 7.1 APIs, `instanceof tss.Symbol`, & `this` in `static {}`*
+   - `typescript/ast` (`* as ts`), `typescript/ast/factory` (via `TransformerState.factory`), and `typescript/sync` (`* as tss`, avoiding global `Symbol` / local `Type` collisions) are imported directly across `@travetto/transformer`, `@travetto/compiler`, and downstream transformers.
+   - `CoreUtil.getSymbol` uses `type instanceof tss.Symbol` because TS `7.1.1-rc` `TypeObject`s also expose `escapedName`.
+   - `MetadataRegistrationUtil.registerClass` emits `registerFunction(this, ...)` so `transpileModule` does not hoist `var _a;` / `var Class_1;` aliases (which otherwise evaluate to `undefined` inside `static {}`).
 
-6. **[`module/transformer/src/resolver/service.ts`](../../../module/transformer/src/resolver/service.ts) & [`module/transformer/src/util/doc.ts`](../../../module/transformer/src/util/doc.ts)** — *Snapshot-scoped caching & static hook*
-   - Added snapshot-scoped `#jsDocTagCache` and `#decoratorCache` in `SimpleResolver` (important for build speed over IPC), wired into `DocUtil` via static `DocUtil.setTagLookup(...)`.
-   - Check that `DocUtil`'s static callback is always cleanly replaced when a new `Snapshot` / `SimpleResolver` is initialized.
+6. **[`module/transformer/src/resolver/service.ts`](../../../module/transformer/src/resolver/service.ts) & [`module/transformer/src/util/doc.ts`](../../../module/transformer/src/util/doc.ts)** — *Snapshot-scoped caching*
+   - Added snapshot-scoped `#decoratorCache` in `SimpleResolver` and stateless `WeakMap<tss.Checker, Map<number, readonly tss.JSDocTagInfo[]>>` in `DocUtil` (important for build speed over IPC, and automatically GC'd with each `Snapshot` / `Checker`).
 
 7. **[`module/transformer/src/resolver/builder.ts`](../../../module/transformer/src/resolver/builder.ts)** — *Optionality tracking without mutating `Type` singletons*
    - Replaced `Object.defineProperty(memberType, UNDEFINED, ...)` (which mutates TS 7.1's shared `Type` singletons) with `{ type, optional }` entries in `tsFieldTypes` + `context.optional`.
