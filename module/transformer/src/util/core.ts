@@ -70,7 +70,7 @@ export class CoreUtil {
    * Get `tss.Symbol` from a `tss.Type` or `tss.Symbol`
    */
   static getSymbol(type: tss.Type | tss.Symbol): tss.Symbol | undefined {
-    if ('escapedName' in type) {
+    if (type instanceof tss.Symbol) {
       return type;
     }
     return type.getAliasSymbol() ?? type.getSymbol();
