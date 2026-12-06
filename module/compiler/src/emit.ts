@@ -36,6 +36,8 @@ const IGNORED_DIAGNOSTIC_PREFIXES = [
 
 const IGNORED_DIAGNOSTIC_SUBSTRINGS = ["is not under 'rootDir'", "does not exist on type 'EnvDataCombinedType'"];
 
+const TRAILING_SOURCE_MAP_PATTERN = /^\/\/# sourceMappingURL=[^\r\n]*(?=\s*$)/m;
+
 /**
  * Stateless TypeScript 7.1 emit, source map, and diagnostic helpers
  */
@@ -52,8 +54,8 @@ export class CompilerEmitUtil {
    */
   static attachSourceMappingUrl(outputText: string, mapFileName: string): string {
     const directive = `//# sourceMappingURL=${mapFileName}`;
-    return /\/\/# sourceMappingURL=.*$/m.test(outputText)
-      ? outputText.replace(/\/\/# sourceMappingURL=.*$/m, directive)
+    return TRAILING_SOURCE_MAP_PATTERN.test(outputText)
+      ? outputText.replace(TRAILING_SOURCE_MAP_PATTERN, directive)
       : `${outputText}\n${directive}`;
   }
 
