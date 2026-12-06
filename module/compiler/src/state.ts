@@ -265,49 +265,57 @@ export class CompilerState {
         break;
       }
       case 'ts': {
-        let program = await this.getProgram(needsNewProgram);
-        let tsSourceFile = program.getSourceFile(sourceFile);
-        if (!tsSourceFile && this.#sourceFiles.has(sourceFile)) {
-          this.#tsProgram.markRootFilesDirty();
-          program = await this.getProgram(true);
-          tsSourceFile = program.getSourceFile(sourceFile);
-        }
-        if (!tsSourceFile) {
-          return;
-        }
-        let diagnostics: CompilerDiagnosticItem[];
         try {
-          const transformed = this.#tsProgram.transformerManager.transform(tsSourceFile);
-          const emitted = CompilerEmitUtil.emitSourceFile({
-            api: this.#tsProgram.api,
-            program,
-            sourceFile: tsSourceFile,
-            transformed,
-            compilerOptions: this.#tsProgram.compilerOptions,
-            outputFile: output,
-            moduleFile: entry.moduleFile,
-            outputPath: this.#outputPath,
-            typingsPath: this.#typingsPath,
-            workspacePath: this.#manifest.workspace.path
-          });
-          diagnostics = emitted.diagnostics;
-          for (const item of emitted.outputs) {
+          const result = await this.#tsProgram.withProgram(
+            () => this.getAllFiles(),
+            needsNewProgram,
+            async program => {
+              let activeProgram = program;
+              let tsSourceFile = activeProgram.getSourceFile(sourceFile);
+              if (!tsSourceFile && this.#sourceFiles.has(sourceFile)) {
+                this.#tsProgram.markRootFilesDirty();
+                activeProgram = await this.getProgram(true);
+                tsSourceFile = activeProgram.getSourceFile(sourceFile);
+              }
+              if (!tsSourceFile) {
+                return;
+              }
+              const transformed = this.#tsProgram.transformerManager.transform(tsSourceFile);
+              const emitted = CompilerEmitUtil.emitSourceFile({
+                api: this.#tsProgram.api,
+                program: activeProgram,
+                sourceFile: tsSourceFile,
+                transformed,
+                compilerOptions: this.#tsProgram.compilerOptions,
+                outputFile: output,
+                moduleFile: entry.moduleFile,
+                outputPath: this.#outputPath,
+                typingsPath: this.#typingsPath,
+                workspacePath: this.#manifest.workspace.path
+              });
+              return { emitted, program: activeProgram };
+            }
+          );
+          if (!result) {
+            return;
+          }
+          for (const item of result.emitted.outputs) {
             this.#writeOutput(item.outputLocation, item.text, item.typingsLocation, item.isDeclaration ? declarationChange : undefined);
           }
+
+          if (this.#watch) {
+            this.#updateFileDependencies(sourceFile, result.program);
+          }
+
+          if (result.emitted.diagnostics.length) {
+            this.#failures.set(sourceFile, result.emitted.diagnostics.length);
+          }
+          return result.emitted.diagnostics;
         } catch (error) {
           const message = error instanceof Error ? error.message : `${error}`;
           this.#failures.set(sourceFile, 1);
           return [{ line: 1, column: 1, message }];
         }
-
-        if (this.#watch) {
-          this.#updateFileDependencies(sourceFile, program);
-        }
-
-        if (diagnostics.length) {
-          this.#failures.set(sourceFile, diagnostics.length);
-        }
-        return diagnostics;
       }
     }
   }

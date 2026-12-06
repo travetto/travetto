@@ -64,14 +64,17 @@ export class ImportManager {
    */
   normalizeModuleSpecifier<T extends ts.Expression | undefined>(specifier: T): T {
     if (specifier && ts.isStringLiteral(specifier) && this.#isKnownImport(specifier.text)) {
-      const specText = specifier.text.replace(/['"]/g, '');
+      const specifierText = specifier.text.replace(/['"]/g, '');
 
-      const type = ManifestModuleUtil.getFileType(specText);
-      if (type === 'js' || type === 'ts') {
-        return LiteralUtil.fromLiteral(factory, ManifestModuleUtil.withOutputExtension(specText)) as unknown as T;
-      } else {
-        return LiteralUtil.fromLiteral(factory, `${specText}${ManifestModuleUtil.OUTPUT_EXT}`) as unknown as T;
+      const type = ManifestModuleUtil.getFileType(specifierText);
+      const normalizedText =
+        type === 'js' || type === 'ts'
+          ? ManifestModuleUtil.withOutputExtension(specifierText)
+          : `${specifierText}${ManifestModuleUtil.OUTPUT_EXT}`;
+      if (normalizedText === specifier.text) {
+        return specifier;
       }
+      return LiteralUtil.fromLiteral(factory, normalizedText) as unknown as T;
     }
     return specifier;
   }
@@ -247,13 +250,12 @@ export class ImportManager {
       }
     }
 
-    return factory.updateImportDeclaration(
-      statement,
-      statement.modifiers,
-      clause,
-      this.normalizeModuleSpecifier(statement.moduleSpecifier),
-      statement.attributes
-    );
+    const moduleSpecifier = this.normalizeModuleSpecifier(statement.moduleSpecifier);
+    if (clause === statement.importClause && moduleSpecifier === statement.moduleSpecifier) {
+      return statement;
+    }
+
+    return factory.updateImportDeclaration(statement, statement.modifiers, clause, moduleSpecifier, statement.attributes);
   }
 
   #filterExports(statement: ts.ExportDeclaration, symbolMap: Map<ts.Node, tss.Symbol | undefined>): ts.ExportDeclaration | undefined {
@@ -269,39 +271,53 @@ export class ImportManager {
       }
     }
 
-    return factory.updateExportDeclaration(
-      statement,
-      statement.modifiers,
-      clause,
-      this.normalizeModuleSpecifier(statement.moduleSpecifier),
-      statement.attributes
-    );
+    const moduleSpecifier = this.normalizeModuleSpecifier(statement.moduleSpecifier);
+    if (clause === statement.exportClause && moduleSpecifier === statement.moduleSpecifier) {
+      return statement;
+    }
+
+    return factory.updateExportDeclaration(statement, statement.modifiers, clause, moduleSpecifier, statement.attributes);
   }
 
   finalizeImportExportExtension(source: ts.SourceFile): ts.SourceFile {
     const symbolMap = this.#collectSpecifierSymbols(source.statements);
     const toAdd: ts.Statement[] = [];
+    let changed = false;
 
     for (const statement of source.statements) {
       if (ts.isExportDeclaration(statement)) {
         if (!statement.isTypeOnly) {
           const updated = this.#filterExports(statement, symbolMap);
           if (updated) {
+            if (updated !== statement) {
+              changed = true;
+            }
             toAdd.push(updated);
+          } else {
+            changed = true;
           }
+        } else {
+          changed = true;
         }
       } else if (ts.isImportDeclaration(statement)) {
         if (statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
           const updated = this.#filterImports(statement, symbolMap);
           if (updated) {
+            if (updated !== statement) {
+              changed = true;
+            }
             toAdd.push(updated);
+          } else {
+            changed = true;
           }
+        } else {
+          changed = true;
         }
       } else {
         toAdd.push(statement);
       }
     }
-    return factory.updateSourceFile(source, toAdd, source.endOfFileToken);
+    return changed ? factory.updateSourceFile(source, toAdd, source.endOfFileToken) : source;
   }
 
   /**
