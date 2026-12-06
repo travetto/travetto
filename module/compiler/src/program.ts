@@ -7,10 +7,25 @@ import { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
 
+const TRANSPORT_ERROR_CODES = new Set(['EBADF', 'EPIPE', 'ECONNRESET']);
+const TRANSPORT_ERROR_MESSAGE_PATTERN = /Unexpected EOF|SyncRpcChannel is closed|Child process exited|bad file descriptor/i;
+
 /**
  * Manages the TypeScript 7.1 API process, incremental snapshots, and transformer pipeline
  */
 export class CompilerProgram {
+  /**
+   * Determine if an error came from a closed or crashed TypeScript RPC child process
+   */
+  static isTransportError(error: unknown): boolean {
+    if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string') {
+      if (TRANSPORT_ERROR_CODES.has(error.code)) {
+        return true;
+      }
+    }
+    return error instanceof Error && TRANSPORT_ERROR_MESSAGE_PATTERN.test(error.message);
+  }
+
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
   #outputPath: string;
@@ -75,6 +90,47 @@ export class CompilerProgram {
     this.#transformerManager ??= await TransformerManager.create(this.#manifestIndex);
   }
 
+  #resetSession(): void {
+    if (this.#snapshot) {
+      try {
+        if (!this.#snapshot.isDisposed()) {
+          this.#snapshot.dispose();
+        }
+      } catch {}
+    }
+    this.#snapshot = undefined;
+    this.#project = undefined;
+    this.#program = undefined;
+    if (this.#api) {
+      try {
+        this.#api.close();
+      } catch {}
+    }
+    this.#api = undefined;
+  }
+
+  #createFreshSnapshot(getRootFiles: () => string[]): void {
+    const snapshot = this.#api!.createSnapshot({
+      createPrograms: [
+        {
+          rootFiles: getRootFiles(),
+          compilerOptions: this.#compilerOptions!
+        }
+      ]
+    });
+    this.#snapshot = snapshot;
+    this.#program = snapshot.operation.createdPrograms[0];
+    this.#project = this.#program?.getProject();
+  }
+
+  #recoverIfDisconnected(error: unknown): boolean {
+    if (!CompilerProgram.isTransportError(error)) {
+      return false;
+    }
+    this.#resetSession();
+    return true;
+  }
+
   /**
    * Create or incrementally update the TS 7.1 snapshot and return the active program
    */
@@ -82,54 +138,63 @@ export class CompilerProgram {
     if (force || !this.#program || !this.#snapshot) {
       await this.initialize();
 
-      if (!this.#snapshot || !this.#program) {
-        const snapshot = this.#api!.createSnapshot({
-          createPrograms: [
-            {
-              rootFiles: getRootFiles(),
-              compilerOptions: this.#compilerOptions!
-            }
-          ]
-        });
-        this.#snapshot = snapshot;
-        this.#program = snapshot.operation.createdPrograms[0];
-        this.#project = this.#program?.getProject();
-      } else {
-        const changed = [...this.#pendingChanged];
-        const created = [...this.#pendingCreated];
-        const deleted = [...this.#pendingDeleted];
-        const hasNotifications = changed.length > 0 || created.length > 0 || deleted.length > 0;
-
-        if (hasNotifications || this.#rootFilesDirty) {
+      try {
+        if (!this.#snapshot || !this.#program) {
+          this.#createFreshSnapshot(getRootFiles);
+        } else {
+          const changed = [...this.#pendingChanged];
+          const created = [...this.#pendingCreated];
+          const deleted = [...this.#pendingDeleted];
+          const hasNotifications = changed.length > 0 || created.length > 0 || deleted.length > 0;
           const previousSnapshot = this.#snapshot;
           const previousProgramId = this.#program.id;
-          const nextSnapshot = previousSnapshot.update({
-            ...(hasNotifications
+
+          const updateParameters: tss.CreateSnapshotParams =
+            hasNotifications || this.#rootFilesDirty
               ? {
-                  fileNotifications: {
-                    ...(changed.length ? { changed } : {}),
-                    ...(created.length ? { created } : {}),
-                    ...(deleted.length ? { deleted } : {})
-                  }
+                  ...(hasNotifications
+                    ? {
+                        fileNotifications: {
+                          ...(changed.length ? { changed } : {}),
+                          ...(created.length ? { created } : {}),
+                          ...(deleted.length ? { deleted } : {})
+                        }
+                      }
+                    : {}),
+                  ...(this.#rootFilesDirty
+                    ? {
+                        reconfigurePrograms: [
+                          {
+                            id: previousProgramId,
+                            rootFiles: getRootFiles(),
+                            compilerOptions: this.#compilerOptions!
+                          }
+                        ]
+                      }
+                    : {}),
+                  ensurePrograms: true
                 }
-              : {}),
-            ...(this.#rootFilesDirty
-              ? {
-                  reconfigurePrograms: [
-                    {
-                      id: previousProgramId,
-                      rootFiles: getRootFiles(),
-                      compilerOptions: this.#compilerOptions!
-                    }
-                  ]
-                }
-              : {})
-          });
-          previousSnapshot.dispose();
+              : {
+                  fileNotifications: { invalidateAll: true },
+                  ensurePrograms: true
+                };
+
+          const nextSnapshot = previousSnapshot.update(updateParameters);
+          if (nextSnapshot !== previousSnapshot) {
+            try {
+              previousSnapshot.dispose();
+            } catch {}
+          }
           this.#snapshot = nextSnapshot;
           this.#program = nextSnapshot.getProgram(previousProgramId);
           this.#project = this.#program?.getProject();
         }
+      } catch (error) {
+        if (!this.#recoverIfDisconnected(error)) {
+          throw error;
+        }
+        await this.initialize();
+        this.#createFreshSnapshot(getRootFiles);
       }
 
       this.#pendingChanged.clear();
@@ -145,6 +210,24 @@ export class CompilerProgram {
       await CommonUtil.queueMacroTask();
     }
     return this.#program;
+  }
+
+  /**
+   * Run an operation against the active program, retrying once if the underlying RPC process disconnects
+   */
+  async withProgram<T>(getRootFiles: () => string[], force: boolean, action: (program: tss.Program) => T | Promise<T>): Promise<T> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const program = await this.getProgram(getRootFiles, attempt > 0 || force);
+      try {
+        return await action(program);
+      } catch (error) {
+        if (attempt === 0 && this.#recoverIfDisconnected(error)) {
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw new Error('Failed to execute operation against TypeScript 7.1 Program');
   }
 
   markCreated(sourceFile: string): void {
@@ -183,13 +266,6 @@ export class CompilerProgram {
    * Release TS 7.1 snapshot and close API server process
    */
   dispose(): void {
-    if (this.#snapshot && !this.#snapshot.isDisposed()) {
-      this.#snapshot.dispose();
-    }
-    this.#snapshot = undefined;
-    this.#project = undefined;
-    this.#program = undefined;
-    this.#api?.close();
-    this.#api = undefined;
+    this.#resetSession();
   }
 }
