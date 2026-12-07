@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
-import type { CompilerHost, CompilerOptions, Program, ScriptTarget, SourceFile } from 'typescript';
+import type * as ts from 'typescript/ast';
+import type * as tss from 'typescript/sync';
 
 import {
   type DeltaEvent,
@@ -11,15 +12,15 @@ import {
   ManifestUtil,
   path
 } from '@travetto/manifest';
-import type { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
+import { CompilerEmitUtil } from './emit.ts';
 import { IpcLog as log } from './log.ts';
-import { tsProxy as ts, tsProxyInit } from './ts-proxy.ts';
+import { CompilerProgram } from './program.ts';
 import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
-export class CompilerState implements CompilerHost {
+export class CompilerState {
   static async get(idx: ManifestIndex, watch = false): Promise<CompilerState> {
     return new CompilerState().init(idx, watch);
   }
@@ -28,12 +29,10 @@ export class CompilerState implements CompilerHost {
   #outputPath: string;
   #typingsPath: string;
   #sourceFiles = new Set<string>();
-  #sourceDirectory = new Map<string, string>();
   #sourceToEntry = new Map<string, CompileStateEntry>();
   #outputToEntry = new Map<string, CompileStateEntry>();
 
   #sourceContents = new Map<string, string | undefined>();
-  #sourceFileObjects = new Map<string, SourceFile>();
 
   #fileToDependencies = new Map<string, Set<string>>();
   #fileToImporters = new Map<string, Set<string>>();
@@ -42,71 +41,25 @@ export class CompilerState implements CompilerHost {
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
   #modules: ManifestModule[];
-  #transformerManager: TransformerManager;
-  #compilerOptions: CompilerOptions;
-  #program: Program;
+  #tsProgram: CompilerProgram;
   #watch = false;
   #dependenciesPromise?: Promise<void>;
 
   #readFile(sourceFile: string): string | undefined {
     const location = this.#sourceToEntry.get(sourceFile)?.sourceFile ?? sourceFile;
     try {
-      return ts.sys.readFile(location, 'utf8');
-    } catch {
-      try {
-        return fs.readFileSync(location, 'utf8');
-      } catch {}
-    }
+      return fs.readFileSync(location, 'utf8');
+    } catch {}
     return undefined;
   }
 
-  #writeFile(location: string, text: string, writeByteOrderMark?: boolean): void {
-    try {
-      ts.sys.writeFile(location, text, writeByteOrderMark);
-    } catch {
-      fs.mkdirSync(path.dirname(location), { recursive: true });
-      fs.writeFileSync(location, text, 'utf8');
-    }
+  #writeFile(location: string, text: string): void {
+    fs.mkdirSync(path.dirname(location), { recursive: true });
+    fs.writeFileSync(location, text, 'utf8');
   }
 
   #fileExists(location: string): boolean {
-    try {
-      return ts.sys.fileExists(location);
-    } catch {
-      return fs.existsSync(location);
-    }
-  }
-
-  #directoryExists(location: string): boolean {
-    try {
-      return ts.sys.directoryExists(location);
-    } catch {
-      return fs.existsSync(location);
-    }
-  }
-
-  async #initCompilerOptions(): Promise<CompilerOptions> {
-    const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
-    if (!ts.sys.fileExists(tsconfigFile)) {
-      this.#writeFile(tsconfigFile, JSON.stringify({ extends: '@travetto/compiler/tsconfig.trv.json' }, null, 2));
-    }
-
-    const { options } = ts.parseJsonSourceFileConfigFileContent(
-      ts.readJsonConfigFile(tsconfigFile, ts.sys.readFile),
-      ts.sys,
-      this.#manifest.workspace.path
-    );
-
-    return {
-      ...options,
-      noEmit: false,
-      allowJs: true,
-      sourceRoot: this.#manifest.workspace.path,
-      rootDir: this.#manifest.workspace.path,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      module: ts.ModuleKind.ESNext,
-      outDir: this.#outputPath
-    };
+    return fs.existsSync(location);
   }
 
   async init(idx: ManifestIndex, watch = false): Promise<this> {
@@ -115,10 +68,10 @@ export class CompilerState implements CompilerHost {
     this.#manifest = idx.manifest;
     this.#outputPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder);
     this.#typingsPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.typesFolder);
+    this.#tsProgram = new CompilerProgram(this.#manifestIndex, this.#outputPath);
 
     this.#modules = Object.values(this.#manifest.modules);
 
-    // Register all inputs
     for (const module of this.#modules) {
       const base = module?.files ?? {};
       const files = [
@@ -137,14 +90,16 @@ export class CompilerState implements CompilerHost {
         }
       }
     }
+    this.#tsProgram.clearNotifications();
     return this;
   }
 
   async initializeTypescript(): Promise<void> {
-    await tsProxyInit();
-    this.#compilerOptions = await this.#initCompilerOptions();
-    const { TransformerManager } = await import('@travetto/transformer');
-    this.#transformerManager ??= await TransformerManager.create(this.#manifestIndex);
+    await this.#tsProgram.initialize();
+  }
+
+  dispose(): void {
+    this.#tsProgram.dispose();
   }
 
   get manifest(): ManifestRoot {
@@ -170,20 +125,8 @@ export class CompilerState implements CompilerHost {
     return this.getBySource(randomSource)!.sourceFile;
   }
 
-  async getProgram(force = false): Promise<Program> {
-    if (force || !this.#program) {
-      await this.initializeTypescript();
-      this.#program = ts.createProgram({
-        rootNames: this.getAllFiles(),
-        host: this,
-        options: this.#compilerOptions,
-        oldProgram: this.#program
-      });
-      this.#transformerManager.init(this.#program.getTypeChecker());
-
-      await CommonUtil.queueMacroTask();
-    }
-    return this.#program;
+  async getProgram(force = false): Promise<tss.Program> {
+    return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
   }
 
   #resolveEmittedFilePath(entry: CompileStateEntry, emittedPath: string): { outputLocation: string; typingsLocation?: string } {
@@ -194,28 +137,27 @@ export class CompilerState implements CompilerHost {
     });
   }
 
-  #writeOutput(
-    outputLocation: string,
-    text: string,
-    writeByteOrderMark?: boolean,
-    typingsLocation?: string,
-    declarationChange?: { changed: boolean }
-  ): void {
-    // JSX runtime shenanigans
-    text = text.replace(/support\/jsx-runtime"/g, 'support/jsx-runtime.js"');
+  #writeOutput(outputLocation: string, text: string, typingsLocation?: string, declarationChange?: { changed: boolean }): void {
+    text = CompilerEmitUtil.rewriteJsxRuntime(text);
     if (declarationChange && ManifestModuleUtil.isTypingsFile(outputLocation)) {
       const previous = this.#readFile(outputLocation);
       if (previous !== text) {
         declarationChange.changed = true;
       }
     }
-    this.#writeFile(outputLocation, text, writeByteOrderMark);
+    this.#writeFile(outputLocation, text);
     if (typingsLocation) {
-      this.#writeFile(typingsLocation, text, writeByteOrderMark);
+      this.#writeFile(typingsLocation, text);
     }
   }
 
-  #resolveWorkspaceDependency(specifierText: string, sourceFile: string): string | undefined {
+  #resolveWorkspaceDependency(
+    specifierText: string,
+    specifierNode: ts.StringLiteral,
+    sourceFile: string,
+    tsSourceFile: ts.SourceFile,
+    program: tss.Program
+  ): string | undefined {
     if (specifierText.startsWith('.')) {
       const candidate = path.resolve(path.dirname(sourceFile), specifierText);
       if (this.#sourceToEntry.has(candidate)) {
@@ -227,11 +169,11 @@ export class CompilerState implements CompilerHost {
         return indexed.sourceFile;
       }
     }
-    const resolved = ts.resolveModuleName(specifierText, sourceFile, this.#compilerOptions, this);
-    return resolved.resolvedModule?.resolvedFileName;
+    const resolved = program.getResolvedModuleFromModuleSpecifier(specifierNode, tsSourceFile.fileName);
+    return resolved?.resolvedFileName;
   }
 
-  #updateFileDependencies(sourceFile: string, program?: Program): void {
+  #updateFileDependencies(sourceFile: string, program?: tss.Program): void {
     const previousDependencies = this.#fileToDependencies.get(sourceFile);
     if (previousDependencies) {
       for (const dependency of previousDependencies) {
@@ -251,18 +193,13 @@ export class CompilerState implements CompilerHost {
     const nextDependencies = new Set<string>();
     const tsSourceFile = program.getSourceFile(sourceFile);
     if (tsSourceFile) {
-      for (const statement of tsSourceFile.statements) {
-        if (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) {
-          const specifier = statement.moduleSpecifier;
-          if (specifier && ts.isStringLiteral(specifier)) {
-            const resolvedFileName = this.#resolveWorkspaceDependency(specifier.text, sourceFile);
-            if (resolvedFileName && this.#sourceToEntry.get(resolvedFileName)?.module.workspace && resolvedFileName !== sourceFile) {
-              nextDependencies.add(resolvedFileName);
-              this.#fileToImporters.getOrInsert(resolvedFileName, new Set()).add(sourceFile);
-              if (ts.isExportDeclaration(statement)) {
-                this.#fileToReExporters.getOrInsert(resolvedFileName, new Set()).add(sourceFile);
-              }
-            }
+      for (const { specifier, isExport } of CompilerEmitUtil.extractModuleSpecifiers(tsSourceFile)) {
+        const resolvedFileName = this.#resolveWorkspaceDependency(specifier.text, specifier, sourceFile, tsSourceFile, program);
+        if (resolvedFileName && this.#sourceToEntry.get(resolvedFileName)?.module.workspace && resolvedFileName !== sourceFile) {
+          nextDependencies.add(resolvedFileName);
+          this.#fileToImporters.getOrInsert(resolvedFileName, new Set()).add(sourceFile);
+          if (isExport) {
+            this.#fileToReExporters.getOrInsert(resolvedFileName, new Set()).add(sourceFile);
           }
         }
       }
@@ -316,7 +253,7 @@ export class CompilerState implements CompilerHost {
         const typingsLocation = CompilerUtil.isExternalTypings(entry.moduleFile)
           ? output.replace(this.#outputPath, this.#typingsPath)
           : undefined;
-        this.#writeOutput(output, finalText, false, typingsLocation);
+        this.#writeOutput(output, finalText, typingsLocation);
         break;
       }
       case 'js':
@@ -324,70 +261,61 @@ export class CompilerState implements CompilerHost {
         break;
       case 'typings': {
         const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, output);
-        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, false, typingsLocation, declarationChange);
+        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, typingsLocation, declarationChange);
         break;
       }
       case 'ts': {
-        let program = await this.getProgram(needsNewProgram);
-        let tsSourceFile = program.getSourceFile(sourceFile);
-        if (!tsSourceFile && this.#sourceFiles.has(sourceFile)) {
-          program = await this.getProgram(true);
-          tsSourceFile = program.getSourceFile(sourceFile);
-        }
-        if (!tsSourceFile) {
-          return;
-        }
         try {
-          program.emit(
-            tsSourceFile,
-            (fileName, text, writeByteOrderMark) => {
-              const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, fileName);
-              this.#writeOutput(outputLocation, text, writeByteOrderMark, typingsLocation, declarationChange);
-            },
-            undefined,
-            false,
-            this.#transformerManager.get()
+          const result = await this.#tsProgram.withProgram(
+            () => this.getAllFiles(),
+            needsNewProgram,
+            async program => {
+              let activeProgram = program;
+              let tsSourceFile = activeProgram.getSourceFile(sourceFile);
+              if (!tsSourceFile && this.#sourceFiles.has(sourceFile)) {
+                this.#tsProgram.markRootFilesDirty();
+                activeProgram = await this.getProgram(true);
+                tsSourceFile = activeProgram.getSourceFile(sourceFile);
+              }
+              if (!tsSourceFile) {
+                return;
+              }
+              const transformed = this.#tsProgram.transformerManager.transform(tsSourceFile);
+              const emitted = CompilerEmitUtil.emitSourceFile({
+                api: this.#tsProgram.api,
+                program: activeProgram,
+                sourceFile: tsSourceFile,
+                transformed,
+                compilerOptions: this.#tsProgram.compilerOptions,
+                outputFile: output,
+                moduleFile: entry.moduleFile,
+                outputPath: this.#outputPath,
+                typingsPath: this.#typingsPath,
+                workspacePath: this.#manifest.workspace.path
+              });
+              return { emitted, program: activeProgram };
+            }
           );
+          if (!result) {
+            return;
+          }
+          for (const item of result.emitted.outputs) {
+            this.#writeOutput(item.outputLocation, item.text, item.typingsLocation, item.isDeclaration ? declarationChange : undefined);
+          }
+
+          if (this.#watch) {
+            this.#updateFileDependencies(sourceFile, result.program);
+          }
+
+          if (result.emitted.diagnostics.length) {
+            this.#failures.set(sourceFile, result.emitted.diagnostics.length);
+          }
+          return result.emitted.diagnostics;
         } catch (error) {
           const message = error instanceof Error ? error.message : `${error}`;
           this.#failures.set(sourceFile, 1);
           return [{ line: 1, column: 1, message }];
         }
-        if (this.#watch) {
-          this.#updateFileDependencies(sourceFile, program);
-        }
-        const diagnostics: CompilerDiagnosticItem[] = [];
-        const rawDiagnostics = [
-          ...program.getSemanticDiagnostics(tsSourceFile),
-          ...program.getSyntacticDiagnostics(tsSourceFile),
-          ...program.getDeclarationDiagnostics(tsSourceFile)
-        ].filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error);
-
-        for (const diagnostic of rawDiagnostics) {
-          const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-          if (
-            message.includes("is not under 'rootDir'") ||
-            message.includes("does not exist on type 'EnvDataCombinedType'") ||
-            message.startsWith('Could not find a declaration file for module') ||
-            message.startsWith("Cannot find module '@travetto") ||
-            message.startsWith("This JSX tag requires the module path '@travetto") ||
-            message.startsWith("JSX element implicitly has type 'any'")
-          ) {
-            continue;
-          }
-          let line = 1;
-          let column = 1;
-          if (diagnostic.file && diagnostic.start !== undefined) {
-            const position = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-            line = position.line + 1;
-            column = position.character + 1;
-          }
-          diagnostics.push({ line, column, message });
-        }
-        if (diagnostics.length) {
-          this.#failures.set(sourceFile, diagnostics.length);
-        }
-        return diagnostics;
       }
     }
   }
@@ -433,7 +361,6 @@ export class CompilerState implements CompilerHost {
                 queue.add(importer);
               }
             }
-            // Barrel re-exports keep identical `.d.ts` text (`export * from ...`), so forward declaration changes through them
             for (const reExporter of this.#fileToReExporters.get(current) ?? []) {
               if (!propagatedDeclarationChanges.has(reExporter)) {
                 propagatedDeclarationChanges.add(reExporter);
@@ -484,7 +411,6 @@ export class CompilerState implements CompilerHost {
     const relativeSource = `${module.sourceFolder || '.'}/${moduleFile}`;
     const relativeOutput = `${module.outputFolder}/${moduleFile}`;
     const sourceFile = path.resolve(this.#manifest.workspace.path, relativeSource);
-    const sourceFolder = path.dirname(sourceFile);
     const outputFile = path.resolve(this.#outputPath, ManifestModuleUtil.withOutputExtension(relativeOutput));
 
     const entry: CompileStateEntry = {
@@ -496,9 +422,11 @@ export class CompilerState implements CompilerHost {
     };
 
     this.#outputToEntry.set(outputFile, entry);
-    this.#sourceFiles.add(sourceFile);
+    if (!this.#sourceFiles.has(sourceFile)) {
+      this.#sourceFiles.add(sourceFile);
+      this.#tsProgram.markCreated(sourceFile);
+    }
     this.#sourceToEntry.set(sourceFile, entry);
-    this.#sourceDirectory.set(sourceFolder, sourceFolder);
 
     return entry;
   }
@@ -510,19 +438,19 @@ export class CompilerState implements CompilerHost {
     }
     const previousContents = this.#sourceContents.get(sourceFile);
     if (contents.length === 0 && (previousContents?.length ?? 0) > 0) {
-      return false; // Ignore transient empty file on save
+      return false;
     }
     const changed = previousContents !== contents;
     if (changed) {
       this.#sourceContents.set(sourceFile, contents);
-      this.#sourceFileObjects.delete(sourceFile);
+      this.#tsProgram.markChanged(sourceFile);
     }
     return changed;
   }
 
   resetSource(sourceFile: string): void {
     this.#sourceContents.delete(sourceFile);
-    this.#sourceFileObjects.delete(sourceFile);
+    this.#tsProgram.markChanged(sourceFile);
   }
 
   /**
@@ -548,10 +476,11 @@ export class CompilerState implements CompilerHost {
     this.#failures.delete(sourceFile);
     const entry = this.#sourceToEntry.get(sourceFile);
 
-    this.#sourceFileObjects.delete(sourceFile);
     this.#sourceContents.delete(sourceFile);
     this.#sourceToEntry.delete(sourceFile);
-    this.#sourceFiles.delete(sourceFile);
+    if (this.#sourceFiles.delete(sourceFile)) {
+      this.#tsProgram.markDeleted(sourceFile);
+    }
     if (entry?.outputFile) {
       this.#outputToEntry.delete(entry.outputFile);
     }
@@ -583,40 +512,12 @@ export class CompilerState implements CompilerHost {
     return [...this.#sourceFiles];
   }
 
-  /* Start Compiler Host */
-  getCanonicalFileName(file: string): string {
-    return file;
-  }
-  getCurrentDirectory(): string {
-    return this.#manifest.workspace.path;
-  }
-  getDefaultLibFileName(options: CompilerOptions): string {
-    return ts.getDefaultLibFileName(options);
-  }
-  getNewLine(): string {
-    return ts.sys.newLine;
-  }
-  useCaseSensitiveFileNames(): boolean {
-    return ts.sys.useCaseSensitiveFileNames;
-  }
-  getDefaultLibLocation(): string {
-    return path.dirname(ts.getDefaultLibFilePath(this.#compilerOptions));
-  }
-
   realpath(sourceFile: string): string {
     try {
       return path.toPosix(fs.realpathSync(sourceFile));
     } catch {
       return sourceFile;
     }
-  }
-
-  fileExists(sourceFile: string): boolean {
-    return this.#sourceToEntry.has(sourceFile) || this.#fileExists(sourceFile);
-  }
-
-  directoryExists(sourceDirectory: string): boolean {
-    return this.#sourceDirectory.has(sourceDirectory) || this.#directoryExists(sourceDirectory);
   }
 
   /**
@@ -681,28 +582,17 @@ export class CompilerState implements CompilerHost {
     if (reload) {
       this.#manifestIndex.reinit();
       this.#manifest = this.#manifestIndex.manifest;
+      this.#tsProgram.updateManifest(this.#manifest);
     }
   }
 
-  writeFile(outputFile: string, text: string, writeByteOrderMark?: boolean): void {
-    // JSX runtime shenanigans
-    text = text.replace(/support\/jsx-runtime"/g, 'support/jsx-runtime.js"');
-    this.#writeFile(outputFile, text, writeByteOrderMark);
+  writeFile(outputFile: string, text: string): void {
+    this.#writeFile(outputFile, CompilerEmitUtil.rewriteJsxRuntime(text));
   }
 
   readFile(sourceFile: string): string | undefined {
     const contents = this.#sourceContents.get(sourceFile) ?? this.#readFile(sourceFile);
     this.#sourceContents.set(sourceFile, contents);
     return contents;
-  }
-
-  getSourceFile(sourceFile: string, language: ScriptTarget, onError?: unknown, shouldCreateNewSourceFile?: boolean): SourceFile {
-    if (shouldCreateNewSourceFile) {
-      this.#sourceFileObjects.delete(sourceFile);
-    }
-    return this.#sourceFileObjects.getOrInsertComputed(sourceFile, () => {
-      const content = this.readFile(sourceFile) ?? '';
-      return ts.createSourceFile(sourceFile, content, language);
-    });
   }
 }

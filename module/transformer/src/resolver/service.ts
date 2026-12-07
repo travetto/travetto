@@ -1,13 +1,15 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
 
 import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
+import { CoreUtil } from '../util/core.ts';
 import { DeclarationUtil } from '../util/declaration.ts';
 import { DocUtil } from '../util/doc.ts';
 import { TypeBuilder, TypeCategorize } from './builder.ts';
 import { VisitCache } from './cache.ts';
-import type { AnyType, ResolverContext, TransformResolver } from './types.ts';
+import type { AnyType, DecoratorTargetMeta, ResolverContext, TransformResolver } from './types.ts';
 
 const isFinalizeType = (key: string): key is keyof typeof TypeBuilder => key in TypeBuilder;
 
@@ -17,20 +19,48 @@ const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
  * Implementation of TransformResolver
  */
 export class SimpleResolver implements TransformResolver {
-  #tsChecker: ts.TypeChecker;
+  #tsChecker: tss.Checker;
+  #program: tss.Program;
   #manifestIndex: ManifestIndex;
+  #decoratorCache = new Map<number, DecoratorTargetMeta>();
 
-  constructor(tsChecker: ts.TypeChecker, manifestIndex: ManifestIndex) {
+  constructor(tsChecker: tss.Checker, manifestIndex: ManifestIndex, program: tss.Program) {
     this.#tsChecker = tsChecker;
     this.#manifestIndex = manifestIndex;
+    this.#program = program;
   }
 
   /**
    * Get type checker
    * @private
    */
-  getChecker(): ts.TypeChecker {
+  getChecker(): tss.Checker {
     return this.#tsChecker;
+  }
+
+  /**
+   * Check whether source file is a default TS library file
+   */
+  isDefaultLibrary(source: ts.SourceFile): boolean {
+    return this.#program.isSourceFileDefaultLibrary(source);
+  }
+
+  /**
+   * Snapshot-cached decorator target metadata keyed by decorator symbol id
+   */
+  getDecoratorTarget(symbol: tss.Symbol): DecoratorTargetMeta {
+    return this.#decoratorCache.getOrInsertComputed(symbol.id, () => {
+      const declaration = DeclarationUtil.getOptionalPrimaryDeclarationNode(symbol);
+      const source = declaration?.getSourceFile().fileName;
+      const moduleImport = source ? this.getFileImportName(source, true) : undefined;
+      const file = this.#manifestIndex.getFromImport(moduleImport ?? '')?.outputFile;
+      return {
+        file,
+        module: file ? moduleImport : undefined,
+        targets: DocUtil.readDocTagType(symbol, 'augments', this.#tsChecker).map(DocUtil.extractQuoted),
+        options: DocUtil.readDocTagType(symbol, 'example', this.#tsChecker).map(DocUtil.extractQuoted)
+      };
+    });
   }
 
   /**
@@ -64,7 +94,7 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Resolve an import name (e.g. @module/path/file) for a type
    */
-  getTypeImportName(type: ts.Type, removeExt?: boolean): string | undefined {
+  getTypeImportName(type: tss.Type, removeExt?: boolean): string | undefined {
     const ogSource = DeclarationUtil.getOptionalPrimaryDeclarationNode(type)?.getSourceFile()?.fileName;
     return ogSource ? this.getFileImportName(ogSource, removeExt) : undefined;
   }
@@ -77,24 +107,29 @@ export class SimpleResolver implements TransformResolver {
   }
 
   /**
-   * Get type from element
+   * Get type from element (always unwrapping to original RemoteNode for TS 7.1 Checker)
    * @param value
    */
-  getType(value: ts.Type | ts.Node): ts.Type {
-    return 'getSourceFile' in value ? this.#tsChecker.getTypeAtLocation(value) : value;
+  getType(value: tss.Type | ts.Node): tss.Type {
+    if ('kind' in value) {
+      const original = ts.getOriginalNode(value);
+      return tss.isRemoteNode(original) ? this.#tsChecker.getTypeAtLocation(original) : this.#tsChecker.getAnyType();
+    }
+    return value;
   }
 
   /**
    * Fetch all type arguments for a give type
    */
-  getAllTypeArguments(ref: ts.Type): [templateName: string, type: ts.Type][] {
-    const types = this.#tsChecker.getTypeArguments(transformCast(ref));
+  getAllTypeArguments(ref: tss.Type): [templateName: string, type: tss.Type][] {
+    if (!ref.isTypeReference()) {
+      return [];
+    }
+    const types = this.#tsChecker.getTypeArguments(ref);
     let names: string[] | undefined;
-    if (ref.symbol?.declarations?.[0]) {
-      const first = ref.symbol.declarations[0];
-      if (ts.isClassLike(first) || ts.isInterfaceDeclaration(first) || ts.isTypeAliasDeclaration(first)) {
-        names = first.typeParameters?.map(tp => tp.name.getText()) ?? [];
-      }
+    const first = ref.getSymbol()?.declarations[0]?.resolve();
+    if (first && (ts.isClassLikeDeclaration(first) || ts.isInterfaceDeclaration(first) || ts.isTypeAliasDeclaration(first))) {
+      names = first.typeParameters?.map(tp => tp.name.text) ?? [];
     }
     return transformCast(types.map((type, i) => [names?.[i] ?? '$', type]));
   }
@@ -102,45 +137,50 @@ export class SimpleResolver implements TransformResolver {
   /**
    * Resolve the return type for a method
    */
-  getReturnType(node: ts.MethodDeclaration): ts.Type {
+  getReturnType(node: ts.MethodDeclaration): tss.Type {
     const type = this.getType(node);
     const [sig] = type.getCallSignatures();
-    return this.#tsChecker.getReturnTypeOfSignature(sig);
+    return sig ? this.#tsChecker.getReturnTypeOfSignature(sig) : this.#tsChecker.getAnyType();
   }
 
   /**
    * Get type as a string representation
    */
-  getTypeAsString(type: ts.Type): string | undefined {
+  getTypeAsString(type: tss.Type): string | undefined {
     return this.#tsChecker.typeToString(this.#tsChecker.getApparentType(type)) || undefined;
   }
 
   /**
    * Get list of properties
    */
-  getPropertiesOfType(type: ts.Type): ts.Symbol[] {
-    return this.#tsChecker.getPropertiesOfType(type).filter(property => !UNSAFE_PROPERTIES.includes(property.getName()));
+  getPropertiesOfType(type: tss.Type): readonly tss.Symbol[] {
+    return this.#tsChecker.getPropertiesOfType(type).filter(property => !UNSAFE_PROPERTIES.includes(property.name));
   }
 
   /**
-   * Resolve an `AnyType` from a `ts.Type` or a `ts.Node`
+   * Resolve an `AnyType` from a `tss.Type` or a `ts.Node`
    */
-  resolveType(node: ts.Type | ts.Node | ts.TypeReference, importName: string): AnyType {
+  resolveType(node: tss.Type | ts.Node | tss.TypeReference, importName: string): AnyType {
     const visited = new VisitCache();
-    const resolve = (resType: ts.Type, context?: Omit<ResolverContext, 'node' | 'importName'>): AnyType => {
+    const resolve = (resType: tss.Type, context?: Omit<ResolverContext, 'node' | 'importName'>): AnyType => {
       const { depth = 0 } = context ?? {};
 
       if (depth > 20) {
         // Max depth is 20
-        throw new Error(`Object structure too nested: ${'getText' in node ? node.getText() : ''}`);
+        throw new Error(`Object structure too nested: ${'kind' in node ? CoreUtil.getNodeText(node) : ''}`);
       }
 
-      const { category, type } = TypeCategorize(this, resType, { importName });
-      // TODO: Figure out how to get this legitimately
-      const typeArguments: ts.Type[] =
-        'resolvedTypeArguments' in resType && resType.resolvedTypeArguments ? transformCast(resType.resolvedTypeArguments) : [];
+      const { category, type } = TypeCategorize({ resolver: this, checker: this.#tsChecker, type: resType });
+      const typeArguments: readonly tss.Type[] = resType.isTypeReference() ? this.#tsChecker.getTypeArguments(resType) : [];
 
-      let result = TypeBuilder[category].build(this, type, { ...context, node: node && 'kind' in node ? node : undefined, importName });
+      let result = TypeBuilder[category].build({
+        ...context,
+        resolver: this,
+        checker: this.#tsChecker,
+        type,
+        node: node && 'kind' in node ? node : undefined,
+        importName
+      });
 
       // Convert via cache if needed
       result = visited.getOrSet(type, result);
@@ -154,29 +194,31 @@ export class SimpleResolver implements TransformResolver {
           result.description = DocUtil.describeDocs(type).description;
         } catch {}
 
+        const aliasSymbol = type.getAliasSymbol();
+
         if ('tsTypeArguments' in result) {
           const tsTypeArguments = result.tsTypeArguments!;
-          if (typeArguments.length) {
+          if (typeArguments.length && typeArguments.length === tsTypeArguments.length) {
             result.typeArguments = typeArguments.map((item, i) =>
-              resolve(item, { alias: type.aliasSymbol, templateTypeName: tsTypeArguments[i][0], depth: depth + 1 })
+              resolve(item, { alias: aliasSymbol, templateTypeName: tsTypeArguments[i][0], depth: depth + 1 })
             );
           } else {
             result.typeArguments = tsTypeArguments.map(item =>
-              resolve(item[1], { alias: type.aliasSymbol, templateTypeName: item[0], depth: depth + 1 })
+              resolve(item[1], { alias: aliasSymbol, templateTypeName: item[0], depth: depth + 1 })
             );
           }
           delete result.tsTypeArguments;
         }
         if ('tsFieldTypes' in result) {
           const fields: Record<string, AnyType> = {};
-          for (const [name, fieldType] of Object.entries(result.tsFieldTypes ?? [])) {
-            fields[name] = resolve(fieldType, { depth: depth + 1 });
+          for (const [name, fieldInfo] of Object.entries(result.tsFieldTypes ?? {})) {
+            fields[name] = resolve(fieldInfo.type, { depth: depth + 1, optional: fieldInfo.optional });
           }
           result.fieldTypes = fields;
           delete result.tsFieldTypes;
         }
         if ('tsSubTypes' in result) {
-          result.subTypes = result.tsSubTypes!.map(item => resolve(item, { alias: type.aliasSymbol, depth: depth + 1 }));
+          result.subTypes = result.tsSubTypes!.map(item => resolve(item, { alias: aliasSymbol, depth: depth + 1 }));
           delete result.tsSubTypes;
         }
         if (isFinalizeType(result.key)) {

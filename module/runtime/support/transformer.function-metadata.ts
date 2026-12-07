@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
 
 import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -42,7 +42,7 @@ export class RegisterTransformer {
    */
   static collectMethodMetadata(state: TransformerState & MetadataInfo, node: ts.MethodDeclaration): ts.MethodDeclaration {
     if (state[ClassSymbol] && ts.isIdentifier(node.name) && !CoreUtil.isAbstract(node) && ts.isClassDeclaration(node.parent)) {
-      state[MethodsSymbol]![node.name.escapedText.toString()] = MetadataRegistrationUtil.tag(state, node);
+      state[MethodsSymbol]![node.name.text] = MetadataRegistrationUtil.tag(state, node);
     }
     return node;
   }

@@ -259,9 +259,7 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
     }
     const expiry = ModelExpiryUtil.getExpiryState(cls, item);
     if (expiry.expiresAt !== undefined) {
-      return expiry.expiresAt
-        ? target.pExpire(key, Math.max(1, expiry.expiresAt.getTime() - Date.now()))
-        : target.persist(key);
+      return expiry.expiresAt ? target.pExpire(key, Math.max(1, expiry.expiresAt.getTime() - Date.now())) : target.persist(key);
     }
   }
 

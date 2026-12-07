@@ -12,6 +12,12 @@ import {
 
 import type { CompilerServerInfo } from './types';
 
+export interface SourceMapMetadata {
+  outputFileName: string;
+  sourceRoot: string;
+  relativeSourcePath: string;
+}
+
 const sendSignal = (processId: number, signal?: NodeJS.Signals) => {
   try {
     return process.kill(processId, signal ?? 0);
@@ -153,5 +159,27 @@ export class CompilerUtil {
    */
   static isServerRunning(info: CompilerServerInfo | undefined): info is CompilerServerInfo {
     return !!info && info.state !== 'closed';
+  }
+
+  /**
+   * Normalize source map file, sourceRoot, and sources fields for workspace output
+   */
+  static formatSourceMap(rawMapText: string, metadata: SourceMapMetadata): string {
+    try {
+      const parsed = JSON.parse(rawMapText) as {
+        version: number;
+        file?: string;
+        sourceRoot?: string;
+        sources?: string[];
+        names?: string[];
+        mappings: string;
+      };
+      parsed.file = metadata.outputFileName;
+      parsed.sourceRoot = metadata.sourceRoot;
+      parsed.sources = [metadata.relativeSourcePath];
+      return JSON.stringify(parsed);
+    } catch {
+      return rawMapText;
+    }
   }
 }

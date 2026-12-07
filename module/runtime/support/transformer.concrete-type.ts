@@ -1,6 +1,6 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
 
-import { TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
 import { MetadataRegistrationUtil } from './transformer/metadata.ts';
 
@@ -17,16 +17,16 @@ export class ConcreteTransformer {
   }
 
   static #isConcreteSimple(node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration): boolean {
-    return /^\s*[*]\s+@concrete\s*$/gm.test(node.getFullText());
+    return DocUtil.hasDocTag(node, 'concrete') && DocUtil.readDocTag(node, 'concrete').length === 0;
   }
 
   static #createConcreteFunction(state: TransformerState, name: string | ts.Identifier): ts.FunctionDeclaration {
-    const final = typeof name === 'string' ? name : name.getText();
+    const final = typeof name === 'string' ? name : state.getText(name);
 
     const declaration = state.factory.createFunctionDeclaration(
-      state.factory.createModifiersFromModifierFlags(ts.ModifierFlags.Export | ts.ModifierFlags.Const),
+      [state.factory.createToken(ts.SyntaxKind.ExportKeyword)],
       undefined,
-      `${final}$Concrete`,
+      state.factory.createIdentifier(`${final}$Concrete`),
       [],
       [],
       undefined,
@@ -36,11 +36,13 @@ export class ConcreteTransformer {
     state.addStatements([
       declaration,
       state.factory.createExpressionStatement(
-        state.factory.createCallExpression(state.createAccess('Object', 'defineProperty'), undefined, [
-          declaration.name!,
-          state.fromLiteral('name'),
-          state.fromLiteral({ value: final })
-        ])
+        state.factory.createCallExpression(
+          state.createAccess('Object', 'defineProperty'),
+          undefined,
+          undefined,
+          [declaration.name!, state.fromLiteral('name'), state.fromLiteral({ value: final })],
+          ts.NodeFlags.None
+        )
       )
     ]);
 
@@ -79,7 +81,9 @@ export class ConcreteTransformer {
       const type = state.resolveType(node.expression);
       if ('importName' in type && type.importName === SRC) {
         const [target] = node.typeArguments;
-        return state.factory.updateCallExpression(node, node.expression, node.typeArguments, [state.getConcreteType(target)]);
+        return state.factory.updateCallExpression(node, node.expression, node.questionDotToken, node.typeArguments, [
+          state.getConcreteType(target)
+        ]);
       }
     }
 

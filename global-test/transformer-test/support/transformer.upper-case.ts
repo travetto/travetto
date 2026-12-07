@@ -1,4 +1,4 @@
-import type ts from 'typescript';
+import type * as ts from 'typescript/ast';
 
 import { TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -17,11 +17,11 @@ export class MakeUpper {
       node.modifiers,
       node.asteriskToken,
       node.name,
-      node.questionToken,
+      node.postfixToken,
       node.typeParameters,
       node.parameters,
       node.type,
-      state.factory.createBlock([state.factory.createReturnStatement(state.fromLiteral(node.name.getText().toUpperCase()))])
+      state.factory.createBlock([state.factory.createReturnStatement(state.fromLiteral(state.getText(node.name).toUpperCase()))])
     );
   }
 }

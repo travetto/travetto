@@ -27,7 +27,7 @@ Below is an example of a transformer that upper cases all `class`, `method` and 
 
 **Code: Sample Transformer - Upper case all declarations**
 ```typescript
-import type ts from 'typescript';
+import type * as ts from 'typescript/ast';
 
 import { TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -48,7 +48,7 @@ export class MakeUpper {
       : state.factory.updatePropertyDeclaration(
           node,
           node.modifiers,
-          node.name.getText().toUpperCase(),
+          state.createIdentifier(state.getText(node.name).toUpperCase()),
           undefined,
           node.type,
           node.initializer ?? state.createIdentifier('undefined')
@@ -61,7 +61,7 @@ export class MakeUpper {
       : state.factory.updateClassDeclaration(
           node,
           node.modifiers,
-          state.createIdentifier(node.name!.getText().toUpperCase()),
+          state.createIdentifier(state.getText(node.name!).toUpperCase()),
           node.typeParameters,
           node.heritageClauses,
           node.members
@@ -75,7 +75,7 @@ export class MakeUpper {
           node,
           node.modifiers,
           undefined,
-          state.createIdentifier(node.name.getText().toUpperCase()),
+          state.createIdentifier(state.getText(node.name).toUpperCase()),
           undefined,
           node.typeParameters,
           node.parameters,
@@ -106,7 +106,7 @@ export class Test {
 import * as Δfunction from "@travetto/runtime/src/function.js";
 const Δm_1 = ["@travetto/transformer", "doc/upper.ts"];
 export class TEST {
-    static { Δfunction.registerFunction(TEST, Δm_1, { hash: 2002713074, lines: [1, 9] }, { COMPUTEAGE: { hash: 731903366, lines: [6, 8, 7] } }, false); }
+    static { Δfunction.registerFunction(this, Δm_1, { hash: 2002713074, lines: [1, 9] }, { COMPUTEAGE: { hash: 731903366, lines: [6, 8, 7] } }, false); }
     NAME;
     AGE;
     DOB;

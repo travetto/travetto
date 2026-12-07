@@ -6,7 +6,10 @@ import { promisify } from 'node:util';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
+import { TransformerManager } from '@travetto/transformer';
 
+import { CompilerEmitUtil } from '../src/emit.ts';
+import { CompilerProgram } from '../src/program.ts';
 import { AsyncQueue } from '../src/queue.ts';
 import { CompilerState } from '../src/state.ts';
 import { CompilerReset } from '../src/types.ts';
@@ -60,50 +63,62 @@ class CompilerStateTests {
   async verifyRemoveSource() {
     const baseManifest = this.#createManifest();
     const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    const alphaSource = path.resolve('/test/app/src/alpha.ts');
+    try {
+      const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
-    assert(state.getBySource(alphaSource));
-    assert.strictEqual(state.hasErrors(), false);
-    assert.strictEqual(state.hasErrors(alphaSource), false);
-    assert.strictEqual(state.failureCount, 0);
+      assert(state.getBySource(alphaSource));
+      assert.strictEqual(state.hasErrors(), false);
+      assert.strictEqual(state.hasErrors(alphaSource), false);
+      assert.strictEqual(state.failureCount, 0);
 
-    const removed = await state.removeSource(alphaSource);
-    assert(removed === true);
-    assert(!state.getBySource(alphaSource));
-    assert.strictEqual(state.hasErrors(), false);
-    assert.strictEqual(state.hasErrors(alphaSource), false);
-    assert.strictEqual(state.failureCount, 0);
+      const removed = await state.removeSource(alphaSource);
+      assert(removed === true);
+      assert(!state.getBySource(alphaSource));
+      assert.strictEqual(state.hasErrors(), false);
+      assert.strictEqual(state.hasErrors(alphaSource), false);
+      assert.strictEqual(state.failureCount, 0);
 
-    const secondRemoval = await state.removeSource(alphaSource);
-    assert(secondRemoval === false);
+      const secondRemoval = await state.removeSource(alphaSource);
+      assert(secondRemoval === false);
 
-    const nonExistentRemoved = await state.removeSource(path.resolve('/test/app/src/beta.ts'));
-    assert(nonExistentRemoved === false);
+      const nonExistentRemoved = await state.removeSource(path.resolve('/test/app/src/beta.ts'));
+      assert(nonExistentRemoved === false);
+    } finally {
+      state.dispose();
+    }
   }
 
   @Test()
   async verifyFailedFilesAndHashReset() {
     const baseManifest = this.#createManifest();
     const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    const alphaSource = path.resolve('/test/app/src/alpha.ts');
+    try {
+      const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
-    assert.deepStrictEqual(state.getFailedFiles(), []);
+      assert.deepStrictEqual(state.getFailedFiles(), []);
 
-    state.resetSource(alphaSource);
-    assert.deepStrictEqual(state.getFailedFiles(), []);
+      state.resetSource(alphaSource);
+      assert.deepStrictEqual(state.getFailedFiles(), []);
+    } finally {
+      state.dispose();
+    }
   }
 
   @Test()
   async verifyRealpath() {
     const baseManifest = this.#createManifest();
     const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    const cwd = path.resolve('.');
-    assert.strictEqual(state.realpath(cwd), cwd);
+    try {
+      const cwd = path.resolve('.');
+      assert.strictEqual(state.realpath(cwd), cwd);
 
-    const symlinkPath = path.resolve('node_modules/@travetto/compiler');
-    if (fs.existsSync(symlinkPath)) {
-      const real = state.realpath(symlinkPath);
-      assert.strictEqual(real, path.resolve('module/compiler'));
+      const symlinkPath = path.resolve('node_modules/@travetto/compiler');
+      if (fs.existsSync(symlinkPath)) {
+        const real = state.realpath(symlinkPath);
+        assert.strictEqual(real, path.resolve('module/compiler'));
+      }
+    } finally {
+      state.dispose();
     }
   }
 
@@ -135,6 +150,7 @@ class CompilerStateTests {
   @Test()
   async verifyAtomicSaveCollapsing() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'atomic-save-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
@@ -165,7 +181,7 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
 
@@ -178,6 +194,7 @@ class CompilerStateTests {
       assert.strictEqual(batch[0].action, 'update');
       assert.strictEqual(batch[0].entry.sourceFile, path.toPosix(alphaFile));
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -185,6 +202,7 @@ class CompilerStateTests {
   @Test()
   async verifyInvalidModuleFilesIgnored() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'invalid-module-file-test-'));
+    let state: CompilerState | undefined;
     try {
       const unknownFile = path.join(tempDirectory, 'scripts', 'helper.ts');
       const fixtureFile = path.join(tempDirectory, 'test', 'fixtures', 'sample.ts');
@@ -217,7 +235,7 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
 
@@ -228,6 +246,7 @@ class CompilerStateTests {
 
       assert.deepStrictEqual(batch, []);
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -235,6 +254,7 @@ class CompilerStateTests {
   @Test()
   async verifyWatchManifestSync() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-sync-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       const outputDir = path.join(tempDirectory, '.trv/output/node_modules/test-app');
@@ -269,7 +289,7 @@ class CompilerStateTests {
       };
 
       await fs.promises.writeFile(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest), 'utf8');
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
 
@@ -282,6 +302,7 @@ class CompilerStateTests {
       const savedManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(path.join(outputDir, 'manifest.json'), 'utf8'));
       assert.ok(savedManifest.modules['test-app'].files.src?.some(([file]) => file === 'src/beta.ts'));
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -289,6 +310,7 @@ class CompilerStateTests {
   @Test()
   async verifyUntrackedUpdateRegistersExistingFile() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'untracked-update-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       const outputDir = path.join(tempDirectory, '.trv/output/node_modules/test-app');
@@ -324,7 +346,7 @@ class CompilerStateTests {
       };
 
       await fs.promises.writeFile(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest), 'utf8');
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
 
@@ -338,6 +360,7 @@ class CompilerStateTests {
       assert.strictEqual(batch[0].entry.sourceFile, path.toPosix(betaFile));
       assert.strictEqual(state.getBySource(path.toPosix(missingFile)), undefined);
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -427,6 +450,7 @@ class CompilerStateTests {
       const content = fs.readFileSync(targetPath, 'utf8');
       assert.strictEqual(content, 'import { jsx } from "@travetto/doc/support/jsx-runtime.js";');
     } finally {
+      state.dispose();
       fs.rmSync(targetPath, { force: true });
     }
   }
@@ -507,6 +531,8 @@ class CompilerStateTests {
   @Test()
   async verifyWorkspaceScopedLazyDependencyTracking() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'dep-tracking-test-'));
+    let buildState: CompilerState | undefined;
+    let watchState: CompilerState | undefined;
     try {
       const applicationSourceDirectory = path.join(tempDirectory, 'src');
       const librarySourceDirectory = path.join(tempDirectory, 'node_modules', 'ext-lib', 'src');
@@ -591,7 +617,7 @@ class CompilerStateTests {
       };
 
       // Non-watch builds skip dependency tracking completely
-      const buildState = await CompilerState.get(new ManifestIndex(manifest), false);
+      buildState = await CompilerState.get(new ManifestIndex(manifest), false);
       for await (const _ of buildState.compileAffectedFiles([leafFile, barrelFile, consumerFile])) {
         // Compile
       }
@@ -599,7 +625,7 @@ class CompilerStateTests {
       assert.deepStrictEqual(buildState.getImporters(barrelFile), []);
 
       // Watch mode warms program without eagerly scanning all uncompiled files
-      const watchState = await CompilerState.get(new ManifestIndex(manifest), true);
+      watchState = await CompilerState.get(new ManifestIndex(manifest), true);
       await watchState.getProgram();
       assert.deepStrictEqual(watchState.getImporters(leafFile), []);
       assert.deepStrictEqual(watchState.getImporters(barrelFile), []);
@@ -626,6 +652,8 @@ class CompilerStateTests {
       );
       assert.ok(compiled.find(item => item.sourceFile === consumerFile)!.diagnostics > 0);
     } finally {
+      buildState?.dispose();
+      watchState?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -633,12 +661,17 @@ class CompilerStateTests {
   @Test()
   async verifyTypeScriptEmitExceptionRecovery() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'emit-recovery-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
       const alphaFile = path.toPosix(path.join(srcDir, 'alpha.ts'));
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
-      await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022' } }), 'utf8');
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022' } }),
+        'utf8'
+      );
 
       // Block output directory creation with a regular file so program.emit throws
       const blockingOutput = path.join(tempDirectory, '.trv/output/node_modules/test-app');
@@ -668,7 +701,7 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest), true);
+      state = await CompilerState.get(new ManifestIndex(manifest), true);
       const failedResults: { sourceFile: string; diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         failedResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
@@ -687,6 +720,7 @@ class CompilerStateTests {
       assert.strictEqual(recoveredResults[0].diagnostics, 0);
       assert.strictEqual(state.hasErrors(alphaFile), false);
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -695,27 +729,32 @@ class CompilerStateTests {
   async verifyCoalescedCreateDeleteOnTrackedFile() {
     const baseManifest = this.#createManifest();
     const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    const alphaSource = path.resolve('/test/app/src/alpha.ts');
-    const untrackedSource = path.resolve('/test/app/src/untracked.ts');
+    try {
+      const alphaSource = path.resolve('/test/app/src/alpha.ts');
+      const untrackedSource = path.resolve('/test/app/src/untracked.ts');
 
-    const controller = new AbortController();
-    const watcher = this.#createWatcher(state, controller.signal);
+      const controller = new AbortController();
+      const watcher = this.#createWatcher(state, controller.signal);
 
-    const batch = watcher.prepareBatch([
-      { action: 'create', file: alphaSource },
-      { action: 'delete', file: alphaSource },
-      { action: 'create', file: untrackedSource },
-      { action: 'delete', file: untrackedSource }
-    ]);
+      const batch = watcher.prepareBatch([
+        { action: 'create', file: alphaSource },
+        { action: 'delete', file: alphaSource },
+        { action: 'create', file: untrackedSource },
+        { action: 'delete', file: untrackedSource }
+      ]);
 
-    assert.strictEqual(batch.length, 1);
-    assert.strictEqual(batch[0].action, 'delete');
-    assert.strictEqual(batch[0].entry.sourceFile, alphaSource);
+      assert.strictEqual(batch.length, 1);
+      assert.strictEqual(batch[0].action, 'delete');
+      assert.strictEqual(batch[0].entry.sourceFile, alphaSource);
+    } finally {
+      state.dispose();
+    }
   }
 
   @Test()
   async verifyMissingBatchManifestFallback() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-fallback-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
@@ -747,7 +786,7 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
       const batch = watcher.prepareBatch([{ action: 'create', file: path.toPosix(betaFile) }]);
@@ -758,6 +797,7 @@ class CompilerStateTests {
       const outputManifest = path.join(tempDirectory, '.trv/output/node_modules/test-app/manifest.json');
       assert.strictEqual(fs.existsSync(outputManifest), true);
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -765,6 +805,7 @@ class CompilerStateTests {
   @Test()
   async verifyHasManifestOnDisk() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'has-manifest-test-'));
+    let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
@@ -795,12 +836,13 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest));
+      state = await CompilerState.get(new ManifestIndex(manifest));
       assert.strictEqual(state.hasManifestOnDisk(), false);
       await state.rebuildManifests(true);
       assert.strictEqual(state.hasManifestOnDisk(), true);
       assert.strictEqual(state.manifest, state.manifestIndex.manifest);
     } finally {
+      state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -808,6 +850,7 @@ class CompilerStateTests {
   @Test()
   async verifyTransitiveBarrelPropagationWhenBarrelCompiledFirst() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'barrel-order-test-'));
+    let state: CompilerState | undefined;
     try {
       const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
@@ -861,7 +904,7 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest), true);
+      state = await CompilerState.get(new ManifestIndex(manifest), true);
       await state.ensureDependencies();
 
       // Compile initially so .d.ts files exist
@@ -883,6 +926,257 @@ class CompilerStateTests {
       );
       assert.ok(compiled.find(item => item.sourceFile === consumerFile)!.diagnostics > 0);
     } finally {
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  verifyAttachSourceMappingUrlPreservesEmbeddedDirective() {
+    const withEmbedded = [
+      'export function attach(mapFileName) {',
+      '  const directive = `//# sourceMappingURL=${mapFileName}`;',
+      '  return directive;',
+      '}',
+      ''
+    ].join('\n');
+
+    const appended = CompilerEmitUtil.attachSourceMappingUrl(withEmbedded, 'emit.js.map');
+    assert.notStrictEqual(appended.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
+    assert.ok(appended.endsWith('\n//# sourceMappingURL=emit.js.map'));
+
+    const withExistingTrailing = `${withEmbedded}\n//# sourceMappingURL=old.js.map\n`;
+    const replaced = CompilerEmitUtil.attachSourceMappingUrl(withExistingTrailing, 'new.js.map');
+    assert.notStrictEqual(replaced.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
+    assert.ok(replaced.endsWith('\n//# sourceMappingURL=new.js.map\n'));
+    assert.strictEqual(replaced.indexOf('old.js.map'), -1);
+  }
+
+  @Test()
+  async verifyUntouchedSourceFilePreservesIdentity() {
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'identity-test-'))));
+    let state: CompilerState | undefined;
+    try {
+      const sourceDirectory = path.join(tempDirectory, 'src');
+      await fs.promises.mkdir(sourceDirectory, { recursive: true });
+
+      const plainFile = path.toPosix(path.join(sourceDirectory, 'plain.ts'));
+      const helperFile = path.toPosix(path.join(sourceDirectory, 'helper.ts'));
+      const consumerFile = path.toPosix(path.join(sourceDirectory, 'consumer.ts'));
+
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ES2022',
+            module: 'NodeNext',
+            moduleResolution: 'NodeNext',
+            allowImportingTsExtensions: true,
+            declaration: true,
+            sourceMap: true,
+            skipLibCheck: true
+          }
+        }),
+        'utf8'
+      );
+      await fs.promises.writeFile(plainFile, 'export const answer = 42;\n', 'utf8');
+      await fs.promises.writeFile(helperFile, 'export interface Item { id: string; }\nexport const value = 1;\n', 'utf8');
+      await fs.promises.writeFile(
+        consumerFile,
+        "import type { Item } from './helper.ts';\nimport { value } from './helper.ts';\nexport const result: Item = { id: `${value}` };\n",
+        'utf8'
+      );
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [
+                ['src/plain.ts', 'ts', 1000],
+                ['src/helper.ts', 'ts', 1000],
+                ['src/consumer.ts', 'ts', 1000]
+              ]
+            }
+          }
+        }
+      };
+
+      const manifestIndex = new ManifestIndex(manifest);
+      state = await CompilerState.get(manifestIndex, false);
+      const program = await state.getProgram();
+      const transformerManager = await TransformerManager.create(manifestIndex);
+      transformerManager.init(program.getProject().checker, program);
+
+      const plainSourceFile = program.getSourceFile(plainFile)!;
+      const helperSourceFile = program.getSourceFile(helperFile)!;
+      const consumerSourceFile = program.getSourceFile(consumerFile)!;
+
+      assert.strictEqual(transformerManager.transform(plainSourceFile), plainSourceFile);
+      assert.strictEqual(transformerManager.transform(helperSourceFile), helperSourceFile);
+      assert.notStrictEqual(transformerManager.transform(consumerSourceFile), consumerSourceFile);
+
+      for await (const result of state.compileAffectedFiles([plainFile, helperFile, consumerFile])) {
+        assert.deepStrictEqual(result.diagnostics, []);
+      }
+
+      const plainOutput = await fs.promises.readFile(path.join(tempDirectory, '.trv/output/node_modules/test-app/src/plain.js'), 'utf8');
+      const consumerOutput = await fs.promises.readFile(
+        path.join(tempDirectory, '.trv/output/node_modules/test-app/src/consumer.js'),
+        'utf8'
+      );
+      assert.notStrictEqual(plainOutput.indexOf('export const answer = 42;'), -1);
+      assert.notStrictEqual(consumerOutput.indexOf('./helper.js'), -1);
+      assert.strictEqual(consumerOutput.indexOf('type { Item }'), -1);
+    } finally {
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyForceProgramRefreshWithoutNotifications() {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'force-refresh-test-')))
+    );
+    let state: CompilerState | undefined;
+    try {
+      const sourceDirectory = path.join(tempDirectory, 'src');
+      await fs.promises.mkdir(sourceDirectory, { recursive: true });
+      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
+
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true } }),
+        'utf8'
+      );
+      await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/alpha.ts', 'ts', 1000]]
+            }
+          }
+        }
+      };
+
+      state = await CompilerState.get(new ManifestIndex(manifest), true);
+      const initialResults: { diagnostics: number }[] = [];
+      for await (const result of state.compileAffectedFiles([alphaFile])) {
+        initialResults.push({ diagnostics: result.diagnostics.length });
+      }
+      assert.deepStrictEqual(initialResults, [{ diagnostics: 0 }]);
+
+      // Modify on disk without calling resetSource or checkIfSourceChanged
+      await fs.promises.writeFile(alphaFile, "export const count: number = 'bad';\n", 'utf8');
+      const refreshedResults: { diagnostics: number }[] = [];
+      for await (const result of state.compileAffectedFiles([alphaFile])) {
+        refreshedResults.push({ diagnostics: result.diagnostics.length });
+      }
+      assert.strictEqual(refreshedResults.length, 1);
+      assert.ok(refreshedResults[0].diagnostics > 0);
+
+      const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, '.trv/output/node_modules/test-app/src/alpha.js'), 'utf8');
+      assert.ok(emittedOutput.includes('bad'));
+    } finally {
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyTsgoProcessCrashRecovery() {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'crash-recovery-test-')))
+    );
+    let compilerProgram: CompilerProgram | undefined;
+    try {
+      const sourceDirectory = path.join(tempDirectory, 'src');
+      await fs.promises.mkdir(sourceDirectory, { recursive: true });
+      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
+
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true } }),
+        'utf8'
+      );
+      await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/alpha.ts', 'ts', 1000]]
+            }
+          }
+        }
+      };
+
+      const outputPath = path.join(tempDirectory, '.trv/output');
+      compilerProgram = new CompilerProgram(new ManifestIndex(manifest), outputPath);
+      const initialProgram = await compilerProgram.getProgram(() => [alphaFile]);
+      assert.strictEqual(initialProgram.getSemanticDiagnostics(alphaFile).length, 0);
+
+      // Kill underlying tsgo child process to simulate an unexpected RPC disconnect
+      const client = Reflect.get(compilerProgram.api, 'client');
+      const channel = Reflect.get(client, 'channel');
+      const childProcess = Reflect.get(channel, 'child');
+      const exited = new Promise<void>(resolve => {
+        if (childProcess.exitCode !== null || childProcess.signalCode !== null) {
+          resolve();
+        } else {
+          childProcess.once('exit', () => resolve());
+        }
+      });
+      childProcess.kill('SIGKILL');
+      await exited;
+
+      // Subsequent getProgram(true) should seamlessly recover a fresh session
+      const recoveredProgram = await compilerProgram.getProgram(() => [alphaFile], true);
+      assert.strictEqual(recoveredProgram.getSemanticDiagnostics(alphaFile).length, 0);
+      assert.ok(recoveredProgram.getSourceFile(alphaFile)?.text.includes('count: number = 1'));
+    } finally {
+      compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }

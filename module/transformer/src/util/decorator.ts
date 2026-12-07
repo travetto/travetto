@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
 
 import { CoreUtil } from './core.ts';
 
@@ -41,12 +41,18 @@ export class DecoratorUtil {
     if (!ts.canHaveDecorators(node)) {
       return [];
     }
+    const modifiers = node.modifiers;
     if (idx < 0 && target) {
-      idx = node.modifiers?.indexOf(target) ?? -1;
+      idx = modifiers?.indexOf(target) ?? -1;
     }
-    const out = (node.modifiers ?? []).filter(modifier => modifier !== target);
+    const out = (modifiers ?? []).filter(modifier => modifier !== target);
     if (idx < 0) {
-      out.push(...replacements);
+      const firstNonDecoratorIndex = out.findIndex(modifier => !ts.isDecorator(modifier));
+      if (firstNonDecoratorIndex >= 0) {
+        out.splice(firstNonDecoratorIndex, 0, ...replacements);
+      } else {
+        out.push(...replacements);
+      }
     } else {
       out.splice(idx, 0, ...replacements);
     }

@@ -1,4 +1,5 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
 
 import { CoreUtil, DeclarationUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -123,7 +124,7 @@ export class AssertTransformer {
     let found =
       ts.isArrayLiteralExpression(node) ||
       ts.isObjectLiteralExpression(node) ||
-      (ts.isNewExpression(node) && DEEP_LITERAL_TYPES.has(node.expression.getText()));
+      (ts.isNewExpression(node) && DEEP_LITERAL_TYPES.has(state.getText(node.expression)));
 
     // If looking at an identifier, see if it's in a diff file or if its const
     if (!found && ts.isIdentifier(node)) {
@@ -145,9 +146,9 @@ export class AssertTransformer {
       const assertion = state.importFile('@travetto/test/src/assert/check.ts').identifier;
       state[AssertSymbol] = {
         assert: assertion,
-        assertCheck: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'check'),
-        checkThrow: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'checkThrow'),
-        checkThrowAsync: CoreUtil.createAccess(state.factory, assertion, ASSERT_UTIL, 'checkThrowAsync')
+        assertCheck: state.createAccess(assertion, ASSERT_UTIL, 'check'),
+        checkThrow: state.createAccess(assertion, ASSERT_UTIL, 'checkThrow'),
+        checkThrowAsync: state.createAccess(assertion, ASSERT_UTIL, 'checkThrowAsync')
       };
     }
   }
@@ -159,22 +160,24 @@ export class AssertTransformer {
     this.initState(state);
 
     const first = CoreUtil.firstArgument(node);
-    const firstText = first?.getText() ?? node.getText();
+    const firstText = first ? state.getText(first) : state.getText(node);
 
     cmd.args = cmd.args.filter(arg => arg !== undefined && arg !== null);
     const check = state.factory.createCallExpression(
       state[AssertSymbol]!.assertCheck,
       undefined,
+      undefined,
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
-          line: state.fromLiteral(ts.getLineAndCharacterOfPosition(state.source, node.getStart()).line + 1),
+          line: state.fromLiteral(state.getLine(node)),
           text: state.fromLiteral(firstText),
           operator: state.fromLiteral(cmd.fn)
         }),
         state.fromLiteral(!cmd.negate),
         ...cmd.args
-      ])
+      ]),
+      ts.NodeFlags.None
     );
 
     return check;
@@ -185,22 +188,24 @@ export class AssertTransformer {
    */
   static doThrows(state: TransformerState & AssertState, node: ts.CallExpression, key: string, args: ts.Expression[]): ts.CallExpression {
     const first = CoreUtil.firstArgument(node)!;
-    const firstText = first.getText();
+    const firstText = state.getText(first);
 
     this.initState(state);
     return state.factory.createCallExpression(
       /reject/i.test(key) ? state[AssertSymbol]!.checkThrowAsync : state[AssertSymbol]!.checkThrow,
       undefined,
+      undefined,
       state.factory.createNodeArray([
         state.fromLiteral({
           module: state.getModuleIdentifier(),
-          line: state.fromLiteral(ts.getLineAndCharacterOfPosition(state.source, node.getStart()).line + 1),
+          line: state.fromLiteral(state.getLine(node)),
           text: state.fromLiteral(`${key} ${firstText}`),
           operator: state.fromLiteral(`${key}`)
         }),
         state.fromLiteral(key.startsWith('doesNot')),
         ...args
-      ])
+      ]),
+      ts.NodeFlags.None
     );
   }
 
@@ -300,7 +305,7 @@ export class AssertTransformer {
     const exp = node.expression;
 
     // Determine if calling assert directly
-    if (ts.isIdentifier(exp) && exp.getSourceFile() && exp.getText() === ASSERT_CMD) {
+    if (ts.isIdentifier(exp) && tss.isRemoteNode(ts.getOriginalNode(exp)) && exp.text === ASSERT_CMD) {
       // Straight assert
       const cmd = this.getCommand(state, node.arguments);
       if (cmd) {
@@ -310,8 +315,8 @@ export class AssertTransformer {
     } else if (ts.isPropertyAccessExpression(exp) && ts.isIdentifier(exp.expression)) {
       // Assert method call
       const identifier = exp.expression;
-      const fn = exp.name.escapedText.toString();
-      if (identifier.escapedText === ASSERT_CMD) {
+      const fn = exp.name.text;
+      if (identifier.text === ASSERT_CMD) {
         // Look for reject/throw
         if (fn === 'fail') {
           node = this.doAssert(state, node, { fn: 'fail', args: node.arguments.slice() });

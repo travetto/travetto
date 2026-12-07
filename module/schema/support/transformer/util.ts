@@ -1,8 +1,10 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
 
 import {
   type UnknownRecord,
   type AnyType,
+  CoreUtil,
   DeclarationUtil,
   DecoratorUtil,
   DocUtil,
@@ -22,12 +24,6 @@ export class SchemaTransformUtil {
   static COMMON_IMPORT = '@travetto/schema/src/decorator/common.ts';
   static TYPES_IMPORT = '@travetto/schema/src/types.ts';
   static BIND_UTIL_IMPORT = '@travetto/schema/src/bind-util.ts';
-
-  static readTags(node: ts.Node, typeExpression: AnyType, name: string): string[] {
-    const typeSpecifiers = typeExpression.original ? DocUtil.readDocTag(typeExpression.original, name) : [];
-    const nodeSpecifiers = DocUtil.readNodeDocTags(node, name);
-    return [...new Set([...typeSpecifiers, ...nodeSpecifiers])];
-  }
 
   /**
    * Produce concrete type given transformer type
@@ -72,11 +68,14 @@ export class SchemaTransformUtil {
             [state.factory.createHeritageClause(ts.SyntaxKind.ExtendsKeyword, [state.factory.createExpressionWithTypeArguments(base, [])])],
             []
           );
-          cls.getText = (): string => `
+          CoreUtil.setSyntheticText(
+            cls,
+            `
 class ${uniqueId} extends ${type.mappedClassName} { 
   fields: ${type.fields?.join(', ')} 
   operation: ${type.operation}
-}`;
+}`
+          );
           state.addStatements([cls], root || node);
         }
         return id;
@@ -115,7 +114,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
                 state,
                 state.factory.createPropertyDeclaration(
                   [],
-                  /\W/.test(key) ? state.factory.createComputedPropertyName(state.fromLiteral(key)) : key,
+                  /\W/.test(key) ? state.factory.createComputedPropertyName(state.fromLiteral(key)) : state.factory.createIdentifier(key),
                   value.undefinable || value.nullable ? state.factory.createToken(ts.SyntaxKind.QuestionToken) : undefined,
                   value.key === 'unknown' ? state.factory.createKeywordTypeNode(ts.SyntaxKind.UnknownKeyword) : undefined,
                   undefined
@@ -124,12 +123,14 @@ class ${uniqueId} extends ${type.mappedClassName} {
               )
             )
           );
-          cls.getText = (): string =>
+          CoreUtil.setSyntheticText(
+            cls,
             [
               `class ${uniqueId} {`,
               ...Object.entries(type.fieldTypes).map(([key, value]) => `  ${key}${value.nullable ? '?' : ''}: ${value.name};`),
               '}'
-            ].join('\n');
+            ].join('\n')
+          );
           state.addStatements([cls], root || node);
         }
         return id;
@@ -156,13 +157,13 @@ class ${uniqueId} extends ${type.mappedClassName} {
   static computeInputDecoratorParams<
     T extends ts.PropertyDeclaration | ts.ParameterDeclaration | ts.GetAccessorDeclaration | ts.SetAccessorDeclaration
   >(state: TransformerState, node: T, config?: ComputeConfig): ts.Expression[] {
-    const typeExpr = config?.type ?? state.resolveType(ts.isSetAccessor(node) ? node.parameters[0] : node);
+    const typeExpr = config?.type ?? state.resolveType(ts.isSetAccessorDeclaration(node) ? node.parameters[0] : node);
     const attrs: Record<string, string | boolean | object | number | ts.Expression> = {};
 
     if (!ts.isGetAccessorDeclaration(node) && !ts.isSetAccessorDeclaration(node)) {
       if ((ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Readonly) > 0) {
         attrs.access = 'readonly';
-      } else if (node.questionToken || typeExpr.undefinable || node.initializer) {
+      } else if (DeclarationUtil.isOptionalDeclaration(node) || typeExpr.undefinable || node.initializer) {
         attrs.required = { active: false };
       }
       if (
@@ -187,7 +188,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
       }
     }
 
-    const rawName = node.getSourceFile()?.text ? (node.name.getText() ?? undefined) : undefined;
+    const rawName = tss.isRemoteNode(node) ? node.name.getText(state.source) : undefined;
     const providedName = config?.name ?? rawName!;
     attrs.name = providedName;
 
@@ -219,10 +220,10 @@ class ${uniqueId} extends ${type.mappedClassName} {
       };
     }
 
-    if (ts.isParameter(node)) {
+    if (ts.isParameterDeclaration(node)) {
       const parentComments = DocUtil.describeDocs(node.parent);
       const paramComments: Partial<ParamDocumentation> =
-        (parentComments.params ?? []).find(param => param.name === node.name.getText()) || {};
+        (parentComments.params ?? []).find(param => param.name === state.getText(node.name)) || {};
 
       if (paramComments.description) {
         attrs.description = paramComments.description;
@@ -234,8 +235,8 @@ class ${uniqueId} extends ${type.mappedClassName} {
       }
     }
 
-    attrs.specifiers = this.readTags(node, typeExpr, 'specifier');
-    attrs.aliases = this.readTags(node, typeExpr, 'alias');
+    attrs.specifiers = state.readDocTag([typeExpr, node], 'specifier');
+    attrs.aliases = state.readDocTag([typeExpr, node], 'alias');
 
     const params: ts.Expression[] = [];
 
@@ -302,8 +303,8 @@ class ${uniqueId} extends ${type.mappedClassName} {
 
     let result: unknown;
     if (ts.isPropertyDeclaration(node)) {
-      result = state.factory.updatePropertyDeclaration(node, modifiers, node.name, node.questionToken, node.type, node.initializer);
-    } else if (ts.isParameter(node)) {
+      result = state.factory.updatePropertyDeclaration(node, modifiers, node.name, node.postfixToken, node.type, node.initializer);
+    } else if (ts.isParameterDeclaration(node)) {
       result = state.factory.updateParameterDeclaration(
         node,
         modifiers,
@@ -314,9 +315,25 @@ class ${uniqueId} extends ${type.mappedClassName} {
         node.initializer
       );
     } else if (ts.isGetAccessorDeclaration(node)) {
-      result = state.factory.updateGetAccessorDeclaration(node, modifiers, node.name, node.parameters, node.type, node.body);
+      result = state.factory.updateGetAccessorDeclaration(
+        node,
+        modifiers,
+        node.name,
+        node.typeParameters,
+        node.parameters,
+        node.type,
+        node.body
+      );
     } else {
-      result = state.factory.updateSetAccessorDeclaration(node, modifiers, node.name, node.parameters, node.body);
+      result = state.factory.updateSetAccessorDeclaration(
+        node,
+        modifiers,
+        node.name,
+        node.typeParameters,
+        node.parameters,
+        node.type,
+        node.body
+      );
     }
     return transformCast(result);
   }
@@ -370,32 +387,6 @@ class ${uniqueId} extends ${type.mappedClassName} {
   }
 
   /**
-   * Find inner return method
-   * @param state
-   * @param node
-   * @param methodName
-   * @returns
-   */
-  static findInnerReturnMethod(state: TransformerState, node: ts.MethodDeclaration, methodName: string): ts.MethodDeclaration | undefined {
-    // Process returnType
-    const { type } = this.unwrapType(state.resolveReturnType(node));
-    let cls: ts.Type | ts.ClassDeclaration | undefined;
-    switch (type?.key) {
-      case 'managed': {
-        const [decorator] = DeclarationUtil.getDeclarations(type.original!);
-        cls = decorator && ts.isClassDeclaration(decorator) ? decorator : undefined;
-        break;
-      }
-      case 'shape':
-        cls = type.original;
-        break;
-    }
-    if (cls) {
-      return state.findMethodByName(cls, methodName);
-    }
-  }
-
-  /**
    * Compute return type decorator params
    */
   static computeReturnTypeDecoratorParams(state: TransformerState, node: ts.MethodDeclaration): ts.Expression[] {
@@ -422,10 +413,16 @@ class ${uniqueId} extends ${type.mappedClassName} {
   static createAccessorDefineProperty(state: TransformerState, accessorName: string): ts.Statement {
     const bindUtilImport = state.importFile(this.BIND_UTIL_IMPORT);
     return state.factory.createExpressionStatement(
-      state.factory.createCallExpression(state.createAccess(bindUtilImport.identifier, 'BindUtil', 'registerAccessor'), undefined, [
-        state.factory.createThis(),
-        state.factory.createStringLiteral(accessorName)
-      ])
+      state.factory.createCallExpression(
+        state.createAccess(bindUtilImport.identifier, 'BindUtil', 'registerAccessor'),
+        undefined,
+        undefined,
+        [
+          state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword),
+          state.factory.createStringLiteral(accessorName, ts.TokenFlags.None)
+        ],
+        ts.NodeFlags.None
+      )
     );
   }
 }
