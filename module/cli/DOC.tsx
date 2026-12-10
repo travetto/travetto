@@ -1,6 +1,4 @@
 /** @jsxImportSource @travetto/doc/support */
-import path from 'node:path';
-
 import { c, d } from '@travetto/doc';
 import { Runtime, toConcrete } from '@travetto/runtime';
 import { Enum, Float, Integer, Match, Max, MaxLength, Min, MinLength, Precision, Schema, type ValidationError } from '@travetto/schema';
@@ -11,7 +9,7 @@ import { CliServiceCommand } from './support/cli.service.ts';
 
 const ValidationErrorContract = toConcrete<ValidationError>();
 
-const config = { workingDirectory: path.resolve(Runtime.workspace.path, 'doc-exec/cli') };
+const config = { module: '@travetto-doc/cli' };
 
 export const text = (
   <>

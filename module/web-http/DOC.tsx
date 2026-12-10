@@ -1,9 +1,7 @@
 /** @jsxImportSource @travetto/doc/support */
-import path from 'node:path';
-
 import { CliCommand } from '@travetto/cli';
 import { c, d } from '@travetto/doc';
-import { Runtime, RuntimeResources, toConcrete } from '@travetto/runtime';
+import { RuntimeResources, toConcrete } from '@travetto/runtime';
 import { WebRequest, WebResponse } from '@travetto/web';
 
 import { WebHttpConfig } from './src/config.ts';
@@ -29,7 +27,7 @@ export const text = (
         title="Standard application"
         cmd="trv"
         args={['web:http']}
-        config={{ workingDirectory: path.resolve(Runtime.workspace.path, 'doc-exec/web-http'), env: { TRV_ROLE: 'doc' } }}
+        config={{ module: '@travetto-doc/web-http', env: { TRV_ROLE: 'doc' } }}
       />
 
       <c.SubSection title="Configuration">
@@ -41,12 +39,7 @@ export const text = (
         <c.Code title="Application entry point for Web Applications" src="doc/cli.web_custom.ts" />
         And using the pattern established in the {d.module('Cli')} module, you would run your program using{' '}
         {d.command(`${d.trv} web:custom`)}.
-        <c.Execution
-          title="Custom application"
-          cmd="trv"
-          args={['web:custom']}
-          config={{ workingDirectory: path.resolve(Runtime.workspace.path, 'doc-exec/web-http') }}
-        />
+        <c.Execution title="Custom application" cmd="trv" args={['web:custom']} config={{ module: '@travetto-doc/web-http' }} />
       </c.SubSection>
     </c.Section>
     <c.Section title="Node Web Http Server">

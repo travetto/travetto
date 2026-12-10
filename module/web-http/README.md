@@ -69,7 +69,7 @@ Initialized {
     role: 'doc',
     debug: false,
     resourcePaths: [
-      '<workspace-root>/doc-exec/web-http/resources',
+      './resources',
       '<workspace-root>/resources'
     ],
     profiles: []
@@ -246,7 +246,7 @@ Initialized {
     role: 'std',
     debug: false,
     resourcePaths: [
-      '<workspace-root>/doc-exec/web-http/resources',
+      './resources',
       '<workspace-root>/resources'
     ],
     profiles: []

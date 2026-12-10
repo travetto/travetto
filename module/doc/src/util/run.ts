@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import util from 'node:util';
 
+import { PackageUtil } from '@travetto/manifest';
 import { Env, ExecUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { RunConfig } from './types.ts';
@@ -44,7 +45,11 @@ export class DocRunUtil {
 
   /** Build working directory from config */
   static workingDirectory(config: RunConfig): string {
-    return path.resolve(config.module ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? undefined!) : Runtime.mainSourcePath);
+    return path.resolve(
+      config.module
+        ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? PackageUtil.resolvePackagePath(config.module, Runtime.workspace.path))
+        : Runtime.mainSourcePath
+    );
   }
 
   /**

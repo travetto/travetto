@@ -1,10 +1,9 @@
 /** @jsxImportSource @travetto/doc/support */
 
 import fs from 'node:fs/promises';
-import path from 'node:path';
 
 import { c, type DocJSXElement, d } from '@travetto/doc';
-import { Runtime, RuntimeIndex, toConcrete } from '@travetto/runtime';
+import { RuntimeIndex, toConcrete } from '@travetto/runtime';
 
 import type { DocumentShape } from './src/types.ts';
 import { DocCommand } from './support/cli.doc.ts';
@@ -67,7 +66,7 @@ export const text = async () => {
           title="Sample CLI Output"
           cmd="trv"
           args={['doc', '-i', 'doc/sample.tsx', '-o', 'html']}
-          config={{ workingDirectory: path.resolve(Runtime.workspace.path, 'doc-exec/doc') }}
+          config={{ module: '@travetto-doc/doc' }}
         />
       </c.CliHelpSection>
     </>

@@ -1,13 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { type ManifestModuleFileType, ManifestModuleUtil } from '@travetto/manifest';
+import { type ManifestModuleFileType, ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
 
 import type { CodeSourceInput } from './types.ts';
 
 const ESLINT_PATTERN = /\s{0,10}\/\/ eslint.{0,300}$/g;
 const ENV_KEY = /Env.([^.]{1,100})[.]key/g;
+const PACKAGE_FILE_REGEX = /^(?<packageName>(?:@[^/]+\/)?[^/]+)\/(?<relativeFile>.+)$/;
 
 const MOD_FILE_TO_LANG: Record<ManifestModuleFileType, string | undefined> = {
   ts: 'typescript',
@@ -49,12 +50,22 @@ export class DocFileUtil {
       } else {
         const resolved = path.resolve(input);
         if (existsSync(resolved)) {
-          content = readFileSync(resolved, 'utf8');
           file = resolved;
         } else {
-          file = RuntimeIndex.getSourceFile(input);
-          content = readFileSync(file, 'utf8');
+          const indexed = RuntimeIndex.getSourceFile(input);
+          if (existsSync(indexed)) {
+            file = indexed;
+          } else {
+            const match = input.match(PACKAGE_FILE_REGEX);
+            if (match?.groups) {
+              const packagePath = PackageUtil.resolvePackagePath(match.groups.packageName, Runtime.workspace.path);
+              file = path.resolve(packagePath, match.groups.relativeFile);
+            } else {
+              file = indexed;
+            }
+          }
         }
+        content = readFileSync(file, 'utf8');
       }
     } else {
       file = Runtime.getSourceFile(input);
