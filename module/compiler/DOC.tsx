@@ -9,8 +9,7 @@ export const text = async () => {
   const workingDirectory = await DocRunUtil.createTemporaryWorkspace({
     name: '@travetto-doc/compiler',
     dependencies: { '@travetto/cli': '*' },
-    devDependencies: { '@travetto/compiler': '*' },
-    travetto: { build: { compilerUrl: 'http://localhost:25539' } }
+    devDependencies: { '@travetto/compiler': '*' }
   });
 
   await DocRunUtil.run('trvc', ['build'], { workingDirectory, spawn: ExecUtil.spawnPackageCommand });
@@ -65,7 +64,7 @@ export const text = async () => {
           config={{
             env: { TRV_BUILD: 'debug' },
             workingDirectory,
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000'),
+            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000').replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:25539'),
             formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
           }}
         />
