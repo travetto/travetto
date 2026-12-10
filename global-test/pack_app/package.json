@@ -10,5 +10,9 @@
     "@travetto/compiler": "^8.1.0-rc.3",
     "@travetto/pack": "^8.1.0-rc.5"
   },
-  "travetto": {}
+  "travetto": {
+    "roles": [
+      "test"
+    ]
+  }
 }

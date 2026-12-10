@@ -9,5 +9,9 @@
     "@travetto/web-http": "^8.1.0-rc.5",
     "@travetto/web-upload": "^8.1.0-rc.5"
   },
-  "travetto": {}
+  "travetto": {
+    "roles": [
+      "test"
+    ]
+  }
 }
