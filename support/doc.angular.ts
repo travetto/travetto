@@ -7,6 +7,9 @@ const page = (file: string): string => path.resolve(Runtime.workspace.path, 'rel
 
 export async function hook(rendered: Record<string, string>): Promise<void> {
   const module = Runtime.main;
+  if (!module.name.startsWith('@travetto/')) {
+    return;
+  }
   const moduleName = module.name.endsWith('mono-repo') ? 'overview' : module.name.split('/')[1];
   let html = rendered.html;
   if (!html) {

@@ -9,7 +9,7 @@ import { CliServiceCommand } from './support/cli.service.ts';
 
 const ValidationErrorContract = toConcrete<ValidationError>();
 
-const config = { workingDirectory: './doc-exec' };
+const config = { module: '@travetto-doc/cli' };
 
 export const text = (
   <>

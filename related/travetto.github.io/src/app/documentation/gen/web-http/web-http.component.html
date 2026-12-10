@@ -60,14 +60,14 @@ Initialized <span class="token punctuation">{{'{'}}</span>
   manifest: <span class="token punctuation">{{'{'}}</span>
     main: <span class="token punctuation">{{'{'}}</span>
       name: <span class="token string">'&#64;travetto-doc/web-http'</span>,
-      folder: <span class="token string">'./doc-exec'</span>
+      folder: <span class="token string">'doc-exec/web-http'</span>,
+      version: <span class="token string">'0.0.0'</span>
     <span class="token punctuation">{{'}'}}</span>,
     workspace: <span class="token punctuation">{{'{'}}</span>
-      name: <span class="token string">'&#64;travetto-doc/web-http'</span>,
-      path: <span class="token string">'./doc-exec'</span>,
-      mono: false,
-      manager: <span class="token string">'npm'</span>,
-      repoPath: <span class="token string">'&lt;workspace-root>'</span>
+      name: <span class="token string">'&#64;travetto/mono-repo'</span>,
+      path: <span class="token string">'&lt;workspace-root>'</span>,
+      mono: true,
+      manager: <span class="token string">'npm'</span>
     <span class="token punctuation">{{'}'}}</span>
   <span class="token punctuation">{{'}'}}</span>,
   runtime: <span class="token punctuation">{{'{'}}</span>
@@ -75,12 +75,20 @@ Initialized <span class="token punctuation">{{'{'}}</span>
     role: <span class="token string">'doc'</span>,
     debug: false,
     resourcePaths: <span class="token punctuation">[</span>
-      <span class="token string">'./doc-exec/resources'</span>
+      <span class="token string">'./resources'</span>,
+      <span class="token string">'&lt;workspace-root>/resources'</span>
     <span class="token punctuation">]</span>,
     profiles: <span class="token punctuation">[</span><span class="token punctuation">]</span>
   <span class="token punctuation">{{'}'}}</span>,
   config: <span class="token punctuation">{{'{'}}</span>
-    sources: <span class="token punctuation">[</span> <span class="token punctuation">{{'{'}}</span> priority: <span class="token number">999</span>, source: <span class="token string">'memory://override'</span> <span class="token punctuation">{{'}'}}</span> <span class="token punctuation">]</span>,
+    sources: <span class="token punctuation">[</span>
+      <span class="token punctuation">{{'{'}}</span>
+        priority: <span class="token number">100</span>,
+        source: <span class="token string">'file://application'</span>,
+        detail: <span class="token string">'resources/application.yaml'</span>
+      <span class="token punctuation">{{'}'}}</span>,
+      <span class="token punctuation">{{'{'}}</span> priority: <span class="token number">999</span>, source: <span class="token string">'memory://override'</span> <span class="token punctuation">{{'}'}}</span>
+    <span class="token punctuation">]</span>,
     active: <span class="token punctuation">{{'{'}}</span>
       AcceptConfig: <span class="token punctuation">{{'{'}}</span> applies: false, types: <span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{{'}'}}</span>,
       CacheControlConfig: <span class="token punctuation">{{'{'}}</span> applies: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>,
@@ -238,14 +246,14 @@ Initialized <span class="token punctuation">{{'{'}}</span>
   manifest: <span class="token punctuation">{{'{'}}</span>
     main: <span class="token punctuation">{{'{'}}</span>
       name: <span class="token string">'&#64;travetto-doc/web-http'</span>,
-      folder: <span class="token string">'./doc-exec'</span>
+      folder: <span class="token string">'doc-exec/web-http'</span>,
+      version: <span class="token string">'0.0.0'</span>
     <span class="token punctuation">{{'}'}}</span>,
     workspace: <span class="token punctuation">{{'{'}}</span>
-      name: <span class="token string">'&#64;travetto-doc/web-http'</span>,
-      path: <span class="token string">'./doc-exec'</span>,
-      mono: false,
-      manager: <span class="token string">'npm'</span>,
-      repoPath: <span class="token string">'&lt;workspace-root>'</span>
+      name: <span class="token string">'&#64;travetto/mono-repo'</span>,
+      path: <span class="token string">'&lt;workspace-root>'</span>,
+      mono: true,
+      manager: <span class="token string">'npm'</span>
     <span class="token punctuation">{{'}'}}</span>
   <span class="token punctuation">{{'}'}}</span>,
   runtime: <span class="token punctuation">{{'{'}}</span>
@@ -253,13 +261,19 @@ Initialized <span class="token punctuation">{{'{'}}</span>
     role: <span class="token string">'std'</span>,
     debug: false,
     resourcePaths: <span class="token punctuation">[</span>
-      <span class="token string">'./doc-exec/resources'</span>
+      <span class="token string">'./resources'</span>,
+      <span class="token string">'&lt;workspace-root>/resources'</span>
     <span class="token punctuation">]</span>,
     profiles: <span class="token punctuation">[</span><span class="token punctuation">]</span>
   <span class="token punctuation">{{'}'}}</span>,
   config: <span class="token punctuation">{{'{'}}</span>
     sources: <span class="token punctuation">[</span>
       <span class="token punctuation">{{'{'}}</span> priority: <span class="token number">10</span>, source: <span class="token string">'direct'</span> <span class="token punctuation">{{'}'}}</span>,
+      <span class="token punctuation">{{'{'}}</span>
+        priority: <span class="token number">100</span>,
+        source: <span class="token string">'file://application'</span>,
+        detail: <span class="token string">'resources/application.yaml'</span>
+      <span class="token punctuation">{{'}'}}</span>,
       <span class="token punctuation">{{'{'}}</span> priority: <span class="token number">999</span>, source: <span class="token string">'memory://override'</span> <span class="token punctuation">{{'}'}}</span>
     <span class="token punctuation">]</span>,
     active: <span class="token punctuation">{{'{'}}</span>

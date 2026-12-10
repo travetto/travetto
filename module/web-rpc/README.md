@@ -73,7 +73,7 @@ You can manually invoke the client generation, but once configured, it will run 
 **Code: Example API Factory**
 ```typescript
 import { clientFactory } from './rpc';
-import type { DraftController } from '../.trv/types/node_modules/@travetto-doc/web-rpc/src/controller.js';
+import type { DraftController } from '../../../.trv/types/node_modules/@travetto-doc/web-rpc/src/controller.js';
 
 export const factory = clientFactory<{
   DraftController: DraftController;

@@ -1,0 +1,20 @@
+{
+  "name": "@travetto-doc/web-http",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/web-http": "^8.1.0-rc.5"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3"
+  },
+  "travetto": {
+    "roles": [
+      "doc"
+    ]
+  }
+}

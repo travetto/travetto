@@ -41,6 +41,7 @@ function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
 }
 
 const WORKSPACE_FILES = PACKAGE_MANAGERS.map(x => x.workspaceFile!).filter(Boolean);
+const LOCK_FILES = PACKAGE_MANAGERS.map(item => item.lock);
 
 /**
  * Gets build context
@@ -50,8 +51,8 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     root,
     pkg =>
       !!pkg?.workspaces ||
-      !!pkg?.travetto?.build?.isolated ||
-      (!!pkg && WORKSPACE_FILES.some(file => existsSync(path.resolve(pkg.path, file))))
+      (!!pkg && WORKSPACE_FILES.some(file => existsSync(path.resolve(pkg.path, file)))) ||
+      (!!pkg && LOCK_FILES.some(file => existsSync(path.resolve(pkg.path, file))))
   );
   if (workspace.type !== 'module') {
     throw new Error('Only ESM modules are supported, package.json must be of type module');
@@ -66,24 +67,12 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
       ? readPackage(resolve(`${moduleName}/package.json`))
       : (findPackage(root, pkg => !!pkg) ?? workspace);
 
-  let repoPath: string | undefined;
-  if (workspace.travetto?.build?.isolated) {
-    try {
-      const parentPackage = findPackage(
-        path.dirname(workspace.path),
-        pkg => !!pkg?.workspaces || existsSync(path.resolve(pkg?.path ?? '', '.git'))
-      );
-      repoPath = parentPackage.path;
-    } catch {}
-  }
-
   return {
     workspace: {
       name: workspace.name ?? 'untitled',
       path: workspace.path,
       mono: !!workspace.workspaces,
-      manager: PACKAGE_MANAGERS.find(item => existsSync(path.resolve(workspace.path, item.lock)))?.type ?? 'npm',
-      repoPath
+      manager: PACKAGE_MANAGERS.find(item => existsSync(path.resolve(workspace.path, item.lock)))?.type ?? 'npm'
     },
     build: {
       compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,

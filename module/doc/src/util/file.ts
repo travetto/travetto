@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { type ManifestModuleFileType, ManifestModuleUtil } from '@travetto/manifest';
+import { type ManifestModuleFileType, ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
 
 import type { CodeSourceInput } from './types.ts';
@@ -49,12 +49,14 @@ export class DocFileUtil {
       } else {
         const resolved = path.resolve(input);
         if (existsSync(resolved)) {
-          content = readFileSync(resolved, 'utf8');
           file = resolved;
         } else {
           file = RuntimeIndex.getSourceFile(input);
-          content = readFileSync(file, 'utf8');
+          if (!existsSync(file)) {
+            file = PackageUtil.resolveImport(input, Runtime.workspace.path);
+          }
         }
+        content = readFileSync(file, 'utf8');
       }
     } else {
       file = Runtime.getSourceFile(input);

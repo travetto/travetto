@@ -51,7 +51,6 @@ Commands:
   repo:publish          Publish unpublished workspace modules to the package registry.
   repo:version          Bump workspace module versions and optionally commit/tag release metadata.
   repo:version-sync     Synchronize package versions and dependency ranges across the monorepo.
-  run:double            Doubles a number
   service               Manage development services (start/stop/restart/status) across the workspace.
   test                  Execute the test framework for targeted files, suites, or methods.
   test:watch            Start the test watcher for continuous test execution.

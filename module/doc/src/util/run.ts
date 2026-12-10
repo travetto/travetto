@@ -1,8 +1,11 @@
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import util from 'node:util';
 
+import { type Package, PackageUtil } from '@travetto/manifest';
 import { Env, ExecUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { RunConfig } from './types.ts';
@@ -44,7 +47,33 @@ export class DocRunUtil {
 
   /** Build working directory from config */
   static workingDirectory(config: RunConfig): string {
-    return path.resolve(config.module ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? undefined!) : Runtime.mainSourcePath);
+    return path.resolve(
+      config.module
+        ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? PackageUtil.resolvePackagePath(config.module, Runtime.workspace.path))
+        : Runtime.mainSourcePath
+    );
+  }
+
+  /**
+   * Create an ephemeral standalone workspace in the OS temp directory (linked to workspace node_modules)
+   * that is automatically cleaned up on process exit.
+   */
+  static async createTemporaryWorkspace(packageConfig: Partial<Package>): Promise<string> {
+    const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'trv-doc-workspace-'));
+    process.once('exit', () => rmSync(temporaryDirectory, { recursive: true, force: true }));
+
+    await fs.writeFile(
+      path.join(temporaryDirectory, 'package.json'),
+      JSON.stringify({ type: 'module', ...packageConfig }, null, 2),
+      'utf8'
+    );
+    await fs.symlink(
+      path.resolve(Runtime.workspace.path, 'node_modules'),
+      path.join(temporaryDirectory, 'node_modules'),
+      process.platform === 'win32' ? 'junction' : 'dir'
+    );
+
+    return temporaryDirectory;
   }
 
   /**
@@ -52,9 +81,6 @@ export class DocRunUtil {
    */
   static cleanRunOutput(text: string, config: RunConfig): string {
     const rootPath = this.workingDirectory(config);
-    if (Runtime.workspace.repoPath) {
-      text = text.replaceAll(Runtime.workspace.repoPath, '<workspace-root>');
-    }
     text = util
       .stripVTControlCharacters(text.trim())
       .replaceAll(rootPath, '.')
@@ -67,6 +93,8 @@ export class DocRunUtil {
       .replace(/[A-Za-z0-9_./\\-]+\/travetto\/module\//g, '@travetto/')
       .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([.]\d{3})?Z?/g, this.#docState.getDate.bind(this.#docState))
       .replace(/\b[0-9a-f]{4}[0-9a-f-]{8,40}\b/gi, this.#docState.getId.bind(this.#docState))
+      .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:25539')
+      .replace(/pid=\d+/g, 'pid=000000')
       .replace(/(\d+[.]\d+[.]\d+)-(alpha|rc)[.]\d+/g, (all, value) => value);
     if (config.filter || config.rewrite) {
       text = text

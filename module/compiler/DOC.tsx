@@ -6,7 +6,13 @@ const TrvcEntry = d.codeLink('trvc', 'bin/trvc.js', /#/);
 const HELP_EXTRACT_PATTERN = /^\s{0,5}[*]\s+(?<name>[^-]+?)\s{0,50}-\s{0,5}(?<description>.+?)\s*$/;
 
 export const text = async () => {
-  await DocRunUtil.run('trvc', ['build'], { workingDirectory: './doc-exec', spawn: ExecUtil.spawnPackageCommand });
+  const workingDirectory = await DocRunUtil.createTemporaryWorkspace({
+    name: '@travetto-doc/compiler',
+    dependencies: { '@travetto/cli': '*' },
+    devDependencies: { '@travetto/compiler': '*' }
+  });
+
+  await DocRunUtil.run('trvc', ['build'], { workingDirectory, spawn: ExecUtil.spawnPackageCommand });
 
   const output = (
     await DocRunUtil.run('trvc', [], {
@@ -57,8 +63,7 @@ export const text = async () => {
           args={['build']}
           config={{
             env: { TRV_BUILD: 'debug' },
-            workingDirectory: './doc-exec',
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000'),
+            workingDirectory,
             formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
           }}
         />
@@ -67,8 +72,7 @@ export const text = async () => {
           cmd="trvc"
           args={['build']}
           config={{
-            workingDirectory: './doc-exec',
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
+            workingDirectory
           }}
         />
       </c.Section>

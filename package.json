@@ -38,6 +38,7 @@
   "workspaces": [
     "module/*",
     "global-test/*",
+    "doc-exec/*",
     "related/todo-app"
   ],
   "overrides": {

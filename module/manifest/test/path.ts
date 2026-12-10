@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import winPath from 'node:path/win32';
 
-import { ManifestModuleUtil, ManifestUtil, path as path2 } from '@travetto/manifest';
+import { getManifestContext, ManifestModuleUtil, ManifestUtil, path as path2 } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
 
 @Suite()
@@ -51,18 +51,18 @@ class PathTests {
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', false), false);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', true), true);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('scripts/sample.ts', true), false);
-    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('doc-exec/support/sample.ts', true), false);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('nested-package/support/sample.ts', true), false);
   }
 
   @Test()
   async verifyLookupTrieNestedPackageIsolation() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trie-test-'));
     try {
-      const cliDir = path.join(tempDirectory, 'module', 'cli');
-      const docExecDir = path.join(cliDir, 'doc-exec', 'support');
-      await fs.promises.mkdir(docExecDir, { recursive: true });
-      await fs.promises.writeFile(path.join(cliDir, 'package.json'), '{}');
-      await fs.promises.writeFile(path.join(cliDir, 'doc-exec', 'package.json'), '{}');
+      const cliDirectory = path.join(tempDirectory, 'module', 'cli');
+      const nestedDirectory = path.join(cliDirectory, 'nested-package', 'support');
+      await fs.promises.mkdir(nestedDirectory, { recursive: true });
+      await fs.promises.writeFile(path.join(cliDirectory, 'package.json'), '{}');
+      await fs.promises.writeFile(path.join(cliDirectory, 'nested-package', 'package.json'), '{}');
 
       const lookup = ManifestUtil.lookupTrie(
         [{ name: '@travetto/cli', sourceFolder: 'module/cli' }],
@@ -71,7 +71,43 @@ class PathTests {
       );
 
       assert.strictEqual(lookup(['module', 'cli', 'src', 'main.ts'])?.name, '@travetto/cli');
-      assert.strictEqual(lookup(['module', 'cli', 'doc-exec', 'support', 'cli.basic.ts']), undefined);
+      assert.strictEqual(lookup(['module', 'cli', 'nested-package', 'support', 'cli.basic.ts']), undefined);
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyLockfileWorkspaceBoundary() {
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ctx-test-'));
+    try {
+      const monoRoot = path2.toPosix(path.resolve(tempDirectory, 'mono'));
+      const standaloneDirectory = path2.toPosix(path.resolve(monoRoot, 'related', 'standalone'));
+      const nestedDirectory = path2.toPosix(path.resolve(monoRoot, 'module', 'member'));
+
+      await fs.promises.mkdir(path.join(standaloneDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(nestedDirectory, 'src'), { recursive: true });
+
+      await fs.promises.writeFile(
+        path.join(monoRoot, 'package.json'),
+        JSON.stringify({ name: 'mono-root', type: 'module', workspaces: ['module/*'] })
+      );
+      await fs.promises.writeFile(
+        path.join(standaloneDirectory, 'package.json'),
+        JSON.stringify({ name: 'standalone-pkg', type: 'module' })
+      );
+      await fs.promises.writeFile(path.join(standaloneDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(nestedDirectory, 'package.json'), JSON.stringify({ name: 'member-pkg', type: 'module' }));
+
+      const standaloneContext = getManifestContext(path.join(standaloneDirectory, 'src'));
+      assert.strictEqual(standaloneContext.workspace.mono, false);
+      assert.strictEqual(standaloneContext.workspace.path, standaloneDirectory);
+      assert.strictEqual(standaloneContext.workspace.name, 'standalone-pkg');
+
+      const memberContext = getManifestContext(path.join(nestedDirectory, 'src'));
+      assert.strictEqual(memberContext.workspace.mono, true);
+      assert.strictEqual(memberContext.workspace.path, monoRoot);
+      assert.strictEqual(memberContext.main.name, 'member-pkg');
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }

@@ -62,7 +62,12 @@ export const text = async () => {
         <c.CliHelpDescription commandClass={DocCommand} short />
         <c.CliHelpExecution commandClass={DocCommand} />
         By default, running the command will output the {d.library('Markdown')} content directly to the terminal.
-        <c.Execution title="Sample CLI Output" cmd="trv" args={['doc', '-o', 'html']} config={{ workingDirectory: './doc-exec' }} />
+        <c.Execution
+          title="Sample CLI Output"
+          cmd="trv"
+          args={['doc', '-i', 'doc/sample.tsx', '-o', 'html']}
+          config={{ module: '@travetto-doc/doc' }}
+        />
       </c.CliHelpSection>
     </>
   );

@@ -1,0 +1,17 @@
+{
+  "name": "@travetto-doc/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@travetto/cli": "^8.1.0-rc.6"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3"
+  },
+  "travetto": {
+    "roles": [
+      "doc"
+    ]
+  }
+}

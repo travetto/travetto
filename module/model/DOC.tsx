@@ -51,7 +51,7 @@ export const text = (
     <c.Section title="A Simple Model">
       A model can be simply defined by usage of the {Model} decorator, which opts it into the {d.module('Schema')} contracts, as well as
       making it available to the {ModelRegistryIndex}.
-      <c.Code src="./doc-exec/src/sample.ts" title="Basic Structure" />
+      <c.Code src="@travetto-doc/model/src/sample.ts" title="Basic Structure" />
       Once the model is defined, it can be leveraged with any of the services that implement the various model storage contracts. These
       contracts allow for persisting and fetching of the associated model object.
     </c.Section>
@@ -118,12 +118,12 @@ export const text = (
     <c.CliHelpSection commandClass={ModelExportCommand}>
       The module provides the ability to generate an export of the model structure from all the various {Model}s within the application.
       This is useful for being able to generate the appropriate files to manually create the data schemas in production.
-      <c.CliHelpExecution commandClass={ModelExportCommand} config={{ workingDirectory: './doc-exec/' }} />
+      <c.CliHelpExecution commandClass={ModelExportCommand} config={{ module: '@travetto-doc/model' }} />
     </c.CliHelpSection>
     <c.CliHelpSection commandClass={ModelInstallCommand}>
       The module provides the ability to install all the various {Model}s within the application given the current configuration being
       targeted. This is useful for being able to prepare the datastore manually.
-      <c.CliHelpExecution commandClass={ModelInstallCommand} config={{ workingDirectory: './doc-exec/' }} />
+      <c.CliHelpExecution commandClass={ModelInstallCommand} config={{ module: '@travetto-doc/model' }} />
     </c.CliHelpSection>
   </>
 );

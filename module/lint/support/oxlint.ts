@@ -42,7 +42,7 @@ export const baseOxlintConfig: OxlintConfig = {
   },
   overrides: [
     {
-      files: ['**/test/**', '**/support/test/**', '**/doc/**', '**/global-test/**', '**/DOC.tsx'],
+      files: ['**/test/**', '**/support/test/**', '**/doc/**', '**/doc-exec/**', '**/global-test/**', '**/DOC.tsx'],
       rules: {
         'prefer-const': 'off'
       }

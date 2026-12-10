@@ -296,7 +296,7 @@ Description:
 
 Options:
   -p, --profile <string>  Application profiles
-  -m, --module <module>   Module to run for
+  -m, --module <module>   Module to run for (default: "@travetto-doc/model")
   --help                  display help for command
 
 Providers
@@ -326,7 +326,7 @@ Description:
 
 Options:
   -p, --profile <string>  Application profiles
-  -m, --module <module>   Module to run for
+  -m, --module <module>   Module to run for (default: "@travetto-doc/model")
   --help                  display help for command
 
 Providers

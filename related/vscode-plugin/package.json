@@ -54,7 +54,6 @@
   "travetto": {
     "displayName": "Travetto Plugin",
     "build": {
-      "isolated": true,
       "outputFolder": "out"
     },
     "doc": {
