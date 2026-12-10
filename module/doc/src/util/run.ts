@@ -1,9 +1,11 @@
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import util from 'node:util';
 
-import { PackageUtil } from '@travetto/manifest';
+import { type Package, PackageUtil } from '@travetto/manifest';
 import { Env, ExecUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { RunConfig } from './types.ts';
@@ -50,6 +52,28 @@ export class DocRunUtil {
         ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? PackageUtil.resolvePackagePath(config.module, Runtime.workspace.path))
         : Runtime.mainSourcePath
     );
+  }
+
+  /**
+   * Create an ephemeral standalone workspace in the OS temp directory (linked to workspace node_modules)
+   * that is automatically cleaned up on process exit.
+   */
+  static async createTemporaryWorkspace(packageConfig: Partial<Package>): Promise<string> {
+    const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'trv-doc-workspace-'));
+    process.once('exit', () => rmSync(temporaryDirectory, { recursive: true, force: true }));
+
+    await fs.writeFile(
+      path.join(temporaryDirectory, 'package.json'),
+      JSON.stringify({ type: 'module', ...packageConfig }, null, 2),
+      'utf8'
+    );
+    await fs.symlink(
+      path.resolve(Runtime.workspace.path, 'node_modules'),
+      path.join(temporaryDirectory, 'node_modules'),
+      process.platform === 'win32' ? 'junction' : 'dir'
+    );
+
+    return temporaryDirectory;
   }
 
   /**

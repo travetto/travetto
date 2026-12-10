@@ -1,33 +1,19 @@
 /** @jsxImportSource @travetto/doc/support */
-import { rmSync } from 'node:fs';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-
 import { c, DocRunUtil, d } from '@travetto/doc';
-import { ExecUtil, Runtime } from '@travetto/runtime';
+import { ExecUtil } from '@travetto/runtime';
 
 const TrvcEntry = d.codeLink('trvc', 'bin/trvc.js', /#/);
 const HELP_EXTRACT_PATTERN = /^\s{0,5}[*]\s+(?<name>[^-]+?)\s{0,50}-\s{0,5}(?<description>.+?)\s*$/;
 
 export const text = async () => {
-  const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'trv-doc-compiler-'));
-  process.once('exit', () => rmSync(tempDirectory, { recursive: true, force: true }));
+  const workingDirectory = await DocRunUtil.createTemporaryWorkspace({
+    name: '@travetto-doc/compiler',
+    dependencies: { '@travetto/cli': '*' },
+    devDependencies: { '@travetto/compiler': '*' },
+    travetto: { build: { compilerUrl: 'http://localhost:25539' } }
+  });
 
-  await fs.writeFile(
-    path.join(tempDirectory, 'package.json'),
-    JSON.stringify({
-      name: '@travetto-doc/compiler',
-      type: 'module',
-      dependencies: { '@travetto/cli': '*' },
-      devDependencies: { '@travetto/compiler': '*' },
-      travetto: { build: { compilerUrl: 'http://localhost:25539' } }
-    }),
-    'utf8'
-  );
-  await fs.symlink(path.resolve(Runtime.workspace.path, 'node_modules'), path.join(tempDirectory, 'node_modules'), 'dir');
-
-  await DocRunUtil.run('trvc', ['build'], { workingDirectory: tempDirectory, spawn: ExecUtil.spawnPackageCommand });
+  await DocRunUtil.run('trvc', ['build'], { workingDirectory, spawn: ExecUtil.spawnPackageCommand });
 
   const output = (
     await DocRunUtil.run('trvc', [], {
@@ -78,7 +64,7 @@ export const text = async () => {
           args={['build']}
           config={{
             env: { TRV_BUILD: 'debug' },
-            workingDirectory: tempDirectory,
+            workingDirectory,
             rewrite: value => value.replace(/pid=\d+/g, 'pid=000000'),
             formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
           }}
@@ -88,7 +74,7 @@ export const text = async () => {
           cmd="trvc"
           args={['build']}
           config={{
-            workingDirectory: tempDirectory,
+            workingDirectory,
             rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
           }}
         />

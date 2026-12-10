@@ -147,12 +147,12 @@ export class PackageModuleVisitor {
       }
     }
 
-    // Mark main module as standard at the end, respecting explicit roles for non-main workspace modules
+    // Mark public and main workspace modules as standard at the end, respecting explicit roles for private non-main workspace modules
     for (const dependency of [...modules].filter(module => module.state.roleRoot)) {
       dependency.state.roleSet = new Set(
-        dependency.name === this.#ctx.main.name
-          ? ['std', ...(dependency.state.travetto?.roles ?? [])]
-          : (dependency.state.travetto?.roles ?? ['std'])
+        dependency.internal && dependency.name !== this.#ctx.main.name && dependency.state.travetto?.roles
+          ? dependency.state.travetto.roles
+          : ['std', ...(dependency.state.travetto?.roles ?? [])]
       );
     }
 
