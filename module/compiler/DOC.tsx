@@ -64,7 +64,6 @@ export const text = async () => {
           config={{
             env: { TRV_BUILD: 'debug' },
             workingDirectory,
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000').replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:25539'),
             formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
           }}
         />
@@ -73,8 +72,7 @@ export const text = async () => {
           cmd="trvc"
           args={['build']}
           config={{
-            workingDirectory,
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
+            workingDirectory
           }}
         />
       </c.Section>

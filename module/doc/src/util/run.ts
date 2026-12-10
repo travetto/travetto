@@ -93,6 +93,8 @@ export class DocRunUtil {
       .replace(/[A-Za-z0-9_./\\-]+\/travetto\/module\//g, '@travetto/')
       .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([.]\d{3})?Z?/g, this.#docState.getDate.bind(this.#docState))
       .replace(/\b[0-9a-f]{4}[0-9a-f-]{8,40}\b/gi, this.#docState.getId.bind(this.#docState))
+      .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:25539')
+      .replace(/pid=\d+/g, 'pid=000000')
       .replace(/(\d+[.]\d+[.]\d+)-(alpha|rc)[.]\d+/g, (all, value) => value);
     if (config.filter || config.rewrite) {
       text = text
