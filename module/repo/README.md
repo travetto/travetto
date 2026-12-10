@@ -122,6 +122,11 @@ Options:
 ```bash
 $ trv repo:list
 
+doc-exec/cli
+doc-exec/doc
+doc-exec/model
+doc-exec/web-http
+doc-exec/web-rpc
 global-test/model_auth-model
 global-test/model_auth-session
 global-test/model_cache
@@ -215,7 +220,12 @@ The standard format includes prefixed output to help identify which module produ
 ```bash
 $ trv repo:exec -w 1 pwd
 
-global-test/model_auth-model <workspace-root>/global-test/model_auth-model
+doc-exec/cli <workspace-root>/doc-exec/cli
+                  doc-exec/doc <workspace-root>/doc-exec/doc
+                doc-exec/model <workspace-root>/doc-exec/model
+             doc-exec/web-http <workspace-root>/doc-exec/web-http
+              doc-exec/web-rpc <workspace-root>/doc-exec/web-rpc
+  global-test/model_auth-model <workspace-root>/global-test/model_auth-model
 global-test/model_auth-session <workspace-root>/global-test/model_auth-session
        global-test/model_cache <workspace-root>/global-test/model_cache
   global-test/model_web-upload <workspace-root>/global-test/model_web-upload

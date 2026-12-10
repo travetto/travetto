@@ -54,14 +54,14 @@ Initialized {
   manifest: {
     main: {
       name: '@travetto-doc/web-http',
-      folder: './doc-exec'
+      folder: 'doc-exec/web-http',
+      version: '0.0.0'
     },
     workspace: {
-      name: '@travetto-doc/web-http',
-      path: './doc-exec',
-      mono: false,
-      manager: 'npm',
-      repoPath: '<workspace-root>'
+      name: '@travetto/mono-repo',
+      path: '<workspace-root>',
+      mono: true,
+      manager: 'npm'
     }
   },
   runtime: {
@@ -69,12 +69,20 @@ Initialized {
     role: 'doc',
     debug: false,
     resourcePaths: [
-      './doc-exec/resources'
+      '<workspace-root>/doc-exec/web-http/resources',
+      '<workspace-root>/resources'
     ],
     profiles: []
   },
   config: {
-    sources: [ { priority: 999, source: 'memory://override' } ],
+    sources: [
+      {
+        priority: 100,
+        source: 'file://application',
+        detail: 'resources/application.yaml'
+      },
+      { priority: 999, source: 'memory://override' }
+    ],
     active: {
       AcceptConfig: { applies: false, types: [] },
       CacheControlConfig: { applies: true },
@@ -223,14 +231,14 @@ Initialized {
   manifest: {
     main: {
       name: '@travetto-doc/web-http',
-      folder: './doc-exec'
+      folder: 'doc-exec/web-http',
+      version: '0.0.0'
     },
     workspace: {
-      name: '@travetto-doc/web-http',
-      path: './doc-exec',
-      mono: false,
-      manager: 'npm',
-      repoPath: '<workspace-root>'
+      name: '@travetto/mono-repo',
+      path: '<workspace-root>',
+      mono: true,
+      manager: 'npm'
     }
   },
   runtime: {
@@ -238,13 +246,19 @@ Initialized {
     role: 'std',
     debug: false,
     resourcePaths: [
-      './doc-exec/resources'
+      '<workspace-root>/doc-exec/web-http/resources',
+      '<workspace-root>/resources'
     ],
     profiles: []
   },
   config: {
     sources: [
       { priority: 10, source: 'direct' },
+      {
+        priority: 100,
+        source: 'file://application',
+        detail: 'resources/application.yaml'
+      },
       { priority: 999, source: 'memory://override' }
     ],
     active: {

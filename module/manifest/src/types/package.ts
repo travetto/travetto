@@ -53,8 +53,6 @@ export type Package = {
     };
     workspaceInclude?: boolean;
     build?: Partial<ManifestContext['build']> & {
-      isolated?: boolean;
-      includes?: Record<string, 'main' | true>;
       watchIgnores?: string[];
       typesFolder?: string;
       externalDependencies?: string[];

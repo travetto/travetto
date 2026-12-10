@@ -1,0 +1,20 @@
+{
+  "name": "@travetto-doc/model",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-mysql": "^8.1.0-rc.7",
+    "@travetto/registry": "^8.1.0-rc.5"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3"
+  },
+  "travetto": {
+    "roles": [
+      "doc"
+    ]
+  }
+}

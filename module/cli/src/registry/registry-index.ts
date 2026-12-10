@@ -46,8 +46,10 @@ export class CliCommandRegistryIndex implements RegistryIndex {
   get #commandMapping(): Map<string, string> {
     if (!this.#fileMapping) {
       const all = new Map<string, string>();
+      const isMonoRoot = Runtime.workspace.mono && !Runtime.main.folder;
       for (const entry of RuntimeIndex.find({
-        module: module => !Runtime.production || module.production,
+        module: module =>
+          (!Runtime.production || module.production) && (!isMonoRoot || !module.internal || module.name === Runtime.main.name),
         folder: folder => folder === 'support',
         file: file => file.role === 'std' && CLI_FILE_REGEX.test(file.sourceFile)
       })) {

@@ -1,12 +1,49 @@
 /** @jsxImportSource @travetto/doc/support */
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
 import { c, DocRunUtil, d } from '@travetto/doc';
-import { ExecUtil } from '@travetto/runtime';
+import { ExecUtil, Runtime } from '@travetto/runtime';
 
 const TrvcEntry = d.codeLink('trvc', 'bin/trvc.js', /#/);
 const HELP_EXTRACT_PATTERN = /^\s{0,5}[*]\s+(?<name>[^-]+?)\s{0,50}-\s{0,5}(?<description>.+?)\s*$/;
+const buildTerminalSource = (command: string, output: string): string => (output ? `$ ${command}\n\n${output}` : `$ ${command}`);
 
 export const text = async () => {
-  await DocRunUtil.run('trvc', ['build'], { workingDirectory: './doc-exec', spawn: ExecUtil.spawnPackageCommand });
+  const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'trv-doc-compiler-'));
+  let debugOutput = '';
+  let defaultOutput = '';
+
+  try {
+    await fs.writeFile(
+      path.join(tempDirectory, 'package.json'),
+      JSON.stringify({
+        name: '@travetto-doc/compiler',
+        type: 'module',
+        dependencies: { '@travetto/cli': '*' },
+        devDependencies: { '@travetto/compiler': '*' },
+        travetto: { build: { compilerUrl: 'http://localhost:25539' } }
+      }),
+      'utf8'
+    );
+    await fs.symlink(path.resolve(Runtime.workspace.path, 'node_modules'), path.join(tempDirectory, 'node_modules'), 'dir');
+
+    await DocRunUtil.run('trvc', ['build'], { workingDirectory: tempDirectory, spawn: ExecUtil.spawnPackageCommand });
+    debugOutput = await DocRunUtil.run('trvc', ['build'], {
+      workingDirectory: tempDirectory,
+      spawn: ExecUtil.spawnPackageCommand,
+      env: { TRV_BUILD: 'debug' },
+      rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
+    });
+    defaultOutput = await DocRunUtil.run('trvc', ['build'], {
+      workingDirectory: tempDirectory,
+      spawn: ExecUtil.spawnPackageCommand,
+      rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
+    });
+  } finally {
+    await fs.rm(tempDirectory, { recursive: true, force: true });
+  }
 
   const output = (
     await DocRunUtil.run('trvc', [], {
@@ -51,25 +88,15 @@ export const text = async () => {
         values: {d.input('debug')}, {d.input('info')}, {d.input('warn')} or {d.input('none')}. This provides different level of logging
         during the build process which is helpful to diagnose any odd behaviors. When invoking an unknown command (e.g.{' '}
         {d.method('<other>')} from above), the default level is {d.input('warn')}. Otherwise the default logging level is {d.input('info')}.
-        <c.Execution
+        <c.Terminal
+          language="bash"
           title="Sample trv output with debug logging"
-          cmd="trvc"
-          args={['build']}
-          config={{
-            env: { TRV_BUILD: 'debug' },
-            workingDirectory: './doc-exec',
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000'),
-            formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
-          }}
+          src={buildTerminalSource('TRV_BUILD=debug trvc build', debugOutput)}
         />
-        <c.Execution
+        <c.Terminal
+          language="bash"
           title="Sample trv output with default log level"
-          cmd="trvc"
-          args={['build']}
-          config={{
-            workingDirectory: './doc-exec',
-            rewrite: value => value.replace(/pid=\d+/g, 'pid=000000')
-          }}
+          src={buildTerminalSource('trvc build', defaultOutput)}
         />
       </c.Section>
       <c.Section title="Compilation Architecture">

@@ -1,9 +1,10 @@
 /** @jsxImportSource @travetto/doc/support */
 
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 import { c, type DocJSXElement, d } from '@travetto/doc';
-import { RuntimeIndex, toConcrete } from '@travetto/runtime';
+import { Runtime, RuntimeIndex, toConcrete } from '@travetto/runtime';
 
 import type { DocumentShape } from './src/types.ts';
 import { DocCommand } from './support/cli.doc.ts';
@@ -62,7 +63,12 @@ export const text = async () => {
         <c.CliHelpDescription commandClass={DocCommand} short />
         <c.CliHelpExecution commandClass={DocCommand} />
         By default, running the command will output the {d.library('Markdown')} content directly to the terminal.
-        <c.Execution title="Sample CLI Output" cmd="trv" args={['doc', '-o', 'html']} config={{ workingDirectory: './doc-exec' }} />
+        <c.Execution
+          title="Sample CLI Output"
+          cmd="trv"
+          args={['doc', '-i', 'doc/sample.tsx', '-o', 'html']}
+          config={{ workingDirectory: path.resolve(Runtime.workspace.path, 'doc-exec/doc') }}
+        />
       </c.CliHelpSection>
     </>
   );

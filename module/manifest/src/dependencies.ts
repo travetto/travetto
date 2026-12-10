@@ -92,16 +92,9 @@ export class PackageModuleVisitor {
       return [];
     }
 
-    const root = PackageUtil.readPackage(this.#ctx.workspace.path);
-    if (root.travetto?.build?.includes) {
-      return Object.entries(root.travetto.build.includes).map(([name, type]) =>
-        this.#create(PackageUtil.resolvePackagePath(name), { main: type === 'main', workspace: true, parent: parent.value })
-      );
-    } else {
-      return Object.values(this.#workspaceModules)
-        .filter(folder => PackageUtil.readPackage(folder).travetto?.workspaceInclude)
-        .map(folder => this.#create(folder, { workspace: true, parent: parent.value }));
-    }
+    return Object.values(this.#workspaceModules)
+      .filter(folder => PackageUtil.readPackage(folder).travetto?.workspaceInclude)
+      .map(folder => this.#create(folder, { workspace: true, parent: parent.value }));
   }
 
   /**
@@ -154,9 +147,13 @@ export class PackageModuleVisitor {
       }
     }
 
-    // Mark as standard at the end
+    // Mark main module as standard at the end, respecting explicit roles for non-main workspace modules
     for (const dependency of [...modules].filter(module => module.state.roleRoot)) {
-      dependency.state.roleSet = new Set(['std', ...(dependency.state.travetto?.roles ?? [])]);
+      dependency.state.roleSet = new Set(
+        dependency.name === this.#ctx.main.name
+          ? ['std', ...(dependency.state.travetto?.roles ?? [])]
+          : (dependency.state.travetto?.roles ?? ['std'])
+      );
     }
 
     return [...modules].toSorted((a, b) => a.name.localeCompare(b.name));
