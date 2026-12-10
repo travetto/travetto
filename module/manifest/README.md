@@ -84,7 +84,6 @@ By default, all paths within the framework are assumed to be in a POSIX style, a
       "files": {
         "$root": [
           [ "DOC.html", "unknown", 1868155200000 ],
-          [ "LICENSE", "unknown", 1868155200000 ],
           [ "README.md", "md", 1868155200000 ]
         ],
         "doc": [

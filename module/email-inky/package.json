@@ -27,6 +27,11 @@
   ],
   "type": "module",
   "main": "__index__.ts",
+  "exports": {
+    ".": "./__index__.ts",
+    "./support/jsx-runtime": "./support/jsx-runtime.ts",
+    "./*": "./*"
+  },
   "publishConfig": {
     "access": "public"
   },

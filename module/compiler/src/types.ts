@@ -33,7 +33,6 @@ export type CompileEmitEvent = {
 export type CompileStateEntry = {
   sourceFile: string;
   outputFile: string;
-  tscOutputFile?: string;
   module: ManifestModule;
   import: string;
   moduleFile: string;

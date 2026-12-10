@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 
+import { getManifestContext } from './context.ts';
 import { ManifestModuleUtil } from './module.ts';
 import path from './path.ts';
 import type { FindConfig, IndexedFile, IndexedModule, ManifestModule, ManifestModuleFile, ManifestRoot } from './types/manifest.ts';
@@ -25,7 +26,21 @@ export class ManifestIndex {
   #importToEntry = new Map<string, IndexedFile>();
 
   constructor(manifest: string | ManifestRoot = process.env.TRV_MANIFEST!) {
-    this.init(manifest || path.resolve(import.meta.dirname, './manifest.json'));
+    let target: string | ManifestRoot = manifest;
+    if (!target) {
+      const localManifest = path.resolve(import.meta.dirname, './manifest.json');
+      if (existsSync(localManifest)) {
+        target = localManifest;
+      } else {
+        try {
+          const context = getManifestContext();
+          target = ManifestUtil.getManifestLocation(context, context.main.name);
+        } catch {
+          target = localManifest;
+        }
+      }
+    }
+    this.init(target);
   }
 
   #resolveOutput(...parts: string[]): string {

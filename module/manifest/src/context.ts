@@ -82,7 +82,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     },
     main: {
       name: modulePkg.name ?? 'untitled',
-      folder: modulePkg.path.replace(wsPrefix, ''),
+      folder: modulePkg.path === workspace.path ? '' : modulePkg.path.replace(wsPrefix, ''),
       version: modulePkg.version,
       description: modulePkg.description
     }

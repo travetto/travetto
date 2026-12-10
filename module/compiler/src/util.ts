@@ -89,6 +89,15 @@ export class CompilerUtil {
     if (pkg.main) {
       pkg.main = ManifestModuleUtil.withOutputExtension(pkg.main);
     }
+    if (pkg.exports) {
+      const rewriteExportTarget = (target: string | Record<string, string>): string | Record<string, string> =>
+        typeof target === 'string'
+          ? ManifestModuleUtil.withOutputExtension(target)
+          : Object.fromEntries(
+              Object.entries(target).map(([condition, pathTarget]) => [condition, ManifestModuleUtil.withOutputExtension(pathTarget)])
+            );
+      pkg.exports = Object.fromEntries(Object.entries(pkg.exports).map(([subpath, target]) => [subpath, rewriteExportTarget(target)]));
+    }
     pkg.type = 'module';
     for (const key of ['devDependencies', 'dependencies', 'peerDependencies'] as const) {
       if (key in pkg) {

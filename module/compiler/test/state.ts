@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { promisify } from 'node:util';
 
+import ts from 'typescript';
+
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
 
@@ -418,14 +420,44 @@ class CompilerStateTests {
   }
 
   @Test()
-  async verifyJsxRuntimeRewrite() {
+  async verifyPackageJsonExportsRewrite() {
     const baseManifest = this.#createManifest();
+    const rewritten = JSON.parse(
+      CompilerUtil.rewritePackageJSON(
+        baseManifest,
+        JSON.stringify({
+          name: 'test-app',
+          main: '__index__.ts',
+          exports: {
+            '.': './__index__.ts',
+            './support/jsx-runtime': './support/jsx-runtime.ts',
+            './nested': {
+              import: './src/nested.ts',
+              default: './src/nested.ts'
+            },
+            './*': './*'
+          }
+        })
+      )
+    );
+    assert.strictEqual(rewritten.main, '__index__.js');
+    assert.deepStrictEqual(rewritten.exports, {
+      '.': './__index__.js',
+      './support/jsx-runtime': './support/jsx-runtime.js',
+      './nested': {
+        import: './src/nested.js',
+        default: './src/nested.js'
+      },
+      './*': './*'
+    });
+
     const state = await CompilerState.get(new ManifestIndex(baseManifest));
     const targetPath = path.resolve('.trv/test-jsx-runtime.js');
+    const sourceText = 'import { jsx } from "@travetto/doc/support/jsx-runtime";';
     try {
-      state.writeFile(targetPath, 'import { jsx } from "@travetto/doc/support/jsx-runtime";');
+      state.writeFile(targetPath, sourceText);
       const content = fs.readFileSync(targetPath, 'utf8');
-      assert.strictEqual(content, 'import { jsx } from "@travetto/doc/support/jsx-runtime.js";');
+      assert.strictEqual(content, sourceText);
     } finally {
       fs.rmSync(targetPath, { force: true });
     }
@@ -638,7 +670,11 @@ class CompilerStateTests {
       await fs.promises.mkdir(srcDir, { recursive: true });
       const alphaFile = path.toPosix(path.join(srcDir, 'alpha.ts'));
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
-      await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022' } }), 'utf8');
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022' } }),
+        'utf8'
+      );
 
       // Block output directory creation with a regular file so program.emit throws
       const blockingOutput = path.join(tempDirectory, '.trv/output/node_modules/test-app');
@@ -882,6 +918,58 @@ class CompilerStateTests {
         [barrelFile, leafFile, consumerFile]
       );
       assert.ok(compiled.find(item => item.sourceFile === consumerFile)!.diagnostics > 0);
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyNoEmitGuardrailAndCompilerOverride() {
+    const compilerModule = new ManifestIndex().getModule('@travetto/compiler')!;
+    const tsconfigTrvPath = path.resolve(compilerModule.sourcePath, 'tsconfig.trv.json');
+    const parsedDefaults = ts.parseJsonSourceFileConfigFileContent(
+      ts.readJsonConfigFile(tsconfigTrvPath, ts.sys.readFile),
+      ts.sys,
+      compilerModule.sourcePath
+    );
+    assert.strictEqual(parsedDefaults.options.noEmit, true);
+
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'no-emit-override-test-'));
+    try {
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ extends: tsconfigTrvPath }), 'utf8');
+      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;', 'utf8');
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/alpha.ts', 'ts', 1000]]
+            }
+          }
+        }
+      };
+
+      const state = await CompilerState.get(new ManifestIndex(manifest));
+      const program = await state.getProgram();
+      const options = program.getCompilerOptions();
+
+      assert.strictEqual(options.noEmit, false);
+      assert.strictEqual(options.rootDir, path.toPosix(tempDirectory));
+      assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/output'));
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
