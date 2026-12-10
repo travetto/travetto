@@ -337,12 +337,12 @@ export class ElasticsearchModelService
     const id = this.#preStore(cls, clean)!;
 
     try {
-      await this.client.index({
+      await this.client.index<T>({
         ...this.manager.getIdentity(cls),
         id,
         op_type: 'create',
         refresh: true,
-        body: castTo<T & { id: never }>(clean)
+        document: castTo<T & { id: never }>(clean)
       });
     } catch (error) {
       if (isConflictError(error)) {

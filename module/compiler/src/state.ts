@@ -30,7 +30,6 @@ export class CompilerState implements CompilerHost {
   #sourceFiles = new Set<string>();
   #sourceDirectory = new Map<string, string>();
   #sourceToEntry = new Map<string, CompileStateEntry>();
-  #outputToEntry = new Map<string, CompileStateEntry>();
 
   #sourceContents = new Map<string, string | undefined>();
   #sourceFileObjects = new Map<string, SourceFile>();
@@ -60,15 +59,6 @@ export class CompilerState implements CompilerHost {
     return undefined;
   }
 
-  #writeFile(location: string, text: string, writeByteOrderMark?: boolean): void {
-    try {
-      ts.sys.writeFile(location, text, writeByteOrderMark);
-    } catch {
-      fs.mkdirSync(path.dirname(location), { recursive: true });
-      fs.writeFileSync(location, text, 'utf8');
-    }
-  }
-
   #fileExists(location: string): boolean {
     try {
       return ts.sys.fileExists(location);
@@ -88,7 +78,7 @@ export class CompilerState implements CompilerHost {
   async #initCompilerOptions(): Promise<CompilerOptions> {
     const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
     if (!ts.sys.fileExists(tsconfigFile)) {
-      this.#writeFile(tsconfigFile, JSON.stringify({ extends: '@travetto/compiler/tsconfig.trv.json' }, null, 2));
+      this.writeFile(tsconfigFile, JSON.stringify({ extends: '@travetto/compiler/tsconfig.trv.json' }, null, 2));
     }
 
     const { options } = ts.parseJsonSourceFileConfigFileContent(
@@ -194,25 +184,19 @@ export class CompilerState implements CompilerHost {
     });
   }
 
-  #writeOutput(
-    outputLocation: string,
-    text: string,
-    writeByteOrderMark?: boolean,
-    typingsLocation?: string,
-    declarationChange?: { changed: boolean }
-  ): void {
-    // JSX runtime shenanigans
-    text = text.replace(/support\/jsx-runtime"/g, 'support/jsx-runtime.js"');
-    if (declarationChange && ManifestModuleUtil.isTypingsFile(outputLocation)) {
-      const previous = this.#readFile(outputLocation);
-      if (previous !== text) {
-        declarationChange.changed = true;
-      }
-    }
-    this.#writeFile(outputLocation, text, writeByteOrderMark);
+  #writeOutput(outputLocation: string, text: string, writeByteOrderMark?: boolean, typingsLocation?: string): void {
+    this.writeFile(outputLocation, text, writeByteOrderMark);
     if (typingsLocation) {
-      this.#writeFile(typingsLocation, text, writeByteOrderMark);
+      this.writeFile(typingsLocation, text, writeByteOrderMark);
     }
+  }
+
+  #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
+    if (type === 'typings') {
+      return entry.outputFile;
+    }
+    const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
+    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFile)}${extension}`;
   }
 
   #resolveWorkspaceDependency(specifierText: string, sourceFile: string): string | undefined {
@@ -296,11 +280,7 @@ export class CompilerState implements CompilerHost {
     }
   }
 
-  async compileSourceFile(
-    sourceFile: string,
-    needsNewProgram = false,
-    declarationChange?: { changed: boolean }
-  ): Promise<CompilerDiagnosticItem[] | undefined> {
+  async compileSourceFile(sourceFile: string, needsNewProgram = false): Promise<CompilerDiagnosticItem[] | undefined> {
     const entry = this.#sourceToEntry.get(sourceFile);
     const output = entry?.outputFile;
     if (!output || !entry) {
@@ -324,7 +304,7 @@ export class CompilerState implements CompilerHost {
         break;
       case 'typings': {
         const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, output);
-        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, false, typingsLocation, declarationChange);
+        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, false, typingsLocation);
         break;
       }
       case 'ts': {
@@ -342,7 +322,7 @@ export class CompilerState implements CompilerHost {
             tsSourceFile,
             (fileName, text, writeByteOrderMark) => {
               const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, fileName);
-              this.#writeOutput(outputLocation, text, writeByteOrderMark, typingsLocation, declarationChange);
+              this.#writeOutput(outputLocation, text, writeByteOrderMark, typingsLocation);
             },
             undefined,
             false,
@@ -411,20 +391,23 @@ export class CompilerState implements CompilerHost {
       processed.add(file);
 
       const start = Date.now();
-      const moduleFile = this.#sourceToEntry.get(file)?.moduleFile ?? file;
+      const entry = this.#sourceToEntry.get(file);
+      const moduleFile = entry?.moduleFile ?? file;
       const type = ManifestModuleUtil.getFileType(moduleFile);
       if (type !== 'ts' && type !== 'typings') {
         const diagnostics = (await this.compileSourceFile(file)) ?? [];
         yield { sourceFile: file, diagnostics, duration: Date.now() - start };
       } else {
-        const declarationChange = { changed: false };
-        const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram, declarationChange)) ?? [];
+        const declarationFile = this.#watch && entry ? this.#getDeclarationFile(file, entry, type) : undefined;
+        const previousDeclaration = declarationFile ? this.#readFile(declarationFile) : undefined;
+        const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
         if (type === 'ts') {
           needsNewProgram = false;
         }
         yield { sourceFile: file, diagnostics, duration: Date.now() - start };
 
-        if (declarationChange.changed || propagatedDeclarationChanges.has(file)) {
+        const declarationChanged = !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
+        if (declarationChanged || propagatedDeclarationChanges.has(file)) {
           const propagationQueue = [file];
           while (propagationQueue.length) {
             const current = propagationQueue.shift()!;
@@ -495,7 +478,6 @@ export class CompilerState implements CompilerHost {
       moduleFile
     };
 
-    this.#outputToEntry.set(outputFile, entry);
     this.#sourceFiles.add(sourceFile);
     this.#sourceToEntry.set(sourceFile, entry);
     this.#sourceDirectory.set(sourceFolder, sourceFolder);
@@ -552,9 +534,6 @@ export class CompilerState implements CompilerHost {
     this.#sourceContents.delete(sourceFile);
     this.#sourceToEntry.delete(sourceFile);
     this.#sourceFiles.delete(sourceFile);
-    if (entry?.outputFile) {
-      this.#outputToEntry.delete(entry.outputFile);
-    }
 
     this.#updateFileDependencies(sourceFile);
 
@@ -685,9 +664,12 @@ export class CompilerState implements CompilerHost {
   }
 
   writeFile(outputFile: string, text: string, writeByteOrderMark?: boolean): void {
-    // JSX runtime shenanigans
-    text = text.replace(/support\/jsx-runtime"/g, 'support/jsx-runtime.js"');
-    this.#writeFile(outputFile, text, writeByteOrderMark);
+    try {
+      ts.sys.writeFile(outputFile, text, writeByteOrderMark);
+    } catch {
+      fs.mkdirSync(path.dirname(outputFile), { recursive: true });
+      fs.writeFileSync(outputFile, text, 'utf8');
+    }
   }
 
   readFile(sourceFile: string): string | undefined {

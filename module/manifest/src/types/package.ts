@@ -29,6 +29,7 @@ export type Package = {
     name?: string;
   };
   main: string;
+  exports?: Record<string, string | Record<string, string>>;
   homepage?: string;
   files?: string[];
   bin?: Record<string, string>;
