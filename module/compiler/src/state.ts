@@ -18,6 +18,7 @@ import { IpcLog as log } from './log.ts';
 import { tsProxy as ts, tsProxyInit } from './ts-proxy.ts';
 import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
 import { CompilerUtil } from './util.ts';
+import { WorkspaceLinkUtil } from './workspace-links.ts';
 
 export class CompilerState implements CompilerHost {
   static async get(idx: ManifestIndex, watch = false): Promise<CompilerState> {
@@ -26,6 +27,7 @@ export class CompilerState implements CompilerHost {
 
   #failures = new Map<string, number>();
   #outputPath: string;
+  #tscWorkspacePath: string;
   #typingsPath: string;
   #sourceFiles = new Set<string>();
   #sourceDirectory = new Map<string, string>();
@@ -95,7 +97,8 @@ export class CompilerState implements CompilerHost {
       rootDir: this.#manifest.workspace.path,
       moduleResolution: ts.ModuleResolutionKind.Bundler,
       module: ts.ModuleKind.ESNext,
-      outDir: this.#outputPath
+      outDir: WorkspaceLinkUtil.getOutputDirectory(this.#tscWorkspacePath),
+      declarationDir: WorkspaceLinkUtil.getTypesDirectory(this.#tscWorkspacePath)
     };
   }
 
@@ -104,6 +107,7 @@ export class CompilerState implements CompilerHost {
     this.#manifestIndex = idx;
     this.#manifest = idx.manifest;
     this.#outputPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder);
+    this.#tscWorkspacePath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.tscWorkspace);
     this.#typingsPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.typesFolder);
 
     this.#modules = Object.values(this.#manifest.modules);
@@ -176,27 +180,27 @@ export class CompilerState implements CompilerHost {
     return this.#program;
   }
 
-  #resolveEmittedFilePath(entry: CompileStateEntry, emittedPath: string): { outputLocation: string; typingsLocation?: string } {
-    return CompilerUtil.resolveEmittedFilePath(entry.outputFile, emittedPath, {
-      moduleFile: entry.moduleFile,
-      outputPath: this.#outputPath,
-      typingsPath: this.#typingsPath
-    });
-  }
-
-  #writeOutput(outputLocation: string, text: string, writeByteOrderMark?: boolean, typingsLocation?: string): void {
-    this.writeFile(outputLocation, text, writeByteOrderMark);
-    if (typingsLocation) {
-      this.writeFile(typingsLocation, text, writeByteOrderMark);
-    }
-  }
-
   #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
     if (type === 'typings') {
-      return entry.outputFile;
+      return entry.outputFile.replace(this.#outputPath, this.#typingsPath);
     }
     const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFile)}${extension}`;
+    if (!sourceFile.startsWith(`${this.#manifest.workspace.path}/`)) {
+      return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFile)}${extension}`.replace(this.#outputPath, this.#typingsPath);
+    }
+    const relativeSource = path.relative(this.#manifest.workspace.path, sourceFile);
+    return `${WorkspaceLinkUtil.getTypesDirectory(this.#tscWorkspacePath)}/${ManifestModuleUtil.withoutSourceExtension(relativeSource)}${extension}`;
+  }
+
+  #resolveExternalOutputFile(outputFile: string, emittedPath: string): string {
+    const isMap = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT);
+    if (ManifestModuleUtil.isTypingsWithMapFile(emittedPath)) {
+      return `${ManifestModuleUtil.withoutOutputExtension(outputFile)}${ManifestModuleUtil.TYPINGS_EXT}${isMap ? ManifestModuleUtil.MAP_EXT : ''}`.replace(
+        this.#outputPath,
+        this.#typingsPath
+      );
+    }
+    return isMap ? `${outputFile}${ManifestModuleUtil.MAP_EXT}` : outputFile;
   }
 
   #resolveWorkspaceDependency(specifierText: string, sourceFile: string): string | undefined {
@@ -293,18 +297,15 @@ export class CompilerState implements CompilerHost {
       case 'package-json': {
         const text = this.readFile(sourceFile)!;
         const finalText = CompilerUtil.rewritePackageJSON(this.#manifest, text);
-        const typingsLocation = CompilerUtil.isExternalTypings(entry.moduleFile)
-          ? output.replace(this.#outputPath, this.#typingsPath)
-          : undefined;
-        this.#writeOutput(output, finalText, false, typingsLocation);
+        this.writeFile(output, finalText, false);
+        this.writeFile(output.replace(this.#outputPath, this.#typingsPath), finalText, false);
         break;
       }
       case 'js':
-        this.#writeOutput(output, this.readFile(sourceFile)!);
+        this.writeFile(output, this.readFile(sourceFile)!);
         break;
       case 'typings': {
-        const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, output);
-        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, false, typingsLocation);
+        this.writeFile(output.replace(this.#outputPath, this.#typingsPath), this.readFile(sourceFile)!, false);
         break;
       }
       case 'ts': {
@@ -317,12 +318,18 @@ export class CompilerState implements CompilerHost {
         if (!tsSourceFile) {
           return;
         }
+        const outputDirectoryPrefix = `${WorkspaceLinkUtil.getOutputDirectory(this.#tscWorkspacePath)}/`;
+        const typesDirectoryPrefix = `${WorkspaceLinkUtil.getTypesDirectory(this.#tscWorkspacePath)}/`;
         try {
           program.emit(
             tsSourceFile,
             (fileName, text, writeByteOrderMark) => {
-              const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, fileName);
-              this.#writeOutput(outputLocation, text, writeByteOrderMark, typingsLocation);
+              const normalizedFileName = path.toPosix(fileName);
+              const targetFile =
+                normalizedFileName.startsWith(outputDirectoryPrefix) || normalizedFileName.startsWith(typesDirectoryPrefix)
+                  ? fileName
+                  : this.#resolveExternalOutputFile(entry.outputFile, fileName);
+              this.writeFile(targetFile, text, writeByteOrderMark);
             },
             undefined,
             false,
@@ -336,6 +343,7 @@ export class CompilerState implements CompilerHost {
         if (this.#watch) {
           this.#updateFileDependencies(sourceFile, program);
         }
+        const isExternalSource = !sourceFile.startsWith(`${this.#manifest.workspace.path}/`);
         const diagnostics: CompilerDiagnosticItem[] = [];
         const rawDiagnostics = [
           ...program.getSemanticDiagnostics(tsSourceFile),
@@ -346,7 +354,7 @@ export class CompilerState implements CompilerHost {
         for (const diagnostic of rawDiagnostics) {
           const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
           if (
-            message.includes("is not under 'rootDir'") ||
+            (isExternalSource && message.includes("is not under 'rootDir'")) ||
             message.includes("does not exist on type 'EnvDataCombinedType'") ||
             message.startsWith('Could not find a declaration file for module') ||
             message.startsWith("Cannot find module '@travetto") ||
@@ -648,6 +656,17 @@ export class CompilerState implements CompilerHost {
       log.debug('Updating manifest', [{ module: moduleName, events: events.length }]);
       await ManifestUtil.writeManifest(moduleManifest);
     }
+
+    if (compilerEvents.some(event => ManifestModuleUtil.getFileType(event.moduleFile) === 'package-json')) {
+      await this.syncWorkspaceOutputs();
+    }
+  }
+
+  /**
+   * Synchronize .trv/tsc-workspace/{js,types} mirrored workspace symlinks into output and typings trees
+   */
+  async syncWorkspaceOutputs(manifest: ManifestRoot = this.#manifest): Promise<void> {
+    await WorkspaceLinkUtil.syncWorkspaceOutputs(manifest, this.#outputPath, this.#tscWorkspacePath, this.#typingsPath);
   }
 
   /**
@@ -655,6 +674,7 @@ export class CompilerState implements CompilerHost {
    */
   async rebuildManifests(reload = false): Promise<void> {
     const manifest = await ManifestUtil.buildManifest(this.#manifestIndex.manifest);
+    await this.syncWorkspaceOutputs(manifest);
     await ManifestUtil.writeManifest(manifest);
     await ManifestUtil.writeDependentManifests(manifest);
     if (reload) {

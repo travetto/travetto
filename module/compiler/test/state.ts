@@ -21,7 +21,13 @@ class CompilerStateTests {
     return {
       generated: Date.now(),
       workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+      build: {
+        compilerUrl: 'http://localhost:20000',
+        outputFolder: '.trv/output',
+        tscWorkspace: '.trv/tsc-workspace',
+        toolFolder: '.trv/tool',
+        typesFolder: '.trv/types'
+      },
       main: { name: 'test-app', folder: '', version: '1.0.0' },
       modules: {
         'test-app': {
@@ -48,6 +54,7 @@ class CompilerStateTests {
       {
         root: state.manifest.workspace.path,
         outputFolder: state.manifest.build.outputFolder,
+        tscWorkspace: state.manifest.build.tscWorkspace,
         typesFolder: state.manifest.build.typesFolder,
         isCompilerFile: file => state.isCompilerFile(file),
         getBySource: file => state.getBySource(file),
@@ -146,7 +153,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -198,7 +211,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -249,7 +268,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -304,7 +329,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -352,27 +383,20 @@ class CompilerStateTests {
       '/app/dist/index.d.ts',
       '/app/dist/index.d.ts.map'
     ]);
-
-    assert.strictEqual(CompilerUtil.isExternalTypings('src/main.ts'), true);
-    assert.strictEqual(CompilerUtil.isExternalTypings('test/main.ts'), false);
-
-    const jsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.js');
-    assert.strictEqual(jsResolution.outputLocation, '/app/dist/src/main.js');
-    assert.strictEqual(jsResolution.typingsLocation, undefined);
-
-    const dtsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.d.ts', {
-      moduleFile: 'src/main.ts',
-      outputPath: '/app/dist',
-      typingsPath: '/app/dist/typings'
-    });
-    assert.strictEqual(dtsResolution.outputLocation, '/app/dist/src/main.d.ts');
-    assert.strictEqual(dtsResolution.typingsLocation, '/app/dist/typings/src/main.d.ts');
   }
 
   @Test()
   verifyConfigurationFileChangesTriggerSoftReset() {
     const controller = new AbortController();
-    const watcher = new CompilerWatcher({ root: '/test/app', outputFolder: '.trv/output', typesFolder: '.trv/types' }, controller.signal);
+    const watcher = new CompilerWatcher(
+      {
+        root: '/test/app',
+        outputFolder: '.trv/output',
+        tscWorkspace: '.trv/tsc-workspace',
+        typesFolder: '.trv/types'
+      },
+      controller.signal
+    );
 
     assert.throws(
       () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/package.json') }]),
@@ -480,7 +504,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'git-test', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'git-test', folder: '', version: '1.0.0' },
         modules: {
           'git-test': {
@@ -500,7 +530,12 @@ class CompilerStateTests {
 
       const controller = new AbortController();
       const watcher = new CompilerWatcher(
-        { root: tempDirectory, outputFolder: '.trv/output', typesFolder: '.trv/types' },
+        {
+          root: tempDirectory,
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          typesFolder: '.trv/types'
+        },
         controller.signal
       );
 
@@ -582,7 +617,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -677,14 +718,20 @@ class CompilerStateTests {
       );
 
       // Block output directory creation with a regular file so program.emit throws
-      const blockingOutput = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const blockingOutput = path.join(tempDirectory, '.trv/tsc-workspace');
       await fs.promises.mkdir(path.dirname(blockingOutput), { recursive: true });
       await fs.promises.writeFile(blockingOutput, 'blocker', 'utf8');
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -762,7 +809,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -810,7 +863,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -873,7 +932,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -943,7 +1008,13 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -969,9 +1040,93 @@ class CompilerStateTests {
 
       assert.strictEqual(options.noEmit, false);
       assert.strictEqual(options.rootDir, path.toPosix(tempDirectory));
-      assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/output'));
+      assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/tsc-workspace/js'));
+      assert.strictEqual(options.declarationDir, path.resolve(tempDirectory, '.trv/tsc-workspace/types'));
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyExternalSourceEmitRedirectsIntoOutput() {
+    const baseDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'external-emit-test-'));
+    try {
+      const workspacePath = path.toPosix(path.resolve(baseDirectory, 'workspace'));
+      const externalModulePath = path.toPosix(path.resolve(baseDirectory, 'linked-dep'));
+      const externalSourceFile = path.toPosix(path.resolve(externalModulePath, 'src/helper.ts'));
+
+      await fs.promises.mkdir(path.join(workspacePath, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.dirname(externalSourceFile), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(workspacePath, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ES2022',
+            module: 'NodeNext',
+            moduleResolution: 'NodeNext',
+            declaration: true,
+            sourceMap: true,
+            strict: true,
+            skipLibCheck: true
+          }
+        }),
+        'utf8'
+      );
+      await fs.promises.writeFile(path.join(workspacePath, 'src/main.ts'), 'export const main = 1;', 'utf8');
+      await fs.promises.writeFile(externalSourceFile, 'export const externalValue: number = 42;', 'utf8');
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
+        build: {
+          compilerUrl: 'http://localhost:20000',
+          outputFolder: '.trv/output',
+          tscWorkspace: '.trv/tsc-workspace',
+          toolFolder: '.trv/tool',
+          typesFolder: '.trv/types'
+        },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/main.ts', 'ts', 1000]]
+            }
+          },
+          '@ext/linked': {
+            name: '@ext/linked',
+            version: '1.0.0',
+            workspace: false,
+            production: true,
+            sourceFolder: externalModulePath,
+            outputFolder: 'node_modules/@ext/linked',
+            roles: ['std'],
+            parents: ['test-app'],
+            files: {
+              src: [['src/helper.ts', 'ts', 1000]]
+            }
+          }
+        }
+      };
+
+      const state = await CompilerState.get(new ManifestIndex(manifest));
+      const diagnostics = (await state.compileSourceFile(externalSourceFile, true)) ?? [];
+      assert.strictEqual(diagnostics.length, 0);
+
+      assert.strictEqual(fs.existsSync(path.resolve(workspacePath, '.trv/output/node_modules/@ext/linked/src/helper.js')), true);
+      assert.strictEqual(fs.existsSync(path.resolve(workspacePath, '.trv/types/node_modules/@ext/linked/src/helper.d.ts')), true);
+      assert.strictEqual(fs.existsSync(path.resolve(externalModulePath, 'src/helper.js')), false);
+      assert.strictEqual(fs.existsSync(path.resolve(externalModulePath, 'src/helper.d.ts')), false);
+    } finally {
+      await fs.promises.rm(baseDirectory, { recursive: true, force: true });
     }
   }
 }

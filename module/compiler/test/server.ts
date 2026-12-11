@@ -14,7 +14,13 @@ class CompilerServerTests {
   #createContext(): ManifestContext {
     return {
       workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+      build: {
+        compilerUrl: 'http://localhost:20000',
+        outputFolder: '.trv/output',
+        tscWorkspace: '.trv/tsc-workspace',
+        toolFolder: '.trv/tool',
+        typesFolder: '.trv/types'
+      },
       main: { name: 'test-app', folder: '', version: '1.0.0' }
     };
   }

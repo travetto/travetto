@@ -77,6 +77,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     build: {
       compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,
       outputFolder: toPosix(build.outputFolder ?? '.trv/output'),
+      tscWorkspace: toPosix(build.tscWorkspace ?? '.trv/tsc-workspace'),
       toolFolder: toPosix(build.toolFolder ?? '.trv/tool'),
       typesFolder: toPosix(build.typesFolder ?? '.trv/types')
     },
