@@ -42,6 +42,7 @@ export type CompilerWatchEvent = { action: ChangeEventType; file: string; entry:
 export type CompilerWatcherOptions = {
   root: string;
   outputFolder: string;
+  tscWorkspace: string;
   typesFolder: string;
   isCompilerFile?: (file: string) => boolean;
   getBySource?: (file: string) => CompileStateEntry | undefined;

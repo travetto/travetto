@@ -60,6 +60,7 @@ export class Compiler {
       {
         root: this.#state.manifest.workspace.path,
         outputFolder: this.#state.manifest.build.outputFolder,
+        tscWorkspace: this.#state.manifest.build.tscWorkspace,
         typesFolder: this.#state.manifest.build.typesFolder,
         isCompilerFile: file => this.#state.isCompilerFile(file),
         getBySource: file => this.#state.getBySource(file),
@@ -287,6 +288,8 @@ export class Compiler {
     const metrics: CompileEmitEvent[] = [];
     const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFile));
     const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFile);
+
+    await this.#state.syncWorkspaceOutputs();
 
     if (this.#watch && !this.#shutdownSignal.aborted) {
       await this.#watcher.start();

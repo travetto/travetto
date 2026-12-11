@@ -9,3 +9,4 @@ export * from './src/state.ts';
 export * from './src/types.ts';
 export * from './src/util.ts';
 export * from './src/watch.ts';
+export * from './src/workspace-links.ts';

@@ -63,7 +63,7 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
   async #getWatchIgnores(): Promise<string[]> {
     const pkg = PackageUtil.readPackage(this.#root);
     const patterns = [...(pkg?.travetto?.build?.watchIgnores ?? []), '**/node_modules', '**/.*/'];
-    const ignores = new Set(['node_modules', '.git', this.#options.outputFolder, this.#options.typesFolder]);
+    const ignores = new Set(['node_modules', '.git', this.#options.outputFolder, this.#options.tscWorkspace, this.#options.typesFolder]);
     for (const item of patterns) {
       if (item.includes('*')) {
         for await (const sub of fs.glob(item, { cwd: this.#root, exclude: ['**/node_modules/**', '**/.*/**'] })) {
@@ -162,7 +162,9 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
   async #listenToolFolder(): Promise<void> {
     const toolRootFolder = path.dirname(path.resolve(this.#root, this.#options.outputFolder));
     const toolFolders = new Set(
-      [toolRootFolder, this.#options.typesFolder, this.#options.outputFolder].map(folder => path.resolve(this.#root, folder))
+      [toolRootFolder, this.#options.typesFolder, this.#options.outputFolder, this.#options.tscWorkspace].map(folder =>
+        path.resolve(this.#root, folder)
+      )
     );
 
     log.debug(
@@ -243,7 +245,9 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
     for (const { folder, filter, recursive } of targets) {
       if (await fs.stat(folder, { throwIfNoEntry: false })) {
         try {
-          watchers.push(watch(folder, { encoding: 'utf8', recursive }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError));
+          watchers.push(
+            watch(folder, { encoding: 'utf8', recursive }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError)
+          );
         } catch {
           watchers.push(watch(folder, { encoding: 'utf8' }, (_, file) => filter(file) && scheduleCheck()).on('error', onWatchError));
         }

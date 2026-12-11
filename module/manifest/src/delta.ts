@@ -42,6 +42,7 @@ export class ManifestDeltaUtil {
     const add = (file: string, type: DeltaEvent['type']): unknown =>
       out.push({ file, module: left.name, type, sourceFile: path.resolve(ctx.workspace.path, left.sourceFolder, file) });
 
+    const typesFolder = path.resolve(ctx.workspace.path, ctx.build.typesFolder);
     const root = path.resolve(ctx.workspace.path, ctx.build.outputFolder, left.outputFolder);
     const right = new Set(
       (await ManifestModuleUtil.scanFolder(ctx, root, left.main))
@@ -50,8 +51,9 @@ export class ManifestDeltaUtil {
     );
 
     for (const file of Object.keys(left.files)) {
-      const output = ManifestModuleUtil.withOutputExtension(`${outputFolder}/${left.outputFolder}/${file}`);
-      const [, , leftTimestamp] = left.files[file];
+      const [, type, leftTimestamp] = left.files[file];
+      const baseFolder = type === 'typings' ? typesFolder : outputFolder;
+      const output = ManifestModuleUtil.withOutputExtension(`${baseFolder}/${left.outputFolder}/${file}`);
       const stat = await fs.stat(output, { throwIfNoEntry: false });
       right.delete(ManifestModuleUtil.withoutSourceExtension(file));
 

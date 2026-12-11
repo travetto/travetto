@@ -16,6 +16,8 @@ export type ManifestContext = {
     compilerUrl: string;
     /** Code output folder, relative to workspace */
     outputFolder: string;
+    /** TypeScript compiler workspace folder, relative to workspace */
+    tscWorkspace: string;
     /** Location of development-time tool output */
     toolFolder: string;
     /** Location for type outputs */

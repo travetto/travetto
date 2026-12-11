@@ -91,6 +91,8 @@ export class ManifestModuleUtil {
 
     const exclude = new Set([
       path.resolve(ctx.workspace.path, ctx.build.outputFolder),
+      path.resolve(ctx.workspace.path, ctx.build.tscWorkspace),
+      path.resolve(ctx.workspace.path, ctx.build.typesFolder),
       path.resolve(ctx.workspace.path, ctx.build.toolFolder)
     ]);
 

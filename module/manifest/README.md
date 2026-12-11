@@ -60,6 +60,7 @@ By default, all paths within the framework are assumed to be in a POSIX style, a
   "build": {
     "compilerUrl": "http://localhost:44487",
     "outputFolder": ".trv/output",
+    "tscWorkspace": ".trv/tsc-workspace",
     "toolFolder": ".trv/tool",
     "typesFolder": ".trv/types"
   },
