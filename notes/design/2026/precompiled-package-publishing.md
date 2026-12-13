@@ -377,10 +377,27 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime + dev-only @t
 
 - [`RepoPublishCommand`](../../../module/repo/support/cli.repo_publish.ts) and [`PackageManager`](../../../module/repo/support/bin/package-manager.ts) run a clean build across workspace modules, verify tarball contents via `npm pack --dry-run` (`dist/`, `bin/`, `resources/`), and publish directly from `module.sourcePath`.
 
-### 7.4 `@travetto/runtime`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/doc`
+### 7.4 `@travetto/pack` (Required Fixes & Standard Bundler Alignment)
+
+1. **Required 9.0 layout fixes:**
+   - **[`rollup-travetto-entry.ts`](../../../module/pack/support/rollup/rollup-travetto-entry.ts#L10-L12):** Replace `file.split('node_modules/').pop()!` and `/__index__.js` with `IndexedFile.import` (normalized to `.js`) from `ManifestIndex` and `/index.js`, since workspace modules emit to `<pkg>/dist/` rather than `.trv/output/node_modules/`.
+   - **[`operation.ts`](../../../module/pack/support/bin/operation.ts#L52-L63) & [`config.ts`](../../../module/pack/support/rollup/config.ts#L11-L47):** Run bundling with `cwd = Runtime.mainSourcePath` / `Runtime.workspace.path` and resolve `entryPoint` and `files` via `IndexedFile.outputFile` instead of `.trv/output`, so module-resolution plugins traverse non-hoisted npm and pnpm `.pnpm/` dependencies natively.
+   - **[`operation.ts`](../../../module/pack/support/bin/operation.ts#L226-L238) (`writeManifest`):** Generate the production manifest in-process via `ManifestUtil.createProductionManifest` instead of spawning `trvc manifest:production`.
+2. **Standard-alignment simplifications:**
+   - **Rollup -> Rolldown (Oxc stack alignment):** Because Travetto already standardizes on `oxlint` and `oxfmt`, adopting Rolldown (Rollup-compatible plugin API) provides built-in `node-resolve`, `commonjs`, `json`, Oxc minification, and native input sourcemap chaining—allowing `@travetto/pack` to drop `rollup`, `@rollup/plugin-node-resolve`, `@rollup/plugin-commonjs`, `@rollup/plugin-json`, `@rollup/plugin-terser`, and custom [`rollup-travetto-sourcemaps.ts`](../../../module/pack/support/rollup/rollup-travetto-sourcemaps.ts).
+   - **Eliminate [`rollup-travetto-import.ts`](../../../module/pack/support/rollup/rollup-travetto-import.ts) (`estree-walker` + `magic-string`):** Route dynamic framework imports (`Runtime.importFrom`, `Registry` loading) through a single `globalThis.__trv_imp?.(id) ?? import(id)` hook so bundling no longer parses and AST-walks every module file.
+   - **First-class unbundled Node/Docker deploys:** With pre-compiled `dist/` + `exports`, `pack:docker` can support an unbundled deploy mode (`pnpm deploy --prod` / plain `node dist/...`), reserving single-file bundling for Lambda, zip, and minified targets.
+
+### 7.5 `related/vscode-plugin` (Decoupled Status, Un-Gated Tests & Simplification)
+
+- **Replace `trvc info` polling + `trvc event all` streaming ([`watch/main.ts`](../../../related/vscode-plugin/src/feature/compiler/watch/main.ts)):** Replace the 290-line `CompilerWatchFeature` daemon loop with a lightweight `vscode.workspace.createFileSystemWatcher` on `.trv/build-status.json` (~30 lines) to drive the `Ready` / `Building` / `Failed` status bar item—working identically with `trvc` today and VS Code's standard `tsc -b --watch` task long-term. Once `tsc -b --watch` + VS Code's native `tsgo` language server handle diagnostics and task status directly, custom compiler log channels, progress notifications, and `trvc` lifecycle commands (`start`/`stop`/`clean`/`restart`) can be retired.
+- **Un-gate `TestRunnerFeature` ([`test/main.ts`](../../../related/vscode-plugin/src/feature/test/test/main.ts#L48-L51)):** Remove the `Workspace.compilerState !== 'watch-start'` guard so the VS Code test runner starts and runs tests regardless of whether `dist/` was produced by `trvc`, `tsc -b --watch`, or manual `tsc -b`.
+- **Simplify manifest & output lookup ([`workspace.ts`](../../../related/vscode-plugin/src/core/workspace.ts#L68-L140), `#viewSource`):** Load `.trv/manifest.json` directly instead of `.trv/output/node_modules/<pkg>/manifest.json`, and resolve compiled `.js` files for `#viewSource` via `entry.outputFile` (`<pkg>/dist/...js`).
+- **Keep high-value editor features:** Retain `TestRunnerFeature` (CodeLens, inline diff diagnostics, gutter test runs), `CliRunFeature` (`TRV_CLI_IPC` debug attach), and `EmailEditorFeature`.
+
+### 7.6 `@travetto/runtime`, `@travetto/web-rpc` & `@travetto/doc`
 
 - **`@travetto/runtime`:** Update [`Runtime.importFrom`](../../../module/runtime/src/context.ts#L112-L138) to resolve via package `exports` / `IndexedFile.outputFile` (`<module.outputPath>/...js`), and include the `globalThis[Symbol.for('@travetto/runtime:instance')]` duplicate-runtime guard (PR #599 Part 2.2).
-- **`@travetto/pack`:** Run Rollup ([`PackOperation.bundle`](../../../module/pack/support/bin/operation.ts#L52-L102), [`config.ts`](../../../module/pack/support/rollup/config.ts#L11-L47)) from `Runtime.mainSourcePath` / `Runtime.workspace.path` using `IndexedFile.outputFile` instead of `cwd = .trv/output`, letting `@rollup/plugin-node-resolve` resolve nested and pnpm dependencies natively.
 - **`@travetto/web-rpc`:** Update [`WebRpcClientGeneratorService.#getClasses`](../../../module/web-rpc/src/service.ts#L23-L38) to reference controller `dist/*.d.ts` (or package subpath exports) instead of `${typesFolder}/node_modules/...`.
 - **`@travetto/doc`:** [`DocFileUtil.readSource`](../../../module/doc/src/util/file.ts#L42-L88) continues reading `.ts` source files (either workspace `src/` or shipped `src/` inside installed packages).
 
@@ -426,11 +443,13 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; update `ManifestModuleUtil.describeModule` to scan `<sourcePath>/dist/` for external packages and `ManifestIndex.find` (`sourceOnly`) to accept `'js'`.
-4. **Phase 3 — Decoupled Workspace Watcher, Build Status & Test/Tooling Watch (`@travetto/compiler`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`):**
+4. **Phase 3 — Decoupled Workspace Watcher, Build Status, Test/Tooling Watch & VS Code Extension (`@travetto/compiler`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`, `vscode-plugin`):**
    - Implement the dev-only Workspace Asset & Manifest Watcher inside `@travetto/compiler` (covering `resources/**`, `fixtures/**`, `DOC.tsx`, email templates, `package.json`, lockfiles, keeping `@travetto/manifest` production-safe with zero watcher code).
    - Implement `.trv/build-status.json` and `dist/**/*.js` watching in `WatchUtil`; update `TestWatcher`, `CliUtil.runWithRestartOnChange`, `DocCommand`, and `EmailCompileCommand` to consume decoupled watch streams and support daemon-less `trv test`.
-5. **Phase 4 — Publish Pipeline, Non-Hoisted Validation & Cleanup (`@travetto/repo`):**
+   - Update `related/vscode-plugin` to watch `.trv/build-status.json`, read `.trv/manifest.json` / `<pkg>/dist/`, and un-gate `TestRunnerFeature` from `trvc`.
+5. **Phase 4 — Publish Pipeline, `@travetto/pack` Modernization, Non-Hoisted Validation & Cleanup (`@travetto/repo`, `@travetto/pack`):**
    - Update `RepoPublishCommand` / `PackageManager` to build `dist/` and validate tarballs.
+   - Update `@travetto/pack` entry/output path resolution (plus optional Rollup -> Rolldown migration, dropping `rollup-travetto-import.ts` via `globalThis.__trv_imp`, and unbundled `pack:docker` mode).
    - Validate consumer workflows (dev watch, `trv test`, `trv pack`, `web-rpc`) under npm (hoisted and `--install-strategy=nested`), Yarn, pnpm (`active: true`), and Bun.
    - Remove dev-time `CompilerUtil.rewritePackageJSON` and consumer `hook.js`; close/supersede PR #597 and PR #599 Part 1.1.
 6. **Phase 5 (Post-9.0 North Star) — Direct `tsc -b` via Transformer Plugins (`ts-patch` / `#64861`):**
@@ -444,4 +463,5 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 2. **Shipping `src/` in published tarballs:** Include `src/` + `support/` alongside `dist/` for `declarationMap` Go-to-Definition and `@travetto/doc`, or rely on `inlineSources: true` in sourcemaps and ship raw `.ts` only where required (such as `module/web-rpc/support/client/rpc*.ts`)?
 3. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
 4. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
-5. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
+5. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter and `vscode-plugin` file watcher to consume) vs. a lightweight local socket/IPC protocol?
+6. **`@travetto/pack` scope in 9.0:** Include the Rollup -> Rolldown migration, eliminating `rollup-travetto-import.ts` (`__trv_imp` helper), and unbundled `pack:docker` directly in 9.0, or land them as a follow-up right after the core `dist/` layout?
