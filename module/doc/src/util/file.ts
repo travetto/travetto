@@ -53,7 +53,7 @@ export class DocFileUtil {
         } else {
           file = RuntimeIndex.getSourceFile(input);
           if (!existsSync(file)) {
-            file = PackageUtil.resolveImport(input, Runtime.workspace.path);
+            file = PackageUtil.resolveImport(input, Runtime.mainSourcePath);
           }
         }
         content = readFileSync(file, 'utf8');
