@@ -49,12 +49,13 @@ Auditing all eight AST transformers in `module/*/support/transformer.*.ts` revea
 
 #### A. Eliminable in 9.0 (Move into `tsc`, Node, or Conventions)
 
-| Transformer                                                                                                | Current Behavior                                                                      | 9.0 Replacement Toward Standard `tsc`                                                                                                                                      |
-| :--------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`transformer.dynamic-import.ts`](../../../module/runtime/support/transformer.dynamic-import.ts)           | Rewrites `.ts` literals in `import('...')` to `.js`.                                  | Replaced by `tsc`'s `rewriteRelativeImportExtensions: true` (for relative paths) and `package.json` `exports` (for package subpaths).                                      |
-| [`transformer.rewrite-path-import.ts`](../../../module/runtime/support/transformer.rewrite-path-import.ts) | Silently rewrites `import path from 'node:path'` to `@travetto/manifest/src/path.ts`. | **Remove in 9.0.** Import `{ path } from '@travetto/manifest'` (or `node:path/posix`) explicitly; enforce via an `oxlint` rule where POSIX path normalization is required. |
-| [`transformer.debug-method.ts`](../../../module/runtime/support/transformer.debug-method.ts)               | Injects `tryDebugger()` into `@DebugBreak` methods.                                   | Convert `@DebugBreak` to a standard runtime method decorator or explicit helper call.                                                                                      |
-| [`transformer.console-log.ts`](../../../module/runtime/support/transformer.console-log.ts)                 | Rewrites `console.log(...)` calls with class/method/line metadata.                    | Evaluate migrating to an opt-in transform or lightweight runtime logger helper (`Log.scoped()`), removing implicit global `console` rewriting.                             |
+| Transformer                                                                                      | Current Behavior                                                   | 9.0 Replacement Toward Standard `tsc`                                                                                                          |
+| :----------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`transformer.dynamic-import.ts`](../../../module/runtime/support/transformer.dynamic-import.ts) | Rewrites `.ts` literals in `import('...')` to `.js`.               | Replaced by `tsc`'s `rewriteRelativeImportExtensions: true` (for relative paths) and `package.json` `exports` (for package subpaths).          |
+| [`transformer.debug-method.ts`](../../../module/runtime/support/transformer.debug-method.ts)     | Injects `tryDebugger()` into `@DebugBreak` methods.                | Convert `@DebugBreak` to a standard runtime method decorator or explicit helper call.                                                          |
+| [`transformer.console-log.ts`](../../../module/runtime/support/transformer.console-log.ts)       | Rewrites `console.log(...)` calls with class/method/line metadata. | Evaluate migrating to an opt-in transform or lightweight runtime logger helper (`Log.scoped()`), removing implicit global `console` rewriting. |
+
+**Retained syntax-only import rewrite:** [`transformer.rewrite-path-import.ts`](../../../module/runtime/support/transformer.rewrite-path-import.ts) (`PathImportTransformer`) is **kept in 9.0**. It performs a pure syntax-only import specifier rewrite (`node:path` -> `@travetto/manifest/src/path.js`, updated from `.ts` to `.js` to match `exports` directly without secondary extension rewriting). Because it has zero `Checker` dependency, post-9.0 direct `tsc -b` can preserve it via a tiny post-emit text/AST rewrite (alongside `transformer.assert.ts`) or bundler/import-map aliasing.
 
 #### B. Deep Type-Metadata Transformers (Remaining Blocker for Direct `tsc`)
 
@@ -284,9 +285,11 @@ Transformers still synthesize new imports (`importFile` / `finalizeNewImports`) 
 
 > **Long-term sidecar benefit:** If Travetto adopts sidecar metadata codegen (`dist/__trv_meta__.js`) post-9.0 to invoke `tsc -b` directly, **all** synthesized imports live inside the generated sidecar file rather than being injected into user `.ts`/`.js` files.
 
-### 4.4 Eliminating Silent `node:path` Rewriting
+### 4.4 Retaining `PathImportTransformer` (`node:path` -> `@travetto/manifest/src/path.js`)
 
-- Drop [`PathImportTransformer`](../../../module/runtime/support/transformer.rewrite-path-import.ts) in 9.0. Implicitly hijacking standard `import path from 'node:path'` breaks `tsc` parity (code compiled by `tsc` directly behaves differently on Windows than code compiled by `trvc`). Replace with explicit `import { path } from '@travetto/manifest'` (or `node:path/posix`) and an `oxlint` lint rule where POSIX behavior is required.
+- Keep [`PathImportTransformer`](../../../module/runtime/support/transformer.rewrite-path-import.ts) in 9.0—it is a minimal, syntax-only import specifier rewrite (`node:path` / `path` -> `@travetto/manifest/src/path`).
+- Update `PATH_IMPORT` in `transformer.rewrite-path-import.ts` from `@travetto/manifest/src/path.ts` to `@travetto/manifest/src/path.js` so the emitted specifier matches `package.json` `exports` directly without relying on secondary import-extension rewriting.
+- Long-term under direct `tsc -b`, because `PathImportTransformer` requires no `Checker` type info, it can remain a trivial post-emit specifier rewrite or import-map/bundler alias.
 
 ---
 
@@ -416,11 +419,10 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 Aligning this effort with **9.0** lets us make clean, explicit breaking changes instead of carrying compatibility shims:
 
 1. **TypeScript 7.1 (`tsgo`) & `tsc` contract baseline:** Requires `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` alongside `erasableSyntaxOnly: true`.
-2. **Drop `PathImportTransformer`:** `node:path` is no longer silently rewritten to `@travetto/manifest/src/path.ts`.
-3. **Pre-compiled package contract:** `@travetto/*` and third-party `"travetto"` packages must publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` instead of raw `"main": "__index__.ts"`.
-4. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
-5. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
-6. **Decoupled watch/status contract:** `WatchUtil` consumes workspace asset events, `dist/` output events, and `.trv/build-status.json` instead of requiring `trvc`'s HTTP daemon.
+2. **Pre-compiled package contract:** `@travetto/*` and third-party `"travetto"` packages must publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` instead of raw `"main": "__index__.ts"`.
+3. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
+4. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
+5. **Decoupled watch/status contract:** `WatchUtil` consumes workspace asset events, `dist/` output events, and `.trv/build-status.json` instead of requiring `trvc`'s HTTP daemon.
 
 ### 8.2 Risks & Mitigations
 
@@ -439,9 +441,9 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 
 1. **Phase 0 — Prerequisite Resolution & Duplicate Hygiene (PR #599 Part 1.2 + Part 2):**
    - Module-relative `PackageUtil` / `PackageModuleVisitor`, phantom dependency fixes, multi-root `resolvePackageCommand`, `DuplicatePackageError`, and `@travetto/runtime` singleton guard.
-2. **Phase 1 — `tsc` Contract & Transformer Diet (`@travetto/transformer`, `@travetto/compiler`):**
+2. **Phase 1 — `tsc` Contract & Transformer Diet (`@travetto/transformer`, `@travetto/compiler`, `@travetto/runtime`):**
    - Enforce `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` across the monorepo (on TS 7.1).
-   - Remove `PathImportTransformer` and `DynamicImportTransformer`; eliminate TS 7.1's `ImportManager` type-only symbol-elision IPC pass.
+   - Remove `DynamicImportTransformer`; update `PathImportTransformer`'s `PATH_IMPORT` target to `@travetto/manifest/src/path.js`; eliminate TS 7.1's `ImportManager` type-only symbol-elision IPC pass.
    - Update `SimpleResolver` and `ImportManager` to emit relative same-package `.js` imports and map compiled cross-package `.d.ts` symbols back to canonical package exports; verify `@concrete` across `.d.ts`.
 3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
    - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
