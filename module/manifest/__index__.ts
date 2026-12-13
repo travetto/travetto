@@ -1,5 +1,6 @@
 export * from './src/context.ts';
 export * from './src/delta.ts';
+export * from './src/dependencies.ts';
 export * from './src/file.ts';
 export * from './src/manifest-index.ts';
 export * from './src/module.ts';
