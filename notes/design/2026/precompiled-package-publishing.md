@@ -122,7 +122,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
 └── module/
     ├── manifest/
     │   ├── index.ts
-    │   ├── package.json              # exports: types -> ./dist/*.d.ts, default -> ./dist/*.js (+ optional travetto-source)
+    │   ├── package.json              # exports: "." -> ./dist/index.js, "./*.js" -> ./dist/*.js
     │   ├── tsconfig.json             # composite: true, outDir: ./dist (src, bin, support, index.ts)
     │   ├── tsconfig.test.json        # leaf project, outDir: ./.trv/test (test, doc, DOC.tsx)
     │   ├── src/
@@ -192,35 +192,18 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "travetto-source": "./index.ts",
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
+    ".": "./dist/index.js",
     "./package.json": "./package.json",
-    "./*.ts": {
-      "travetto-source": "./*.ts",
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    },
-    "./*.js": {
-      "travetto-source": "./*.ts",
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    },
-    "./*": {
-      "travetto-source": "./*.ts",
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    }
+    "./*.js": "./dist/*.js"
   },
   "files": ["dist", "bin", "resources", "src", "support"]
 }
 ```
 
-- **Plain `node` / Rollup / external consumers:** Resolve `"default"` -> `./dist/*.js` and `"types"` -> `./dist/*.d.ts`.
-- **Monorepo TypeScript (`tsconfig.json`):** With per-module `composite: true` Project References + `declarationMap: true`, TypeScript natively resolves workspace imports and Go-to-Definition directly to live `.ts` files across module boundaries without custom conditions; `"travetto-source"` remains available as an optional fallback for non-referenced tooling or unbuilt workspace editors (`"customConditions": ["travetto-source"]`).
-- **Package-specific overrides:** Subpaths like `@travetto/doc/support/jsx-runtime` or `@travetto/compiler/tsconfig.trv.json` appear above the wildcard patterns, and `bin` entries (`trv`, `trvc`) point to plain `.js` entry points importing compiled `dist/`.
+- **Plain `node` / Rollup / TypeScript consumers:** Plain string targets (`"./dist/index.js"`, `"./dist/*.js"`) resolve runtime `.js` directly, and TypeScript automatically resolves sibling `./dist/index.d.ts` and `./dist/*.d.ts` without nested `{ "types", "default" }` objects.
+- **Monorepo TypeScript (`tsconfig.json`):** With per-module `composite: true` Project References + `declarationMap: true`, TypeScript natively resolves workspace imports and Go-to-Definition directly to live `.ts` files across module boundaries—eliminating any need for a custom `"travetto-source"` condition.
+- **Relative `.ts` vs. bare `.js` subpath imports (with lint enforcement):** Relative imports keep `.ts` (rewritten automatically by `rewriteRelativeImportExtensions: true`). The ~40 bare deep `@travetto/*/...` imports across the repo (primarily `@travetto/*/support/test/*.ts`) migrate to `.js`, enforced by an `oxlint` `no-restricted-imports` rule in [`oxlint.ts`](../../../module/lint/support/oxlint.ts) forbidding `.ts` extensions on bare package imports.
+- **Package-specific overrides:** Explicit non-`.js` subpaths like `@travetto/doc/support/jsx-runtime` or `@travetto/compiler/tsconfig.trv.json` appear above `"./*.js"`, and `bin` entries (`trv`, `trvc`) point to plain `.js` entry points importing compiled `dist/`.
 - **Standardizing on `index.ts` over `__index__.ts`:** `__index__.ts` originally discouraged accidental CJS/extensionless directory imports across module boundaries. Under native ESM (`"type": "module"`), extensionless directory imports are already illegal (`ERR_UNSUPPORTED_DIR_IMPORT`), and an `oxlint` `no-restricted-imports` rule mechanically prevents internal relative `**/index.ts` barrel imports—allowing 9.0 to adopt standard `index.ts` entrypoints during the `package.json` `exports` sweep.
 
 ### 3.5 What This Simplifies & Eliminates
@@ -250,7 +233,7 @@ Today, [`ImportManager`](../../../module/transformer/src/importer.ts) and [`Simp
 - **Current:** `ImportManager.finalizeImportExportExtension` walks every top-level `ImportDeclaration` and `ExportDeclaration` in every file (even files with zero `@Schema` or `@concrete` usage), calling `normalizeModuleSpecifier` to rewrite `.ts` to `.js` (and [`transformer.dynamic-import.ts`](../../../module/runtime/support/transformer.dynamic-import.ts) handles string-literal `import()`).
 - **9.0 Change:** Enable `"rewriteRelativeImportExtensions": true` in `tsconfig.trv.json`.
   - Relative imports (`./foo.ts`, `../bar.ts`) are rewritten natively by `tsc` / TS 7.1 `getJavaScriptEmit()` / `transpileModule()`.
-  - Bare package subpath imports (if any still omit `.js` or use `.ts`) are standardized in 9.0 to use `package.json` `exports` subpaths or `.js` extensions (with `allowImportingTsExtensions` or `"travetto-source"` mapping `.js` -> `.ts` in monorepo TypeScript).
+  - Bare package subpath imports (the ~40 deep `@travetto/*/*.ts` imports across the repo) migrate to `.js` (or explicit `package.json` `exports` subpaths), enforced by an `oxlint` rule in [`oxlint.ts`](../../../module/lint/support/oxlint.ts) forbidding `.ts` extensions on bare package specifiers.
   - Files untouched by metadata transformers become 100% pass-throughs (`transformed === sourceFile`), maximizing TS 7.1's native Go `getJavaScriptEmit()` fast path.
 
 ### 4.2 Type-Only Import & Re-Export Elision -> Drop `ImportManager` Elision Without `verbatimModuleSyntax`
@@ -392,7 +375,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 
 ### 7.3 `@travetto/repo` (Build & Publish Pipeline)
 
-- [`RepoPublishCommand`](../../../module/repo/support/cli.repo_publish.ts) and [`PackageManager`](../../../module/repo/support/bin/package-manager.ts) run a clean build across workspace modules, verify tarball contents via `npm pack --dry-run` (`dist/`, `bin/`, `resources/`), and publish from `module.sourcePath` (or staged package dir if stripping `"travetto-source"`).
+- [`RepoPublishCommand`](../../../module/repo/support/cli.repo_publish.ts) and [`PackageManager`](../../../module/repo/support/bin/package-manager.ts) run a clean build across workspace modules, verify tarball contents via `npm pack --dry-run` (`dist/`, `bin/`, `resources/`), and publish directly from `module.sourcePath`.
 
 ### 7.4 `@travetto/runtime`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/doc`
 
@@ -435,10 +418,11 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 2. **Phase 1 — `tsc` Contract & Transformer Specifier Alignment (`@travetto/transformer`, `@travetto/compiler`, `@travetto/runtime`):**
    - Enable `rewriteRelativeImportExtensions: true` and `isolatedModules: true` across the monorepo (on TS 7.1).
    - Remove `DynamicImportTransformer`; update `PathImportTransformer`, `ConsoleLogTransformer`, and `DebugEntryTransformer` specifiers to `.js`; drop `ImportManager`'s type-only symbol-elision IPC pass (`#collectSpecifierSymbols` / `#rewriteImportClause`).
+   - Migrate the ~40 bare deep `@travetto/*/*.ts` imports to `.js` and add an `oxlint` rule in [`oxlint.ts`](../../../module/lint/support/oxlint.ts) forbidding `.ts` extensions on bare package imports.
    - Update `SimpleResolver` and `ImportManager` to emit relative same-package `.js` imports and map compiled cross-package `.d.ts` symbols back to canonical package exports; verify `@concrete` across `.d.ts`.
 3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
    - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
-   - Add unified `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
+   - Add the flat 3-line `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
    - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; update `ManifestModuleUtil.describeModule` to scan `<sourcePath>/dist/` for external packages and `ManifestIndex.find` (`sourceOnly`) to accept `'js'`.
@@ -458,7 +442,6 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 
 1. **Per-package output folder (`dist/` vs. `.trv/dist/`):** Standardize on `<pkg>/dist/` (native `tsc`/npm convention, already in `.gitignore`) or `<pkg>/.trv/dist/` (avoids colliding with user-owned `dist/`, though npm ignores dotfiles unless explicitly listed in `"files"`)?
 2. **Shipping `src/` in published tarballs:** Include `src/` + `support/` alongside `dist/` for `declarationMap` Go-to-Definition and `@travetto/doc`, or rely on `inlineSources: true` in sourcemaps and ship raw `.ts` only where required (such as `module/web-rpc/support/client/rpc*.ts`)?
-3. **`package.json` `exports` & `"travetto-source"` alongside Project References:** With `composite: true` Project References + `declarationMap: true` handling live monorepo TS resolution natively, should `"travetto-source"` be dropped from `exports` altogether (simplifying `package.json` and removing publish-time condition stripping) or kept as a fallback?
-4. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
-5. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
-6. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
+3. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
+4. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
+5. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
