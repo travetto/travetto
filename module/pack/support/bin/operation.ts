@@ -55,7 +55,7 @@ export class PackOperation {
 
     const bundleCommand = [
       process.argv0,
-      RuntimeIndex.resolvePackageCommand('rollup'),
+      RuntimeIndex.resolvePackageCommand('rollup', 'rollup', '@travetto/pack'),
       '-c',
       RuntimeIndex.resolveFileImport(config.rollupConfiguration)
     ];
@@ -225,7 +225,12 @@ export class PackOperation {
    */
   static async *writeManifest(config: CommonPackConfig): AsyncIterable<string[]> {
     const out = path.resolve(config.buildDirectory, config.manifestFile);
-    const cmd = [process.argv0, RuntimeIndex.resolvePackageCommand('@travetto/compiler', 'trvc'), 'manifest:production', out];
+    const cmd = [
+      process.argv0,
+      RuntimeIndex.resolvePackageCommand('@travetto/compiler', 'trvc', '@travetto/pack'),
+      'manifest:production',
+      out
+    ];
     const env = { ...Env.TRV_MODULE.export(config.module) };
 
     yield* PackOperation.title(config, cliTpl`${{ title: 'Writing Manifest' }} ${{ path: config.manifestFile }}`);
