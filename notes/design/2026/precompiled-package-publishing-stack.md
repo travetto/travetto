@@ -290,7 +290,7 @@ Default publishable shape (`module/*` except overrides below):
 
 | PR | Status | PR # | Branch | Base | Phase | One-Line Summary |
 | :-- | :-- | :-- | :--- | :--- | :--- | :--- |
-| `PR-01` | `[ ]` | `—` | `v9/01-manifest-package-resolution` | `feat/ts71-migration` | Phase 0 | Fix `PackageUtil.resolveImport`/`resolvePackagePath` parent-root lookup |
+| `PR-01` | `[x]` | `#603` | `v9/01-manifest-package-resolution` | `feat/ts71-migration` | Phase 0 | Fix `PackageUtil.resolveImport`/`resolvePackagePath` parent-root lookup |
 | `PR-02` | `[ ]` | `—` | `v9/02-manifest-duplicate-detection` | `v9/01-...` | Phase 0 | Canonicalize package paths and add `DuplicatePackageError` |
 | `PR-03` | `[ ]` | `—` | `v9/03-manifest-pnpm-and-bin-lookup` | `v9/02-...` | Phase 0 | Multi-root `resolvePackageCommand` and pnpm workspace root detection |
 | `PR-04` | `[ ]` | `—` | `v9/04-transformer-misc-resolution-fixes` | `v9/03-...` | Phase 0 | Fix hardcoded `node_modules` lookups in compiler, transformer, lint, pack, doc, email-inky |
@@ -327,6 +327,7 @@ Default publishable shape (`module/*` except overrides below):
 
 ### Handoff Notes
 
+- **PR-01:** Quote multi-file test globs (e.g. `npx trv test 'module/manifest/test/*.ts'`) so zsh/bash does not expand multiple files into `<testFile> <suite>` arguments.
 - *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
 
 ---

@@ -19,7 +19,7 @@ export class PackageUtil {
    * Resolve import given a manifest context
    */
   static resolveImport(imp: string, root?: string): string {
-    const loc = path.resolve(root ?? '.', 'node_modules');
+    const loc = path.resolve(root ?? '.', 'package.json');
     return (this.#resolvers[loc] ??= createRequire(loc).resolve.bind(null))(imp);
   }
 
@@ -51,7 +51,7 @@ export class PackageUtil {
         while (folder !== previous) {
           const pkg = path.resolve(folder, 'node_modules', name, 'package.json');
           if (existsSync(pkg)) {
-            return pkg;
+            return path.dirname(pkg);
           }
           previous = folder;
           folder = path.dirname(folder);
