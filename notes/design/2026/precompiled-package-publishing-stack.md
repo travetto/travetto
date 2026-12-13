@@ -292,7 +292,7 @@ Default publishable shape (`module/*` except overrides below):
 | :-- | :-- | :-- | :--- | :--- | :--- | :--- |
 | `PR-01` | `[x]` | `#603` | `v9/01-manifest-package-resolution` | `feat/ts71-migration` | Phase 0 | Fix `PackageUtil.resolveImport`/`resolvePackagePath` parent-root lookup |
 | `PR-02` | `[x]` | `#604` | `v9/02-manifest-duplicate-detection` | `v9/01-...` | Phase 0 | Canonicalize package paths and add `DuplicatePackageError` |
-| `PR-03` | `[ ]` | `—` | `v9/03-manifest-pnpm-and-bin-lookup` | `v9/02-...` | Phase 0 | Multi-root `resolvePackageCommand` and pnpm workspace root detection |
+| `PR-03` | `[x]` | `#605` | `v9/03-manifest-pnpm-and-bin-lookup` | `v9/02-...` | Phase 0 | Multi-root `resolvePackageCommand` and pnpm workspace root detection |
 | `PR-04` | `[ ]` | `—` | `v9/04-transformer-misc-resolution-fixes` | `v9/03-...` | Phase 0 | Fix hardcoded `node_modules` lookups in compiler, transformer, lint, pack, doc, email-inky |
 | `PR-05` | `[ ]` | `—` | `v9/05-runtime-singleton-guard` | `v9/04-...` | Phase 0 | Add `globalThis[Symbol.for('@travetto/runtime:instance')]` duplicate guard |
 | `PR-06` | `[ ]` | `—` | `v9/06-declare-workspace-dependencies` | `v9/05-...` | Phase 0 | Declare all 146 missing `@travetto/*` `src/` and `support/` dependencies |
@@ -329,6 +329,7 @@ Default publishable shape (`module/*` except overrides below):
 
 - **PR-01:** Quote multi-file test globs (e.g. `npx trv test 'module/manifest/test/*.ts'`) so zsh/bash does not expand multiple files into `<testFile> <suite>` arguments.
 - **PR-02:** `PackageModuleVisitor` (exported from `@travetto/manifest` via `module/manifest/__index__.ts`) matches workspace membership by exact path (`this.#workspaceModules[pkg.name] === sourcePath`) and throws a plain `Error` in `visit()` if duplicate package names appear in `seen`. When writing tests that mutate `node_modules` resolution, use a fresh temp directory rather than reusing a path already resolved by `createRequire` in the same Node process.
+- **PR-03:** `ManifestIndex.resolvePackageCommand(packageName, command?, ownerModule?)` resolves `packageName` via manifest modules or `PackageUtil.resolvePackagePath(packageName, searchRoot)` and reads `package.json#bin` (supporting both string and map entries) rather than scanning `node_modules/.bin`. `PackageUtil.resolvePackagePath` locates the last `/node_modules/<name>/` boundary so `.pnpm` store paths split cleanly. `getManifestContext` exposes full `pnpm` support (`active: true` in `module/manifest/src/types/package.ts`, removing hardcoded `pnpm-*` fallbacks), detects `pnpm-workspace.yaml` (`mono: true`, `manager: 'pnpm'`), and shares workspace resolution via `PackageUtil.resolveWorkspacesSync` (backing async `PackageUtil.resolveWorkspaces` cleanly with `.trv/output/workspaces.json` caching). `PackageUtil.#queryWorkspaces` normalizes paths and filters out the workspace root from `pnpm ls -r --depth -1 --json` output.
 - *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
 
 ---

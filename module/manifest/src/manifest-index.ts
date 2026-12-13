@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 
 import { getManifestContext } from './context.ts';
 import { ManifestModuleUtil } from './module.ts';
+import { PackageUtil } from './package.ts';
 import path from './path.ts';
 import type { FindConfig, IndexedFile, IndexedModule, ManifestModule, ManifestModuleFile, ManifestRoot } from './types/manifest.ts';
 import { ManifestUtil } from './util.ts';
@@ -348,8 +349,19 @@ export class ManifestIndex {
     }
   }
 
-  /** Resolve a package command tied to workspace */
-  resolvePackageCommand(command: string): string {
-    return path.resolve(this.manifest.workspace.path, 'node_modules', '.bin', command);
+  /**
+   * Resolve a package command script from a manifest module or standard node_modules resolution
+   */
+  resolvePackageCommand(packageName: string, command?: string, ownerModule?: IndexedModule | string): string {
+    const owner = typeof ownerModule === 'string' ? this.getModule(ownerModule) : ownerModule;
+    const searchRoot = owner?.sourcePath ?? this.mainModule?.sourcePath ?? this.manifest.workspace.path;
+    const packageDirectory = this.getModule(packageName)?.sourcePath ?? PackageUtil.resolvePackagePath(packageName, searchRoot);
+    const { bin } = PackageUtil.readPackage(packageDirectory);
+    const entry =
+      typeof bin === 'string' ? bin : command ? bin?.[command] : (bin?.[packageName.split('/').at(-1)!] ?? Object.values(bin ?? {})[0]);
+    if (!entry) {
+      throw new Error(`Command "${command ?? packageName}" not found in package "${packageName}"`);
+    }
+    return path.resolve(packageDirectory, entry);
   }
 }
