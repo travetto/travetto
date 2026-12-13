@@ -26,6 +26,9 @@
    git push --force-with-lease origin v9/<NN>-<slug>
    gh pr create --base <base-branch> --head v9/<NN>-<slug> --title "<pr-title>"
    ```
+5. **Progress & Handoff Tracking:**
+   - Before pushing, mark this PR's row in [`Stack Overview Checklist`](#stack-overview-checklist) from `[ ]` to `[x]` and add any concise state/caveat note for downstream PRs under [`### Handoff Notes`](#handoff-notes).
+   - Commit code + `[x]` checklist update, push, run `gh pr create ...`, then update the row's `PR` column with `#<num>`, amend (`git commit --amend --no-edit`), and `git push --force-with-lease`. That gives the next fresh subagent exact progress state directly from this file.
 
 ### 1.2 Coding Conventions
 
@@ -285,42 +288,46 @@ Default publishable shape (`module/*` except overrides below):
 
 ### Stack Overview Checklist
 
-| PR | Branch | Base | Phase | One-Line Summary |
-| :-- | :--- | :--- | :--- | :--- |
-| `PR-01` | `v9/01-manifest-package-resolution` | `feat/ts71-migration` | Phase 0 | Fix `PackageUtil.resolveImport`/`resolvePackagePath` parent-root lookup |
-| `PR-02` | `v9/02-manifest-duplicate-detection` | `v9/01-...` | Phase 0 | Canonicalize package paths and add `DuplicatePackageError` |
-| `PR-03` | `v9/03-manifest-pnpm-and-bin-lookup` | `v9/02-...` | Phase 0 | Multi-root `resolvePackageCommand` and pnpm workspace root detection |
-| `PR-04` | `v9/04-transformer-misc-resolution-fixes` | `v9/03-...` | Phase 0 | Fix hardcoded `node_modules` lookups in compiler, transformer, lint, pack, doc, email-inky |
-| `PR-05` | `v9/05-runtime-singleton-guard` | `v9/04-...` | Phase 0 | Add `globalThis[Symbol.for('@travetto/runtime:instance')]` duplicate guard |
-| `PR-06` | `v9/06-declare-workspace-dependencies` | `v9/05-...` | Phase 0 | Declare all 146 missing `@travetto/*` `src/` and `support/` dependencies |
-| `PR-07` | `v9/07-move-tsconfig-to-transformer` | `v9/06-...` | Phase 1 | Move `tsconfig.trv.json` from `@travetto/compiler` to `@travetto/transformer` |
-| `PR-08` | `v9/08-move-ast-patcher-to-transformer` | `v9/07-...` | Phase 1 | Move `AstPatcher` (`patcher.ts`) into `@travetto/transformer` with direct `.ts -> .js` tests |
-| `PR-09` | `v9/09-bare-deep-imports-to-js-and-lint` | `v9/08-...` | Phase 1 | Migrate ~40 bare deep `@travetto/*/*.ts` imports to `.js` + add `oxlint` rule |
-| `PR-10` | `v9/10-update-retained-transformer-specifiers` | `v9/09-...` | Phase 1 | Update `PathImport`, `ConsoleLog`, and `DebugEntry` transformer runtime imports to `.js` |
-| `PR-11` | `v9/11-enable-rewrite-ext-and-isolated-modules` | `v9/10-...` | Phase 1 | Enable `rewriteRelativeImportExtensions` and `isolatedModules` in `tsconfig.trv.json` |
-| `PR-12` | `v9/12-remove-dynamic-import-transformer` | `v9/11-...` | Phase 1 | Remove `DynamicImportTransformer` (covered by `rewriteRelativeImportExtensions` + `.js`) |
-| `PR-13` | `v9/13-drop-import-manager-rewriting-and-elision` | `v9/12-...` | Phase 1 | Drop `finalizeImportExportExtension` and `ImportManager` type-elision IPC pass |
-| `PR-14` | `v9/14-transformer-relative-and-dts-resolution` | `v9/13-...` | Phase 1 | Emit relative same-package imports and map compiled `.d.ts` back to package `.js` exports |
-| `PR-15` | `v9/15-rename-index-entrypoints` | `v9/14-...` | Phase 2 | Rename `__index__.ts` -> `index.ts` across workspace + add `oxlint` relative-barrel ban |
-| `PR-16` | `v9/16-structural-manifest-drop-mtime` | `v9/15-...` | Phase 2 | Drop per-file `mtime` from `manifest.json`, move to `.trv/manifest.json`, delete `ManifestDeltaUtil` |
-| `PR-17` | `v9/17-manifest-external-dist-scan-and-sourceonly` | `v9/16-...` | Phase 2 | Scan `<sourcePath>/dist/` for external packages and allow `'js'` in `sourceOnly` |
-| `PR-18` | `v9/18-manifest-inplace-output-paths` | `v9/17-...` | Phase 2 | Point `IndexedModule`/`IndexedFile` outputs to `<pkg>/dist/` and `<pkg>/.trv/test/` |
-| `PR-19` | `v9/19-project-references-and-sync-tsconfig` | `v9/18-...` | Phase 2 | Generate per-module `tsconfig.json` + `tsconfig.test.json` + root `tsconfig.json` via `repo:sync-tsconfig` |
-| `PR-20` | `v9/20-bootstrap-gitignore-and-trvc-fallback` | `v9/19-...` | Phase 2 | Generate `.gitignore` (`dist/`, `.trv/`) in `project-bootstrap`; add plain-Node `bin/trvc.js` + fallback |
-| `PR-21` | `v9/21-compiler-inplace-dist-emit` | `v9/20-...` | Phase 2 | Switch compiler emit to `<pkg>/dist/` + `<pkg>/.trv/test/`, dropping `.trv/output` & `.trv/types` |
-| `PR-22` | `v9/22-package-exports-and-files-sweep` | `v9/21-...` | Phase 2 | Switch `package.json` `exports`/`main`/`types`/`files` to `./dist/*` and delete `rewritePackageJSON` |
-| `PR-23` | `v9/23-daemonless-manifest-sync-at-startup` | `v9/22-...` | Phase 2 | Add fast daemon-less startup manifest sync + duplicate validation to `trv`/`trv test`/`trv pack` |
-| `PR-24` | `v9/24-create-watch-module` | `v9/23-...` | Phase 3 | Revive dev-only `@travetto/watch` (`WorkspaceWatcher` + debounced `OutputWatcher`) |
-| `PR-25` | `v9/25-migrate-test-and-cli-watch` | `v9/24-...` | Phase 3 | Migrate `TestWatcher` (`test -w`) and `CliUtil.runWithRestartOnChange` (`run -w`) to `@travetto/watch` |
-| `PR-26` | `v9/26-migrate-doc-and-email-watch` | `v9/25-...` | Phase 3 | Migrate `DocCommand`, `EmailCompileCommand`, and live email editor to `@travetto/watch` |
-| `PR-27` | `v9/27-retire-compiler-http-daemon` | `v9/26-...` | Phase 3 | Remove `compiler/src/server/*`, `event.ts`, `watch.ts`, `runtime/src/watch.ts` compiler coupling; slim `trvc` |
-| `PR-28` | `v9/28-vscode-plugin-retire-compiler-watch` | `v9/27-...` | Phase 3 | Remove `CompilerWatchFeature`/status bar from `vscode-plugin`; un-gate test and email features |
-| `PR-29` | `v9/29-pack-dist-paths-and-inprocess-manifest` | `v9/28-...` | Phase 4 | Update `@travetto/pack` entry/output paths to `IndexedFile` and write production manifest in-process |
-| `PR-30` | `v9/30-pack-trv-imp-hook` | `v9/29-...` | Phase 4 | Add `globalThis.__trv_imp` in `Runtime.importFrom` and delete `rollup-travetto-import.ts` |
-| `PR-31` | `v9/31-pack-migrate-rollup-to-rolldown` | `v9/30-...` | Phase 4 | Replace Rollup + plugins + custom sourcemap code with Rolldown |
-| `PR-32` | `v9/32-pack-unbundled-docker` | `v9/31-...` | Phase 4 | Add first-class unbundled `pack:docker` deploy mode |
-| `PR-33` | `v9/33-repo-publish-dist-validation` | `v9/32-...` | Phase 4 | Update `@travetto/repo` publish pipeline to build `dist/` and validate packed tarballs |
-| `PR-34` | `v9/34-multi-pm-and-pnpm-validation` | `v9/33-...` | Phase 4 | Flip pnpm `active: true` and validate npm nested, Yarn, pnpm, and Bun end-to-end |
+| PR | Status | PR # | Branch | Base | Phase | One-Line Summary |
+| :-- | :-- | :-- | :--- | :--- | :--- | :--- |
+| `PR-01` | `[ ]` | `—` | `v9/01-manifest-package-resolution` | `feat/ts71-migration` | Phase 0 | Fix `PackageUtil.resolveImport`/`resolvePackagePath` parent-root lookup |
+| `PR-02` | `[ ]` | `—` | `v9/02-manifest-duplicate-detection` | `v9/01-...` | Phase 0 | Canonicalize package paths and add `DuplicatePackageError` |
+| `PR-03` | `[ ]` | `—` | `v9/03-manifest-pnpm-and-bin-lookup` | `v9/02-...` | Phase 0 | Multi-root `resolvePackageCommand` and pnpm workspace root detection |
+| `PR-04` | `[ ]` | `—` | `v9/04-transformer-misc-resolution-fixes` | `v9/03-...` | Phase 0 | Fix hardcoded `node_modules` lookups in compiler, transformer, lint, pack, doc, email-inky |
+| `PR-05` | `[ ]` | `—` | `v9/05-runtime-singleton-guard` | `v9/04-...` | Phase 0 | Add `globalThis[Symbol.for('@travetto/runtime:instance')]` duplicate guard |
+| `PR-06` | `[ ]` | `—` | `v9/06-declare-workspace-dependencies` | `v9/05-...` | Phase 0 | Declare all 146 missing `@travetto/*` `src/` and `support/` dependencies |
+| `PR-07` | `[ ]` | `—` | `v9/07-move-tsconfig-to-transformer` | `v9/06-...` | Phase 1 | Move `tsconfig.trv.json` from `@travetto/compiler` to `@travetto/transformer` |
+| `PR-08` | `[ ]` | `—` | `v9/08-move-ast-patcher-to-transformer` | `v9/07-...` | Phase 1 | Move `AstPatcher` (`patcher.ts`) into `@travetto/transformer` with direct `.ts -> .js` tests |
+| `PR-09` | `[ ]` | `—` | `v9/09-bare-deep-imports-to-js-and-lint` | `v9/08-...` | Phase 1 | Migrate ~40 bare deep `@travetto/*/*.ts` imports to `.js` + add `oxlint` rule |
+| `PR-10` | `[ ]` | `—` | `v9/10-update-retained-transformer-specifiers` | `v9/09-...` | Phase 1 | Update `PathImport`, `ConsoleLog`, and `DebugEntry` transformer runtime imports to `.js` |
+| `PR-11` | `[ ]` | `—` | `v9/11-enable-rewrite-ext-and-isolated-modules` | `v9/10-...` | Phase 1 | Enable `rewriteRelativeImportExtensions` and `isolatedModules` in `tsconfig.trv.json` |
+| `PR-12` | `[ ]` | `—` | `v9/12-remove-dynamic-import-transformer` | `v9/11-...` | Phase 1 | Remove `DynamicImportTransformer` (covered by `rewriteRelativeImportExtensions` + `.js`) |
+| `PR-13` | `[ ]` | `—` | `v9/13-drop-import-manager-rewriting-and-elision` | `v9/12-...` | Phase 1 | Drop `finalizeImportExportExtension` and `ImportManager` type-elision IPC pass |
+| `PR-14` | `[ ]` | `—` | `v9/14-transformer-relative-and-dts-resolution` | `v9/13-...` | Phase 1 | Emit relative same-package imports and map compiled `.d.ts` back to package `.js` exports |
+| `PR-15` | `[ ]` | `—` | `v9/15-rename-index-entrypoints` | `v9/14-...` | Phase 2 | Rename `__index__.ts` -> `index.ts` across workspace + add `oxlint` relative-barrel ban |
+| `PR-16` | `[ ]` | `—` | `v9/16-structural-manifest-drop-mtime` | `v9/15-...` | Phase 2 | Drop per-file `mtime` from `manifest.json`, move to `.trv/manifest.json`, delete `ManifestDeltaUtil` |
+| `PR-17` | `[ ]` | `—` | `v9/17-manifest-external-dist-scan-and-sourceonly` | `v9/16-...` | Phase 2 | Scan `<sourcePath>/dist/` for external packages and allow `'js'` in `sourceOnly` |
+| `PR-18` | `[ ]` | `—` | `v9/18-manifest-inplace-output-paths` | `v9/17-...` | Phase 2 | Point `IndexedModule`/`IndexedFile` outputs to `<pkg>/dist/` and `<pkg>/.trv/test/` |
+| `PR-19` | `[ ]` | `—` | `v9/19-project-references-and-sync-tsconfig` | `v9/18-...` | Phase 2 | Generate per-module `tsconfig.json` + `tsconfig.test.json` + root `tsconfig.json` via `repo:sync-tsconfig` |
+| `PR-20` | `[ ]` | `—` | `v9/20-bootstrap-gitignore-and-trvc-fallback` | `v9/19-...` | Phase 2 | Generate `.gitignore` (`dist/`, `.trv/`) in `project-bootstrap`; add plain-Node `bin/trvc.js` + fallback |
+| `PR-21` | `[ ]` | `—` | `v9/21-compiler-inplace-dist-emit` | `v9/20-...` | Phase 2 | Switch compiler emit to `<pkg>/dist/` + `<pkg>/.trv/test/`, dropping `.trv/output` & `.trv/types` |
+| `PR-22` | `[ ]` | `—` | `v9/22-package-exports-and-files-sweep` | `v9/21-...` | Phase 2 | Switch `package.json` `exports`/`main`/`types`/`files` to `./dist/*` and delete `rewritePackageJSON` |
+| `PR-23` | `[ ]` | `—` | `v9/23-daemonless-manifest-sync-at-startup` | `v9/22-...` | Phase 2 | Add fast daemon-less startup manifest sync + duplicate validation to `trv`/`trv test`/`trv pack` |
+| `PR-24` | `[ ]` | `—` | `v9/24-create-watch-module` | `v9/23-...` | Phase 3 | Revive dev-only `@travetto/watch` (`WorkspaceWatcher` + debounced `OutputWatcher`) |
+| `PR-25` | `[ ]` | `—` | `v9/25-migrate-test-and-cli-watch` | `v9/24-...` | Phase 3 | Migrate `TestWatcher` (`test -w`) and `CliUtil.runWithRestartOnChange` (`run -w`) to `@travetto/watch` |
+| `PR-26` | `[ ]` | `—` | `v9/26-migrate-doc-and-email-watch` | `v9/25-...` | Phase 3 | Migrate `DocCommand`, `EmailCompileCommand`, and live email editor to `@travetto/watch` |
+| `PR-27` | `[ ]` | `—` | `v9/27-retire-compiler-http-daemon` | `v9/26-...` | Phase 3 | Remove `compiler/src/server/*`, `event.ts`, `watch.ts`, `runtime/src/watch.ts` compiler coupling; slim `trvc` |
+| `PR-28` | `[ ]` | `—` | `v9/28-vscode-plugin-retire-compiler-watch` | `v9/27-...` | Phase 3 | Remove `CompilerWatchFeature`/status bar from `vscode-plugin`; un-gate test and email features |
+| `PR-29` | `[ ]` | `—` | `v9/29-pack-dist-paths-and-inprocess-manifest` | `v9/28-...` | Phase 4 | Update `@travetto/pack` entry/output paths to `IndexedFile` and write production manifest in-process |
+| `PR-30` | `[ ]` | `—` | `v9/30-pack-trv-imp-hook` | `v9/29-...` | Phase 4 | Add `globalThis.__trv_imp` in `Runtime.importFrom` and delete `rollup-travetto-import.ts` |
+| `PR-31` | `[ ]` | `—` | `v9/31-pack-migrate-rollup-to-rolldown` | `v9/30-...` | Phase 4 | Replace Rollup + plugins + custom sourcemap code with Rolldown |
+| `PR-32` | `[ ]` | `—` | `v9/32-pack-unbundled-docker` | `v9/31-...` | Phase 4 | Add first-class unbundled `pack:docker` deploy mode |
+| `PR-33` | `[ ]` | `—` | `v9/33-repo-publish-dist-validation` | `v9/32-...` | Phase 4 | Update `@travetto/repo` publish pipeline to build `dist/` and validate packed tarballs |
+| `PR-34` | `[ ]` | `—` | `v9/34-multi-pm-and-pnpm-validation` | `v9/33-...` | Phase 4 | Flip pnpm `active: true` and validate npm nested, Yarn, pnpm, and Bun end-to-end |
+
+### Handoff Notes
+
+- *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
 
 ---
 
