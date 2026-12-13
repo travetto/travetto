@@ -108,4 +108,71 @@ class PackageResolutionTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyPnpmWorkspaceDetectionAndTrvModuleResolution() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-pnpm-ctx-')))
+    );
+    const previousModule = process.env.TRV_MODULE;
+    try {
+      const workspaceRoot = path.join(temporaryDirectory, 'mono');
+      const packageDirectory = path.join(workspaceRoot, 'packages', 'alpha');
+      const otherDirectory = path.join(workspaceRoot, 'apps', 'web');
+
+      await fs.promises.mkdir(path.join(packageDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(otherDirectory, 'src'), { recursive: true });
+
+      await fs.promises.writeFile(
+        path.join(workspaceRoot, 'package.json'),
+        JSON.stringify({ name: 'pnpm-mono-root', type: 'module', private: true })
+      );
+      await fs.promises.writeFile(path.join(workspaceRoot, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n  - apps/web\n");
+      await fs.promises.writeFile(path.join(workspaceRoot, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+      await fs.promises.writeFile(
+        path.join(packageDirectory, 'package.json'),
+        JSON.stringify({ name: '@scope/alpha', version: '1.0.0', type: 'module' })
+      );
+      await fs.promises.writeFile(
+        path.join(otherDirectory, 'package.json'),
+        JSON.stringify({ name: '@scope/web', version: '1.0.0', type: 'module' })
+      );
+      await fs.promises.mkdir(path.join(workspaceRoot, '.trv', 'output'), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(workspaceRoot, '.trv', 'output', 'workspaces.json'),
+        JSON.stringify([
+          { name: '@scope/alpha', path: packageDirectory },
+          { name: '@scope/web', path: otherDirectory }
+        ])
+      );
+
+      delete process.env.TRV_MODULE;
+      const memberContext = getManifestContext(path.join(packageDirectory, 'src'));
+      assert.strictEqual(memberContext.workspace.mono, true);
+      assert.strictEqual(memberContext.workspace.manager, 'pnpm');
+      assert.strictEqual(memberContext.workspace.path, workspaceRoot);
+      assert.strictEqual(memberContext.main.name, '@scope/alpha');
+      assert.strictEqual(memberContext.main.folder, 'packages/alpha');
+
+      // Resolve TRV_MODULE directly from workspace package paths without root node_modules
+      process.env.TRV_MODULE = '@scope/web';
+      const targetedContext = getManifestContext(workspaceRoot);
+      assert.strictEqual(targetedContext.workspace.mono, true);
+      assert.strictEqual(targetedContext.main.name, '@scope/web');
+      assert.strictEqual(targetedContext.main.folder, 'apps/web');
+
+      process.env.TRV_MODULE = 'pnpm-mono-root';
+      const rootTargetContext = getManifestContext(packageDirectory);
+      assert.strictEqual(rootTargetContext.main.name, 'pnpm-mono-root');
+      assert.strictEqual(rootTargetContext.main.folder, '');
+    } finally {
+      if (previousModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = previousModule;
+      }
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

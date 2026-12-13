@@ -6,6 +6,7 @@ import { RuntimeIndex } from './manifest-index.ts';
 import { castTo } from './types.ts';
 
 const ResultSymbol = Symbol();
+const PACKAGE_COMMAND_MAP: Record<string, string> = { trv: '@travetto/cli', trvc: '@travetto/compiler' };
 
 /**
  * Result of an execution
@@ -119,6 +120,7 @@ export class ExecUtil {
 
   /** Spawn a package command */
   static spawnPackageCommand(cmd: string, args: string[], config: SpawnOptions = {}): ChildProcess {
-    return spawn(process.argv0, [RuntimeIndex.resolvePackageCommand(cmd), ...args], config);
+    const packageName = PACKAGE_COMMAND_MAP[cmd] ?? cmd;
+    return spawn(process.argv0, [RuntimeIndex.resolvePackageCommand(packageName, cmd), ...args], config);
   }
 }
