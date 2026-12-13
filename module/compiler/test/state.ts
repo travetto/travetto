@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { promisify } from 'node:util';
 
-import ts from 'typescript';
+import * as tss from 'typescript/sync';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
@@ -1217,14 +1217,18 @@ class CompilerStateTests {
   async verifyNoEmitGuardrailAndCompilerOverride() {
     const compilerModule = new ManifestIndex().getModule('@travetto/compiler')!;
     const tsconfigTrvPath = path.resolve(compilerModule.sourcePath, 'tsconfig.trv.json');
-    const parsedDefaults = ts.parseJsonSourceFileConfigFileContent(
-      ts.readJsonConfigFile(tsconfigTrvPath, ts.sys.readFile),
-      ts.sys,
-      compilerModule.sourcePath
-    );
-    assert.strictEqual(parsedDefaults.options.noEmit, true);
+    const api = new tss.API({ cwd: compilerModule.sourcePath });
+    try {
+      const parsedDefaults = api.parseConfigFile(tsconfigTrvPath);
+      assert.strictEqual(parsedDefaults.options.noEmit, true);
+    } finally {
+      api.close();
+    }
 
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'no-emit-override-test-'));
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'no-emit-override-test-')))
+    );
+    let compilerProgram: CompilerProgram | undefined;
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ extends: tsconfigTrvPath }), 'utf8');
@@ -1232,7 +1236,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
         build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -1253,14 +1257,15 @@ class CompilerStateTests {
         }
       };
 
-      const state = await CompilerState.get(new ManifestIndex(manifest));
-      const program = await state.getProgram();
-      const options = program.getCompilerOptions();
+      compilerProgram = new CompilerProgram(new ManifestIndex(manifest), path.resolve(tempDirectory, '.trv/output'));
+      await compilerProgram.initialize();
+      const options = compilerProgram.compilerOptions;
 
       assert.strictEqual(options.noEmit, false);
-      assert.strictEqual(options.rootDir, path.toPosix(tempDirectory));
+      assert.strictEqual(options.rootDir, tempDirectory);
       assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/output'));
     } finally {
+      compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }

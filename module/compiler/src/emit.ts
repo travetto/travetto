@@ -43,13 +43,6 @@ const TRAILING_SOURCE_MAP_PATTERN = /^\/\/# sourceMappingURL=[^\r\n]*(?=\s*$)/m;
  */
 export class CompilerEmitUtil {
   /**
-   * Rewrite JSX runtime specifiers to resolved `.js` extension
-   */
-  static rewriteJsxRuntime(text: string): string {
-    return text.replace(/(support\/|\.\/)jsx-runtime(?:\.ts)?"/g, '$1jsx-runtime.js"');
-  }
-
-  /**
    * Attach or replace trailing sourceMappingURL directive in emitted JS
    */
   static attachSourceMappingUrl(outputText: string, mapFileName: string): string {
