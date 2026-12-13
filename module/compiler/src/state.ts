@@ -60,7 +60,6 @@ export class CompilerState {
     return fs.existsSync(location);
   }
 
-
   async init(idx: ManifestIndex, watch = false): Promise<this> {
     this.#watch = watch;
     this.#manifestIndex = idx;
