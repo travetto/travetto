@@ -30,17 +30,20 @@
   },
   "dependencies": {
     "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7"
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/model-indexed": "^8.1.0-rc.7",
+    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5"
   },
   "peerDependencies": {
     "@travetto/test": "^8.1.0-rc.5",
     "@travetto/transformer": "^8.1.0-rc.2"
   },
   "peerDependenciesMeta": {
-    "@travetto/transformer": {
+    "@travetto/test": {
       "optional": true
     },
-    "@travetto/test": {
+    "@travetto/transformer": {
       "optional": true
     }
   },

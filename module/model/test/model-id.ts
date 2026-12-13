@@ -75,9 +75,6 @@ export class ModelIdSourceSuite {
 
     source.clear(emptyItem);
     assert(emptyItem.id === undefined);
-
-    const whereClause = source.where('filter-id');
-    assert.deepStrictEqual(whereClause, { id: 'filter-id' });
   }
 
   @Test('Verify custom id field')
@@ -88,9 +85,6 @@ export class ModelIdSourceSuite {
 
     const item: CustomIdModel = { customId: 'code-1', name: 'Item' };
     assert(source.get(item) === 'code-1');
-
-    const whereClause = source.where('code-99');
-    assert.deepStrictEqual(whereClause, { customId: 'code-99' });
   }
 
   @Test('Verify custom generator')

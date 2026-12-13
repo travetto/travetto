@@ -124,7 +124,7 @@ export abstract class BaseSQLModelService<C = unknown>
   async executeUpdatePartial<T extends ModelType>(
     modelClass: Class<T>,
     where: WhereClause<T>,
-    data: Partial<T>,
+    data: Partial<T> | PartialWithId<T>,
     returning: boolean
   ): Promise<{ count: number; records: UnknownRecord[] }> {
     const preparedData = await ModelCrudUtil.prePartialUpdate(modelClass, data, { validateId: false });
@@ -182,8 +182,7 @@ export abstract class BaseSQLModelService<C = unknown>
   // Crud Support
   async get<T extends ModelType>(modelClass: Class<T>, id: string): Promise<T> {
     const tableContext = this.connection.getContext(modelClass);
-    const idSource = ModelRegistryIndex.get(modelClass).idSource;
-    const { whereSQL, parameters } = this.#whereClause(modelClass, idSource.where(id));
+    const { whereSQL, parameters } = this.#whereClause(modelClass, ModelQueryUtil.getWhereById(modelClass, id));
     const sql = this.dialect.buildSelect(tableContext, { whereSQL });
 
     const result = await this.connection.execute(sql, parameters);
@@ -218,7 +217,7 @@ export abstract class BaseSQLModelService<C = unknown>
   async update<T extends ModelType>(modelClass: Class<T>, item: T): Promise<T> {
     const idSource = ModelRegistryIndex.get(modelClass).idSource;
     const id = idSource.get(item);
-    const preppedItem = await this.executeUpdate(modelClass, idSource.where(id), item);
+    const preppedItem = await this.executeUpdate(modelClass, ModelQueryUtil.getWhereById(modelClass, id), item);
     if (!preppedItem) {
       throw new NotFoundError(modelClass, id);
     }
@@ -234,7 +233,7 @@ export abstract class BaseSQLModelService<C = unknown>
     await ModelCrudUtil.prePartialUpdate(modelClass, item, { ensureNotSubType: true });
     const idSource = ModelRegistryIndex.get(modelClass).idSource;
     const id = idSource.get(item);
-    const result = await this.executeUpdatePartial(modelClass, idSource.where(id), item, true);
+    const result = await this.executeUpdatePartial(modelClass, ModelQueryUtil.getWhereById(modelClass, id), item, true);
 
     if (result.count === 0) {
       throw new NotFoundError(modelClass, id);
@@ -246,7 +245,7 @@ export abstract class BaseSQLModelService<C = unknown>
   async delete<T extends ModelType>(modelClass: Class<T>, id: string): Promise<void> {
     id = await ModelCrudUtil.preDelete(modelClass, id, { ensureNotSubType: true });
     const tableContext = this.connection.getContext(modelClass);
-    const { whereSQL, parameters } = this.#whereClause(modelClass, ModelRegistryIndex.get(modelClass).idSource.where(id), false);
+    const { whereSQL, parameters } = this.#whereClause(modelClass, ModelQueryUtil.getWhereById(modelClass, id), false);
     const sql = this.dialect.buildDelete(tableContext, whereSQL);
 
     const result = await this.connection.execute(sql, parameters);
@@ -792,7 +791,7 @@ export abstract class BaseSQLModelService<C = unknown>
     const id = idSource.get(preppedItem);
     const tableContext = this.connection.getContext(modelClass);
     const combinedWhere: WhereClause<T> = castTo({
-      $and: [idSource.where(id), ...(query.where ? [query.where] : [])]
+      $and: [ModelQueryUtil.getWhereById(modelClass, id), ...(query.where ? [query.where] : [])]
     });
     const { whereSQL, parameters = [] } = this.#whereClause(modelClass, combinedWhere);
 

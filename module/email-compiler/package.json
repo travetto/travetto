@@ -35,17 +35,24 @@
     "@travetto/di": "^8.1.0-rc.5",
     "@travetto/email": "^8.1.0-rc.5",
     "@travetto/image": "^8.1.0-rc.5",
+    "@travetto/manifest": "^8.1.0-rc.2",
+    "@travetto/registry": "^8.1.0-rc.5",
     "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/worker": "^8.1.0-rc.5",
     "html-entities": "^2.6.0",
     "purgecss": "^9.1.0",
-    "sass": "^1.108.2"
+    "sass": "^1.108.2",
+    "yaml": "^2.9.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/email-nodemailer": "^8.1.0-rc.5"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
+      "optional": true
+    },
+    "@travetto/email-nodemailer": {
       "optional": true
     }
   },
