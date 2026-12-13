@@ -289,7 +289,7 @@ export const TypeBuilder: {
     build: ({ type }) => {
       const name = CoreUtil.getSymbol(type)?.name ?? 'Object';
       const source = DeclarationUtil.getPrimaryDeclarationNode(type).getSourceFile();
-      return { key: 'foreign', name, source: source.fileName, classId: `${source.fileName.split('node_modules/')[1]}+${name}` };
+      return { key: 'foreign', name, source: source.fileName, classId: `${source.fileName.split('node_modules/').at(-1)!}+${name}` };
     }
   },
   managed: {

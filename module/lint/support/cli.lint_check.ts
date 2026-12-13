@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
 import { CliCommand, type CliCommandShape, CliModuleUtil, CliParseUtil } from '@travetto/cli';
-import { Env, ExecUtil, Runtime } from '@travetto/runtime';
+import { Env, ExecUtil, RuntimeIndex } from '@travetto/runtime';
 
 /**
  * Run oxlint linter for the workspace or changed files.
@@ -36,7 +36,12 @@ export class LintCheckCommand implements CliCommandShape {
     const result = await ExecUtil.getResult(
       spawn(
         process.argv0,
-        [Runtime.workspaceRelative('node_modules', '.bin', 'oxlint'), ...(this.fix ? ['--fix'] : []), ...paths, ...(state?.unknown ?? [])],
+        [
+          RuntimeIndex.resolvePackageCommand('oxlint', 'oxlint', '@travetto/lint'),
+          ...(this.fix ? ['--fix'] : []),
+          ...paths,
+          ...(state?.unknown ?? [])
+        ],
         {
           stdio: 'inherit'
         }
