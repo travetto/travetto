@@ -186,8 +186,9 @@ export class PackageModuleVisitor {
         seen.add(node);
       }
 
+      const parentRoot = PackageUtil.getPackagePath(pkg);
       const next = Object.entries(children)
-        .map(([name, location]) => PackageUtil.resolveVersionPath(pkg, location) ?? PackageUtil.resolvePackagePath(name))
+        .map(([name, location]) => PackageUtil.resolveVersionPath(pkg, location) ?? PackageUtil.resolvePackagePath(name, parentRoot))
         .map(location => this.#create(location, { parent: node }));
 
       queue.push(...next);
