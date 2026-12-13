@@ -77,10 +77,10 @@ Inspecting all **67 workspace packages** on `main` establishes two structural co
 
 #### Two-Project Per-Module Split
 
-Because Travetto already separates publishable folders (`__index__.ts`, `src/`, `bin/`, `support/`) from dev/doc folders (`test/`, `doc/`, `DOC.tsx`), each monorepo module maps cleanly onto two `tsconfig` files:
+Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin/`, `support/`) from dev/doc folders (`test/`, `doc/`, `DOC.tsx`), each monorepo module maps cleanly onto two `tsconfig` files:
 
 1. **Publishable Library Project (`<module>/tsconfig.json` — `composite: true`):**
-   - **Includes:** `__index__.ts`, `src/**`, `bin/**`, `support/**`
+   - **Includes:** `index.ts`, `src/**`, `bin/**`, `support/**`
    - **Emits to:** `./dist/` (`.js`, `.js.map`, `.d.ts`, `.d.ts.map`, `.tsbuildinfo`) — strictly publishable artifacts, keeping `test/` and `DOC.tsx` out of `dist/` so `npm pack` needs no fragile file exclusions.
    - **`references`:** Only acyclic workspace packages declared in `dependencies` and `peerDependencies`.
 2. **Test & Doc Leaf Project (`<module>/tsconfig.test.json` — non-referenced leaf):**
@@ -121,14 +121,14 @@ Because Travetto already separates publishable folders (`__index__.ts`, `src/`, 
 │   └── tool/                         # Tooling artifacts (test durations, logs, etc.)
 └── module/
     ├── manifest/
-    │   ├── __index__.ts
+    │   ├── index.ts
     │   ├── package.json              # exports: types -> ./dist/*.d.ts, default -> ./dist/*.js (+ optional travetto-source)
-    │   ├── tsconfig.json             # composite: true, outDir: ./dist (src, bin, support, __index__)
+    │   ├── tsconfig.json             # composite: true, outDir: ./dist (src, bin, support, index.ts)
     │   ├── tsconfig.test.json        # leaf project, outDir: ./.trv/test (test, doc, DOC.tsx)
     │   ├── src/
     │   ├── test/
     │   └── dist/                     # Compiled publishable output in-place (gitignored)
-    │       ├── __index__.js (+ .js.map, .d.ts, .d.ts.map, tsconfig.tsbuildinfo)
+    │       ├── index.js (+ .js.map, .d.ts, .d.ts.map, tsconfig.tsbuildinfo)
     │       └── src/
     └── web/
         ├── package.json
@@ -190,13 +190,13 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
 {
   "name": "@travetto/web",
   "type": "module",
-  "main": "./dist/__index__.js",
-  "types": "./dist/__index__.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "travetto-source": "./__index__.ts",
-      "types": "./dist/__index__.d.ts",
-      "default": "./dist/__index__.js"
+      "travetto-source": "./index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
     "./trv-manifest.json": "./trv-manifest.json",
@@ -223,6 +223,7 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
 - **Plain `node` / Rollup / external consumers:** Resolve `"default"` -> `./dist/*.js` and `"types"` -> `./dist/*.d.ts`.
 - **Monorepo TypeScript (`tsconfig.json`):** With per-module `composite: true` Project References + `declarationMap: true`, TypeScript natively resolves workspace imports and Go-to-Definition directly to live `.ts` files across module boundaries without custom conditions; `"travetto-source"` remains available as an optional fallback for non-referenced tooling or unbuilt workspace editors (`"customConditions": ["travetto-source"]`).
 - **Package-specific overrides:** Subpaths like `@travetto/doc/support/jsx-runtime` or `@travetto/compiler/tsconfig.trv.json` appear above the wildcard patterns, and `bin` entries (`trv`, `trvc`) point to plain `.js` entry points importing compiled `dist/`.
+- **Standardizing on `index.ts` over `__index__.ts`:** `__index__.ts` originally discouraged accidental CJS/extensionless directory imports across module boundaries. Under native ESM (`"type": "module"`), extensionless directory imports are already illegal (`ERR_UNSUPPORTED_DIR_IMPORT`), and an `oxlint` `no-restricted-imports` rule mechanically prevents internal relative `**/index.ts` barrel imports—allowing 9.0 to adopt standard `index.ts` entrypoints during the `package.json` `exports` sweep.
 
 ### 3.5 What This Simplifies & Eliminates
 
@@ -271,7 +272,7 @@ Transformers still synthesize new imports (`importFile` / `finalizeNewImports`) 
 2. **Cross-package target (pre-compiled `.d.ts` in `dist/`):**
    - **Current:** [`SimpleResolver.getFileImport`](../../../module/transformer/src/resolver/service.ts#L39-L54) strips `/^.*node_modules\//` expecting `.ts`/`.js` paths matching `ManifestIndex`, and [`ImportManager.importFile`](../../../module/transformer/src/importer.ts#L128) skips any path matching `D_OR_D_TS_EXT_REGEX` (`/[.]d([.]ts)?$/`).
    - **9.0 Change:**
-     - Teach `SimpleResolver.getFileImport` to recognize `<module.outputPath>/<rel>.d.ts` (both workspace `<pkg>/dist/...` and installed `node_modules/.../<pkg>/dist/...`) and map it back to the owning package's canonical runtime specifier (`<pkg>/<rel>.js`), or the package root `<pkg>` when the symbol is exported from its barrel (`__index__`).
+     - Teach `SimpleResolver.getFileImport` to recognize `<module.outputPath>/<rel>.d.ts` (both workspace `<pkg>/dist/...` and installed `node_modules/.../<pkg>/dist/...`) and map it back to the owning package's canonical runtime specifier (`<pkg>/<rel>.js`), or the package root `<pkg>` when the symbol is exported from its barrel (`index.ts`).
      - Pure ambient declarations (`@types/*`, `typescript/lib/*.d.ts`, or modules outside Travetto's manifest/package-export set) continue to return `undefined` / `.d.ts` and are skipped by `importFile`.
      - Verify [`TypeBuilder.concrete.build`](../../../module/transformer/src/resolver/builder.ts#L474-L510): because `tsconfig.trv.json` preserves comments (`"removeComments": false`), `/** @concrete */` JSDoc tags survive in `.d.ts`, and mapping `rawSourceFile` (`.d.ts`) via `resolver.getFileImportName` resolves directly to `<pkg>/<file>.js` exporting `<Name>$Concrete`.
 
@@ -290,7 +291,7 @@ Transformers still synthesize new imports (`importFile` / `finalizeNewImports`) 
 
 A Travetto manifest is **not** just a TypeScript file list. Inspecting [`ManifestModuleUtil`](../../../module/manifest/src/module.ts#L21-L221) shows that `manifest.json` indexes:
 
-- **Source & entry files:** `__index__.ts`, `src/**`, `bin/**`, `support/**`, `test/**`, `doc/**`, `DOC.tsx`, `README.md`, `LICENSE`, `DOC.html`
+- **Source & entry files:** `index.ts`, `src/**`, `bin/**`, `support/**`, `test/**`, `doc/**`, `DOC.tsx`, `README.md`, `LICENSE`, `DOC.html`
 - **Non-TS runtime & test assets:** `resources/**` (YAML config, TLS certificates, SQL/templates), `support/fixtures/**`, `test/fixtures/**`, `support/resources/**`
 - **Package topology & roles:** `package.json` (`dependencies`, `devDependencies`, `travetto.roles`, `travetto.workspaceInclude`, `private`), workspace config (`workspaces`, `pnpm-workspace.yaml`), and lockfiles (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`).
 
@@ -410,7 +411,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 Aligning this effort with **9.0** lets us make clean, explicit breaking changes instead of carrying compatibility shims:
 
 1. **TypeScript 7.1 (`tsgo`) & `tsc` contract baseline:** Requires `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` alongside `erasableSyntaxOnly: true`.
-2. **Pre-compiled package contract:** `@travetto/*` and third-party `"travetto"` packages must publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` instead of raw `"main": "__index__.ts"`.
+2. **Pre-compiled package contract & `index.ts` entrypoint:** `@travetto/*` and third-party `"travetto"` packages publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` with standard `index.ts` / `dist/index.js` entrypoints instead of raw `"main": "__index__.ts"` (with an `oxlint` rule blocking internal relative `**/index.ts` barrel imports).
 3. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
 4. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
 5. **Decoupled watch/status contract:** `WatchUtil` consumes workspace asset events, `dist/` output events, and `.trv/build-status.json` instead of requiring `trvc`'s HTTP daemon.
@@ -439,6 +440,7 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
    - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
    - Add unified `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
+   - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; add static `trv-manifest.json` loading for external packages.
 4. **Phase 3 — Decoupled Workspace Watcher, Build Status & Test/Tooling Watch (`@travetto/manifest`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`):**
