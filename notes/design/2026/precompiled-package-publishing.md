@@ -1,6 +1,7 @@
 # Travetto 9.0 Build Architecture: `tsc` Build Contract, Pre-Compiled Publishing & Decoupled Watch
 
 > **Context:** Targets **Travetto 9.0 (major semver)** aligned with **TypeScript 7.1 (`tsgo`)**. Supersedes PR #597 (`feat/output-layout-symlink-hybrid` — `.trv/tsc-workspace` symlinks) and PR #599 Part 1.1 (`docs/no-hoisting-proposal` — per-module `node_modules` dependency symlinks), and builds directly on the TypeScript 7.1 compiler migration findings (`feat/ts71-migration`, [`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)).
+> **Execution Runbook:** See [`precompiled-package-publishing-stack.md`](./precompiled-package-publishing-stack.md) for the concrete, Hydrogen-ready 34-PR linear stack (contracts, templates, file lists, and per-PR verification gates).
 
 ---
 
