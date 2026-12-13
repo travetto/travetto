@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
 import { CliCommand, type CliCommandShape, CliFlag, CliModuleUtil, CliParseUtil } from '@travetto/cli';
-import { Env, ExecUtil, Runtime } from '@travetto/runtime';
+import { Env, ExecUtil, RuntimeIndex } from '@travetto/runtime';
 
 /**
  * Run oxfmt formatter for the workspace or changed files.
@@ -37,7 +37,7 @@ export class LintFormatCommand implements CliCommandShape {
       spawn(
         process.argv0,
         [
-          Runtime.workspaceRelative('node_modules', '.bin', 'oxfmt'),
+          RuntimeIndex.resolvePackageCommand('oxfmt', 'oxfmt', '@travetto/lint'),
           ...(this.check ? ['--check'] : ['--write']),
           ...paths,
           ...(state?.unknown ?? [])

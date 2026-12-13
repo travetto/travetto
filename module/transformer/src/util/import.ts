@@ -17,12 +17,9 @@ export class ImportUtil {
     }
     if (base && file.startsWith('.')) {
       return path.resolve(base, file);
-      // TODO: Replace with manifest reverse lookup
-    } else if (file.startsWith('@')) {
-      return path.resolve('node_modules', file);
     }
     try {
-      return PackageUtil.resolveImport(file);
+      return PackageUtil.resolveImport(file, base);
     } catch {
       return file;
     }

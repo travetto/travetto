@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 import type { ManifestContext } from '@travetto/manifest';
 
@@ -29,7 +30,7 @@ export class CompilerManager {
     const queue = new AsyncQueue<CompilerEvent>();
 
     log.info('Launching compiler');
-    const subProcess = spawn(process.argv0, ['-e', 'import("@travetto/compiler/bin/trvc-target.js")'], {
+    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../bin/trvc-target.js', import.meta.url))], {
       env: {
         ...process.env,
         TRV_COMPILER_WATCH: watching.toString(),
@@ -63,7 +64,7 @@ export class CompilerManager {
   /** Spawn the compiler server as a detached background daemon */
   static async #spawnProcess(ctx: ManifestContext, client: CompilerClient): Promise<boolean> {
     log.info('Spawning compiler daemon in background');
-    const subProcess = spawn(process.argv0, ['-e', 'import("@travetto/compiler/bin/trvc.js")', 'trvc', 'server'], {
+    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../bin/trvc.js', import.meta.url)), 'server'], {
       env: {
         ...process.env,
         TRV_COMPILER_WATCH: 'true'
