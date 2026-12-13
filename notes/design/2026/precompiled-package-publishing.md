@@ -30,7 +30,7 @@ In 9.0, `tsconfig.trv.json` ([`module/compiler/tsconfig.trv.json`](../../../modu
 
 - **`rootDir: "."`, `outDir: "./dist"`:** Each module compiles into its own `<pkg>/dist/` directory alongside `src/` and `package.json`, with `.d.ts`, `.d.ts.map`, and `.js.map` emitted together.
 - **`rewriteRelativeImportExtensions: true`:** Delegates relative `.ts` -> `.js` import/export rewriting natively to `tsc` instead of transformer AST rewriting.
-- **`verbatimModuleSyntax: true` (9.0 breaking requirement):** Pairs with existing `erasableSyntaxOnly: true` so every type-only import/re-export uses explicit `import type` / `export type`, making import elision 100% syntactic.
+- **`isolatedModules: true`:** Pairs with existing `erasableSyntaxOnly: true` to guard ambiguous unmarked type-only re-exports inside transformed files, without forcing `verbatimModuleSyntax: true` (preserving TypeScript's normal type-directed import elision).
 - **Project References (`composite: true`) readiness:** Monorepo modules already form a DAG in `PackageModuleVisitor` ([`dependencies.ts`](../../../module/manifest/src/dependencies.ts)); splitting each module into a publishable `tsconfig.json` (`composite: true`) and a leaf `tsconfig.test.json` makes `tsc -b` project references directly usable (see Section 2.4).
 
 ### 2.2 Why `trvc` Still Wraps TS 7.1 in 9.0
@@ -168,7 +168,7 @@ flowchart LR
     end
 
     subgraph Build["2. Compiler (TS 7.1 trvc -> long-term tsc -b)"]
-        WS["Workspace .ts + External @travetto/* .d.ts"] -->|"rewriteRelativeImportExtensions + verbatimModuleSyntax"| DIST["<workspace-module>/dist/ (.js + .d.ts + maps)"]
+        WS["Workspace .ts + External @travetto/* .d.ts"] -->|"rewriteRelativeImportExtensions + isolatedModules"| DIST["<workspace-module>/dist/ (.js + .d.ts + maps)"]
         WS -->|"building / ready / failed"| STAT[".trv/build-status.json"]
     end
 
@@ -234,7 +234,7 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
 | **Detached `.trv/output/node_modules/` & `.trv/types/node_modules/`** | [`CompilerState`](../../../module/compiler/src/state.ts#L28-L100), [`CompilerUtil.resolveEmittedFilePath`](../../../module/compiler/src/util.ts#L52-L76) | **Eliminated.** `.js` and `.d.ts` emit together into `<pkg>/dist/`.                                                                           |
 | **Dev-time `package.json` rewriting & dual-writing**                  | [`CompilerUtil.rewritePackageJSON`](../../../module/compiler/src/util.ts#L84-L112)                                                                       | **Eliminated.** Authoritative `package.json` `exports` serve both dev and publish.                                                            |
 | **Cold-start compilation of all `@travetto/*` packages**              | [`CompilerState.init`](../../../module/compiler/src/state.ts#L112-L130)                                                                                  | **Eliminated.** Only workspace modules compile; external `@travetto/*` resolve via `.d.ts`.                                                   |
-| **Type-only import/re-export elision RPC pass in TS 7.1**             | `feat/ts71-migration` (`ImportManager.#collectSpecifierSymbols`)                                                                                         | **Eliminated.** `verbatimModuleSyntax: true` makes type-only elision purely syntactic in `api.transpileModule()`.                             |
+| **Type-only import/re-export elision RPC pass in TS 7.1**             | `feat/ts71-migration` (`ImportManager.#collectSpecifierSymbols`)                                                                                         | **Eliminated.** Untouched barrels use native Go `getJavaScriptEmit()`; `isolatedModules: true` + `oxlint` cover transformed files without `verbatimModuleSyntax`. |
 | **Transformer relative extension rewriting**                          | [`ImportManager.finalizeImportExportExtension`](../../../module/transformer/src/importer.ts#L201-L235)                                                   | **Eliminated.** `rewriteRelativeImportExtensions: true` lets `tsc`/TS 7.1 handle `.ts` -> `.js`.                                              |
 | **Consumer TS-stripping CLI hook**                                    | [`hook.js`](../../../module/compiler/bin/hook.js), [`trvc.js`](../../../module/compiler/bin/trvc.js), [`trv.js`](../../../module/cli/bin/trv.js)         | **Eliminated for consumers.** Published CLI and compiler packages run as plain `.js`.                                                         |
 | **Incremental `tsc` (`BuilderProgram` / `tsc -b`)**                   | `notes/design/2026/compiler-overhaul.md`                                                                                                                 | **Aligned.** Per-module `composite: true` + `tsconfig.test.json` leaf split unlocks native `tsgo -b` DAG caching and clean `dist/` isolation. |
@@ -255,12 +255,14 @@ Today, [`ImportManager`](../../../module/transformer/src/importer.ts) and [`Simp
   - Bare package subpath imports (if any still omit `.js` or use `.ts`) are standardized in 9.0 to use `package.json` `exports` subpaths or `.js` extensions (with `allowImportingTsExtensions` or `"travetto-source"` mapping `.js` -> `.ts` in monorepo TypeScript).
   - Files untouched by metadata transformers become 100% pass-throughs (`transformed === sourceFile`), maximizing TS 7.1's native Go `getJavaScriptEmit()` fast path.
 
-### 4.2 Type-Only Import & Re-Export Elision -> Enforce `verbatimModuleSyntax: true`
+### 4.2 Type-Only Import & Re-Export Elision -> Drop `ImportManager` Elision Without `verbatimModuleSyntax`
 
-- **Current:** Under TS 7.1 (`feat/ts71-migration`), because `api.transpileModule()` compiles one file in isolation without cross-file type info, `ImportManager` had to add a ~105-LOC batched `checker.getSymbolAtLocation` + `checker.getAliasedSymbol` IPC pass (`#collectSpecifierSymbols`, `#filterSpecifiers`) just to strip un-marked type-only imports/re-exports before `transpileModule()` runs.
-- **9.0 Change:** Require **`"verbatimModuleSyntax": true`** as part of Travetto 9.0's `tsc` contract.
-  - Every type-only import or re-export must be explicitly marked `import type` / `export type` (automatically checked by `tsc` and auto-fixable via `oxlint` / IDE actions).
-  - `api.transpileModule()` and `tsc` then elide type-only specifiers **syntactically with zero `Checker` IPC round-trips**, deleting `#rewriteImportClause` and TS 7.1's `#collectSpecifierSymbols` machinery completely.
+- **Why the elision pass existed:** In `feat/ts71-migration`, rewriting `.ts` -> `.js` touched every file, knocking pure barrel files (such as `module/test/index.ts` with `export { TestWatchEvent } from './src/worker/types.ts'`) out of TS 7.1's native Go `program.getJavaScriptEmit()` fast path and into isolated `api.transpileModule()`, which forced `ImportManager` to run a ~105-LOC batched `checker.getSymbolAtLocation` + `checker.getAliasedSymbol` IPC pass.
+- **9.0 Change:** Neither `ImportManager`'s `Checker` elision pass nor `verbatimModuleSyntax: true` is needed:
+  1. **Untouched files & barrels use native Go emit:** With `rewriteRelativeImportExtensions: true`, files without AST transforms stay `transformed === sourceFile` and go straight through TS 7.1's native Go `program.getJavaScriptEmit()`, where `tsgo`'s `EmitResolver` elides type-only imports and re-exports automatically.
+  2. **Transformed files elide local imports natively:** `api.transpileModule()` already elides any `import { Foo }` with zero runtime value references after type erasure (and `@typescript-eslint/consistent-type-imports` is already enforced in [`oxlint.ts`](../../../module/lint/support/oxlint.ts#L19-L25)).
+  3. **Ambiguous re-exports inside transformed files:** The sole remaining edge case (an unmarked type-only re-export inside a file that also receives an AST transform) is caught cleanly by **`isolatedModules: true`** (which preserves normal type-directed import elision, unlike `verbatimModuleSyntax`) or `@typescript-eslint/consistent-type-exports` in `oxlint`.
+  4. **Result:** Deletes `#rewriteImportClause` and TS 7.1's `#collectSpecifierSymbols` IPC pass without forcing `verbatimModuleSyntax: true` onto consumers.
 
 ### 4.3 Synthesized Runtime Imports (Metadata, `@concrete`, `Schema`)
 
@@ -410,7 +412,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 
 Aligning this effort with **9.0** lets us make clean, explicit breaking changes instead of carrying compatibility shims:
 
-1. **TypeScript 7.1 (`tsgo`) & `tsc` contract baseline:** Requires `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` alongside `erasableSyntaxOnly: true`.
+1. **TypeScript 7.1 (`tsgo`) & `tsc` contract baseline:** Requires `rewriteRelativeImportExtensions: true` and `isolatedModules: true` alongside `erasableSyntaxOnly: true`.
 2. **Pre-compiled package contract & `index.ts` entrypoint:** `@travetto/*` and third-party `"travetto"` packages publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` with standard `index.ts` / `dist/index.js` entrypoints instead of raw `"main": "__index__.ts"` (with an `oxlint` rule blocking internal relative `**/index.ts` barrel imports).
 3. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
 4. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
@@ -434,8 +436,8 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 1. **Phase 0 — Prerequisite Resolution & Duplicate Hygiene (PR #599 Part 1.2 + Part 2):**
    - Module-relative `PackageUtil` / `PackageModuleVisitor`, phantom dependency fixes, multi-root `resolvePackageCommand`, `DuplicatePackageError`, and `@travetto/runtime` singleton guard.
 2. **Phase 1 — `tsc` Contract & Transformer Specifier Alignment (`@travetto/transformer`, `@travetto/compiler`, `@travetto/runtime`):**
-   - Enforce `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` across the monorepo (on TS 7.1).
-   - Remove `DynamicImportTransformer`; update `PathImportTransformer`, `ConsoleLogTransformer`, and `DebugEntryTransformer` specifiers to `.js`; eliminate TS 7.1's `ImportManager` type-only symbol-elision IPC pass.
+   - Enable `rewriteRelativeImportExtensions: true` and `isolatedModules: true` across the monorepo (on TS 7.1).
+   - Remove `DynamicImportTransformer`; update `PathImportTransformer`, `ConsoleLogTransformer`, and `DebugEntryTransformer` specifiers to `.js`; drop `ImportManager`'s type-only symbol-elision IPC pass (`#collectSpecifierSymbols` / `#rewriteImportClause`).
    - Update `SimpleResolver` and `ImportManager` to emit relative same-package `.js` imports and map compiled cross-package `.d.ts` symbols back to canonical package exports; verify `@concrete` across `.d.ts`.
 3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
    - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
