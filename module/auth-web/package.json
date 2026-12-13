@@ -33,6 +33,9 @@
   "dependencies": {
     "@travetto/auth": "^8.1.0-rc.5",
     "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5",
     "@travetto/web": "^8.1.0-rc.5",
     "jose": "^6.2.17"
   },

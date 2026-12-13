@@ -39,6 +39,7 @@
     "@travetto/config": "^8.1.0-rc.5",
     "@travetto/di": "^8.1.0-rc.5",
     "@travetto/email": "^8.1.0-rc.5",
+    "@travetto/manifest": "^8.1.0-rc.2",
     "@travetto/runtime": "^8.1.0-rc.6",
     "foundation-emails": "^2.5.1"
   },

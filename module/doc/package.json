@@ -33,7 +33,9 @@
     "access": "public"
   },
   "dependencies": {
+    "@travetto/manifest": "^8.1.0-rc.2",
     "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5",
     "@types/markdown-it": "^14.2.0",
     "@types/prismjs": "^1.26.6",
     "markdown-it": "^15.0.3",

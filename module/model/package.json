@@ -33,14 +33,19 @@
     "@travetto/config": "^8.1.0-rc.5",
     "@travetto/di": "^8.1.0-rc.5",
     "@travetto/registry": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/schema": "^8.1.0-rc.5"
   },
   "peerDependencies": {
     "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/doc": "^8.1.0-rc.5",
     "@travetto/test": "^8.1.0-rc.5"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
+      "optional": true
+    },
+    "@travetto/doc": {
       "optional": true
     },
     "@travetto/test": {

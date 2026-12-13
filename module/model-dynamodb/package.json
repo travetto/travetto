@@ -31,8 +31,11 @@
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1171.0",
     "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/di": "^8.1.0-rc.5",
     "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/model-indexed": "^8.1.0-rc.7"
+    "@travetto/model-indexed": "^8.1.0-rc.7",
+    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5"
   },
   "peerDependencies": {
     "@travetto/cli": "^8.1.0-rc.6"

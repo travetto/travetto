@@ -35,9 +35,13 @@
     "debug": "^4.4.3"
   },
   "peerDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3",
     "@travetto/transformer": "^8.1.0-rc.2"
   },
   "peerDependenciesMeta": {
+    "@travetto/compiler": {
+      "optional": true
+    },
     "@travetto/transformer": {
       "optional": true
     }

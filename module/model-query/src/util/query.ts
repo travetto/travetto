@@ -1,4 +1,4 @@
-import { ModelRegistryIndex, type ModelType, NotFoundError } from '@travetto/model';
+import { type ModelId, ModelRegistryIndex, type ModelType, NotFoundError } from '@travetto/model';
 import { type Class, castKey, castTo, hasFunction, hasProperty, RuntimeError, TimeUtil } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
@@ -48,6 +48,14 @@ export class ModelQueryUtil {
     } else {
       throw new RuntimeError(`Invalid number of results: ${result.length}`, { category: 'data' });
     }
+  }
+
+  /**
+   * Build an identifier where-clause / filter
+   */
+  static getWhereById<T extends ModelType>(modelClass: Class<T>, identifier: ModelId): WhereClause<T> {
+    const field = ModelRegistryIndex.get(modelClass).idSource.field;
+    return castTo({ [field]: identifier });
   }
 
   /**
