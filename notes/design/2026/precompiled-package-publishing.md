@@ -105,7 +105,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
 - **After (9.0 Proposed):**
   1. Published `@travetto/*` packages ship pre-compiled `dist/` (`.js`, `.js.map` with `inlineSources: true`, `.d.ts`) and standard `package.json` `exports`—without shipping raw `src/` `.ts` files (except explicit raw templates such as `@travetto/web-rpc`'s `support/client/rpc*.ts`)—with `.trv/manifest.json` generated on demand in the consumer workspace just like 8.x.
   2. Workspace modules compile in-place into `<pkg>/dist/` (already in [`.gitignore`](../../../.gitignore#L24-L25)).
-  3. Root `.trv/` stores only workspace-level metadata: `.trv/manifest.json`, `.trv/build-status.json`, incremental `.tsbuildinfo`, compiler IPC state (while `trvc` is active), and `.trv/tool/`.
+  3. Root `.trv/` stores only workspace-level metadata: `.trv/manifest.json`, `.trv/build-status.json`, incremental `.tsbuildinfo`, and `.trv/tool/` (with no background compiler HTTP server or IPC socket files).
 
 ### 3.2 Disk Layout Comparison
 
@@ -160,7 +160,7 @@ my-app/
 
 ```mermaid
 flowchart LR
-    subgraph Watch["1. Workspace Watcher (@travetto/compiler, dev-only)"]
+    subgraph Watch["1. Workspace Watcher (@travetto/watch, dev-only)"]
         FS["src, test, resources, fixtures, package.json"] -->|"Create / Delete / Config"| MAN[".trv/manifest.json (structural)"]
         FS -->|"Asset & manifest events"| EVT["Workspace Event Stream"]
     end
@@ -220,7 +220,8 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
 | **Consumer TS-stripping CLI hook**                                    | [`hook.js`](../../../module/compiler/bin/hook.js), [`trvc.js`](../../../module/compiler/bin/trvc.js), [`trv.js`](../../../module/cli/bin/trv.js)         | **Eliminated for consumers.** Published CLI and compiler packages run as plain `.js`.                                                         |
 | **Incremental `tsc` (`BuilderProgram` / `tsc -b`)**                   | `notes/design/2026/compiler-overhaul.md`                                                                                                                 | **Aligned.** Per-module `composite: true` + `tsconfig.test.json` leaf split unlocks native `tsgo -b` DAG caching and clean `dist/` isolation. |
 | **Per-file `mtime` tracking & `ManifestDeltaUtil`**                   | [`ManifestDeltaUtil`](../../../module/manifest/src/delta.ts#L39-L112), [`ManifestModuleFile`](../../../module/manifest/src/types/manifest.ts#L5-L7)      | **Eliminated.** Compile freshness moves to TS 7.1/`tsc`; `manifest.json` becomes purely structural.                                           |
-| **Coupling app/test/doc/email watch to `trvc` IPC**                   | [`WatchUtil`](../../../module/runtime/src/watch.ts#L86-L160), [`CompilerWatcher`](../../../module/compiler/src/watch.ts#L91-L110)                        | **Eliminated.** Workspace asset watch + `dist/` output watch + `.trv/build-status.json` run independently of `trvc`.                          |
+| **Coupling app/test/doc/email watch to `trvc` IPC**                   | [`WatchUtil`](../../../module/runtime/src/watch.ts#L86-L160), [`CompilerWatcher`](../../../module/compiler/src/watch.ts#L91-L110)                        | **Eliminated.** Dev-only `@travetto/watch` handles asset watch, `dist/` watch, and `.trv/build-status.json` independently of `trvc`. |
+| **Background compiler HTTP daemon (~840 LOC)**                        | `module/compiler/src/server/*` ([`server.ts`](../../../module/compiler/src/server/server.ts), [`client.ts`](../../../module/compiler/src/server/client.ts), [`manager.ts`](../../../module/compiler/src/server/manager.ts)), [`event.ts`](../../../module/compiler/src/event.ts), [`trvc-target.js`](../../../module/compiler/bin/trvc-target.js) | **Eliminated.** Replaced by foreground `trvc watch` (like `tsc -b --watch`) + fast incremental one-shot `trvc build`. |
 
 ---
 
@@ -291,9 +292,9 @@ Once `tsc` / TS 7.1 `Snapshot` / `.tsbuildinfo` owns compile freshness:
   1. Editing the contents of a `.ts`, `.yml`, or `.html` file **never** dirties or rewrites `manifest.json`.
   2. `manifest.json` only changes on **structural events**: file `create` / `delete` / `rename` inside tracked module folders, or `package.json` / lockfile changes.
 
-### 5.3 Compile-Decoupled Manifest Lifecycle (`@travetto/manifest` + Dev-Only Watcher)
+### 5.3 Compile-Decoupled Manifest Lifecycle (`@travetto/manifest` + Dev-Only `@travetto/watch`)
 
-`@travetto/manifest` stays **production-safe with zero file-watching code or `@parcel/watcher` dependency**—owning only the manifest schema, `ManifestIndex`, on-demand `ManifestModuleUtil.describeModule` scanning, and atomic `ManifestUtil.writeManifest` / `updateManifest` helpers. Continuous watching remains in **dev-only `@travetto/compiler`**, decoupled from TypeScript compilation:
+`@travetto/manifest` stays **production-safe with zero file-watching code or `@parcel/watcher` dependency**—owning only the manifest schema, `ManifestIndex`, on-demand `ManifestModuleUtil.describeModule` scanning, and atomic `ManifestUtil.writeManifest` / `updateManifest` helpers. Continuous watching lives in a dedicated **dev-only `@travetto/watch` module** (`production: false`), decoupled from TypeScript compilation:
 
 1. **On-demand dependency scanning & caching (`!module.workspace`):**
    - Instead of packing `trv-manifest.json` into published tarballs, `@travetto/manifest` scans installed Travetto packages on demand in `<sourcePath>/dist/` (`index.js`, `src/`, `bin/`, `support/`, skipping `.map` and `.d.ts` files) plus top-level `package.json`, `bin/`, and `resources/` using `readdir({ withFileTypes: true })` (independent of whether `src/` is shipped in tarballs).
@@ -302,9 +303,9 @@ Once `tsc` / TS 7.1 `Snapshot` / `.tsbuildinfo` owns compile freshness:
 2. **On-demand CLI / `tsc -b` sync (Daemon-less):**
    - At startup of `trv`, `trv test`, or `trv pack` (or after running plain `tsc -b`), a fast structural check in `@travetto/manifest` compares workspace module directory listings + `package.json`/lockfile `mtime`s against `.trv/manifest.json` and regenerates atomically if stale (typically a few milliseconds since `node_modules/` and `dist/` are excluded).
    - Running `DuplicatePackageError` validation (PR #599 Part 2) on dependency graph changes catches version mismatches before execution even when `trvc` isn't running.
-3. **Continuous Watch Sync (Dev-Only Workspace Watcher in `@travetto/compiler`):**
-   - Kept strictly inside dev-only `@travetto/compiler` (which already owns `@parcel/watcher` and has `production: false`), the Workspace Watcher runs independently of the TypeScript compile loop and watches **all** valid module folders (`src`, `bin`, `support`, `test`, `doc`, `resources`, plus `package.json` and lockfiles), ignoring `dist/`, `node_modules/`, and `.trv/`.
-   - On file create/delete/rename: calls `@travetto/manifest` to update `.trv/manifest.json` atomically (`ManifestFileUtil.bufferedFileWrite`) and emits typed workspace events (`manifest`, `resource`, `fixture`, `doc`, `config`), working identically alongside either `trvc` or direct `tsc -b --watch`.
+3. **Continuous Watch Sync (Dev-Only Workspace Watcher in `@travetto/watch`):**
+   - Revived as a dedicated dev-only package (`@travetto/watch`, `production: false`, owning `@parcel/watcher` and depending only on `@travetto/manifest` and `@travetto/runtime`), the Workspace Watcher runs independently of TypeScript compilation and watches **all** valid module folders (`src`, `bin`, `support`, `test`, `doc`, `resources`, plus `package.json` and lockfiles), ignoring `dist/`, `node_modules/`, and `.trv/`.
+   - On file create/delete/rename: calls `@travetto/manifest` to update `.trv/manifest.json` atomically (`ManifestFileUtil.bufferedFileWrite`) and emits typed workspace events (`manifest`, `resource`, `fixture`, `doc`, `config`), working identically alongside either `trvc watch` or direct `tsc -b --watch`.
    - On `package.json`/lockfile change: rebuilds module dependencies, re-runs `DuplicatePackageError` validation, and updates `.trv/manifest.json`.
 
 ---
@@ -327,15 +328,15 @@ Notably, [`TestImpactGraph`](../../../module/test/src/watch/impact.ts#L53-L84) a
 
 ### 6.2 Decoupled Two-Layer Watch & Test Architecture
 
-In 9.0, `WatchUtil` delegates watching to **dev-only `@travetto/compiler`** (dynamically imported only in watch mode, matching [`watch.ts`](../../../module/runtime/src/watch.ts#L86-L94) so production bundles and `trv pack` never ship watcher code) across **two compile-decoupled signal layers** plus a thin **Build Status Contract**:
+In 9.0, watching moves out of `@travetto/compiler` and `@travetto/runtime` (removing [`watch.ts`](../../../module/runtime/src/watch.ts#L86-L94)'s phantom `@travetto/compiler` import completely) into dev-only **`@travetto/watch`** (`production: false`, optional peer/dev dependency of `@travetto/test`, `@travetto/cli`, `@travetto/doc`, and `@travetto/email-compiler`, and direct dependency of `@travetto/compiler`), ensuring production builds and `trv pack` never bundle `@parcel/watcher`'s native bindings. It operates across **two compile-decoupled signal layers** plus a thin **Build Status Contract**:
 
 ```text
-Layer 1: Workspace Asset & Manifest Watcher (@travetto/compiler, dev-only -> updates @travetto/manifest)
+Layer 1: Workspace Asset & Manifest Watcher (@travetto/watch, dev-only -> updates @travetto/manifest)
   ├── Watches: resources/**, **/fixtures/**, DOC.tsx, *.email.*, package.json, lockfiles
   ├── Updates: .trv/manifest.json (on create / delete / config change)
   └── Feeds:   trv doc -w, trv email:compile -w, fixture-aware test re-runs, resource-driven app restarts
 
-Layer 2: Output Watcher + Build Status Contract (@travetto/runtime + dev-only @travetto/compiler watcher)
+Layer 2: Output Watcher + Build Status Contract (@travetto/watch, dev-only)
   ├── Watches: <workspace-module>/dist/**/*.js (settled compiled output)
   ├── Reads:   .trv/build-status.json ({ state: 'building' | 'ready' | 'failed', updatedAt, errors })
   └── Feeds:   TestWatcher + TestImpactGraph, CliUtil.runWithRestartOnChange, pauseUntilWatchReady()
@@ -367,11 +368,14 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime + dev-only @t
 - Scan `<sourcePath>/dist/` (skipping `.map` and `.d.ts`) plus top-level `package.json`, `bin/`, and `resources/` for `!module.workspace` packages in [`ManifestModuleUtil.describeModule`](../../../module/manifest/src/module.ts#L251-L267), and update `sourceOnly` in [`ManifestIndex.find`](../../../module/manifest/src/manifest-index.ts#L155-L171) to accept `'ts'` or `'js'`.
 - Exclude `dist/` and `.trv/` in [`ManifestModuleUtil.#scanFolder`](../../../module/manifest/src/module.ts#L85-L140); remove `ManifestDeltaUtil` ([`delta.ts`](../../../module/manifest/src/delta.ts)) and per-file timestamps.
 
-### 7.2 `@travetto/compiler` & `@travetto/cli`
+### 7.2 `@travetto/compiler`, `@travetto/watch` & `@travetto/cli`
 
-- [`CompilerState.init`](../../../module/compiler/src/state.ts#L102-L131) compiles workspace modules only; emit `.js`, `.js.map`, `.d.ts`, and `.d.ts.map` into `<module.sourcePath>/dist/`.
-- Remove `.trv/output/node_modules/`, `.trv/types/node_modules/`, and `CompilerUtil.rewritePackageJSON`.
-- Published `bin/trvc.js`, `bin/trv.js`, and `bin/trvc-target.js` import compiled `../dist/...js` directly under plain `node`. Inside the Travetto monorepo itself, a minimal bootstrap fallback runs when `../dist/` does not yet exist on a fresh clone.
+- **Retire the ~840-LOC background HTTP compiler daemon:** With `vscode-plugin` removing `CompilerWatchFeature`, `WatchUtil` moving to `@travetto/watch`, and consumers compiling only workspace modules incrementally on TS 7.1 (`.tsbuildinfo`), remove `module/compiler/src/server/*` ([`server.ts`](../../../module/compiler/src/server/server.ts), [`client.ts`](../../../module/compiler/src/server/client.ts), [`manager.ts`](../../../module/compiler/src/server/manager.ts)), [`event.ts`](../../../module/compiler/src/event.ts), and [`trvc-target.js`](../../../module/compiler/bin/trvc-target.js). Replace them with a standard foreground **`trvc watch`** (matching `tsc -b --watch`) + fast incremental one-shot **`trvc build`**, shrinking [`invoke.ts`](../../../module/compiler/support/invoke.ts) to `build`, `watch`, `clean`, and `exec`.
+- **What remains in `@travetto/compiler` in 9.0 vs. post-9.0:**
+  - *In 9.0:* [`tsconfig.trv.json`](../../../module/compiler/tsconfig.trv.json), the TS 7.1 bridge (`program.ts`, `emit.ts`, `patcher.ts`) compiling workspace modules into `<module.sourcePath>/dist/` and writing `.trv/build-status.json`, plus slim `util.ts` (`clean`) and `invoke.ts` (dropping `.trv/output/node_modules/`, `.trv/types/node_modules/`, `ts-proxy.ts`, and `CompilerUtil.rewritePackageJSON`).
+  - *Post-9.0 (direct `tsc -b` via `ts-patch` / `#64861`):* The TS 7.1 emit bridge disappears completely; `tsconfig.trv.json` moves into `@travetto/transformer` or `@travetto/cli` and `@travetto/compiler` can be retired with zero impact on `@travetto/watch` consumers.
+- **Revive dev-only `@travetto/watch` (`production: false`):** Owns `@parcel/watcher`, Workspace Asset & Manifest Watcher, `dist/**/*.js` Output Watcher, `.trv/build-status.json` / `pauseUntilWatchReady()`, and the optional `tsc -b --watch` stdout adapter. Consumed by `@travetto/compiler` (for `trvc watch`) and as an optional peer/dev dependency by `@travetto/test`, `@travetto/cli`, `@travetto/doc`, and `@travetto/email-compiler`.
+- **Plain Node CLI bootstrap:** Published `bin/trvc.js` and `bin/trv.js` import compiled `../dist/...js` directly under plain `node`. Inside the Travetto monorepo itself, a minimal bootstrap fallback runs when `../dist/` does not yet exist on a fresh clone (eliminating [`hook.js`](../../../module/compiler/bin/hook.js) for consumers).
 
 ### 7.3 `@travetto/repo` (Build & Publish Pipeline)
 
@@ -413,7 +417,7 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 2. **Pre-compiled package contract & `index.ts` entrypoint:** `@travetto/*` and third-party `"travetto"` packages publish compiled `dist/` (`.js` + `.d.ts` + maps) and `package.json` `exports` with standard `index.ts` / `dist/index.js` entrypoints instead of raw `"main": "__index__.ts"` (with an `oxlint` rule blocking internal relative `**/index.ts` barrel imports).
 3. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
 4. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
-5. **Decoupled watch/status contract:** `WatchUtil` consumes workspace asset events, `dist/` output events, and `.trv/build-status.json` instead of requiring `trvc`'s HTTP daemon.
+5. **Decoupled watch/status contract & no compiler HTTP daemon:** Retires `trvc`'s background HTTP server/IPC daemon (`src/server/*`) in favor of foreground `trvc watch` + one-shot `trvc build`, and moves workspace/output/status watching into dev-only `@travetto/watch`.
 
 ### 8.2 Risks & Mitigations
 
@@ -443,17 +447,18 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; update `ManifestModuleUtil.describeModule` to scan `<sourcePath>/dist/` for external packages and `ManifestIndex.find` (`sourceOnly`) to accept `'js'`.
-4. **Phase 3 — Decoupled Workspace Watcher, Build Status, Test/Tooling Watch & VS Code Extension (`@travetto/compiler`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`, `vscode-plugin`):**
-   - Implement the dev-only Workspace Asset & Manifest Watcher inside `@travetto/compiler` (covering `resources/**`, `fixtures/**`, `DOC.tsx`, email templates, `package.json`, lockfiles, keeping `@travetto/manifest` production-safe with zero watcher code).
-   - Implement `.trv/build-status.json` and `dist/**/*.js` watching in `WatchUtil`; update `TestWatcher`, `CliUtil.runWithRestartOnChange`, `DocCommand`, and `EmailCompileCommand` to consume decoupled watch streams and support daemon-less `trv test`.
+4. **Phase 3 — Revive `@travetto/watch`, Retire Compiler HTTP Daemon & Decouple Tooling/VS Code (`@travetto/watch`, `@travetto/compiler`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`, `vscode-plugin`):**
+   - Revive dev-only `@travetto/watch` (`production: false`, owning `@parcel/watcher`), moving watch code out of `@travetto/compiler` and removing [`module/runtime/src/watch.ts`](../../../module/runtime/src/watch.ts)'s phantom `@travetto/compiler` dependency (keeping `@travetto/manifest` and `@travetto/runtime` watcher-free).
+   - Implement the Workspace Asset & Manifest Watcher, `dist/**/*.js` Output Watcher, and `.trv/build-status.json` reader in `@travetto/watch`; update `TestWatcher`, `CliUtil.runWithRestartOnChange`, `DocCommand`, and `EmailCompileCommand` to consume `@travetto/watch` and support daemon-less `trv test`.
+   - Retire `@travetto/compiler`'s background HTTP daemon (`src/server/*`, `event.ts`, `trvc-target.js`) in favor of foreground `trvc watch` + incremental one-shot `trvc build`.
    - Simplify `related/vscode-plugin` by removing `CompilerWatchFeature` / status bar item (plus `compilerState` plumbing), un-gating `TestRunnerFeature` and `EmailEditorFeature` from `trvc`, and reading `.trv/manifest.json` / `<pkg>/dist/`.
 5. **Phase 4 — Publish Pipeline, `@travetto/pack` Modernization, Non-Hoisted Validation & Cleanup (`@travetto/repo`, `@travetto/pack`):**
    - Update `RepoPublishCommand` / `PackageManager` to build `dist/` and validate tarballs.
    - Update `@travetto/pack` entry/output path resolution (plus optional Rollup -> Rolldown migration, dropping `rollup-travetto-import.ts` via `globalThis.__trv_imp`, and unbundled `pack:docker` mode).
    - Validate consumer workflows (dev watch, `trv test`, `trv pack`, `web-rpc`) under npm (hoisted and `--install-strategy=nested`), Yarn, pnpm (`active: true`), and Bun.
    - Remove dev-time `CompilerUtil.rewritePackageJSON` and consumer `hook.js`; close/supersede PR #597 and PR #599 Part 1.1.
-6. **Phase 5 (Post-9.0 North Star) — Direct `tsc -b` via Transformer Plugins (`ts-patch` / `#64861`):**
-   - Once TypeScript 7.x exposes custom transformer plugin support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861) or a `ts-patch`-style plugin hook), retire `trvc`'s `AstPatcher` emit bridge and invoke `tsc -b` directly with Travetto's transformer plugins configured in `tsconfig.json`.
+6. **Phase 5 (Post-9.0 North Star) — Direct `tsc -b` via Transformer Plugins (`ts-patch` / `#64861`) & Retire `@travetto/compiler`:**
+   - Once TypeScript 7.x exposes custom transformer plugin support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861) or a `ts-patch`-style plugin hook), retire `trvc`'s `AstPatcher` emit bridge, move `tsconfig.trv.json` into `@travetto/transformer` or `@travetto/cli`, retire `@travetto/compiler`, and invoke `tsc -b` directly with Travetto's transformer plugins configured in `tsconfig.json` (while `@travetto/watch` continues serving dev watch workflows unchanged).
 
 ---
 
