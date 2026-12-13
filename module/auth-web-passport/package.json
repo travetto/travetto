@@ -33,6 +33,7 @@
     "@travetto/auth": "^8.1.0-rc.5",
     "@travetto/auth-web": "^8.1.0-rc.5",
     "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/web": "^8.1.0-rc.5",
     "@travetto/web-connect": "^8.1.0-rc.5",
     "@types/passport": "^1.0.17",

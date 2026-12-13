@@ -32,8 +32,13 @@
     "@aws-sdk/client-s3": "^3.1171.0",
     "@aws-sdk/credential-provider-ini": "^3.973.30",
     "@aws-sdk/s3-request-presigner": "^3.1171.0",
+    "@aws-sdk/types": "^3.975.2",
+    "@smithy/node-http-handler": "^4.14.2",
     "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7"
+    "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/model": "^8.1.0-rc.7",
+    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/schema": "^8.1.0-rc.5"
   },
   "peerDependencies": {
     "@travetto/cli": "^8.1.0-rc.6"

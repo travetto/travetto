@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@travetto/email": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "@types/nodemailer": "^8.0.2",
     "nodemailer": "^10.6.0"
   },

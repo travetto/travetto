@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/schema": "^8.1.0-rc.5",
     "yaml": "^2.9.1"
   },

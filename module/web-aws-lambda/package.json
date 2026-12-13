@@ -29,6 +29,10 @@
     "access": "public"
   },
   "dependencies": {
+    "@travetto/config": "^8.1.0-rc.5",
+    "@travetto/di": "^8.1.0-rc.5",
+    "@travetto/registry": "^8.1.0-rc.5",
+    "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/web": "^8.1.0-rc.5",
     "@types/aws-lambda": "^8.10.164"
   },
@@ -38,13 +42,13 @@
     "@travetto/test": "^8.1.0-rc.5"
   },
   "peerDependenciesMeta": {
-    "@travetto/test": {
+    "@travetto/cli": {
       "optional": true
     },
     "@travetto/pack": {
       "optional": true
     },
-    "@travetto/cli": {
+    "@travetto/test": {
       "optional": true
     }
   },
