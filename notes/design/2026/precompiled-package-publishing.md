@@ -57,10 +57,10 @@ AST transformers are an intentional core pillar of Travetto. Auditing all eight 
 
 #### Long-Term Direct `tsc -b` Goal (`ts-patch` / Native `tsgo` Plugins)
 
-Because AST transformers remain central to Travetto, the long-term path to invoking `tsc -b` directly is **standard transformer plugin integration**—analogous to [`ts-patch`](https://github.com/nonara/ts-patch) for TypeScript 6.x—once TypeScript 7.x (`tsgo`) restores custom transformer plugin hooks ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)):
+Because AST transformers remain central to Travetto, the long-term path to invoking `tsc -b` directly is **standard transformer plugin integration**—either upstream `tsgo` plugin support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)) or a community `ts-patch`-style plugin hook—without Travetto building or maintaining a custom `tsgo` patch:
 
-- In **Travetto 9.0**, `trvc` wraps TS 7.1 (`typescript/sync` + `AstPatcher`) only for transformed JS emit while aligning inputs, outputs, `exports`, `manifest.json`, and watch flows 100% with standard `tsc`.
-- **Post-9.0**, when `tsgo` supports native/plugin AST transformation on emit (`#64861` or a `ts-patch`-style hook), `AstPatcher` disappears and `tsc -b` runs Travetto's transformer plugins directly in-line—with zero custom compiler wrapper needed.
+- In **Travetto 9.0**, we deliberately **minimize compiler scope** strictly to prepare for that transition: `trvc` wraps TS 7.1 (`typescript/sync` + `@travetto/transformer`'s `AstPatcher`) only for transformed JS emit while aligning inputs, outputs, `exports`, `manifest.json`, and watch flows 100% with standard `tsc`.
+- **Post-9.0**, once an official (`#64861`) or community (`ts-patch`-style) solution arrives, `AstPatcher` and the slim `@travetto/compiler` driver disappear and `tsc -b` runs Travetto's transformer plugins directly in-line.
 
 ### 2.4 Per-Module `tsc` Project References (Monorepo Build Graph)
 
@@ -85,7 +85,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
    - **`references`:** Only acyclic workspace packages declared in `dependencies` and `peerDependencies`.
 2. **Test & Doc Leaf Project (`<module>/tsconfig.test.json` — non-referenced leaf):**
    - **Includes:** `test/**`, `doc/**`, `DOC.tsx`
-   - **Emits to:** `./.trv/test/` (or `./dist/` excluded from `package.json#files` — see Open Questions)
+   - **Emits to:** `./.trv/test/` (completely isolated from publishable `dist/` and already covered by `.trv/` in `.gitignore`)
    - **`references`:** `[{ "path": "." }, ...workspaceDevDependencies, { "path": "../test" }, { "path": "../doc" }]`
    - Because no package ever references another module's `tsconfig.test.json`, every test/doc project is a **DAG leaf**, completely eliminating `@travetto/test` and `@travetto/doc` cycles while giving tests and docs full type-checked incremental builds.
 
@@ -104,7 +104,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
 - **Before (8.x on `main`):** Published `@travetto/*` ships raw `.ts` (`"main": "__index__.ts"`). Consumers re-compile all `@travetto/*` + workspace modules into `.trv/output/node_modules/<pkg>` and `.trv/types/node_modules/<pkg>`, rewrite `package.json` for every package via [`CompilerUtil.rewritePackageJSON`](../../../module/compiler/src/util.ts#L84-L112), and require [`hook.js`](../../../module/compiler/bin/hook.js) TS stripping in CLI entry points.
 - **After (9.0 Proposed):**
   1. Published `@travetto/*` packages ship pre-compiled `dist/` (`.js`, `.js.map` with `inlineSources: true`, `.d.ts`) and standard `package.json` `exports`—without shipping raw `src/` `.ts` files (except explicit raw templates such as `@travetto/web-rpc`'s `support/client/rpc*.ts`)—with `.trv/manifest.json` generated on demand in the consumer workspace just like 8.x.
-  2. Workspace modules compile in-place into `<pkg>/dist/` (already in [`.gitignore`](../../../.gitignore#L24-L25)).
+  2. Workspace modules compile in-place into `<pkg>/dist/` (already in monorepo [`.gitignore`](../../../.gitignore#L24-L25)), and project creation (`project-bootstrap` in [`execute.ts`](../../../module/llm-support/src/execute.ts#L240-L303), which currently does not generate a `.gitignore`) will emit a `.gitignore` containing `dist/` and `.trv/`.
   3. Root `.trv/` stores only workspace-level metadata: `.trv/manifest.json`, `.trv/build-status.json`, incremental `.tsbuildinfo`, and `.trv/tool/` (with no background compiler HTTP server or IPC socket files).
 
 ### 3.2 Disk Layout Comparison
@@ -390,7 +390,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/watch, dev-only)
    - **[`rollup-travetto-entry.ts`](../../../module/pack/support/rollup/rollup-travetto-entry.ts#L10-L12):** Replace `file.split('node_modules/').pop()!` and `/__index__.js` with `IndexedFile.import` (normalized to `.js`) from `ManifestIndex` and `/index.js`, since workspace modules emit to `<pkg>/dist/` rather than `.trv/output/node_modules/`.
    - **[`operation.ts`](../../../module/pack/support/bin/operation.ts#L52-L63) & [`config.ts`](../../../module/pack/support/rollup/config.ts#L11-L47):** Run bundling with `cwd = Runtime.mainSourcePath` / `Runtime.workspace.path` and resolve `entryPoint` and `files` via `IndexedFile.outputFile` instead of `.trv/output`, so module-resolution plugins traverse non-hoisted npm and pnpm `.pnpm/` dependencies natively.
    - **[`operation.ts`](../../../module/pack/support/bin/operation.ts#L226-L238) (`writeManifest`):** Generate the production manifest in-process via `ManifestUtil.createProductionManifest` instead of spawning `trvc manifest:production`.
-2. **Standard-alignment simplifications:**
+2. **9.0 standard-alignment modernization (in initial scope):**
    - **Rollup -> Rolldown (Oxc stack alignment):** Because Travetto already standardizes on `oxlint` and `oxfmt`, adopting Rolldown (Rollup-compatible plugin API) provides built-in `node-resolve`, `commonjs`, `json`, Oxc minification, and native input sourcemap chaining—allowing `@travetto/pack` to drop `rollup`, `@rollup/plugin-node-resolve`, `@rollup/plugin-commonjs`, `@rollup/plugin-json`, `@rollup/plugin-terser`, and custom [`rollup-travetto-sourcemaps.ts`](../../../module/pack/support/rollup/rollup-travetto-sourcemaps.ts).
    - **Eliminate [`rollup-travetto-import.ts`](../../../module/pack/support/rollup/rollup-travetto-import.ts) (`estree-walker` + `magic-string`):** Route dynamic framework imports (`Runtime.importFrom`, `Registry` loading) through a single `globalThis.__trv_imp?.(id) ?? import(id)` hook so bundling no longer parses and AST-walks every module file.
    - **First-class unbundled Node/Docker deploys:** With pre-compiled `dist/` + `exports`, `pack:docker` can support an unbundled deploy mode (`pnpm deploy --prod` / plain `node dist/...`), reserving single-file bundling for Lambda, zip, and minified targets.
@@ -447,7 +447,8 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Update `SimpleResolver` and `ImportManager` to emit relative same-package `.js` imports and map compiled cross-package `.d.ts` symbols back to canonical package exports; verify `@concrete` across `.d.ts`.
 3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
    - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
-   - Add the flat 3-line `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
+   - Add the flat 3-line `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project emitting to `<module>/.trv/test/`) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
+   - Update `project-bootstrap` in `@travetto/llm-support` ([`execute.ts`](../../../module/llm-support/src/execute.ts#L240-L303)) to generate a `.gitignore` including `dist/` and `.trv/`.
    - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; update `ManifestModuleUtil.describeModule` to scan `<sourcePath>/dist/` for external packages and `ManifestIndex.find` (`sourceOnly`) to accept `'js'`.
@@ -458,18 +459,21 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Simplify `related/vscode-plugin` by removing `CompilerWatchFeature` / status bar item (plus `compilerState` plumbing), un-gating `TestRunnerFeature` and `EmailEditorFeature` from `trvc`, and reading `.trv/manifest.json` / `<pkg>/dist/`.
 5. **Phase 4 — Publish Pipeline, `@travetto/pack` Modernization, Non-Hoisted Validation & Cleanup (`@travetto/repo`, `@travetto/pack`):**
    - Update `RepoPublishCommand` / `PackageManager` to build `dist/` and validate tarballs.
-   - Update `@travetto/pack` entry/output path resolution (plus optional Rollup -> Rolldown migration, dropping `rollup-travetto-import.ts` via `globalThis.__trv_imp`, and unbundled `pack:docker` mode).
+   - Update `@travetto/pack` entry/output path resolution, migrate Rollup -> Rolldown, drop `rollup-travetto-import.ts` via `globalThis.__trv_imp`, and add unbundled `pack:docker` mode as part of initial 9.0 delivery.
    - Validate consumer workflows (dev watch, `trv test`, `trv pack`, `web-rpc`) under npm (hoisted and `--install-strategy=nested`), Yarn, pnpm (`active: true`), and Bun.
    - Remove dev-time `CompilerUtil.rewritePackageJSON` and consumer `hook.js`; close/supersede PR #597 and PR #599 Part 1.1.
 6. **Phase 5 (Post-9.0 North Star) — Direct `tsc -b` via Transformer Plugins (`ts-patch` / `#64861`) & Retire `@travetto/compiler`:**
-   - Once TypeScript 7.x exposes custom transformer plugin support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861) or a `ts-patch`-style plugin hook), retire the slim `@travetto/compiler` (`trvc`) package cleanly with zero `tsconfig.json` changes (since `tsconfig.trv.json` and `AstPatcher` already live in `@travetto/transformer`), and invoke `tsc -b` directly with Travetto's transformer plugins configured in `tsconfig.json` (while `@travetto/watch` continues serving dev watch workflows unchanged).
+   - Wait for an official (`microsoft/TypeScript#64861`) or community (`ts-patch`-style) TypeScript 7.x custom transformer plugin solution rather than maintaining a custom `tsgo` patch; once available, retire the slim `@travetto/compiler` (`trvc`) package cleanly with zero `tsconfig.json` changes (since `tsconfig.trv.json` and `AstPatcher` already live in `@travetto/transformer`), and invoke `tsc -b` directly with Travetto's transformer plugins configured in `tsconfig.json` (while `@travetto/watch` continues serving dev watch workflows unchanged).
 
 ---
 
-## 10. Open Design Questions
+## 10. Resolved & Open Design Questions
 
-1. **Per-package output folder (`dist/` vs. `.trv/dist/`):** Standardize on `<pkg>/dist/` (native `tsc`/npm convention, already in `.gitignore`) or `<pkg>/.trv/dist/` (avoids colliding with user-owned `dist/`, though npm ignores dotfiles unless explicitly listed in `"files"`)?
-2. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
-3. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
+### Resolved Decisions
+1. **Per-package output folder:** Standardized on `<pkg>/dist/` (already in monorepo [`.gitignore`](../../../.gitignore#L24-L25)); project creation (`project-bootstrap` in `@travetto/llm-support`) will generate a `.gitignore` including `dist/` and `.trv/`.
+2. **Test/doc leaf project output (`tsconfig.test.json`):** Decided on `<module>/.trv/test/`, keeping publishable `<module>/dist/` strictly clean.
+3. **Direct-`tsc` transformer plugin path:** Wait for an official (`microsoft/TypeScript#64861`) or community (`ts-patch`-style) solution rather than building a custom `tsgo` patch; minimize 9.0 compiler scope strictly to prepare for that transition.
+5. **`@travetto/pack` scope in 9.0:** Include the Rollup -> Rolldown migration, removing `rollup-travetto-import.ts` via `globalThis.__trv_imp`, and unbundled `pack:docker` directly in the initial 9.0 change.
+
+### Remaining Open Question
 4. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
-5. **`@travetto/pack` scope in 9.0:** Include the Rollup -> Rolldown migration, eliminating `rollup-travetto-import.ts` (`__trv_imp` helper), and unbundled `pack:docker` directly in 9.0, or land them as a follow-up right after the core `dist/` layout?
