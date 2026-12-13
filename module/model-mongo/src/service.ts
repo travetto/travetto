@@ -685,7 +685,7 @@ export class MongoModelService
     const item = await ModelCrudUtil.preUpdate(cls, data);
     const id = this.#preStore(cls, item)!;
     const where = ModelQueryUtil.getWhereClause(cls, query.where);
-    Object.assign(where, ModelRegistryIndex.get(cls).idSource.where(id));
+    Object.assign(where, ModelQueryUtil.getWhereById(cls, id));
 
     const filter = MongoUtil.extractWhereFilter(cls, where);
     const result = await col.replaceOne(filter, item);

@@ -696,7 +696,7 @@ export class ElasticsearchModelService
     if (id) {
       where = {
         ...where,
-        ...ModelRegistryIndex.get(cls).idSource.where(id)
+        ...ModelQueryUtil.getWhereById(cls, id)
       };
     }
     query.where = where;

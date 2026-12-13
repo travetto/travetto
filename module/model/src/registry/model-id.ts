@@ -1,4 +1,3 @@
-import type { WhereClause } from '@travetto/model-query';
 import { castKey, castTo, type Any, type Class, Util, type UnknownRecord, isRecord } from '@travetto/runtime';
 import { type SchemaFieldConfig, ValidationResultError } from '@travetto/schema';
 
@@ -76,12 +75,5 @@ export class ModelIdSource<T extends ModelType = Any> {
     if (isRecord(item)) {
       delete castTo<UnknownRecord>(item)[this.field];
     }
-  }
-
-  /**
-   * Build an identifier where-clause / filter
-   */
-  where(identifier: ModelId): WhereClause<T> {
-    return castTo({ [this.field]: identifier });
   }
 }
