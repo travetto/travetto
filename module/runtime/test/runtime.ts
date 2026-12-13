@@ -47,3 +47,39 @@ class RuntimeIndexTests {
     assert(!found3.has('@travetto/manifest'));
   }
 }
+
+const RUNTIME_INDEX_SYMBOL = Symbol.for('@travetto/runtime:index');
+
+@Suite()
+class RuntimeSingletonTests {
+  @Test()
+  testRegisteredSingleton() {
+    const globalRegistry = globalThis as Record<symbol, string | undefined>;
+    const registered = globalRegistry[RUNTIME_INDEX_SYMBOL];
+    assert(registered);
+    assert(registered.startsWith('file://'));
+    assert(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
+  }
+
+  @Test()
+  async testDuplicateModuleImportThrows() {
+    const globalRegistry = globalThis as Record<symbol, string | undefined>;
+    const previous = globalRegistry[RUNTIME_INDEX_SYMBOL];
+    assert(previous);
+    const duplicateUrl = `${previous}?duplicate=1`;
+
+    try {
+      await assert.rejects(
+        () => import(duplicateUrl),
+        (error: unknown) => {
+          assert(error instanceof Error);
+          assert(error.message.includes(previous));
+          assert(error.message.includes(duplicateUrl));
+          return true;
+        }
+      );
+    } finally {
+      globalRegistry[RUNTIME_INDEX_SYMBOL] = previous;
+    }
+  }
+}
