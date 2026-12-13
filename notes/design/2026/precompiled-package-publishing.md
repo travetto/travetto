@@ -103,7 +103,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
 
 - **Before (8.x on `main`):** Published `@travetto/*` ships raw `.ts` (`"main": "__index__.ts"`). Consumers re-compile all `@travetto/*` + workspace modules into `.trv/output/node_modules/<pkg>` and `.trv/types/node_modules/<pkg>`, rewrite `package.json` for every package via [`CompilerUtil.rewritePackageJSON`](../../../module/compiler/src/util.ts#L84-L112), and require [`hook.js`](../../../module/compiler/bin/hook.js) TS stripping in CLI entry points.
 - **After (9.0 Proposed):**
-  1. Published `@travetto/*` packages ship pre-compiled `dist/` (`.js`, `.js.map`, `.d.ts`, `.d.ts.map`), standard `package.json` `exports`, a compact static `trv-manifest.json` (zero timestamps), and optional `src/`/`support/` (for `declarationMap` Go-to-Definition, `sourceMap` stack traces, and raw source utilities like `@travetto/web-rpc` and `@travetto/doc`).
+  1. Published `@travetto/*` packages ship pre-compiled `dist/` (`.js`, `.js.map`, `.d.ts`, `.d.ts.map`), standard `package.json` `exports`, and optional `src/`/`support/` (for `declarationMap` Go-to-Definition, `sourceMap` stack traces, and raw source utilities like `@travetto/web-rpc` and `@travetto/doc`), with `.trv/manifest.json` generated on demand in the consumer workspace just like 8.x.
   2. Workspace modules compile in-place into `<pkg>/dist/` (already in [`.gitignore`](../../../.gitignore#L24-L25)).
   3. Root `.trv/` stores only workspace-level metadata: `.trv/manifest.json`, `.trv/build-status.json`, incremental `.tsbuildinfo`, compiler IPC state (while `trvc` is active), and `.trv/tool/`.
 
@@ -143,7 +143,7 @@ Because Travetto already separates publishable folders (`index.ts`, `src/`, `bin
 ```text
 my-app/
 ├── .trv/
-│   ├── manifest.json                 # App structural scan + cached dep trv-manifest.json
+│   ├── manifest.json                 # App structural scan + cached on-demand dep scan
 │   ├── build-status.json
 │   ├── tsconfig.tsbuildinfo
 │   └── tool/
@@ -151,8 +151,7 @@ my-app/
 │   └── @travetto/
 │       └── web/                      # Immutable store/hardlink under pnpm or nested under npm
 │           ├── package.json          # Already points to ./dist/*.js & ./dist/*.d.ts
-│           ├── trv-manifest.json     # Static pre-built file/role index (no timestamps)
-│           ├── dist/                 # Ready to run with zero compilation
+│           ├── dist/                 # Ready to run with zero compilation (scanned for manifest)
 │           └── src/                  # Preserved for sourcemaps & declarationMap Go-to-Definition
 ├── src/
 └── dist/                             # Compiled output of my-app (only my-app is compiled)
@@ -199,7 +198,6 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
-    "./trv-manifest.json": "./trv-manifest.json",
     "./*.ts": {
       "travetto-source": "./*.ts",
       "types": "./dist/*.d.ts",
@@ -216,7 +214,7 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
       "default": "./dist/*.js"
     }
   },
-  "files": ["dist", "bin", "resources", "src", "support", "trv-manifest.json"]
+  "files": ["dist", "bin", "resources", "src", "support"]
 }
 ```
 
@@ -309,16 +307,15 @@ Once `tsc` / TS 7.1 `Snapshot` / `.tsbuildinfo` owns compile freshness:
 - **Result:** `manifest.json` becomes a **purely structural index** (modules, roles, parent graph, and file paths/types/roles):
   1. Editing the contents of a `.ts`, `.yml`, or `.html` file **never** dirties or rewrites `manifest.json`.
   2. `manifest.json` only changes on **structural events**: file `create` / `delete` / `rename` inside tracked module folders, or `package.json` / lockfile changes.
-  3. Published `trv-manifest.json` files are deterministic, reproducible JSON with zero machine-local timestamps.
 
 ### 5.3 Compiler-Agnostic Manifest Lifecycle (Owned by `@travetto/manifest`)
 
-Moving manifest ownership out of `@travetto/compiler` into `@travetto/manifest` enables three clean modes—including direct `tsc` usage with no compiler daemon:
+Moving manifest ownership out of `@travetto/compiler` into `@travetto/manifest` keeps 8.x's on-demand `ManifestModuleUtil.describeModule` model—avoiding a published `trv-manifest.json` ABI—while working cleanly with pre-compiled packages and direct `tsc`:
 
-1. **Pre-built dependency cache (`!module.workspace`):**
-   - Installed `@travetto/*` packages include a static `trv-manifest.json` (generated at publish time).
-   - `ManifestModuleUtil.describeModule` reads `trv-manifest.json` directly instead of recursively walking `node_modules/@travetto/*`.
-   - The resolved non-workspace portion of the manifest is cached against root `package.json` + lockfile `mtime`s, so subsequent manifest refreshes only scan workspace folders.
+1. **On-demand dependency scanning & caching (`!module.workspace`):**
+   - Instead of packing `trv-manifest.json` into published tarballs, `@travetto/manifest` scans installed Travetto packages on demand in `<sourcePath>/dist/` (`index.js`, `src/`, `bin/`, `support/`, skipping `.map` and `.d.ts` files) plus top-level `package.json`, `bin/`, and `resources/` using `readdir({ withFileTypes: true })` (independent of whether `src/` is shipped in tarballs).
+   - Update [`ManifestIndex.find`](../../../module/manifest/src/manifest-index.ts#L155-L171) so `sourceOnly` accepts `'js'` alongside `'ts'` (`file.type === 'ts' || file.type === 'js'`), allowing registry, CLI command, and transformer discovery to index pre-compiled external packages identically to workspace `.ts` modules.
+   - The non-workspace portion of `.trv/manifest.json` is cached against root `package.json` + lockfile `mtime`s, so subsequent manifest refreshes only scan workspace folders.
 2. **On-demand CLI / `tsc -b` sync (Daemon-less):**
    - At startup of `trv`, `trv test`, or `trv pack` (or after running plain `tsc -b`), a fast structural check compares workspace module directory listings + `package.json`/lockfile `mtime`s against `.trv/manifest.json` and regenerates atomically if stale (typically a few milliseconds since `node_modules/` and `dist/` are excluded).
    - Running `DuplicatePackageError` validation (PR #599 Part 2) on dependency graph changes catches version mismatches before execution even when `trvc` isn't running.
@@ -384,7 +381,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 
 - Keep PR #599 Part 1.2 + Part 2 improvements: module-relative resolution in `PackageUtil` ([`package.ts`](../../../module/manifest/src/package.ts#L21-L62)) and `PackageModuleVisitor` ([`dependencies.ts`](../../../module/manifest/src/dependencies.ts#L189-L194)), `fs.realpathSync` canonicalization, `DuplicatePackageError`, `pnpm-workspace.yaml` detection, and multi-root `resolvePackageCommand` ([`manifest-index.ts`](../../../module/manifest/src/manifest-index.ts#L352-L354)).
 - Point `outputFolder` / `outputPath` in [`ManifestIndex`](../../../module/manifest/src/manifest-index.ts#L58-L134) to each module's in-place `dist/` directory (`<sourcePath>/dist`) instead of `.trv/output/node_modules/<pkg>`.
-- Read static `trv-manifest.json` for `!module.workspace` packages in [`ManifestModuleUtil.describeModule`](../../../module/manifest/src/module.ts#L251-L267).
+- Scan `<sourcePath>/dist/` (skipping `.map` and `.d.ts`) plus top-level `package.json`, `bin/`, and `resources/` for `!module.workspace` packages in [`ManifestModuleUtil.describeModule`](../../../module/manifest/src/module.ts#L251-L267), and update `sourceOnly` in [`ManifestIndex.find`](../../../module/manifest/src/manifest-index.ts#L155-L171) to accept `'ts'` or `'js'`.
 - Exclude `dist/` and `.trv/` in [`ManifestModuleUtil.#scanFolder`](../../../module/manifest/src/module.ts#L85-L140); remove `ManifestDeltaUtil` ([`delta.ts`](../../../module/manifest/src/delta.ts)) and per-file timestamps.
 
 ### 7.2 `@travetto/compiler` & `@travetto/cli`
@@ -395,7 +392,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 
 ### 7.3 `@travetto/repo` (Build & Publish Pipeline)
 
-- [`RepoPublishCommand`](../../../module/repo/support/cli.repo_publish.ts) and [`PackageManager`](../../../module/repo/support/bin/package-manager.ts) run a clean build across workspace modules, generate static `trv-manifest.json` (excluding `test/` and dev artifacts), verify tarball contents via `npm pack --dry-run` (`dist/`, `trv-manifest.json`, `bin/`, `resources/`), and publish from `module.sourcePath` (or staged package dir if stripping `"travetto-source"`).
+- [`RepoPublishCommand`](../../../module/repo/support/cli.repo_publish.ts) and [`PackageManager`](../../../module/repo/support/bin/package-manager.ts) run a clean build across workspace modules, verify tarball contents via `npm pack --dry-run` (`dist/`, `bin/`, `resources/`), and publish from `module.sourcePath` (or staged package dir if stripping `"travetto-source"`).
 
 ### 7.4 `@travetto/runtime`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/doc`
 
@@ -413,7 +410,7 @@ Layer 2: Output Watcher + Build Status Contract (@travetto/runtime)
 Aligning this effort with **9.0** lets us make clean, explicit breaking changes instead of carrying compatibility shims:
 
 1. **TypeScript 7.1 (`tsgo`) & `tsc` contract baseline:** Requires `rewriteRelativeImportExtensions: true` and `isolatedModules: true` alongside `erasableSyntaxOnly: true`.
-2. **Pre-compiled package contract & `index.ts` entrypoint:** `@travetto/*` and third-party `"travetto"` packages publish compiled `dist/` (`.js` + `.d.ts` + maps), `package.json` `exports`, and static `trv-manifest.json` with standard `index.ts` / `dist/index.js` entrypoints instead of raw `"main": "__index__.ts"` (with an `oxlint` rule blocking internal relative `**/index.ts` barrel imports).
+2. **Pre-compiled package contract & `index.ts` entrypoint:** `@travetto/*` and third-party `"travetto"` packages publish compiled `dist/` (`.js` + `.d.ts` + maps) and `package.json` `exports` with standard `index.ts` / `dist/index.js` entrypoints instead of raw `"main": "__index__.ts"` (with an `oxlint` rule blocking internal relative `**/index.ts` barrel imports).
 3. **In-place `<pkg>/dist/` output layout:** Replaces `.trv/output/node_modules/` and `.trv/types/node_modules/`.
 4. **Structural `.trv/manifest.json` schema:** Drops per-file `mtime` tuples and moves manifest location to `.trv/manifest.json`.
 5. **Decoupled watch/status contract:** `WatchUtil` consumes workspace asset events, `dist/` output events, and `.trv/build-status.json` instead of requiring `trvc`'s HTTP daemon.
@@ -426,8 +423,8 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 | **Consumer hackability & debugging**       | Consumers cannot edit `.ts` inside `node_modules/@travetto/*` and expect `trvc` to re-transform `@Schema` or `@concrete`.               | Ship `src/` + `sourceMap` + `declarationMap` in published tarballs so Go-to-Definition and stack traces jump to exact `.ts` lines; quick runtime tweaks in `dist/*.js` take effect immediately with zero recompile. |
 | **Tarball size**                           | Shipping `dist/` + maps + `src/` increases npm package size.                                                                            | Benchmark unpacked size across `module/*`; `inlineSources: true` in sourcemaps can drop `src/` later if needed (keeping explicit raw templates such as `module/web-rpc/support/client/rpc*.ts`).                    |
 | **Monorepo self-hosting bootstrap**        | Fresh `git clone` of `travetto` has no gitignored `module/*/dist/`.                                                                     | Provide a small bootstrap fallback in `bin/trvc.js` when `../dist/` is missing, using Node's native `module.stripTypeScriptTypes` to build `dist/` on first run.                                                    |
-| **Third-party Travetto packages**          | Community `"travetto"` packages must build `dist/` + `trv-manifest.json` before publishing.                                             | Provide `trv build --package` / `trv repo:publish` validation and emit an actionable diagnostic at manifest build time if an external `"travetto"` package ships raw `.ts` without `dist/`.                         |
-| **Transitioning to direct `tsc` post-9.0** | Until `tsgo` supports custom transformer plugins (`microsoft/TypeScript#64861` / `ts-patch`-style hooks), transformers still run via TS 7.1 `AstPatcher`. | Keep `AstPatcher` isolated behind `CompilerEmitUtil`, remove `DynamicImportTransformer`, and align `exports`, `trv-manifest.json`, and `.trv/build-status.json` with standard `tsc -b` from day one. |
+| **Third-party Travetto packages**          | Community `"travetto"` packages must build `dist/` before publishing.                                                                 | Provide `trv build --package` / `trv repo:publish` validation and emit an actionable diagnostic at manifest build time if an external `"travetto"` package ships raw `.ts` without `dist/`. |
+| **Transitioning to direct `tsc` post-9.0** | Until `tsgo` supports custom transformer plugins (`microsoft/TypeScript#64861` / `ts-patch`-style hooks), transformers still run via TS 7.1 `AstPatcher`. | Keep `AstPatcher` isolated behind `CompilerEmitUtil`, remove `DynamicImportTransformer`, and align `exports`, `tsconfig.json`, and `.trv/build-status.json` with standard `tsc -b` from day one. |
 
 ---
 
@@ -444,12 +441,12 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Add unified `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
    - Rename module entrypoints from `__index__.ts` to `index.ts` across `module/*` and remove hardcoded `__index__` fallbacks in [`state.ts`](../../../module/compiler/src/state.ts#L209), [`impact.ts`](../../../module/test/src/watch/impact.ts#L47), and [`module.ts`](../../../module/manifest/src/module.ts#L19), paired with an `oxlint` rule banning relative `**/index.ts` barrel imports.
    - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
-   - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; add static `trv-manifest.json` loading for external packages.
+   - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; update `ManifestModuleUtil.describeModule` to scan `<sourcePath>/dist/` for external packages and `ManifestIndex.find` (`sourceOnly`) to accept `'js'`.
 4. **Phase 3 — Decoupled Workspace Watcher, Build Status & Test/Tooling Watch (`@travetto/manifest`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`):**
    - Implement the Workspace Asset & Manifest Watcher (covering `resources/**`, `fixtures/**`, `DOC.tsx`, email templates, `package.json`, lockfiles).
    - Implement `.trv/build-status.json` and `dist/**/*.js` watching in `WatchUtil`; update `TestWatcher`, `CliUtil.runWithRestartOnChange`, `DocCommand`, and `EmailCompileCommand` to consume decoupled watch streams and support daemon-less `trv test`.
 5. **Phase 4 — Publish Pipeline, Non-Hoisted Validation & Cleanup (`@travetto/repo`):**
-   - Update `RepoPublishCommand` / `PackageManager` to build `dist/`, generate `trv-manifest.json`, and validate tarballs.
+   - Update `RepoPublishCommand` / `PackageManager` to build `dist/` and validate tarballs.
    - Validate consumer workflows (dev watch, `trv test`, `trv pack`, `web-rpc`) under npm (hoisted and `--install-strategy=nested`), Yarn, pnpm (`active: true`), and Bun.
    - Remove dev-time `CompilerUtil.rewritePackageJSON` and consumer `hook.js`; close/supersede PR #597 and PR #599 Part 1.1.
 6. **Phase 5 (Post-9.0 North Star) — Direct `tsc -b` via Transformer Plugins (`ts-patch` / `#64861`):**
@@ -463,6 +460,5 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 2. **Shipping `src/` in published tarballs:** Include `src/` + `support/` alongside `dist/` for `declarationMap` Go-to-Definition and `@travetto/doc`, or rely on `inlineSources: true` in sourcemaps and ship raw `.ts` only where required (such as `module/web-rpc/support/client/rpc*.ts`)?
 3. **`package.json` `exports` & `"travetto-source"` alongside Project References:** With `composite: true` Project References + `declarationMap: true` handling live monorepo TS resolution natively, should `"travetto-source"` be dropped from `exports` altogether (simplifying `package.json` and removing publish-time condition stripping) or kept as a fallback?
 4. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
-5. **Static package manifest format:** Store pre-built package file/role metadata in a standalone `trv-manifest.json` file, or embed it under `package.json#travetto` at publish time?
-6. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
-7. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
+5. **Direct-`tsc` transformer plugin path:** Wait for upstream `tsgo` plugin/custom-transformer support ([`microsoft/TypeScript#64861`](https://github.com/microsoft/TypeScript/issues/64861)), or also evaluate a `ts-patch`-style wrapper/patch on `tsgo` while keeping `AstPatcher` isolated in 9.0?
+6. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
