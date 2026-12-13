@@ -31,7 +31,7 @@ In 9.0, `tsconfig.trv.json` ([`module/compiler/tsconfig.trv.json`](../../../modu
 - **`rootDir: "."`, `outDir: "./dist"`:** Each module compiles into its own `<pkg>/dist/` directory alongside `src/` and `package.json`, with `.d.ts`, `.d.ts.map`, and `.js.map` emitted together.
 - **`rewriteRelativeImportExtensions: true`:** Delegates relative `.ts` -> `.js` import/export rewriting natively to `tsc` instead of transformer AST rewriting.
 - **`verbatimModuleSyntax: true` (9.0 breaking requirement):** Pairs with existing `erasableSyntaxOnly: true` so every type-only import/re-export uses explicit `import type` / `export type`, making import elision 100% syntactic.
-- **Project References (`composite: true`) readiness:** Monorepo modules already form a DAG in `PackageModuleVisitor` ([`dependencies.ts`](../../../module/manifest/src/dependencies.ts)); aligning each module on `rootDir: "."` / `outDir: "./dist"` makes `tsc -b` project references straightforward.
+- **Project References (`composite: true`) readiness:** Monorepo modules already form a DAG in `PackageModuleVisitor` ([`dependencies.ts`](../../../module/manifest/src/dependencies.ts)); splitting each module into a publishable `tsconfig.json` (`composite: true`) and a leaf `tsconfig.test.json` makes `tsc -b` project references directly usable (see Section 2.4).
 
 ### 2.2 Why `trvc` Still Wraps TS 7.1 in 9.0
 
@@ -69,6 +69,39 @@ Two long-term paths make direct `tsc -b` (`tsgo`) invocation possible post-9.0:
    - `transformer.assert.ts` does not require `Checker` type information and can become a standalone syntax-only post-transform (or standard assertion helpers) when running tests.
    - With sidecar codegen, **no user `.ts` source file ever has its JS AST rewritten**, making `tsc -b` directly executable with zero wrapper compiler.
 
+### 2.4 Per-Module `tsc` Project References (Monorepo Build Graph)
+
+Treating each workspace module as its own TypeScript project (`composite: true` + `references` + `tsc -b` / `tsgo -b`) aligns Travetto's modular package graph directly with TypeScript's native incremental build engine.
+
+#### Repo Dependency Graph Audit
+
+Inspecting all **67 workspace packages** on `main` establishes two structural constraints:
+
+1. **Zero cycles in declared `package.json` graphs:** Across `dependencies`, `devDependencies`, and `peerDependencies`, the declared workspace graph has **0 circular dependencies**—Travetto's runtime module architecture is already a strict DAG.
+2. **Undeclared `src/`/`support/` edges vs. `test/`/`doc/` cycles:**
+   - **`src/` (93 edges) and `support/` (53 edges)** currently contain 146 undeclared `@travetto/*` imports (for example, `@travetto/auth` importing `@travetto/di`, `@travetto/runtime`, `@travetto/schema`, and `@travetto/config` transitively). Under non-hoisted pnpm/npm these must be declared regardless, and `composite: true` Project References enforces those package boundaries automatically at compile time.
+   - **`test/` (74 edges), `doc/` (37 edges), and `DOC.tsx` (82 edges)** create **real circularity** if compiled in the same `composite` project as library code (for example, `module/test/src/` imports `@travetto/runtime` and `@travetto/di`, while `module/runtime/test/` and `module/di/test/` import `@travetto/test`; similarly `module/doc/src/` imports `@travetto/runtime`, while `module/runtime/DOC.tsx` and `module/manifest/DOC.tsx` import `@travetto/doc`).
+
+#### Two-Project Per-Module Split
+
+Because Travetto already separates publishable folders (`__index__.ts`, `src/`, `bin/`, `support/`) from dev/doc folders (`test/`, `doc/`, `DOC.tsx`), each monorepo module maps cleanly onto two `tsconfig` files:
+
+1. **Publishable Library Project (`<module>/tsconfig.json` — `composite: true`):**
+   - **Includes:** `__index__.ts`, `src/**`, `bin/**`, `support/**`
+   - **Emits to:** `./dist/` (`.js`, `.js.map`, `.d.ts`, `.d.ts.map`, `.tsbuildinfo`) — strictly publishable artifacts, keeping `test/` and `DOC.tsx` out of `dist/` so `npm pack` needs no fragile file exclusions.
+   - **`references`:** Only acyclic workspace packages declared in `dependencies` and `peerDependencies`.
+2. **Test & Doc Leaf Project (`<module>/tsconfig.test.json` — non-referenced leaf):**
+   - **Includes:** `test/**`, `doc/**`, `DOC.tsx`
+   - **Emits to:** `./.trv/test/` (or `./dist/` excluded from `package.json#files` — see Open Questions)
+   - **`references`:** `[{ "path": "." }, ...workspaceDevDependencies, { "path": "../test" }, { "path": "../doc" }]`
+   - Because no package ever references another module's `tsconfig.test.json`, every test/doc project is a **DAG leaf**, completely eliminating `@travetto/test` and `@travetto/doc` cycles while giving tests and docs full type-checked incremental builds.
+
+#### Maintenance & Consumer Scope
+
+- **Auto-synced `references`:** A workspace sync command (for example, `trv repo:sync-tsconfig`, or integrated into `trv repo:version-sync`) derives `references` deterministically from each module's `package.json` and root `tsconfig.json` solution file so 67 packages never need manual maintenance.
+- **Native TS 7.1 (`tsgo -b`) benefits:** Parallelizes independent DAG layers, stops downstream rebuilds when a module's `.d.ts` signature is unchanged, and feeds `composite` incremental builds natively.
+- **Zero overhead for single-package consumer apps:** Single-package consumer applications still use a single plain `tsconfig.json` (`extends: "@travetto/compiler/tsconfig.trv.json"`, `outDir: "./dist"`) with no `composite` or `references`. Project References apply only to multi-package monorepos.
+
 ---
 
 ## 3. Target Layout, Package Contract (`exports`) & What Simplifies
@@ -96,14 +129,18 @@ Two long-term paths make direct `tsc -b` (`tsgo`) invocation possible post-9.0:
 └── module/
     ├── manifest/
     │   ├── __index__.ts
-    │   ├── package.json              # exports: travetto-source -> ./*.ts, types -> ./dist/*.d.ts, default -> ./dist/*.js
-    │   ├── tsconfig.json             # extends ../../tsconfig.trv.json (outDir: ./dist)
+    │   ├── package.json              # exports: types -> ./dist/*.d.ts, default -> ./dist/*.js (+ optional travetto-source)
+    │   ├── tsconfig.json             # composite: true, outDir: ./dist (src, bin, support, __index__)
+    │   ├── tsconfig.test.json        # leaf project, outDir: ./.trv/test (test, doc, DOC.tsx)
     │   ├── src/
-    │   └── dist/                     # Compiled in-place (gitignored)
-    │       ├── __index__.js (+ .js.map, .d.ts, .d.ts.map)
+    │   ├── test/
+    │   └── dist/                     # Compiled publishable output in-place (gitignored)
+    │       ├── __index__.js (+ .js.map, .d.ts, .d.ts.map, tsconfig.tsbuildinfo)
     │       └── src/
     └── web/
         ├── package.json
+        ├── tsconfig.json
+        ├── tsconfig.test.json
         ├── src/
         └── dist/                     # Node resolves module/web/node_modules/* natively
 ```
@@ -191,23 +228,24 @@ Travetto emits and consumes deep subpath imports across modules—for example `@
 ```
 
 - **Plain `node` / Rollup / external consumers:** Resolve `"default"` -> `./dist/*.js` and `"types"` -> `./dist/*.d.ts`.
-- **Monorepo TypeScript (`tsconfig.json`):** Sets `"customConditions": ["travetto-source"]` so IDE type checking resolves workspace imports directly to live `.ts` without waiting for `dist/*.d.ts` rebuilds.
+- **Monorepo TypeScript (`tsconfig.json`):** With per-module `composite: true` Project References + `declarationMap: true`, TypeScript natively resolves workspace imports and Go-to-Definition directly to live `.ts` files across module boundaries without custom conditions; `"travetto-source"` remains available as an optional fallback for non-referenced tooling or unbuilt workspace editors (`"customConditions": ["travetto-source"]`).
 - **Package-specific overrides:** Subpaths like `@travetto/doc/support/jsx-runtime` or `@travetto/compiler/tsconfig.trv.json` appear above the wildcard patterns, and `bin` entries (`trv`, `trvc`) point to plain `.js` entry points importing compiled `dist/`.
 
 ### 3.5 What This Simplifies & Eliminates
 
-| Current Complexity / Risk                                             | Source on `main` / Open PRs                                                                                                                              | 9.0 Impact (`tsc` Contract + `dist/` + Decoupled Watch)                                                                       |
-| :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **`.trv/tsc-workspace` symlink tree & Windows junctions**             | PR #597 (`WorkspaceLinkUtil`)                                                                                                                            | **Eliminated.** `outDir: ./dist` matches standard `tsc` natively.                                                             |
-| **Non-Travetto dependency symlink mirroring**                         | PR #599 Part 1.1 (`no-hoisting-proposal.md`)                                                                                                             | **Eliminated.** Compiled `.js` lives inside each package, so Node and Rollup walk `<pkg>/node_modules` and `.pnpm/` natively. |
-| **Detached `.trv/output/node_modules/` & `.trv/types/node_modules/`** | [`CompilerState`](../../../module/compiler/src/state.ts#L28-L100), [`CompilerUtil.resolveEmittedFilePath`](../../../module/compiler/src/util.ts#L52-L76) | **Eliminated.** `.js` and `.d.ts` emit together into `<pkg>/dist/`.                                                           |
-| **Dev-time `package.json` rewriting & dual-writing**                  | [`CompilerUtil.rewritePackageJSON`](../../../module/compiler/src/util.ts#L84-L112)                                                                       | **Eliminated.** Authoritative `package.json` `exports` serve both dev and publish.                                            |
-| **Cold-start compilation of all `@travetto/*` packages**              | [`CompilerState.init`](../../../module/compiler/src/state.ts#L112-L130)                                                                                  | **Eliminated.** Only workspace modules compile; external `@travetto/*` resolve via `.d.ts`.                                   |
-| **Type-only import/re-export elision RPC pass in TS 7.1**             | `feat/ts71-migration` (`ImportManager.#collectSpecifierSymbols`)                                                                                         | **Eliminated.** `verbatimModuleSyntax: true` makes type-only elision purely syntactic in `api.transpileModule()`.             |
-| **Transformer relative extension rewriting**                          | [`ImportManager.finalizeImportExportExtension`](../../../module/transformer/src/importer.ts#L201-L235)                                                   | **Eliminated.** `rewriteRelativeImportExtensions: true` lets `tsc`/TS 7.1 handle `.ts` -> `.js`.                              |
-| **Consumer TS-stripping CLI hook**                                    | [`hook.js`](../../../module/compiler/bin/hook.js), [`trvc.js`](../../../module/compiler/bin/trvc.js), [`trv.js`](../../../module/cli/bin/trv.js)         | **Eliminated for consumers.** Published CLI and compiler packages run as plain `.js`.                                         |
-| **Per-file `mtime` tracking & `ManifestDeltaUtil`**                   | [`ManifestDeltaUtil`](../../../module/manifest/src/delta.ts#L39-L112), [`ManifestModuleFile`](../../../module/manifest/src/types/manifest.ts#L5-L7)      | **Eliminated.** Compile freshness moves to TS 7.1/`tsc`; `manifest.json` becomes purely structural.                           |
-| **Coupling app/test/doc/email watch to `trvc` IPC**                   | [`WatchUtil`](../../../module/runtime/src/watch.ts#L86-L160), [`CompilerWatcher`](../../../module/compiler/src/watch.ts#L91-L110)                        | **Eliminated.** Workspace asset watch + `dist/` output watch + `.trv/build-status.json` run independently of `trvc`.          |
+| Current Complexity / Risk                                             | Source on `main` / Open PRs                                                                                                                              | 9.0 Impact (`tsc` Contract + `dist/` + Decoupled Watch)                                                                                       |
+| :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`.trv/tsc-workspace` symlink tree & Windows junctions**             | PR #597 (`WorkspaceLinkUtil`)                                                                                                                            | **Eliminated.** `outDir: ./dist` matches standard `tsc` natively.                                                                             |
+| **Non-Travetto dependency symlink mirroring**                         | PR #599 Part 1.1 (`no-hoisting-proposal.md`)                                                                                                             | **Eliminated.** Compiled `.js` lives inside each package, so Node and Rollup walk `<pkg>/node_modules` and `.pnpm/` natively.                 |
+| **Detached `.trv/output/node_modules/` & `.trv/types/node_modules/`** | [`CompilerState`](../../../module/compiler/src/state.ts#L28-L100), [`CompilerUtil.resolveEmittedFilePath`](../../../module/compiler/src/util.ts#L52-L76) | **Eliminated.** `.js` and `.d.ts` emit together into `<pkg>/dist/`.                                                                           |
+| **Dev-time `package.json` rewriting & dual-writing**                  | [`CompilerUtil.rewritePackageJSON`](../../../module/compiler/src/util.ts#L84-L112)                                                                       | **Eliminated.** Authoritative `package.json` `exports` serve both dev and publish.                                                            |
+| **Cold-start compilation of all `@travetto/*` packages**              | [`CompilerState.init`](../../../module/compiler/src/state.ts#L112-L130)                                                                                  | **Eliminated.** Only workspace modules compile; external `@travetto/*` resolve via `.d.ts`.                                                   |
+| **Type-only import/re-export elision RPC pass in TS 7.1**             | `feat/ts71-migration` (`ImportManager.#collectSpecifierSymbols`)                                                                                         | **Eliminated.** `verbatimModuleSyntax: true` makes type-only elision purely syntactic in `api.transpileModule()`.                             |
+| **Transformer relative extension rewriting**                          | [`ImportManager.finalizeImportExportExtension`](../../../module/transformer/src/importer.ts#L201-L235)                                                   | **Eliminated.** `rewriteRelativeImportExtensions: true` lets `tsc`/TS 7.1 handle `.ts` -> `.js`.                                              |
+| **Consumer TS-stripping CLI hook**                                    | [`hook.js`](../../../module/compiler/bin/hook.js), [`trvc.js`](../../../module/compiler/bin/trvc.js), [`trv.js`](../../../module/cli/bin/trv.js)         | **Eliminated for consumers.** Published CLI and compiler packages run as plain `.js`.                                                         |
+| **Incremental `tsc` (`BuilderProgram` / `tsc -b`)**                   | `notes/design/2026/compiler-overhaul.md`                                                                                                                 | **Aligned.** Per-module `composite: true` + `tsconfig.test.json` leaf split unlocks native `tsgo -b` DAG caching and clean `dist/` isolation. |
+| **Per-file `mtime` tracking & `ManifestDeltaUtil`**                   | [`ManifestDeltaUtil`](../../../module/manifest/src/delta.ts#L39-L112), [`ManifestModuleFile`](../../../module/manifest/src/types/manifest.ts#L5-L7)      | **Eliminated.** Compile freshness moves to TS 7.1/`tsc`; `manifest.json` becomes purely structural.                                           |
+| **Coupling app/test/doc/email watch to `trvc` IPC**                   | [`WatchUtil`](../../../module/runtime/src/watch.ts#L86-L160), [`CompilerWatcher`](../../../module/compiler/src/watch.ts#L91-L110)                        | **Eliminated.** Workspace asset watch + `dist/` output watch + `.trv/build-status.json` run independently of `trvc`.                          |
 
 ---
 
@@ -405,9 +443,10 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
    - Enforce `verbatimModuleSyntax: true` and `rewriteRelativeImportExtensions: true` across the monorepo (on TS 7.1).
    - Remove `PathImportTransformer` and `DynamicImportTransformer`; eliminate TS 7.1's `ImportManager` type-only symbol-elision IPC pass.
    - Update `SimpleResolver` and `ImportManager` to emit relative same-package `.js` imports and map compiled cross-package `.d.ts` symbols back to canonical package exports; verify `@concrete` across `.d.ts`.
-3. **Phase 2 — In-Place `dist/` Emit, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`):**
-   - Add unified `exports` (with `"travetto-source"` condition) and per-package `tsconfig.json` / `outDir: ./dist` contract across `module/*`.
-   - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/`, drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
+3. **Phase 2 — In-Place `dist/` Emit, Project References, Package `exports` & Structural Manifest (`@travetto/manifest`, `@travetto/compiler`, `@travetto/pack`, `@travetto/web-rpc`, `@travetto/repo`):**
+   - Declare the 146 missing `src/` (93) and `support/` (53) `@travetto/*` workspace dependencies in `module/*/package.json`.
+   - Add unified `exports` and the two-project `tsconfig.json` (`composite: true`, `outDir: ./dist`) + `tsconfig.test.json` (leaf project) setup across workspace modules, backed by `trv repo:sync-tsconfig`.
+   - Switch `CompilerState` to workspace-only compilation emitting directly into `<pkg>/dist/` (and test/doc leaf outputs), drop `.trv/output/node_modules/` and `.trv/types/node_modules/`.
    - Remove per-file `mtime` from `manifest.json` and delete `ManifestDeltaUtil`; add static `trv-manifest.json` loading for external packages.
 4. **Phase 3 — Decoupled Workspace Watcher, Build Status & Test/Tooling Watch (`@travetto/manifest`, `@travetto/runtime`, `@travetto/test`, `@travetto/cli`, `@travetto/doc`, `@travetto/email-compiler`):**
    - Implement the Workspace Asset & Manifest Watcher (covering `resources/**`, `fixtures/**`, `DOC.tsx`, email templates, `package.json`, lockfiles).
@@ -425,8 +464,9 @@ Aligning this effort with **9.0** lets us make clean, explicit breaking changes 
 
 1. **Per-package output folder (`dist/` vs. `.trv/dist/`):** Standardize on `<pkg>/dist/` (native `tsc`/npm convention, already in `.gitignore`) or `<pkg>/.trv/dist/` (avoids colliding with user-owned `dist/`, though npm ignores dotfiles unless explicitly listed in `"files"`)?
 2. **Shipping `src/` in published tarballs:** Include `src/` + `support/` alongside `dist/` for `declarationMap` Go-to-Definition and `@travetto/doc`, or rely on `inlineSources: true` in sourcemaps and ship raw `.ts` only where required (such as `module/web-rpc/support/client/rpc*.ts`)?
-3. **`package.json` `exports` handling at publish time:** Keep `"travetto-source"` in published `package.json` `exports` (ignored by Node/standard TS), or strip dev-only conditions in a staging directory during `trv repo:publish`?
-4. **Static package manifest format:** Store pre-built package file/role metadata in a standalone `trv-manifest.json` file, or embed it under `package.json#travetto` at publish time?
-5. **Remaining convenience transforms (`console-log` & `debug-method`):** In 9.0, should `console-log` and `@DebugBreak` be converted to explicit runtime helpers/decorators (getting closer to zero-AST-rewrite JS), or kept as optional transforms?
-6. **Long-term direct-`tsc` bet:** Wait/advocate for upstream `tsgo` transform emit (`microsoft/TypeScript#64861`), or actively plan for sidecar metadata codegen (`dist/__trv_meta__.js`) so `tsc -b` works regardless of upstream?
-7. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
+3. **`package.json` `exports` & `"travetto-source"` alongside Project References:** With `composite: true` Project References + `declarationMap: true` handling live monorepo TS resolution natively, should `"travetto-source"` be dropped from `exports` altogether (simplifying `package.json` and removing publish-time condition stripping) or kept as a fallback?
+4. **Test/doc leaf project output (`tsconfig.test.json`):** Emit `test/`, `doc/`, and `DOC.tsx` compiled JS into `<module>/.trv/test/` (completely isolated from publishable `dist/`) or into `<module>/dist/test/` (single output directory, excluded via `package.json#files`)?
+5. **Static package manifest format:** Store pre-built package file/role metadata in a standalone `trv-manifest.json` file, or embed it under `package.json#travetto` at publish time?
+6. **Remaining convenience transforms (`console-log` & `debug-method`):** In 9.0, should `console-log` and `@DebugBreak` be converted to explicit runtime helpers/decorators (getting closer to zero-AST-rewrite JS), or kept as optional transforms?
+7. **Long-term direct-`tsc` bet:** Wait/advocate for upstream `tsgo` transform emit (`microsoft/TypeScript#64861`), or actively plan for sidecar metadata codegen (`dist/__trv_meta__.js`) so `tsc -b` works regardless of upstream?
+8. **Build Status Protocol transport:** Standardize `.trv/build-status.json` (zero-daemon, easy for a `tsc --watch` stdout adapter to write) vs. a lightweight local socket/IPC protocol?
