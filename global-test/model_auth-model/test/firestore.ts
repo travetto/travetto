@@ -2,7 +2,7 @@ import { InjectableFactory } from '@travetto/di';
 import { FirestoreModelConfig, FirestoreModelService } from '@travetto/model-firestore';
 import { Suite } from '@travetto/test';
 
-import { AuthModelServiceSuite, TestModelSvcSymbol } from '@travetto/auth-model/support/test/model.ts';
+import { AuthModelServiceSuite, TestModelSvcSymbol } from '@travetto/auth-model/support/test/model.js';
 
 class Config {
   @InjectableFactory(TestModelSvcSymbol)

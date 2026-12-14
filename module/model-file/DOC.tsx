@@ -2,8 +2,8 @@
 import { c, d } from '@travetto/doc';
 import { FileModelService } from '@travetto/model-file';
 
-import { ModelIndexedTypes } from '@travetto/model-indexed/support/doc.support.ts';
-import { ModelTypes } from '@travetto/model/support/doc.support.ts';
+import { ModelIndexedTypes } from '@travetto/model-indexed/support/doc.support.js';
+import { ModelTypes } from '@travetto/model/support/doc.support.js';
 
 export const text = (
   <>

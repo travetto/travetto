@@ -4,7 +4,7 @@ import { AuthModelUtil, type RegisteredPrincipal } from '@travetto/auth-model';
 import { c, d, module } from '@travetto/doc';
 import { toConcrete } from '@travetto/runtime';
 
-import { Links } from '@travetto/model/support/doc.support.ts';
+import { Links } from '@travetto/model/support/doc.support.js';
 
 const RegisteredPrincipalContract = toConcrete<RegisteredPrincipal>();
 

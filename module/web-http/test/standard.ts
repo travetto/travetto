@@ -1,7 +1,7 @@
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Suite } from '@travetto/test';
 
-import { StandardWebServerSuite } from '@travetto/web/support/test/suite/standard.ts';
+import { StandardWebServerSuite } from '@travetto/web/support/test/suite/standard.js';
 
 import { NodeWebHttpServer } from '../src/node.ts';
 import { FetchWebDispatcher } from '../support/test/dispatcher.ts';

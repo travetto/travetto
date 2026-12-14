@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelQueryCrudSuite } from '@travetto/model-query/support/test/crud.ts';
+import { ModelQueryCrudSuite } from '@travetto/model-query/support/test/crud.js';
 
 @Suite()
 class ElasticsearchQueryCrudSuite extends ModelQueryCrudSuite {

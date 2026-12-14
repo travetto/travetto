@@ -7,7 +7,7 @@ import { isPlainRecord } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
-import { ElasticsearchQueryUtil } from '@travetto/model-elasticsearch/src/internal/query.ts';
+import { ElasticsearchQueryUtil } from '@travetto/model-elasticsearch/src/internal/query.js';
 
 @Model()
 class QueryTestUser {

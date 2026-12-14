@@ -3,7 +3,7 @@ import { InjectableFactory } from '@travetto/di';
 import { S3ModelConfig, S3ModelService } from '@travetto/model-s3';
 import { Suite } from '@travetto/test';
 
-import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.ts';
+import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.js';
 
 class Config {
   @InjectableFactory(SessionModelSymbol)

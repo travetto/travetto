@@ -1,1 +1,1 @@
-export * from '@travetto/cli/doc/cli.basic_arg-list.ts';
+export * from '@travetto/cli/doc/cli.basic_arg-list.js';

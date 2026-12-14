@@ -4,8 +4,8 @@ import type { ModelExpirySupport } from '@travetto/model';
 import { PostgresModelConfig, PostgresModelService } from '@travetto/model-postgres';
 import { Suite } from '@travetto/test';
 
-import { CacheServiceSuite } from '@travetto/cache/support/test/service.ts';
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
+import { CacheServiceSuite } from '@travetto/cache/support/test/service.js';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
 
 class Config {
   @InjectableFactory(CacheModelSymbol)

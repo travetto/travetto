@@ -4,7 +4,7 @@ import type { ModelCrudSupport } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
+import { BaseModelSuite } from '@travetto/model/support/test/base.js';
 
 import type { ModelQuerySupport } from '../../src/types/query.ts';
 import { Article } from './model.ts';

@@ -2,9 +2,9 @@ import assert from 'node:assert';
 
 import { Suite, Test } from '@travetto/test';
 
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
-import { WithNestedLists } from '@travetto/model-query/support/test/model.ts';
-import { ModelQuerySuite } from '@travetto/model-query/support/test/query.ts';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
+import { WithNestedLists } from '@travetto/model-query/support/test/model.js';
+import { ModelQuerySuite } from '@travetto/model-query/support/test/query.js';
 
 import { PostgresModelConfig } from '../src/config.ts';
 import { PostgresModelService } from '../src/service.ts';

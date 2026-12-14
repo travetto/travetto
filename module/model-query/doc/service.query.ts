@@ -8,12 +8,12 @@ import type {
 } from '@travetto/model-query';
 import { Suite } from '@travetto/test';
 
-import { ModelQueryAggregateSuite } from '@travetto/model-query/support/test/aggregate.ts';
-import { ModelQueryCrudSuite } from '@travetto/model-query/support/test/crud.ts';
-import { ModelQueryFacetSuite } from '@travetto/model-query/support/test/facet.ts';
-import { ModelQueryPolymorphismSuite } from '@travetto/model-query/support/test/polymorphism.ts';
-import { ModelQuerySuite } from '@travetto/model-query/support/test/query.ts';
-import { ModelQuerySuggestSuite } from '@travetto/model-query/support/test/suggest.ts';
+import { ModelQueryAggregateSuite } from '@travetto/model-query/support/test/aggregate.js';
+import { ModelQueryCrudSuite } from '@travetto/model-query/support/test/crud.js';
+import { ModelQueryFacetSuite } from '@travetto/model-query/support/test/facet.js';
+import { ModelQueryPolymorphismSuite } from '@travetto/model-query/support/test/polymorphism.js';
+import { ModelQuerySuite } from '@travetto/model-query/support/test/query.js';
+import { ModelQuerySuggestSuite } from '@travetto/model-query/support/test/suggest.js';
 
 import { QueryModelService } from './query-service.ts';
 

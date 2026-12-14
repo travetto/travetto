@@ -1,8 +1,8 @@
 import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { Suite } from '@travetto/test';
 
-import { ModelIndexedSuite } from '@travetto/model-indexed/support/test/indexed.ts';
-import { ModelIndexedPolymorphismSuite } from '@travetto/model-indexed/support/test/polymorphism.ts';
+import { ModelIndexedSuite } from '@travetto/model-indexed/support/test/indexed.js';
+import { ModelIndexedPolymorphismSuite } from '@travetto/model-indexed/support/test/polymorphism.js';
 
 @Suite()
 class MemoryIndexedSuite extends ModelIndexedSuite {

@@ -1,7 +1,7 @@
 import { Suite } from '@travetto/test';
 
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
-import { ModelQuerySuggestSuite } from '@travetto/model-query/support/test/suggest.ts';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
+import { ModelQuerySuggestSuite } from '@travetto/model-query/support/test/suggest.js';
 
 import { MysqlModelConfig } from '../src/config.ts';
 import { MysqlModelService } from '../src/service.ts';

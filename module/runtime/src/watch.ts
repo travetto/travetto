@@ -84,7 +84,7 @@ export class WatchUtil {
   }
 
   static async #getCompilerClient(): Promise<CompilerClient> {
-    const { CompilerClient: ClientClass } = await import('@travetto/compiler/src/server/client.ts');
+    const { CompilerClient: ClientClass } = await import('@travetto/compiler/src/server/client.js');
     return new ClientClass(RuntimeIndex.manifest, {
       debug: (...args: unknown[]): void => console.debug(...args),
       info: (...args: unknown[]): void => console.info(...args),
@@ -129,7 +129,7 @@ export class WatchUtil {
 
   /** Stream and render compiler logs */
   static async watchCompilerLogs(filter?: (event: CompilerLogEvent) => boolean, options?: CompilerWatchOptions): Promise<void> {
-    const { Log } = await import('@travetto/compiler/src/log.ts');
+    const { Log } = await import('@travetto/compiler/src/log.js');
     await this.watchCompilerEvents('log', event => Log.render(event), filter, {
       waitForReady: false,
       onInitial: async client => {

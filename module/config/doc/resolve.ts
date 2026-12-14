@@ -4,7 +4,7 @@ import { ConfigurationService } from '@travetto/config';
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 
-import { DBConfig } from '@travetto/config/doc/dbconfig.ts';
+import { DBConfig } from '@travetto/config/doc/dbconfig.js';
 
 util.inspect.defaultOptions.depth = 5;
 

@@ -6,7 +6,7 @@ import { castTo } from '@travetto/runtime';
 import { LongText } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 
-import { ModelQuerySuite } from '@travetto/model-query/support/test/query.ts';
+import { ModelQuerySuite } from '@travetto/model-query/support/test/query.js';
 
 @Model()
 class TextModel {

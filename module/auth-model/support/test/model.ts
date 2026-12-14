@@ -5,8 +5,8 @@ import { Model, type ModelCrudSupport, Transient } from '@travetto/model';
 import { type Class, type UnknownRecord, castTo, RuntimeError } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { ModelSuite } from '@travetto/model/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { ModelSuite } from '@travetto/model/support/test/suite.js';
 
 import { ModelAuthService, type RegisteredPrincipal } from '../../src/model.ts';
 

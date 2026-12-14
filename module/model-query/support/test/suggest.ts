@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { ModelCrudSupport } from '@travetto/model';
 import { Suite, Test } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
+import { BaseModelSuite } from '@travetto/model/support/test/base.js';
 
 import type { ModelQuerySuggestSupport } from '../../src/types/suggest.ts';
 import { Person, WithNestedLists, WithNestedNestedLists } from './model.ts';

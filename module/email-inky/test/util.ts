@@ -1,7 +1,7 @@
 import { Html, InkyRenderer } from '@travetto/email-inky';
 import { Runtime } from '@travetto/runtime';
 
-import type { JSXElement } from '@travetto/email-inky/support/jsx-runtime.ts';
+import type { JSXElement } from '@travetto/email-inky/support/jsx-runtime.js';
 
 export function cleanseOutput(output: string) {
   return output

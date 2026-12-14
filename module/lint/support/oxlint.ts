@@ -15,6 +15,18 @@ export const baseOxlintConfig: OxlintConfig = {
       }
     ],
     'no-unused-vars': 'off',
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            // Rust regex (no look-arounds): match bare specifiers ending in .ts/.tsx while allowing .d.ts
+            regex: '^[^./].*(/d|[^.]d|[^d])\\.tsx?$',
+            message: 'Use .js extensions for bare package subpath imports (for example, @travetto/foo/support/bar.js).'
+          }
+        ]
+      }
+    ],
     '@typescript-eslint/no-unused-vars': 'off',
     '@typescript-eslint/consistent-type-imports': [
       'error',

@@ -1,7 +1,7 @@
 import { Suite } from '@travetto/test';
 
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
-import { ModelBulkSuite } from '@travetto/model/support/test/bulk.ts';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
+import { ModelBulkSuite } from '@travetto/model/support/test/bulk.js';
 
 import { MysqlModelConfig } from '../src/config.ts';
 import { MysqlModelService } from '../src/service.ts';

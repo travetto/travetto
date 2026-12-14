@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelQueryPolymorphismSuite } from '@travetto/model-query/support/test/polymorphism.ts';
+import { ModelQueryPolymorphismSuite } from '@travetto/model-query/support/test/polymorphism.js';
 
 @Suite()
 class ElasticsearchQueryPolymorphismSuite extends ModelQueryPolymorphismSuite {

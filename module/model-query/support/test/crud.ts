@@ -4,7 +4,7 @@ import { Model, type ModelCrudSupport, type ModelType, NotFoundError, UniqueErro
 import { type Class } from '@travetto/runtime';
 import { SkipUnless, Suite, Test } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
+import { BaseModelSuite } from '@travetto/model/support/test/base.js';
 
 import type { WhereClause } from '../../__index__.ts';
 import { QueryIndex } from '../../src/model/indexes.ts';

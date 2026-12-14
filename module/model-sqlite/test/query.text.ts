@@ -1,7 +1,7 @@
 import { Suite } from '@travetto/test';
 
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
-import { ModelQueryTextSuite } from '@travetto/model-query/support/test/text.ts';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
+import { ModelQueryTextSuite } from '@travetto/model-query/support/test/text.js';
 
 import { SqliteModelConfig } from '../src/config.ts';
 import { SqliteModelService } from '../src/service.ts';

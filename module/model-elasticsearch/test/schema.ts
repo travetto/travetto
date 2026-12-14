@@ -7,7 +7,7 @@ import { Registry } from '@travetto/registry';
 import { Currency, Float, Integer, Precision, Schema, Text } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
-import { ElasticsearchSchemaUtil } from '@travetto/model-elasticsearch/src/internal/schema.ts';
+import { ElasticsearchSchemaUtil } from '@travetto/model-elasticsearch/src/internal/schema.js';
 
 @Schema()
 class Address {

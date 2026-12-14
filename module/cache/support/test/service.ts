@@ -8,8 +8,8 @@ import { type Class, castTo } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { ModelSuite } from '@travetto/model/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { ModelSuite } from '@travetto/model/support/test/suite.js';
 
 import { Cache, EvictCache } from '../../src/decorator.ts';
 import type { CacheService } from '../../src/service.ts';

@@ -12,7 +12,7 @@ import type {
   CompilerProgressEvent,
   CompilerStateEvent,
   CompilerStateType
-} from '@travetto/compiler/src/types.ts';
+} from '@travetto/compiler/src/types.js';
 
 import { ActivateOn } from '../../../core/activation.ts';
 import { Log } from '../../../core/log.ts';

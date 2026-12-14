@@ -3,8 +3,8 @@ import { InjectableFactory } from '@travetto/di';
 import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { Suite } from '@travetto/test';
 
-import { AuthWebSessionServerSuite } from '@travetto/auth-web-session/support/test/server.ts';
-import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';
+import { AuthWebSessionServerSuite } from '@travetto/auth-web-session/support/test/server.js';
+import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.js';
 
 class Config {
   @InjectableFactory({ primary: true, qualifier: SessionModelSymbol })

@@ -4,12 +4,12 @@ import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { TimeUtil } from '@travetto/runtime';
 import { SkipUnless, Suite, Test } from '@travetto/test';
 
-import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
-import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';
-import { ModelBulkSuite } from '@travetto/model/support/test/bulk.ts';
+import { ModelBasicSuite } from '@travetto/model/support/test/basic.js';
+import { ModelBlobSuite } from '@travetto/model/support/test/blob.js';
+import { ModelBulkSuite } from '@travetto/model/support/test/bulk.js';
 import { ModelCrudSuite } from '@travetto/model/support/test/crud';
-import { ExpiryUser, ModelExpirySuite } from '@travetto/model/support/test/expiry.ts';
-import { ModelPolymorphismSuite } from '@travetto/model/support/test/polymorphism.ts';
+import { ExpiryUser, ModelExpirySuite } from '@travetto/model/support/test/expiry.js';
+import { ModelPolymorphismSuite } from '@travetto/model/support/test/polymorphism.js';
 
 const KB = 2 ** 20;
 

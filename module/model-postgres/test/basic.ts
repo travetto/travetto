@@ -1,11 +1,11 @@
 import { Suite } from '@travetto/test';
 
-import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
-import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
-import { ModelBulkSuite } from '@travetto/model/support/test/bulk.ts';
-import { ModelCrudSuite } from '@travetto/model/support/test/crud.ts';
-import { ModelExpirySuite } from '@travetto/model/support/test/expiry.ts';
-import { ModelPolymorphismSuite } from '@travetto/model/support/test/polymorphism.ts';
+import { WithSuiteContext } from '@travetto/context/support/test/context.js';
+import { ModelBasicSuite } from '@travetto/model/support/test/basic.js';
+import { ModelBulkSuite } from '@travetto/model/support/test/bulk.js';
+import { ModelCrudSuite } from '@travetto/model/support/test/crud.js';
+import { ModelExpirySuite } from '@travetto/model/support/test/expiry.js';
+import { ModelPolymorphismSuite } from '@travetto/model/support/test/polymorphism.js';
 
 import { PostgresModelConfig } from '../src/config.ts';
 import { PostgresModelService } from '../src/service.ts';

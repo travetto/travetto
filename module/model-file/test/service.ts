@@ -7,11 +7,11 @@ import { FileModelConfig, FileModelService } from '@travetto/model-file';
 import { TimeUtil } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
-import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
-import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';
-import { ModelBulkSuite } from '@travetto/model/support/test/bulk.ts';
-import { ModelCrudSuite } from '@travetto/model/support/test/crud.ts';
-import { ExpiryUser, ModelExpirySuite } from '@travetto/model/support/test/expiry.ts';
+import { ModelBasicSuite } from '@travetto/model/support/test/basic.js';
+import { ModelBlobSuite } from '@travetto/model/support/test/blob.js';
+import { ModelBulkSuite } from '@travetto/model/support/test/bulk.js';
+import { ModelCrudSuite } from '@travetto/model/support/test/crud.js';
+import { ExpiryUser, ModelExpirySuite } from '@travetto/model/support/test/expiry.js';
 
 @Suite()
 class FileBasicSuite extends ModelBasicSuite {

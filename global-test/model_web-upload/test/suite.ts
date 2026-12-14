@@ -8,7 +8,7 @@ import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { ContextParam, Controller, Get, Post, WebHeaderUtil, type WebRequest } from '@travetto/web';
 import { type FileMap, Upload } from '@travetto/web-upload';
 
-import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';
+import { BaseWebSuite } from '@travetto/web/support/test/suite/base.js';
 
 const getHash = (blob: Blob) => BinaryMetadataUtil.read(blob)?.hash;
 

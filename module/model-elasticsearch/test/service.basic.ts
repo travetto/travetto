@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
+import { ModelBasicSuite } from '@travetto/model/support/test/basic.js';
 
 @Suite()
 class ElasticsearchBasicSuite extends ModelBasicSuite {

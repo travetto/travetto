@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@travetto/di';
 import { BinaryUtil, castTo } from '@travetto/runtime';
 import { WebBodyUtil, type WebDispatcher, type WebFilterContext, WebResponse } from '@travetto/web';
 
-import { WebTestDispatchUtil } from '@travetto/web/support/test/dispatch-util.ts';
+import { WebTestDispatchUtil } from '@travetto/web/support/test/dispatch-util.js';
 
 import type { WebHttpConfig } from '../../src/config.ts';
 

@@ -4,7 +4,7 @@ import { Model } from '@travetto/model';
 import { Registry } from '@travetto/registry';
 import { Suite, Test } from '@travetto/test';
 
-import { MongoUtil } from '@travetto/model-mongo/src/internal/util.ts';
+import { MongoUtil } from '@travetto/model-mongo/src/internal/util.js';
 
 @Model()
 class MongoUser {

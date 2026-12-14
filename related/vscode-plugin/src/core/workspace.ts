@@ -16,7 +16,7 @@ import {
 } from '@travetto/manifest';
 import { hasProperty } from '@travetto/runtime';
 
-import type { CompilerStateType } from '@travetto/compiler/src/types.ts';
+import type { CompilerStateType } from '@travetto/compiler/src/types.js';
 
 const SUFFIXES = ['.ts', '.js', '.tsx', '.jsx', '.d.ts'];
 

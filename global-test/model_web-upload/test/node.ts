@@ -2,7 +2,7 @@ import { DependencyRegistryIndex } from '@travetto/di';
 import { Suite } from '@travetto/test';
 import { NodeWebHttpServer } from '@travetto/web-http';
 
-import { FetchWebDispatcher } from '@travetto/web-http/support/test/dispatcher.ts';
+import { FetchWebDispatcher } from '@travetto/web-http/support/test/dispatcher.js';
 
 import { ModelBlobWebUploadServerSuite } from './suite.ts';
 

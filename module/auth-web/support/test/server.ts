@@ -6,8 +6,8 @@ import { DependencyRegistryIndex, Inject, InjectableFactory } from '@travetto/di
 import { Suite, Test } from '@travetto/test';
 import { Controller, type Cookie, CookieJar, Get, Post, type WebHeaders, WebResponse } from '@travetto/web';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { BaseWebSuite } from '@travetto/web/support/test/suite/base.js';
 
 import { JWTPrincipalCodec } from '../../src/codec.ts';
 import type { WebAuthConfig } from '../../src/config.ts';

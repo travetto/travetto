@@ -5,8 +5,8 @@ import { Specifier } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 import { Body, Controller, Delete, Get, Post, Put } from '@travetto/web';
 
-import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';
-import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';
+import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.js';
+import { BaseWebSuite } from '@travetto/web/support/test/suite/base.js';
 
 // QUESTION: Should we load all source for the module?
 import '../src/controller.ts'; // Ensure we load the controller

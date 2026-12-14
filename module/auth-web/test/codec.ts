@@ -6,7 +6,7 @@ import { JSONUtil } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 import { WebResponse } from '@travetto/web';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
 
 @Suite()
 @InjectableSuite()

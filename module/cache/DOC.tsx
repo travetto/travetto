@@ -1,7 +1,7 @@
 /** @jsxImportSource @travetto/doc/support */
 import { c, d, module } from '@travetto/doc';
 
-import { Links } from '@travetto/model/support/doc.support.ts';
+import { Links } from '@travetto/model/support/doc.support.js';
 
 import { Cache, EvictCache } from './src/decorator.ts';
 import { CacheService } from './src/service.ts';

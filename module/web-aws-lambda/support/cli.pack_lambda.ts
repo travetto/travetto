@@ -1,7 +1,7 @@
 import { CliCommand, CliUtil } from '@travetto/cli';
 
-import { PackOperation } from '@travetto/pack/support/bin/operation.ts';
-import { BasePackCommand, type PackOperationShape } from '@travetto/pack/support/pack.base.ts';
+import { PackOperation } from '@travetto/pack/support/bin/operation.js';
+import { BasePackCommand, type PackOperationShape } from '@travetto/pack/support/pack.base.js';
 
 /**
  * Build an AWS Lambda-ready zip package using the pack pipeline.

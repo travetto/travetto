@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelExpirySuite } from '@travetto/model/support/test/expiry.ts';
+import { ModelExpirySuite } from '@travetto/model/support/test/expiry.js';
 
 @Suite()
 class ElasticsearchExpirySuite extends ModelExpirySuite {

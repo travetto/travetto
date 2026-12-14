@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@travetto/di';
 import { asFull, type BinaryArray, BinaryUtil, CodecUtil, castTo, RuntimeError } from '@travetto/runtime';
 import { type WebDispatcher, type WebFilterContext, type WebRequest, WebResponse } from '@travetto/web';
 
-import { WebTestDispatchUtil } from '@travetto/web/support/test/dispatch-util.ts';
+import { WebTestDispatchUtil } from '@travetto/web/support/test/dispatch-util.js';
 
 import type { AwsLambdaWebHandler } from '../../src/handler.ts';
 

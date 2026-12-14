@@ -4,8 +4,8 @@ import { Inject } from '@travetto/di';
 import { MongoModelConfig, MongoModelService } from '@travetto/model-mongo';
 import { Suite, Test } from '@travetto/test';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { ModelSuite } from '@travetto/model/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { ModelSuite } from '@travetto/model/support/test/suite.js';
 
 import { Todo } from '../src/model.ts';
 import type { TodoService } from '../src/service.ts';

@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelQueryTextSuite } from '@travetto/model-query/support/test/text.ts';
+import { ModelQueryTextSuite } from '@travetto/model-query/support/test/text.js';
 
 @Suite()
 class ElasticsearchQueryTextSuite extends ModelQueryTextSuite {

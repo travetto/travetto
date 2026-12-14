@@ -5,7 +5,7 @@ import { BinaryMetadataUtil, castTo } from '@travetto/runtime';
 import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { Controller, Post } from '@travetto/web';
 
-import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';
+import { BaseWebSuite } from '@travetto/web/support/test/suite/base.js';
 
 import { Upload } from '../../src/decorator.ts';
 import type { FileMap } from '../../src/types.ts';

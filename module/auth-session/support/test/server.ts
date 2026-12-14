@@ -7,8 +7,8 @@ import { Inject } from '@travetto/di';
 import type { Class } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { ModelSuite } from '@travetto/model/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { ModelSuite } from '@travetto/model/support/test/suite.js';
 
 @Suite()
 @ModelSuite()

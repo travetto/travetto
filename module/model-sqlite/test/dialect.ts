@@ -7,7 +7,7 @@ import type { Class } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 
-import { BaseSQLDialectSuite, UuidModel } from '@travetto/model-sql/support/test/dialect.ts';
+import { BaseSQLDialectSuite, UuidModel } from '@travetto/model-sql/support/test/dialect.js';
 
 import { SqliteDialect } from '../src/dialect.ts';
 

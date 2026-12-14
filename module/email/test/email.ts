@@ -4,7 +4,7 @@ import { Inject, InjectableFactory } from '@travetto/di';
 import { type MailService, type MailTransport, NullTransport } from '@travetto/email';
 import { Suite, Test } from '@travetto/test';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
 
 class Config {
   @InjectableFactory()

@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import type { EmailCompiled } from '@travetto/email';
 import { AsyncIterableHelper, CodecUtil } from '@travetto/runtime';
 
-import type { EditorResponse } from '@travetto/email-compiler/support/bin/types.ts';
+import type { EditorResponse } from '@travetto/email-compiler/support/bin/types.js';
 
 import { ActivateOn } from '../../../core/activation.ts';
 import { Workspace } from '../../../core/workspace.ts';

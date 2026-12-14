@@ -21,8 +21,8 @@ import {
   type WebRequest
 } from '@travetto/web';
 
-import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
-import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';
+import { InjectableSuite } from '@travetto/di/support/test/suite.js';
+import { BaseWebSuite } from '@travetto/web/support/test/suite/base.js';
 
 // QUESTION: Explicitly not loading source, maybe we should for the module itself
 // Ensure auth-session is loaded

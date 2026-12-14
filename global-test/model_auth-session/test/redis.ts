@@ -3,7 +3,7 @@ import { InjectableFactory } from '@travetto/di';
 import { RedisModelConfig, RedisModelService } from '@travetto/model-redis';
 import { Suite } from '@travetto/test';
 
-import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.ts';
+import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.js';
 
 class Config {
   @InjectableFactory(SessionModelSymbol)

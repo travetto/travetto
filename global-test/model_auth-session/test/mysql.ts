@@ -4,7 +4,7 @@ import type { ModelExpirySupport } from '@travetto/model';
 import { MysqlModelConfig, MysqlModelService } from '@travetto/model-mysql';
 import { Suite } from '@travetto/test';
 
-import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.ts';
+import { AuthSessionServerSuite } from '@travetto/auth-session/support/test/server.js';
 
 class Config {
   @InjectableFactory(SessionModelSymbol)

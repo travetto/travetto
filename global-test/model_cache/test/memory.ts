@@ -3,7 +3,7 @@ import { InjectableFactory } from '@travetto/di';
 import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { Suite } from '@travetto/test';
 
-import { CacheServiceSuite } from '@travetto/cache/support/test/service.ts';
+import { CacheServiceSuite } from '@travetto/cache/support/test/service.js';
 
 class Config {
   @InjectableFactory(CacheModelSymbol)

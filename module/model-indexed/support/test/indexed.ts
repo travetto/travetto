@@ -5,7 +5,7 @@ import { ModelBulkUtil, NotFoundError, UniqueError } from '@travetto/model';
 import { TimeUtil } from '@travetto/runtime';
 import { SkipUnless, Suite, Test } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
+import { BaseModelSuite } from '@travetto/model/support/test/base.js';
 
 import { IndexedFieldError } from '../../src/types/error.ts';
 import type { ModelIndexedSupport } from '../../src/types/service.ts';

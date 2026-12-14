@@ -1,7 +1,7 @@
 import { ElasticsearchModelConfig, ElasticsearchModelService } from '@travetto/model-elasticsearch';
 import { Suite } from '@travetto/test';
 
-import { ModelBulkSuite } from '@travetto/model/support/test/bulk.ts';
+import { ModelBulkSuite } from '@travetto/model/support/test/bulk.js';
 
 @Suite()
 class ElasticsearchBulkSuite extends ModelBulkSuite {

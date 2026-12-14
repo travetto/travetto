@@ -4,8 +4,8 @@ import { type ModelCrudSupport, NotFoundError } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
 import { SkipUnless, Suite, Test } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
-import { Doctor, Engineer, Firefighter, Worker } from '@travetto/model/support/test/polymorphism.ts';
+import { BaseModelSuite } from '@travetto/model/support/test/base.js';
+import { Doctor, Engineer, Firefighter, Worker } from '@travetto/model/support/test/polymorphism.js';
 
 import type { ModelQueryAggregateSupport } from '../../src/types/aggregate.ts';
 import type { ModelQueryCrudSupport } from '../../src/types/crud.ts';
