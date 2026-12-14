@@ -20,15 +20,15 @@
     "directory": "module/email-inky"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "jsx-runtime.ts",
     "resources/email/inky.wrapper.html",
     "src"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "exports": {
-    ".": "./__index__.ts",
+    ".": "./index.ts",
     "./support/jsx-runtime": "./support/jsx-runtime.ts",
     "./*": "./*"
   },

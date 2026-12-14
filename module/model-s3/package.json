@@ -19,12 +19,12 @@
     "directory": "module/model-s3"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "support",
     "src"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },
