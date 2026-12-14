@@ -20,7 +20,8 @@
   "files": [
     "__index__.ts",
     "src",
-    "support"
+    "support",
+    "tsconfig.trv.json"
   ],
   "type": "module",
   "main": "__index__.ts",
