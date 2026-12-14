@@ -77,7 +77,6 @@ export type ManifestModuleFile =
 //     outputPath = <module.sourcePath>/dist
 //     outputFile = <module.sourcePath>/dist/<relFileWithOutputExt>
 // - Dev/test/doc folders (`test`, `doc` / `DOC.tsx`):
-//     testOutputPath = <module.sourcePath>/.trv/test
 //     outputFile = <module.sourcePath>/.trv/test/<relFileWithOutputExt>
 ```
 
@@ -302,7 +301,7 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-15` | `[x]` | `#616` | `v9/15-rename-index-entrypoints` | `v9/14-...` | Phase 2 | Rename `__index__.ts` -> `index.ts` across workspace + add `oxlint` relative-barrel ban |
 | `PR-16` | `[x]` | `#617` | `v9/16-structural-manifest-drop-mtime` | `v9/15-...` | Phase 2 | Drop per-file `mtime` from `manifest.json`, move to `.trv/manifest.json`, delete `ManifestDeltaUtil` |
 | `PR-17` | `[x]` | `#618` | `v9/17-manifest-external-dist-scan-and-sourceonly` | `v9/16-...` | Phase 2 | Scan `<sourcePath>/dist/` for external packages and allow `'js'` in `sourceOnly` |
-| `PR-18` | `[ ]` | `—` | `v9/18-manifest-inplace-output-paths` | `v9/17-...` | Phase 2 | Point `IndexedModule`/`IndexedFile` outputs to `<pkg>/dist/` and `<pkg>/.trv/test/` |
+| `PR-18` | `[x]` | `#619` | `v9/18-manifest-inplace-output-paths` | `v9/17-...` | Phase 2 | Point `IndexedModule`/`IndexedFile` outputs to `<pkg>/dist/` and `<pkg>/.trv/test/` |
 | `PR-19` | `[ ]` | `—` | `v9/19-project-references-and-sync-tsconfig` | `v9/18-...` | Phase 2 | Generate per-module `tsconfig.json` + `tsconfig.test.json` + root `tsconfig.json` via `repo:sync-tsconfig` |
 | `PR-20` | `[ ]` | `—` | `v9/20-bootstrap-gitignore-and-trvc-fallback` | `v9/19-...` | Phase 2 | Generate `.gitignore` (`dist/`, `.trv/`) in `project-bootstrap`; add plain-Node `bin/trvc.js` + fallback |
 | `PR-21` | `[ ]` | `—` | `v9/21-compiler-inplace-dist-emit` | `v9/20-...` | Phase 2 | Switch compiler emit to `<pkg>/dist/` + `<pkg>/.trv/test/`, dropping `.trv/output` & `.trv/types` |
@@ -336,6 +335,7 @@ Default publishable shape (`module/*` except overrides below):
 - **PR-15:** Renamed all active `__index__.ts` entrypoints (`module/*/index.ts`, `doc-exec/cli/index.ts`) to `index.ts` (moved `doc-exec/web-http/__index__.ts` to [`doc-exec/web-http/src/config.ts`](../../../doc-exec/web-http/src/config.ts)), restricted `$index` in `ManifestModuleUtil` ([`module.ts`](../../../module/manifest/src/module.ts)) to `index.{ts,tsx,js}`, and enabled `no-restricted-imports` (`^\\..*/index\\.(ts|tsx|js|mjs)$`) in [`oxlint.ts`](../../../module/lint/support/oxlint.ts) with unit tests in `module/lint/test/oxlint.ts`.
 - **PR-16:** Dropped `updated` timestamp from `ManifestModuleFile` ([`manifest.ts`](../../../module/manifest/src/types/manifest.ts)), deleted `ManifestDeltaUtil` (`module/manifest/src/delta.ts`), relocated manifests via `ManifestUtil.getManifestLocation` ([`util.ts`](../../../module/manifest/src/util.ts)) to `.trv/manifest.json` (root/single-repo) and `.trv/manifests/<module>.json` (monorepo dependent modules), replaced compiler startup delta checking with `CompilerUtil.computeStartupDelta()` ([`util.ts`](../../../module/compiler/src/util.ts)), and updated `module/pack/support/rollup/config.ts` tuple role destructuring.
 - **PR-17:** Taught `ManifestModuleUtil.describeModule` ([`module.ts`](../../../module/manifest/src/module.ts)) to index external non-workspace packages from `<sourcePath>/dist/` (excluding `.map`, `.d.ts`, and `.d.ts.map`) plus root assets (`package.json`, `bin/`, `resources/`, `support/fixtures/`, `support/resources/`), rejecting external `"travetto"` packages that ship raw `.ts` without `dist/`, and updated `ManifestIndex.find` (`sourceOnly`) in [`manifest-index.ts`](../../../module/manifest/src/manifest-index.ts) to match `'ts' | 'js'`.
+- **PR-18:** Added `isInPlaceBuild` ([`context.ts`](../../../module/manifest/src/context.ts)), `ManifestModuleUtil.resolveInPlaceOutputFile` / `PUBLISHABLE_OUTPUT_FOLDERS` / `DEV_OUTPUT_FOLDERS` ([`module.ts`](../../../module/manifest/src/module.ts)), and in-place routing in `PackageModuleVisitor` and `ManifestIndex` (mapping `IndexedModule.outputPath` to `<pkg>/dist` and `IndexedFile.outputFile` to `dist/` or `.trv/test/`, gated on `isInPlaceBuild` so `.trv/output` stays active until PR-21 switches compiler emit).
 - *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
 
 ---

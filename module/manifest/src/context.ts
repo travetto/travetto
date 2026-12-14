@@ -59,6 +59,11 @@ function resolvePackageManager(workspacePath: string): NodePackageManager {
   );
 }
 
+/** Determine if build outputs are emitted in-place per package (dist/ and .trv/test/) */
+export function isInPlaceBuild(context: Pick<ManifestContext, 'build'>): boolean {
+  return !context.build.outputFolder || context.build.outputFolder === '.';
+}
+
 /** Resolve the main package for a manifest context */
 function resolveMainPackage(root: string, workspace: Pkg, context: Pick<ManifestContext, 'workspace' | 'build'>): Pkg {
   const moduleName = process.env.TRV_MODULE;
