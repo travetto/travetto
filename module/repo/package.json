@@ -17,7 +17,11 @@
     "url": "git+https://github.com/travetto/travetto.git",
     "directory": "module/repo"
   },
+  "bin": {
+    "trv-sync-tsconfig": "./bin/sync-tsconfig.ts"
+  },
   "files": [
+    "bin",
     "support"
   ],
   "type": "module",
