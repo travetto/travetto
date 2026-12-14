@@ -4,7 +4,7 @@ import type { LlmOperation, OperationPlan, PlannedChange, PlanResponse, Recommen
 function filesFor(op: LlmOperation): string[] {
   switch (op.id) {
     case 'project-bootstrap':
-      return ['package.json', 'resources/application.yml', 'src/', 'packages/app/'];
+      return ['package.json', '.gitignore', 'resources/application.yml', 'src/', 'packages/app/'];
     case 'create-web-route':
       return ['src/web/', 'src/service/'];
     case 'enable-file-upload':
