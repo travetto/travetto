@@ -4,7 +4,11 @@ import MagicString from 'magic-string';
 import * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { CompilerUtil, type SourceMapMetadata } from './util.ts';
+export interface SourceMapMetadata {
+  outputFileName: string;
+  sourceRoot: string;
+  relativeSourcePath: string;
+}
 
 type PatchEdit =
   | { kind: 'overwrite'; start: number; end: number; node: ts.Node; suffix?: string }
@@ -95,7 +99,7 @@ export class AstPatcher {
     const composedMapText =
       !usedFallback && patchMapJson
         ? this.#composeSourceMaps(patchMapJson, transpiled.sourceMapText, metadata)
-        : CompilerUtil.formatSourceMap(transpiled.sourceMapText, metadata);
+        : this.formatSourceMap(transpiled.sourceMapText, metadata);
 
     return {
       outputText: transpiled.outputText,
@@ -142,7 +146,29 @@ export class AstPatcher {
 
       return JSON.stringify(toEncodedMap(generator));
     } catch {
-      return CompilerUtil.formatSourceMap(transpileMapJson, metadata);
+      return this.formatSourceMap(transpileMapJson, metadata);
+    }
+  }
+
+  /**
+   * Normalize source map file, sourceRoot, and sources fields for workspace output
+   */
+  static formatSourceMap(rawMapText: string, metadata: SourceMapMetadata): string {
+    try {
+      const parsed = JSON.parse(rawMapText) as {
+        version: number;
+        file?: string;
+        sourceRoot?: string;
+        sources?: string[];
+        names?: string[];
+        mappings: string;
+      };
+      parsed.file = metadata.outputFileName;
+      parsed.sourceRoot = metadata.sourceRoot;
+      parsed.sources = [metadata.relativeSourcePath];
+      return JSON.stringify(parsed);
+    } catch {
+      return rawMapText;
     }
   }
 

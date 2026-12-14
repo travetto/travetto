@@ -2,10 +2,10 @@ import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
 import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
-import { AstPatcher } from './patcher.ts';
 import type { CompilerDiagnosticItem } from './types.ts';
-import { CompilerUtil, type SourceMapMetadata } from './util.ts';
+import { CompilerUtil } from './util.ts';
 
 export interface EmitOutputEntry {
   outputLocation: string;
@@ -126,7 +126,7 @@ export class CompilerEmitUtil {
       for (const [emittedPath, emittedFile] of jsEmit.outputFiles.entries()) {
         const resolved = resolvePath(emittedPath);
         const text = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT)
-          ? CompilerUtil.formatSourceMap(emittedFile.text, buildMapMetadata(resolved.outputLocation))
+          ? AstPatcher.formatSourceMap(emittedFile.text, buildMapMetadata(resolved.outputLocation))
           : emittedFile.text;
         outputs.push({ ...resolved, text, isDeclaration: false });
       }

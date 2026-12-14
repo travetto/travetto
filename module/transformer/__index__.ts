@@ -1,4 +1,5 @@
 export * from './src/manager.ts';
+export * from './src/patcher.ts';
 export * from './src/register.ts';
 export type {
   AnyType,
