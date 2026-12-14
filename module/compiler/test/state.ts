@@ -1215,9 +1215,9 @@ class CompilerStateTests {
 
   @Test()
   async verifyNoEmitGuardrailAndCompilerOverride() {
-    const compilerModule = new ManifestIndex().getModule('@travetto/compiler')!;
-    const tsconfigTrvPath = path.resolve(compilerModule.sourcePath, 'tsconfig.trv.json');
-    const api = new tss.API({ cwd: compilerModule.sourcePath });
+    const transformerModule = new ManifestIndex().getModule('@travetto/transformer')!;
+    const tsconfigTrvPath = path.resolve(transformerModule.sourcePath, 'tsconfig.trv.json');
+    const api = new tss.API({ cwd: transformerModule.sourcePath });
     try {
       const parsedDefaults = api.parseConfigFile(tsconfigTrvPath);
       assert.strictEqual(parsedDefaults.options.noEmit, true);

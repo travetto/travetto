@@ -25,8 +25,7 @@
     "__index__.ts",
     "src",
     "bin",
-    "support",
-    "tsconfig.trv.json"
+    "support"
   ],
   "type": "module",
   "main": "__index__.ts",
