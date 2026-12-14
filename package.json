@@ -11,9 +11,11 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "postinstall": "npm run sync-tsconfig",
     "prestart": "npm ci",
     "pretest": "trv service start -q",
     "start": "trvc clean; trvc start",
+    "sync-tsconfig": "node module/repo/bin/sync-tsconfig.ts",
     "test": "trv test -f tap-summary",
     "lint": "trv lint:check",
     "format": "trv lint:format",
