@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.trv.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "rootDir": "${configDir}",
+    "outDir": "${configDir}/dist"
+  },
+  "include": [
+    "${configDir}/index.ts",
+    "${configDir}/src/**/*.ts",
+    "${configDir}/src/**/*.tsx",
+    "${configDir}/bin/**/*.ts",
+    "${configDir}/support/**/*.ts",
+    "${configDir}/support/**/*.tsx"
+  ],
+  "exclude": ["${configDir}/support/fixtures/**", "${configDir}/support/resources/**"]
+}
