@@ -49,6 +49,9 @@ export class ManifestModuleUtil {
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
+  static PUBLISHABLE_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', '$transformer']);
+  static DEV_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['test', 'doc']);
+
   static #scanCache = new Map<string, Promise<string[]>>();
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
 
@@ -64,6 +67,40 @@ export class ManifestModuleUtil {
    */
   static isTypingsWithMapFile(file: string): boolean {
     return this.TYPINGS_WITH_MAP_EXT_REGEX.test(file);
+  }
+
+  /**
+   * Determine if a folder emits to the dev/test output root (.trv/test/)
+   */
+  static isDevOutputFolder(folder: ManifestModuleFolderType): boolean {
+    return this.DEV_OUTPUT_FOLDERS.has(folder);
+  }
+
+  /**
+   * Determine if a folder emits to the publishable output root (dist/)
+   */
+  static isPublishableOutputFolder(folder: ManifestModuleFolderType): boolean {
+    return this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder);
+  }
+
+  /**
+   * Resolve output file path for a module entry in in-place dist/ and .trv/test/ layout
+   */
+  static resolveInPlaceOutputFile(
+    sourcePath: string,
+    folder: ManifestModuleFolderType,
+    relativeFile: string,
+    fileType: ManifestModuleFileType
+  ): string {
+    const isSource = fileType === 'ts' || fileType === 'js';
+    const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
+    if (this.DEV_OUTPUT_FOLDERS.has(folder) && isSource) {
+      return path.resolve(sourcePath, '.trv/test', outputRelative);
+    }
+    if (this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isSource)) {
+      return path.resolve(sourcePath, 'dist', outputRelative);
+    }
+    return path.resolve(sourcePath, relativeFile);
   }
 
   /**
