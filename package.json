@@ -11,6 +11,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "bootstrap": "node support/bootstrap.js",
     "postinstall": "npm run sync-tsconfig",
     "prestart": "npm ci",
     "pretest": "trv service start -q",
