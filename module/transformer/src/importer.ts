@@ -2,7 +2,7 @@ import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
@@ -20,6 +20,7 @@ export class ImportManager {
   #idx: Record<string, number> = {};
   #identifiers = new Map<string, ts.Identifier>();
   #importName: string;
+  #sourceEntry: IndexedFile | undefined;
   #resolver: TransformResolver;
 
   source: ts.SourceFile;
@@ -27,7 +28,8 @@ export class ImportManager {
   constructor(source: ts.SourceFile, resolver: TransformResolver) {
     this.#imports = ImportUtil.collectImports(source);
     this.#resolver = resolver;
-    this.#importName = this.#resolver.getFileImportName(source.fileName);
+    this.#sourceEntry = this.#resolver.getFileImport(source.fileName);
+    this.#importName = this.#sourceEntry?.import ?? this.#resolver.getFileImportName(source.fileName);
     this.source = source;
   }
 
@@ -98,15 +100,22 @@ export class ImportManager {
    * Import a file if needed, and record it's identifier
    */
   importFile(file: string, name?: string): Import {
-    file = this.#resolver.getFileImportName(file);
+    const targetEntry = this.#resolver.getFileImport(file);
 
-    if (file.endsWith(ManifestModuleUtil.SOURCE_DEF_EXT) && !file.endsWith(ManifestModuleUtil.TYPINGS_EXT)) {
-      file = ManifestModuleUtil.withOutputExtension(file);
-    }
+    if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
+      const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
+      file = relative.startsWith('.') ? relative : `./${relative}`;
+    } else {
+      file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
 
-    // Allow for node classes to be imported directly
-    if (/@types\/node\//.test(file)) {
-      file = PackageUtil.resolveImport(file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, ''));
+      if (file.endsWith(ManifestModuleUtil.SOURCE_DEF_EXT) && !file.endsWith(ManifestModuleUtil.TYPINGS_EXT)) {
+        file = ManifestModuleUtil.withOutputExtension(file);
+      }
+
+      // Allow for node classes to be imported directly
+      if (/@types\/node\//.test(file)) {
+        file = PackageUtil.resolveImport(file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, ''));
+      }
     }
 
     if (!D_OR_D_TS_EXT_REGEX.test(file) && !this.#newImports.has(file)) {
