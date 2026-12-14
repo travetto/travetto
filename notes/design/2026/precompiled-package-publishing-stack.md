@@ -92,7 +92,7 @@ export type ManifestModuleFile =
   "compilerOptions": {
     "target": "ESNext",
     "module": "NodeNext",
-    "moduleResolution": "bundler",
+    "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "isolatedModules": true,
@@ -199,13 +199,16 @@ Default publishable shape (`module/*` except overrides below):
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json",
-    "./*.js": "./dist/*.js"
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "files": ["dist", "bin", "resources", "!dist/**/*.d.ts.map"]
 }
 ```
 
-| Package | Extra `"exports"` Keys (Must Appear Above `"./*.js"`) | Extra `"files"` Entries | Notes |
+| Package | Extra `"exports"` Keys (Must Appear Above `"./*.ts"`) | Extra `"files"` Entries | Notes |
 | :--- | :--- | :--- | :--- |
 | **`@travetto/doc`** | `"./support/jsx-runtime": "./dist/support/jsx-runtime.js"` | *(standard)* | Keeps extensionless `jsxImportSource: "@travetto/doc"` working |
 | **`@travetto/transformer`** | `"./tsconfig.trv.json": "./tsconfig.trv.json"` | Add `"tsconfig.trv.json"` | Consumer `"extends": "@travetto/transformer/tsconfig.trv.json"` |
@@ -215,7 +218,8 @@ Default publishable shape (`module/*` except overrides below):
 
 ### 2.4 Exact `oxlint` Rules (`module/lint/support/oxlint.ts`)
 
-- **PR-09 (Forbid `.ts`/`.tsx` extensions on bare package imports):**
+- **PR-09 (Dropped under 100% `.ts` strategy):** No bare `.ts` import ban is needed when keeping 100% `.ts` imports across relative and bare package subpaths (resolved via `exports["./*.ts"]`).
+- **PR-15 (Forbid relative `**/index.ts` / `**/index.js` barrel imports):** Extend `rules` with `no-restricted-imports` (avoiding look-arounds since `oxlint` uses Rust's `regex` engine):
 
 ```ts
 'no-restricted-imports': [
@@ -223,21 +227,12 @@ Default publishable shape (`module/*` except overrides below):
   {
     patterns: [
       {
-        regex: '^(?!\\.|/)[^/].*\\.tsx?$',
-        message: 'Use .js extensions for bare package subpath imports (for example, @travetto/foo/support/bar.js).'
+        regex: '^\\..*/index\\.(ts|tsx|js|mjs)$',
+        message: 'Do not import internal directory barrels directly; import concrete module files instead.'
       }
     ]
   }
 ]
-```
-
-- **PR-15 (Also forbid relative `**/index.ts` / `**/index.js` barrel imports):** Extend `patterns` with:
-
-```ts
-      {
-        regex: '^\\..*/index\\.(ts|tsx|js|mjs)$',
-        message: 'Do not import internal directory barrels directly; import concrete module files instead.'
-      }
 ```
 
 ### 2.5 `@travetto/watch` Package & Public API Contract (PR-24)
@@ -298,11 +293,11 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-06` | `[x]` | `#608` | `v9/06-declare-workspace-dependencies` | `v9/05-...` | Phase 0 | Declare all 146 missing `@travetto/*` `src/` and `support/` dependencies |
 | `PR-07` | `[x]` | `#611` | `v9/07-move-tsconfig-to-transformer` | `v9/06-...` | Phase 1 | Move `tsconfig.trv.json` from `@travetto/compiler` to `@travetto/transformer` |
 | `PR-08` | `[x]` | `#612` | `v9/08-move-ast-patcher-to-transformer` | `v9/07-...` | Phase 1 | Move `AstPatcher` (`patcher.ts`) into `@travetto/transformer` with direct `.ts -> .js` tests |
-| `PR-09` | `[ ]` | `—` | `v9/09-bare-deep-imports-to-js-and-lint` | `v9/08-...` | Phase 1 | Migrate ~40 bare deep `@travetto/*/*.ts` imports to `.js` + add `oxlint` rule |
-| `PR-10` | `[ ]` | `—` | `v9/10-update-retained-transformer-specifiers` | `v9/09-...` | Phase 1 | Update `PathImport`, `ConsoleLog`, and `DebugEntry` transformer runtime imports to `.js` |
-| `PR-11` | `[ ]` | `—` | `v9/11-enable-rewrite-ext-and-isolated-modules` | `v9/10-...` | Phase 1 | Enable `rewriteRelativeImportExtensions` and `isolatedModules` in `tsconfig.trv.json` |
-| `PR-12` | `[ ]` | `—` | `v9/12-remove-dynamic-import-transformer` | `v9/11-...` | Phase 1 | Remove `DynamicImportTransformer` (covered by `rewriteRelativeImportExtensions` + `.js`) |
-| `PR-13` | `[ ]` | `—` | `v9/13-drop-import-manager-rewriting-and-elision` | `v9/12-...` | Phase 1 | Drop `finalizeImportExportExtension` and `ImportManager` type-elision IPC pass |
+| `PR-09` | `[—]` | `#613` | `v9/09-bare-deep-imports-to-js-and-lint` | `v9/08-...` | Phase 1 | *(Dropped)* Keeping 100% `.ts` imports everywhere via `exports["./*.ts"]` |
+| `PR-10` | `[—]` | `—` | `v9/10-update-retained-transformer-specifiers` | `v9/09-...` | Phase 1 | *(Dropped)* Built-in transformers keep emitting `.ts` bare specifiers |
+| `PR-11` | `[x]` | `#614` | `v9/11-enable-isolated-modules-and-inline-sources` | `v9/08-...` | Phase 1 | Enable `isolatedModules` and `inlineSources` (plus `AstPatcher` `sourcesContent`) |
+| `PR-12` | `[ ]` | `—` | `v9/12-remove-dynamic-import-transformer` | Post-PR-22 | Phase 1 | Remove `DynamicImportTransformer` (covered by `rewriteRelativeImportExtensions` + `exports["./*.ts"]`) |
+| `PR-13` | `[ ]` | `—` | `v9/13-drop-import-manager-rewriting-and-elision` | `v9/12-...` | Phase 1 | Drop `finalizeImportExportExtension` and `ImportManager` type-elision IPC pass (post-PR-22) |
 | `PR-14` | `[ ]` | `—` | `v9/14-transformer-relative-and-dts-resolution` | `v9/13-...` | Phase 1 | Emit relative same-package imports and map compiled `.d.ts` back to package `.js` exports |
 | `PR-15` | `[ ]` | `—` | `v9/15-rename-index-entrypoints` | `v9/14-...` | Phase 2 | Rename `__index__.ts` -> `index.ts` across workspace + add `oxlint` relative-barrel ban |
 | `PR-16` | `[ ]` | `—` | `v9/16-structural-manifest-drop-mtime` | `v9/15-...` | Phase 2 | Drop per-file `mtime` from `manifest.json`, move to `.trv/manifest.json`, delete `ManifestDeltaUtil` |
@@ -335,6 +330,8 @@ Default publishable shape (`module/*` except overrides below):
 - **PR-06:** Updated 47 `module/*/package.json` manifests (plus `package-lock.json`) to declare 116 `@travetto/*` workspace edges (107 `dependencies`, 9 optional `peerDependencies`) and 7 missing external dependencies (`typescript` on `compiler`; `yaml` on `email-compiler`; `@aws-sdk/types` and `@smithy/node-http-handler` on `model-s3`; `generic-pool` on `model-sqlite`; `estree-walker` and `magic-string` on `pack`). Broke two latent cycles for a 0-cycle DAG: (1) dropped the cyclic type-only `@travetto/model-query` import from `module/model/src/registry/model-id.ts` (`ModelIdSource.where` now returns `Record<string, Any>`, and `module/model-sql/src/service.ts#executeUpdatePartial` accepts `Partial<T> | PartialWithId<T>` matching `ModelCrudUtil.prePartialUpdate`), and (2) removed the unused `@travetto/cli` `peerDependencies` entry from `module/compiler/package.json`. Watch-only `@travetto/compiler` imports in `@travetto/runtime` and `@travetto/test` and optional `support/` integrations (`cli`, `test`, `doc`, `email-nodemailer`) use optional `peerDependencies` so production dependency propagation stays clean; `@travetto/cli` temporarily depends on `@travetto/compiler` (`bin/trv.js`) until PR-20/PR-27.
 - **PR-07:** Moved [`module/compiler/tsconfig.trv.json`](../../../module/transformer/tsconfig.trv.json) byte-for-byte to `module/transformer/tsconfig.trv.json`, shifted `"tsconfig.trv.json"` in `"files"` from `module/compiler/package.json` to `module/transformer/package.json`, and updated all active `extends` / lookup references (`module/compiler/src/program.ts`, `module/compiler/test/state.ts`, root `tsconfig.json`, and `related/vscode-plugin/tsconfig.json`). `archived/scaffold/resources/templates/todo/tsconfig.json.txt` remains untouched as archived.
 - **PR-08:** Moved [`module/compiler/src/patcher.ts`](../../../module/transformer/src/patcher.ts) (`AstPatcher`), `SourceMapMetadata`, and `AstPatcher.formatSourceMap` into `@travetto/transformer` (re-exported via `module/transformer/__index__.ts`), shifting `@jridgewell/gen-mapping`, `@jridgewell/trace-mapping`, and `magic-string` dependencies from `@travetto/compiler` to `@travetto/transformer`, and added `module/transformer/test/patcher.ts`. Note: `AstPatcher.#composeSourceMaps` does not yet call `setSourceContent` on the composed map (will be needed when `inlineSources: true` is enabled in PR-11).
+- **PR-09 / PR-10:** Dropped in favor of keeping **100% `.ts` imports** across both relative (`./foo.ts`) and bare package subpath (`@travetto/foo/support/bar.ts`) imports, resolved post-Phase 2 via `package.json` `"exports": { "./*.ts": { "types": "./dist/*.d.ts", "default": "./dist/*.js" } }`. Closed PR `#613`; `oxlint` uses Rust's `regex` engine (no look-arounds), which PR-15's relative-barrel pattern must avoid.
+- **PR-11:** Enabled `isolatedModules: true` and `inlineSources: true` in [`tsconfig.trv.json`](../../../module/transformer/tsconfig.trv.json), fixed `TS1205` type-only re-exports in `module/doc/__index__.ts` and `module/test/__index__.ts`, and added `setSourceContent` support in `AstPatcher.#composeSourceMaps` ([`patcher.ts`](../../../module/transformer/src/patcher.ts)). Note on sequencing under 100% `.ts`: enabling `rewriteRelativeImportExtensions: true` + `module: "NodeNext"` + `moduleResolution: "NodeNext"` and dropping `DynamicImportTransformer` (`PR-12`) / `ImportManager` extension rewriting (`PR-13`) run after `PR-22` flips `dist/` + `exports["./*.ts"]` (otherwise `TS2877` fires on symlinked workspace bare `.ts` imports and `.trv/output` hits `ERR_MODULE_NOT_FOUND`).
 - *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
 
 ---

@@ -1,4 +1,4 @@
-export { c, d, JSXElementByFn as DocJSXElementByFn } from './src/jsx.ts';
+export { c, d, type JSXElementByFn as DocJSXElementByFn } from './src/jsx.ts';
 export { MODULES as module } from './src/mapping/module.ts';
 export { DocFileUtil } from './src/util/file.ts';
 export { PackageDocUtil } from './src/util/package.ts';
