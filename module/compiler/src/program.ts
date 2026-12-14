@@ -62,7 +62,7 @@ export class CompilerProgram {
     const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
     if (!fs.existsSync(tsconfigFile)) {
       fs.mkdirSync(path.dirname(tsconfigFile), { recursive: true });
-      fs.writeFileSync(tsconfigFile, JSON.stringify({ extends: '@travetto/compiler/tsconfig.trv.json' }, null, 2), 'utf8');
+      fs.writeFileSync(tsconfigFile, JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, null, 2), 'utf8');
     }
 
     const { options } = this.#api!.parseConfigFile(tsconfigFile);

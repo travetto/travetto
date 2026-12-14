@@ -1,5 +1,5 @@
 {
-  "extends": "@travetto/compiler/tsconfig.trv.json",
+  "extends": "@travetto/transformer/tsconfig.trv.json",
   "watchOptions": {
     "excludeDirectories": ["out/"]
   }
