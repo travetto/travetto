@@ -71,11 +71,19 @@ class LlmSupportExecuteTest {
 
     await assertFilesExist(loader, [
       'package.json',
+      '.gitignore',
       'resources/application.yml',
       'src/service/home.ts',
       'src/web/home.ts',
       '.agents/AGENTS.md'
     ]);
+
+    const gitignore = await loader.readUTF8('.gitignore');
+    assert(gitignore.includes('node_modules/'));
+    assert(gitignore.includes('dist/'));
+    assert(gitignore.includes('.trv/'));
+    assert(gitignore.includes('*.tsbuildinfo'));
+    assert(gitignore.includes('local.yml'));
 
     const pkgRaw: {
       name?: string;
@@ -110,12 +118,17 @@ class LlmSupportExecuteTest {
 
     await assertFilesExist(loader, [
       'package.json',
+      '.gitignore',
       'packages/app/package.json',
       'packages/app/resources/application.yml',
       'packages/app/src/service/home.ts',
       'packages/app/src/web/home.ts',
       '.agents/AGENTS.md'
     ]);
+
+    const gitignore = await loader.readUTF8('.gitignore');
+    assert(gitignore.includes('dist/'));
+    assert(gitignore.includes('.trv/'));
 
     const rootPkgRaw: {
       name?: string;
