@@ -37,6 +37,11 @@ export type CompileStateEntry = {
   import: string;
   moduleFile: string;
 };
+export type StartupDeltaEvent = {
+  type: ChangeEventType;
+  sourceFile: string;
+  outputFile: string;
+};
 export type CompilerWatchRawEvent = { action: ChangeEventType; file: string };
 export type CompilerWatchEvent = { action: ChangeEventType; file: string; entry: CompileStateEntry; moduleFile: string };
 export type CompilerWatcherOptions = {

@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 
-import { ManifestIndex, type ManifestRoot, PackageUtil, path } from '@travetto/manifest';
+import { ManifestIndex, ManifestModuleUtil, type ManifestRoot, ManifestUtil, PackageUtil, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
 
 function buildTestManifest(workspacePath: string): ManifestRoot {
@@ -129,6 +129,79 @@ class ManifestIndexCommandTests {
         () => index.resolvePackageCommand('@test/tool', 'missing-cmd'),
         /Command "missing-cmd" not found in package "@test\/tool"/
       );
+    } finally {
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyStructuralManifestAndLocation() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-struct-test-')))
+    );
+    try {
+      assert.deepStrictEqual(ManifestModuleUtil.transformFile('src/service.ts'), ['src/service.ts', 'ts']);
+      assert.deepStrictEqual(ManifestModuleUtil.transformFile('test/service.ts'), ['test/service.ts', 'ts', 'test']);
+      assert.deepStrictEqual(ManifestModuleUtil.transformFile('DOC.tsx'), ['DOC.tsx', 'ts', 'doc']);
+
+      const singleManifest: ManifestRoot = {
+        ...buildTestManifest(temporaryDirectory),
+        workspace: { name: '@test/main', path: temporaryDirectory, mono: false, manager: 'npm' }
+      };
+      assert.strictEqual(
+        ManifestUtil.getManifestLocation(singleManifest, '@test/main'),
+        path.join(temporaryDirectory, '.trv', 'manifest.json')
+      );
+
+      const monoManifest = buildTestManifest(temporaryDirectory);
+      monoManifest.modules['@test/owner'].files = {
+        src: [ManifestModuleUtil.transformFile('src/service.ts')],
+        test: [ManifestModuleUtil.transformFile('test/service.ts')],
+        doc: [ManifestModuleUtil.transformFile('DOC.tsx')]
+      };
+      monoManifest.modules['@test/main'].files = {
+        src: [ManifestModuleUtil.transformFile('src/main.ts')]
+      };
+
+      assert.strictEqual(ManifestUtil.getManifestLocation(monoManifest), path.join(temporaryDirectory, '.trv', 'manifest.json'));
+      assert.strictEqual(
+        ManifestUtil.getManifestLocation(monoManifest, 'test-workspace'),
+        path.join(temporaryDirectory, '.trv', 'manifest.json')
+      );
+      assert.strictEqual(
+        ManifestUtil.getManifestLocation(monoManifest, '@test/owner'),
+        path.join(temporaryDirectory, '.trv', 'manifests', '@test/owner.json')
+      );
+
+      const index = new ManifestIndex(monoManifest);
+      assert.strictEqual(index.getFromImport('@test/owner/src/service.ts')?.role, 'std');
+      assert.strictEqual(index.getFromImport('@test/owner/test/service.ts')?.role, 'test');
+      assert.strictEqual(index.getFromImport('@test/owner/DOC.tsx')?.role, 'doc');
+
+      // Update manifest structurally and verify writeManifest / readManifestSync / reinitForModule
+      ManifestUtil.updateManifest(monoManifest, '@test/main', 'test/added.ts', 'create');
+      ManifestUtil.updateManifest(monoManifest, '@test/main', 'src/extra.ts', 'create');
+      assert.deepStrictEqual(monoManifest.modules['@test/main'].files.test, [['test/added.ts', 'ts', 'test']]);
+      assert.deepStrictEqual(monoManifest.modules['@test/main'].files.src, [
+        ['src/main.ts', 'ts'],
+        ['src/extra.ts', 'ts']
+      ]);
+      ManifestUtil.updateManifest(monoManifest, '@test/main', 'src/extra.ts', 'delete');
+      assert.deepStrictEqual(monoManifest.modules['@test/main'].files.src, [['src/main.ts', 'ts']]);
+
+      await ManifestUtil.writeManifest(monoManifest);
+      const ownerManifest: ManifestRoot = {
+        ...monoManifest,
+        main: { name: '@test/owner', folder: 'module/owner', version: '1.0.0' }
+      };
+      await ManifestUtil.writeManifest(ownerManifest);
+
+      const readBack = ManifestUtil.readManifestSync(ManifestUtil.getManifestLocation(monoManifest, '@test/main'));
+      assert.strictEqual(readBack.main.name, '@test/main');
+
+      index.reinitForModule('@test/owner');
+      assert.strictEqual(index.manifest.main.name, '@test/owner');
     } finally {
       PackageUtil.clearCache();
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });

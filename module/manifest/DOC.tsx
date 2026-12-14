@@ -1,18 +1,15 @@
 /** @jsxImportSource @travetto/doc/support */
 
 import fs from 'node:fs/promises';
-import path from 'node:path';
 
 import { COMMON_DATE, c, d } from '@travetto/doc';
-import { ManifestDeltaUtil, type ManifestRoot, PACKAGE_MANAGERS } from '@travetto/manifest';
+import { type ManifestRoot, ManifestUtil, PACKAGE_MANAGERS } from '@travetto/manifest';
 import { JSONUtil, RuntimeIndex } from '@travetto/runtime';
 
 const PACKAGE_MANAGER_LIST = PACKAGE_MANAGERS.map((manager, i) => (i === 0 ? [d.library(manager.title)] : ['/', d.library(manager.title)]));
 
-const DeltaRef = d.codeLink(ManifestDeltaUtil.name, 'src/delta.ts', new RegExp(`class ${ManifestDeltaUtil.name}`));
-
 const manifest = async () => {
-  const manifestFile = path.resolve(RuntimeIndex.getModule('@travetto/manifest')!.outputPath, 'manifest.json');
+  const manifestFile = ManifestUtil.getManifestLocation(RuntimeIndex.manifest, '@travetto/manifest');
   const bytes = await fs.readFile(manifestFile);
   const result: Partial<Pick<ManifestRoot, 'modules'>> & Omit<ManifestRoot, 'modules'> = JSONUtil.fromBinaryArray(bytes);
   const modules = Object.fromEntries(Object.entries(result.modules!).filter(([key]) => key === '@travetto/manifest'));
@@ -22,11 +19,6 @@ const manifest = async () => {
   result.main.version = 'x.x.x';
   for (const md of Object.values(modules)) {
     md.version = 'x.x.x';
-    for (const files of Object.values(md.files)) {
-      for (const file of files) {
-        file[2] = COMMON_DATE;
-      }
-    }
   }
   return JSON.stringify({ ...result, modules }, null, 2).replace(/\[[^[]*?\]/gms, value => value.replace(/\s+/gs, ' '));
 };
@@ -37,7 +29,6 @@ export const text = (
     This module aims to be the boundary between the file system and the code. The module provides:
     <ul>
       <li>Project Manifesting</li>
-      <li>Manifest Delta</li>
       <li>Class and Function Metadata</li>
       <li>Runtime Indexing</li>
       <li>Path Normalization</li>
@@ -45,21 +36,15 @@ export const text = (
     <c.Section title="Project Manifesting">
       The project manifest fulfills two main goals: Compile-time Support, and Runtime Knowledge of the project.
       <c.SubSection title="Compile-time Support">
-        During the compilation process, the compiler needs to know every file that is eligible for compilation, when the file was last
-        created/modified, and any specific patterns for interacting with a given file (e.g. transformers vs. testing code vs. support files
-        that happen to share a common extension with code).
+        During the compilation process, the compiler needs to know every file that is eligible for compilation and any specific patterns for
+        interacting with a given file (e.g. transformers vs. testing code vs. support files that happen to share a common extension with
+        code).
       </c.SubSection>
       <c.SubSection title="Runtime Knowledge">
         Additionally, once the code has been compiled (or even bundled after that), the executing process needs to know what files are
         available for loading, and any patterns necessary for knowing which files to load versus which ones to ignore. This allows for
         dynamic loading of modules/files without knowledge/access to the file system, and in a more performant manner.
       </c.SubSection>
-    </c.Section>
-    <c.Section title="Manifest Delta">
-      During the compilation process, it is helpful to know how the output content differs from the manifest, which is produced from the
-      source input. The {DeltaRef} provides the functionality for a given manifest, and will produce a stream of changes grouped by module.
-      This is the primary input into the {d.module('Compiler')}'s incremental behavior to know when a file has changed and needs to be
-      recompiled.
     </c.Section>
     <c.Section title="Module Indexing">
       Once the manifest is created, the application runtime can now read this manifest, which allows for influencing runtime behavior. The
@@ -167,13 +152,12 @@ export const text = (
             {d.path('bin')} - Entry point .js files. All .js files under the {d.path('bin/')} folder
           </li>
         </ul>
-        Within each file there is a pattern of either a 3 or 4 element array:
+        Within each file there is a pattern of either a 2 or 3 element array:
         <c.Code
           title="Sample file"
           src={`[
   "test/path.ts", // The module relative source path
   "ts", // The file type ts, js, package-json, typings, md, json, unknown
-  1676751649201.1897, // Stat timestamp
   "test" // Optional profile
 ]`}
         />

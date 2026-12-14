@@ -71,10 +71,6 @@ export class ManifestModuleUtil {
     this.#describeCache.clear();
   }
 
-  static #getNewest(stat: { mtimeMs: number; ctimeMs: number }): number {
-    return Math.max(stat.mtimeMs, stat.ctimeMs);
-  }
-
   /**
    * Replace a source file's extension with a given value
    */
@@ -219,26 +215,20 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Convert file (by ext) to a known file type and also retrieve its latest timestamp
+   * Convert file (by ext) to a known file type and optional role
    */
-  static async transformFile(moduleFile: string, full: string): Promise<ManifestModuleFile> {
-    const updated = this.#getNewest((await fs.stat(full, { throwIfNoEntry: false })) ?? { mtimeMs: 0, ctimeMs: 0 });
-    const moduleFileTuple: ManifestModuleFile = [moduleFile, this.getFileType(moduleFile), updated];
+  static transformFile(moduleFile: string): ManifestModuleFile {
+    const fileType = this.getFileType(moduleFile);
     const role = this.getFileRole(moduleFile);
-    return role ? [...moduleFileTuple, role] : moduleFileTuple;
+    return role ? [moduleFile, fileType, role] : [moduleFile, fileType];
   }
 
   static async #describeModuleFiles(ctx: ManifestContext, sourcePath: string, full: boolean): Promise<ManifestModule['files']> {
     const files: ManifestModule['files'] = {};
     const scanned = await this.scanFolder(ctx, sourcePath, full);
-    const entries = await Promise.all(
-      scanned.map(async moduleFile => ({
-        key: this.getFolderKey(moduleFile),
-        entry: await this.transformFile(moduleFile, `${sourcePath}/${moduleFile}`)
-      }))
-    );
-    for (const { key, entry } of entries) {
-      (files[key] ??= []).push(entry);
+    for (const moduleFile of scanned) {
+      const key = this.getFolderKey(moduleFile);
+      (files[key] ??= []).push(this.transformFile(moduleFile));
     }
     return files;
   }

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import type { ManifestContext } from '@travetto/manifest';
+import { type ManifestContext, ManifestUtil } from '@travetto/manifest';
 
 import { CommonUtil } from '../common.ts';
 import { EventUtil } from '../event.ts';
@@ -34,7 +34,7 @@ export class CompilerManager {
       env: {
         ...process.env,
         TRV_COMPILER_WATCH: watching.toString(),
-        TRV_MANIFEST: CommonUtil.resolveWorkspace(ctx, ctx.build.outputFolder, 'node_modules', ctx.workspace.name)
+        TRV_MANIFEST: ManifestUtil.getManifestLocation(ctx)
       },
       detached: true,
       stdio: ['pipe', 1, 2, 'ipc']
