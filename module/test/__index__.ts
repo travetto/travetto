@@ -13,4 +13,4 @@ export * from './src/model/test.ts';
 export * from './src/model/util.ts';
 export * from './src/registry/registry-adapter.ts';
 export * from './src/registry/registry-index.ts';
-export { TestWatchEvent } from './src/worker/types.ts';
+export type { TestWatchEvent } from './src/worker/types.ts';

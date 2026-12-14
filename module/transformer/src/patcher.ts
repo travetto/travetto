@@ -1,4 +1,4 @@
-import { addMapping, GenMapping, toEncodedMap } from '@jridgewell/gen-mapping';
+import { addMapping, GenMapping, setSourceContent, toEncodedMap } from '@jridgewell/gen-mapping';
 import { eachMapping, originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import MagicString from 'magic-string';
 import * as ts from 'typescript/ast';
@@ -98,7 +98,12 @@ export class AstPatcher {
 
     const composedMapText =
       !usedFallback && patchMapJson
-        ? this.#composeSourceMaps(patchMapJson, transpiled.sourceMapText, metadata)
+        ? this.#composeSourceMaps(
+            patchMapJson,
+            transpiled.sourceMapText,
+            metadata,
+            compilerOptions.inlineSources ? originalSourceFile.text : undefined
+          )
         : this.formatSourceMap(transpiled.sourceMapText, metadata);
 
     return {
@@ -108,7 +113,12 @@ export class AstPatcher {
     };
   }
 
-  static #composeSourceMaps(patchMapJson: string, transpileMapJson: string, metadata: PatchTranspileMetadata): string {
+  static #composeSourceMaps(
+    patchMapJson: string,
+    transpileMapJson: string,
+    metadata: PatchTranspileMetadata,
+    sourceContent?: string
+  ): string {
     try {
       const patchTrace = new TraceMap(patchMapJson);
       const transpileTrace = new TraceMap(transpileMapJson);
@@ -116,6 +126,9 @@ export class AstPatcher {
         file: metadata.outputFileName,
         sourceRoot: metadata.sourceRoot
       });
+      if (sourceContent !== undefined) {
+        setSourceContent(generator, metadata.relativeSourcePath, sourceContent);
+      }
 
       eachMapping(transpileTrace, mapping => {
         if (mapping.originalLine === null || mapping.originalColumn === null) {
