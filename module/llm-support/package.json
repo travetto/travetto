@@ -19,13 +19,13 @@
     "directory": "module/llm-support"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "src",
     "support",
     "resources"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },

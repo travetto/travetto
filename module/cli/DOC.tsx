@@ -3,8 +3,8 @@ import { c, d } from '@travetto/doc';
 import { Runtime, toConcrete } from '@travetto/runtime';
 import { Enum, Float, Integer, Match, Max, MaxLength, Min, MinLength, Precision, Schema, type ValidationError } from '@travetto/schema';
 
-import { HELP_FLAG } from './__index__.ts';
 import { CliCommand } from './src/registry/decorator.ts';
+import { HELP_FLAG } from './src/types.ts';
 import { CliServiceCommand } from './support/cli.service.ts';
 
 const ValidationErrorContract = toConcrete<ValidationError>();
