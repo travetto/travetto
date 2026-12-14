@@ -26,6 +26,7 @@ export class AstPatcherSuite {
       moduleResolution: tss.ModuleResolutionKind.Bundler,
       target: tss.ScriptTarget.ESNext,
       sourceMap: true,
+      inlineSources: true,
       noEmit: false
     };
 
@@ -82,10 +83,12 @@ export class AstPatcherSuite {
         file?: string;
         sourceRoot?: string;
         sources?: string[];
+        sourcesContent?: string[];
       };
       assert.strictEqual(parsedMap.file, 'sample.js');
       assert.strictEqual(parsedMap.sourceRoot, sourceRoot);
       assert.deepStrictEqual(parsedMap.sources, ['src/sample.ts']);
+      assert.deepStrictEqual(parsedMap.sourcesContent, [sourceText]);
 
       const outputLines = result.outputText.split('\n');
       const generatedLineIndex = outputLines.findIndex(line => line.includes('return input + 1;'));
