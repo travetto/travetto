@@ -1,6 +1,8 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
+import type { IndexedFile } from '@travetto/manifest';
+
 import type { TemplateLiteral } from '../types/shared.ts';
 
 type TemplateArgument = [templateName: string, type: tss.Type];
@@ -252,6 +254,7 @@ export interface TransformResolver {
   getChecker(): tss.Checker;
   isDefaultLibrary(source: ts.SourceFile): boolean;
   isKnownFile(file: string): boolean;
+  getFileImport(file: string): IndexedFile | undefined;
   getFileImportName(file: string, removeExt?: boolean): string;
   getTypeImportName(type: tss.Type, removeExt?: boolean): string | undefined;
   getAllTypeArguments(type: tss.Type): TemplateArgument[];
