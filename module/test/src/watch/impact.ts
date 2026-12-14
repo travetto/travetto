@@ -44,7 +44,7 @@ export class TestImpactGraph {
     } else if (specifier === moduleName || specifier.startsWith(`${moduleName}/`)) {
       target =
         this.#index.getFromImport(specifier) ??
-        this.#index.getFromImport(`${specifier}/__index__.ts`) ??
+        this.#index.getFromImport(`${specifier}/index.ts`) ??
         this.#index.getFromImport(`${specifier}/src/index.ts`);
     }
     return target?.module === moduleName ? target : undefined;

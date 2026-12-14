@@ -162,7 +162,7 @@ export class CompilerState {
         return candidate;
       }
     } else {
-      const indexed = this.#manifestIndex.getFromImport(specifierText) ?? this.#manifestIndex.getFromImport(`${specifierText}/__index__`);
+      const indexed = this.#manifestIndex.getFromImport(specifierText) ?? this.#manifestIndex.getFromImport(`${specifierText}/index`);
       if (indexed && this.#sourceToEntry.has(indexed.sourceFile)) {
         return indexed.sourceFile;
       }

@@ -15,6 +15,17 @@ export const baseOxlintConfig: OxlintConfig = {
       }
     ],
     'no-unused-vars': 'off',
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            regex: '^\\..*/index\\.(ts|tsx|js|mjs)$',
+            message: 'Do not import internal directory barrels directly; import concrete module files instead.'
+          }
+        ]
+      }
+    ],
     '@typescript-eslint/no-unused-vars': 'off',
     '@typescript-eslint/consistent-type-imports': [
       'error',

@@ -90,7 +90,7 @@ By default, all paths within the framework are assumed to be in a POSIX style, a
           [ "DOC.tsx", "ts", 1868155200000, "doc" ]
         ],
         "$index": [
-          [ "__index__.ts", "ts", 1868155200000 ]
+          [ "index.ts", "ts", 1868155200000 ]
         ],
         "$package": [
           [ "package.json", "package-json", 1868155200000 ]
@@ -153,7 +153,7 @@ The modules represent all of the [Travetto](https://travetto.dev)-aware dependen
 ### Module Files
 The module files are a simple categorization of files into a predetermined set of folders:
    *  `$root` - All uncategorized files at the module root
-   *  `$index` - `__index__.ts`, `index.ts` files at the root of the project
+   *  `$index` - `index.ts` files at the root of the project
    *  `$package` - The [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) for the project
    *  `src` - Code that should be automatically loaded at runtime. All .ts files under the `src/` folder
    *  `test` - Code that contains test files. All .ts files under the `test/` folder

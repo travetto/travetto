@@ -450,9 +450,9 @@ class CompilerStateTests {
         baseManifest,
         JSON.stringify({
           name: 'test-app',
-          main: '__index__.ts',
+          main: 'index.ts',
           exports: {
-            '.': './__index__.ts',
+            '.': './index.ts',
             './support/jsx-runtime': './support/jsx-runtime.ts',
             './nested': {
               import: './src/nested.ts',
@@ -463,9 +463,9 @@ class CompilerStateTests {
         })
       )
     );
-    assert.strictEqual(rewritten.main, '__index__.js');
+    assert.strictEqual(rewritten.main, 'index.js');
     assert.deepStrictEqual(rewritten.exports, {
-      '.': './__index__.js',
+      '.': './index.js',
       './support/jsx-runtime': './support/jsx-runtime.js',
       './nested': {
         import: './src/nested.js',

@@ -19,11 +19,11 @@
     "directory": "module/email-nodemailer"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "src"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },

@@ -6,8 +6,8 @@ import { SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
-import type { WhereClause } from '../../__index__.ts';
 import { QueryIndex } from '../../src/model/indexes.ts';
+import type { WhereClause } from '../../src/model/where-clause.ts';
 import type { ModelQueryCrudSupport } from '../../src/types/crud.ts';
 import { Address, BigIntModel, Person, Todo } from './model.ts';
 
