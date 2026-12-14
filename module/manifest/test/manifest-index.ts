@@ -3,12 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 import {
+  isInPlaceBuild,
   type ManifestContext,
   ManifestIndex,
   ManifestModuleUtil,
   type ManifestRoot,
   ManifestUtil,
   type PackageModule,
+  PackageModuleVisitor,
   PackageUtil,
   path
 } from '@travetto/manifest';
@@ -343,6 +345,213 @@ class ManifestIndexCommandTests {
       assert.deepStrictEqual(
         index.find({ folder: folder => folder === '$package', sourceOnly: false }).map(entry => entry.import),
         ['test-app/package.json', '@ext/compiled/package.json']
+      );
+    } finally {
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyInPlaceOutputPathMapping() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-inplace-test-')))
+    );
+    const writeJson = async (file: string, content: Record<string, unknown>): Promise<void> => {
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
+      await fs.promises.writeFile(file, JSON.stringify(content, undefined, 2), 'utf8');
+    };
+
+    try {
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const appSourcePath = path.join(workspacePath, 'module', 'app');
+      const externalSourcePath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
+
+      assert.strictEqual(isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' } }), true);
+      assert.strictEqual(isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '.', toolFolder: '.trv/tool', typesFolder: '' } }), true);
+      assert.strictEqual(
+        isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' } }),
+        false
+      );
+
+      const inPlaceManifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
+        build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+        main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
+        modules: {
+          '@test/app': {
+            main: true,
+            name: '@test/app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: 'module/app',
+            outputFolder: 'module/app/dist',
+            roles: ['std', 'test', 'doc', 'compile'],
+            parents: [],
+            files: {
+              $index: [['index.ts', 'ts']],
+              $package: [['package.json', 'package-json']],
+              src: [
+                ['src/service.ts', 'ts'],
+                ['src/global.d.ts', 'typings']
+              ],
+              support: [['support/cli.run.ts', 'ts']],
+              $transformer: [['support/transformer.sample.ts', 'ts', 'compile']],
+              bin: [
+                ['bin/tool.ts', 'ts'],
+                ['bin/cli.js', 'js']
+              ],
+              test: [['test/service.ts', 'ts', 'test']],
+              doc: [
+                ['doc/example.ts', 'ts', 'doc'],
+                ['DOC.tsx', 'ts', 'doc']
+              ],
+              resources: [['resources/config.yml', 'unknown']],
+              'support/fixtures': [['support/fixtures/data.json', 'fixture']],
+              'test/fixtures': [['test/fixtures/sample.txt', 'fixture', 'test']]
+            }
+          },
+          '@test/root': {
+            name: '@test/root',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'dist',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/entry.ts', 'ts']]
+            }
+          },
+          '@ext/compiled': {
+            name: '@ext/compiled',
+            version: '1.0.0',
+            workspace: false,
+            production: true,
+            sourceFolder: 'node_modules/@ext/compiled',
+            outputFolder: 'node_modules/@ext/compiled/dist',
+            roles: ['std'],
+            parents: ['@test/app'],
+            files: {
+              src: [['src/service.js', 'js']]
+            }
+          }
+        }
+      };
+
+      const index = new ManifestIndex(inPlaceManifest);
+      const appModule = index.getModule('@test/app')!;
+      const rootModule = index.getModule('@test/root')!;
+      const externalModule = index.getModule('@ext/compiled')!;
+
+      assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'dist'));
+      assert.strictEqual(rootModule.outputPath, path.join(workspacePath, 'dist'));
+      assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
+
+      // Publishable outputs map to dist/
+      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFile, path.join(appSourcePath, 'dist/index.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFile, path.join(appSourcePath, 'dist/src/service.js'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/support/cli.run.ts')?.outputFile,
+        path.join(appSourcePath, 'dist/support/cli.run.js')
+      );
+      assert.strictEqual(
+        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFile,
+        path.join(appSourcePath, 'dist/support/transformer.sample.js')
+      );
+      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFile, path.join(appSourcePath, 'dist/bin/tool.js'));
+      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFile, path.join(workspacePath, 'dist/src/entry.js'));
+      assert.strictEqual(
+        index.getFromImport('@ext/compiled/src/service.js')?.outputFile,
+        path.join(externalSourcePath, 'dist/src/service.js')
+      );
+
+      // Dev/test/doc outputs map to .trv/test/
+      assert.strictEqual(
+        index.getFromImport('@test/app/test/service.ts')?.outputFile,
+        path.join(appSourcePath, '.trv/test/test/service.js')
+      );
+      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, '.trv/test/doc/example.js'));
+      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, '.trv/test/DOC.js'));
+
+      // Plain-JS bin and non-compiled assets stay at sourcePath
+      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFile, path.join(appSourcePath, 'bin/cli.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFile, path.join(appSourcePath, 'src/global.d.ts'));
+      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFile, path.join(appSourcePath, 'package.json'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/resources/config.yml')?.outputFile,
+        path.join(appSourcePath, 'resources/config.yml')
+      );
+      assert.strictEqual(
+        index.getFromImport('@test/app/support/fixtures/data.json')?.outputFile,
+        path.join(appSourcePath, 'support/fixtures/data.json')
+      );
+      assert.strictEqual(
+        index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFile,
+        path.join(appSourcePath, 'test/fixtures/sample.txt')
+      );
+
+      // Reverse lookup via outputFile works for both dist/ and .trv/test/
+      assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/src/service.js'))?.import, '@test/app/src/service.ts');
+      assert.strictEqual(index.getEntry(path.join(appSourcePath, '.trv/test/test/service.js'))?.import, '@test/app/test/service.ts');
+
+      // PackageModuleVisitor assigns in-place outputFolder when build.outputFolder is empty
+      await writeJson(path.join(workspacePath, 'package.json'), {
+        name: 'test-workspace',
+        version: '1.0.0',
+        type: 'module',
+        workspaces: ['module/*']
+      });
+      await writeJson(path.join(appSourcePath, 'package.json'), {
+        name: '@test/app',
+        version: '1.0.0',
+        type: 'module',
+        travetto: {}
+      });
+      const visitedModules = [
+        ...(await new PackageModuleVisitor(
+          {
+            workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
+            build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+            main: { name: '@test/app', folder: 'module/app', version: '1.0.0' }
+          },
+          { '@test/app': appSourcePath }
+        ).visit())
+      ];
+      assert.strictEqual(visitedModules.find(module => module.name === '@test/app')?.outputFolder, 'module/app/dist');
+
+      const visitedRoot = [
+        ...(await new PackageModuleVisitor(
+          {
+            workspace: { name: 'test-workspace', path: workspacePath, mono: false, manager: 'npm' },
+            build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+            main: { name: 'test-workspace', folder: '', version: '1.0.0' }
+          },
+          {}
+        ).visit())
+      ];
+      assert.strictEqual(visitedRoot.find(module => module.name === 'test-workspace')?.outputFolder, 'dist');
+
+      // Legacy .trv/output mode preserves existing outputPath and test outputFile parity
+      const legacyIndex = new ManifestIndex({
+        ...inPlaceManifest,
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        modules: {
+          '@test/app': {
+            ...inPlaceManifest.modules['@test/app'],
+            outputFolder: 'node_modules/@test/app'
+          }
+        }
+      });
+      const legacyApp = legacyIndex.getModule('@test/app')!;
+      assert.strictEqual(legacyApp.outputPath, path.join(workspacePath, '.trv/output/node_modules/@test/app'));
+      assert.strictEqual(
+        legacyIndex.getFromImport('@test/app/test/service.ts')?.outputFile,
+        path.join(workspacePath, '.trv/output/node_modules/@test/app/test/service.js')
       );
     } finally {
       ManifestModuleUtil.clearScanCache();
