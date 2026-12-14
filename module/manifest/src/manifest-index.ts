@@ -160,7 +160,7 @@ export class ManifestIndex {
         for (const [folder, files] of TypedObject.entries(module.files)) {
           if (config.folder?.(folder) ?? true) {
             for (const file of files) {
-              if ((config.file?.(file) ?? true) && (config.sourceOnly === false || file.type === 'ts')) {
+              if ((config.file?.(file) ?? true) && (config.sourceOnly === false || file.type === 'ts' || file.type === 'js')) {
                 searchSpace.push(file);
               }
             }
