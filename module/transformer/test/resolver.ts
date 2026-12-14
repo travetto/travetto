@@ -30,10 +30,10 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
         parents: [],
         files: {
           src: [
-            ['src/nested/consumer.ts', 'ts', 1000],
-            ['src/nested/sibling.ts', 'ts', 1000],
-            ['src/helper.ts', 'ts', 1000],
-            ['src/use.ts', 'ts', 1000]
+            ['src/nested/consumer.ts', 'ts'],
+            ['src/nested/sibling.ts', 'ts'],
+            ['src/helper.ts', 'ts'],
+            ['src/use.ts', 'ts']
           ]
         }
       },
@@ -48,8 +48,8 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
         parents: [],
         files: {
           src: [
-            ['src/shared.ts', 'ts', 1000],
-            ['src/token.ts', 'ts', 1000]
+            ['src/shared.ts', 'ts'],
+            ['src/token.ts', 'ts']
           ]
         }
       }

@@ -134,7 +134,7 @@ export async function invoke(...input: string[]): Promise<unknown> {
     case 'exec': {
       await CompilerManager.compileIfNecessary(ctx, client);
       Log.disabled = true;
-      process.env.TRV_MANIFEST = CommonUtil.resolveWorkspace(ctx, ctx.build.outputFolder, 'node_modules', ctx.main.name); // Setup for running
+      process.env.TRV_MANIFEST = ManifestUtil.getManifestLocation(ctx, ctx.main.name); // Setup for running
       const importTarget = CommonUtil.resolveWorkspace(ctx, ctx.build.outputFolder, 'node_modules', args[0]).replace(/\.ts$/, '.js');
       process.argv = [process.argv0, importTarget, ...args.slice(1)];
       // Return function to run import on a module

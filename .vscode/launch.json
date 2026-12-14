@@ -8,7 +8,7 @@
       "name": "Launch Compiler",
       "program": "${workspaceFolder}/.trv/compiler/node_modules/@travetto/compiler/support/compiler-entry.js",
       "env": {
-        "TRV_MANIFEST": "${workspaceFolder}/.trv/output/node_modules/@travetto/schema/manifest.json"
+        "TRV_MANIFEST": "${workspaceFolder}/.trv/manifests/@travetto/schema.json"
       },
       "args": [
         "${workspaceFolder}/module/schema/test/models/validation.ts"

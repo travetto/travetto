@@ -27,10 +27,10 @@ function buildManifest(workspacePath: string): ManifestRoot {
         parents: [],
         files: {
           test: [
-            ['test/fast.ts', 'ts', 1000, 'test'],
-            ['test/medium.ts', 'ts', 1000, 'test'],
-            ['test/slow.ts', 'ts', 1000, 'test'],
-            ['test/unknown.ts', 'ts', 1000, 'test']
+            ['test/fast.ts', 'ts', 'test'],
+            ['test/medium.ts', 'ts', 'test'],
+            ['test/slow.ts', 'ts', 'test'],
+            ['test/unknown.ts', 'ts', 'test']
           ]
         }
       }

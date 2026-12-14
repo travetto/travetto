@@ -67,7 +67,7 @@ export class ManifestIndex {
    * @private
    */
   reinitForModule(module: string): void {
-    this.init(`${this.outputRoot}/node_modules/${module}`);
+    this.init(ManifestUtil.getManifestLocation(this.#manifest, module));
   }
 
   /**
@@ -79,7 +79,7 @@ export class ManifestIndex {
   }
 
   #moduleFiles(module: ManifestModule, files: ManifestModuleFile[]): IndexedFile[] {
-    return files.map(([file, type, _ts, role = 'std']) => {
+    return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
       const sourceFile = path.resolve(this.#manifest.workspace.path, module.sourceFolder, file);
       const js = isSource ? ManifestModuleUtil.withOutputExtension(file) : file;
