@@ -21,7 +21,10 @@
     "index.ts",
     "src",
     "support",
-    "tsconfig.trv.json"
+    "tsconfig.trv.json",
+    "tsconfig.trv-package.json",
+    "tsconfig.trv-test.json",
+    "tsconfig.trv-leaf.json"
   ],
   "type": "module",
   "main": "index.ts",
