@@ -22,13 +22,13 @@
     "trvc": "bin/trvc.js"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "src",
     "bin",
     "support"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },

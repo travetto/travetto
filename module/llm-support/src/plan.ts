@@ -12,7 +12,7 @@ function filesFor(op: LlmOperation): string[] {
     case 'enable-auth-session':
       return ['src/web/auth.ts', 'src/web/auth.config.ts'];
     case 'rest-rpc-client':
-      return ['src/client/', '__index__.ts'];
+      return ['src/client/', 'index.ts'];
     case 'model-indexed-assistant':
       return ['src/model/', 'src/service/'];
     case 'model-query-assistant':

@@ -21,12 +21,12 @@
     "directory": "module/test"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "src",
     "support"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },

@@ -21,7 +21,7 @@
     "support"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },

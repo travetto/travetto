@@ -129,7 +129,7 @@ export const text = (
         <ul>
           <li>{d.path('$root')} - All uncategorized files at the module root</li>
           <li>
-            {d.path('$index')} - {d.path('__index__.ts')}, {d.path('index.ts')} files at the root of the project
+            {d.path('$index')} - {d.path('index.ts')} files at the root of the project
           </li>
           <li>
             {d.path('$package')} - The {d.library('PackageJson')} for the project

@@ -20,11 +20,11 @@
     "directory": "module/model-firestore"
   },
   "files": [
-    "__index__.ts",
+    "index.ts",
     "src",
     "support"
   ],
-  "main": "__index__.ts",
+  "main": "index.ts",
   "publishConfig": {
     "access": "public"
   },
