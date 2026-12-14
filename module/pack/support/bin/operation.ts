@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { cliTpl } from '@travetto/cli';
+import { ManifestUtil } from '@travetto/manifest';
 import { Env, JSONUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { CommonPackConfig } from '../../src/types.ts';
@@ -78,7 +79,7 @@ export class PackOperation {
           .filter(pair => pair[1] === false || pair[1])
           .map(pair => [pair[0], `${pair[1]}`])
       ),
-      ...Env.TRV_MANIFEST.export(RuntimeIndex.getModule(config.module)!.outputPath)
+      ...Env.TRV_MANIFEST.export(ManifestUtil.getManifestLocation(RuntimeIndex.manifest, config.module))
     };
 
     const properties = (['minify', 'sourcemap', 'entryPoint'] as const)

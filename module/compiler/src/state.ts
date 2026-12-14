@@ -3,15 +3,7 @@ import fs from 'node:fs';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import {
-  type DeltaEvent,
-  type ManifestIndex,
-  type ManifestModule,
-  ManifestModuleUtil,
-  type ManifestRoot,
-  ManifestUtil,
-  path
-} from '@travetto/manifest';
+import { type ManifestIndex, type ManifestModule, ManifestModuleUtil, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
@@ -105,8 +97,7 @@ export class CompilerState {
   }
 
   hasManifestOnDisk(): boolean {
-    const manifestLocation = ManifestUtil.getManifestLocation(this.manifest, this.manifest.main.name);
-    return fs.existsSync(path.resolve(manifestLocation, 'manifest.json'));
+    return fs.existsSync(ManifestUtil.getManifestLocation(this.manifest, this.manifest.main.name));
   }
 
   get manifestIndex(): ManifestIndex {
@@ -454,15 +445,6 @@ export class CompilerState {
    */
   getImporters(sourceFile: string): string[] {
     return [...(this.#fileToImporters.get(sourceFile) ?? [])];
-  }
-
-  /**
-   * Remove a deleted delta entry from compiler tracking and disk
-   */
-  removeDelta(event: DeltaEvent): boolean {
-    const module = this.#manifestIndex.getModule(event.module);
-    const outputFile = module ? this.resolveOutputFile(`${module.outputFolder}/${event.file}${ManifestModuleUtil.OUTPUT_EXT}`) : undefined;
-    return this.removeSource(event.sourceFile, outputFile);
   }
 
   /**

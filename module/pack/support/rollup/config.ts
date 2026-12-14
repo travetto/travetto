@@ -16,7 +16,7 @@ function getFilesFromModule(module: ManifestModule): string[] {
     ...(module.files.support ?? []).filter(file => !/support\/(test|doc|pack)/.test(file[0]))
   ]
     .filter(([, type]) => type === 'ts' || type === 'js' || type === 'json')
-    .filter(([, , , role]) => (role ?? 'std') === 'std') // Only include standard files
+    .filter(([, , role]) => (role ?? 'std') === 'std') // Only include standard files
     .map(([file]) => ManifestModuleUtil.withOutputExtension(path.resolve(module.outputFolder, file)));
 }
 

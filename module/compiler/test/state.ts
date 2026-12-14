@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 
 import * as tss from 'typescript/sync';
 
-import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
 import { TransformerManager } from '@travetto/transformer';
 
@@ -38,8 +38,8 @@ class CompilerStateTests {
           roles: ['std'],
           parents: [],
           files: {
-            src: [['src/alpha.ts', 'ts', 1000]],
-            $package: [['package.json', 'package-json', 1000]]
+            src: [['src/alpha.ts', 'ts']],
+            $package: [['package.json', 'package-json']]
           }
         }
       }
@@ -176,8 +176,8 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
@@ -230,8 +230,8 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
@@ -283,14 +283,16 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
       };
 
-      await fs.promises.writeFile(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest), 'utf8');
+      const manifestFile = ManifestUtil.getManifestLocation(manifest, manifest.main.name);
+      await fs.promises.mkdir(path.dirname(manifestFile), { recursive: true });
+      await fs.promises.writeFile(manifestFile, JSON.stringify(manifest), 'utf8');
       state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
@@ -301,8 +303,9 @@ class CompilerStateTests {
       assert.ok(state.manifestIndex.getEntry(path.toPosix(betaFile)));
 
       await state.writeBatchManifests(batch);
-      const savedManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(path.join(outputDir, 'manifest.json'), 'utf8'));
+      const savedManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8'));
       assert.ok(savedManifest.modules['test-app'].files.src?.some(([file]) => file === 'src/beta.ts'));
+      assert.strictEqual(savedManifest.modules['test-app'].files.src?.find(([file]) => file === 'src/beta.ts')?.length, 2);
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -340,14 +343,16 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
       };
 
-      await fs.promises.writeFile(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest), 'utf8');
+      const manifestFile = ManifestUtil.getManifestLocation(manifest, manifest.main.name);
+      await fs.promises.mkdir(path.dirname(manifestFile), { recursive: true });
+      await fs.promises.writeFile(manifestFile, JSON.stringify(manifest), 'utf8');
       state = await CompilerState.get(new ManifestIndex(manifest));
       const controller = new AbortController();
       const watcher = this.#createWatcher(state, controller.signal);
@@ -623,9 +628,9 @@ class CompilerStateTests {
             parents: [],
             files: {
               src: [
-                ['src/leaf.ts', 'ts', 1000],
-                ['src/barrel.ts', 'ts', 1000],
-                ['src/consumer.ts', 'ts', 1000]
+                ['src/leaf.ts', 'ts'],
+                ['src/barrel.ts', 'ts'],
+                ['src/consumer.ts', 'ts']
               ]
             }
           },
@@ -640,8 +645,8 @@ class CompilerStateTests {
             parents: [],
             files: {
               src: [
-                ['src/helper.ts', 'ts', 1000],
-                ['src/internal.ts', 'ts', 1000]
+                ['src/helper.ts', 'ts'],
+                ['src/internal.ts', 'ts']
               ]
             }
           }
@@ -727,7 +732,7 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]]
+              src: [['src/alpha.ts', 'ts']]
             }
           }
         }
@@ -811,8 +816,8 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
@@ -826,7 +831,7 @@ class CompilerStateTests {
 
       // Should not throw even though manifest.json was missing on disk
       await state.writeBatchManifests(batch);
-      const outputManifest = path.join(tempDirectory, '.trv/output/node_modules/test-app/manifest.json');
+      const outputManifest = ManifestUtil.getManifestLocation(manifest, manifest.main.name);
       assert.strictEqual(fs.existsSync(outputManifest), true);
     } finally {
       state?.dispose();
@@ -861,8 +866,8 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]],
-              $package: [['package.json', 'package-json', 1000]]
+              src: [['src/alpha.ts', 'ts']],
+              $package: [['package.json', 'package-json']]
             }
           }
         }
@@ -927,9 +932,9 @@ class CompilerStateTests {
             parents: [],
             files: {
               src: [
-                ['src/leaf.ts', 'ts', 1000],
-                ['src/barrel.ts', 'ts', 1000],
-                ['src/consumer.ts', 'ts', 1000]
+                ['src/leaf.ts', 'ts'],
+                ['src/barrel.ts', 'ts'],
+                ['src/consumer.ts', 'ts']
               ]
             }
           }
@@ -1037,9 +1042,9 @@ class CompilerStateTests {
             parents: [],
             files: {
               src: [
-                ['src/plain.ts', 'ts', 1000],
-                ['src/helper.ts', 'ts', 1000],
-                ['src/consumer.ts', 'ts', 1000]
+                ['src/plain.ts', 'ts'],
+                ['src/helper.ts', 'ts'],
+                ['src/consumer.ts', 'ts']
               ]
             }
           }
@@ -1113,7 +1118,7 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]]
+              src: [['src/alpha.ts', 'ts']]
             }
           }
         }
@@ -1178,7 +1183,7 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]]
+              src: [['src/alpha.ts', 'ts']]
             }
           }
         }
@@ -1251,7 +1256,7 @@ class CompilerStateTests {
             roles: ['std'],
             parents: [],
             files: {
-              src: [['src/alpha.ts', 'ts', 1000]]
+              src: [['src/alpha.ts', 'ts']]
             }
           }
         }
@@ -1266,6 +1271,86 @@ class CompilerStateTests {
       assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/output'));
     } finally {
       compilerProgram?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyComputeStartupDelta() {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'startup-delta-test-')))
+    );
+    try {
+      const sourceDirectory = path.join(tempDirectory, 'src');
+      const outputModuleRoot = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const outputSourceDirectory = path.join(outputModuleRoot, 'src');
+      await fs.promises.mkdir(sourceDirectory, { recursive: true });
+      await fs.promises.mkdir(outputSourceDirectory, { recursive: true });
+
+      const freshSource = path.join(sourceDirectory, 'fresh.ts');
+      const staleSource = path.join(sourceDirectory, 'stale.ts');
+      const missingOutputSource = path.join(sourceDirectory, 'missing.ts');
+      const orphanedOutput = path.join(outputSourceDirectory, 'orphaned.js');
+
+      await fs.promises.writeFile(freshSource, 'export const fresh = 1;', 'utf8');
+      await fs.promises.writeFile(staleSource, 'export const stale = 1;', 'utf8');
+      await fs.promises.writeFile(missingOutputSource, 'export const missing = 1;', 'utf8');
+
+      const freshOutput = path.join(outputSourceDirectory, 'fresh.js');
+      const staleOutput = path.join(outputSourceDirectory, 'stale.js');
+      await fs.promises.writeFile(freshOutput, 'export const fresh = 1;', 'utf8');
+      await fs.promises.writeFile(staleOutput, 'export const stale = 1;', 'utf8');
+      await fs.promises.writeFile(orphanedOutput, 'export const orphaned = 1;', 'utf8');
+
+      const earlier = new Date(Date.now() - 60_000);
+      const later = new Date(Date.now() + 60_000);
+      await fs.promises.utimes(freshSource, earlier, earlier);
+      await fs.promises.utimes(freshOutput, later, later);
+      await fs.promises.utimes(staleOutput, earlier, earlier);
+      await fs.promises.utimes(staleSource, later, later);
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'node_modules/test-app',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [
+                ['src/fresh.ts', 'ts'],
+                ['src/stale.ts', 'ts'],
+                ['src/missing.ts', 'ts']
+              ]
+            }
+          }
+        }
+      };
+
+      const delta = await CompilerUtil.computeStartupDelta(new ManifestIndex(manifest));
+
+      assert.deepStrictEqual(
+        delta.filter(event => event.type === 'create').map(event => event.sourceFile),
+        [missingOutputSource]
+      );
+      assert.deepStrictEqual(
+        delta.filter(event => event.type === 'update').map(event => event.sourceFile),
+        [staleSource]
+      );
+      assert.deepStrictEqual(
+        delta.filter(event => event.type === 'delete').map(event => event.outputFile),
+        [orphanedOutput]
+      );
+    } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }

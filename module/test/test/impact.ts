@@ -37,36 +37,36 @@ function buildManifest(workspacePath: string): ManifestRoot {
     main: { name: 'test-app', folder: 'module/app', version: '1.0.0' },
     modules: {
       'test-app': mod('test-app', 'module/app', ['ext-mod'], {
-        $index: [['index.ts', 'ts', 1000]],
+        $index: [['index.ts', 'ts']],
         src: [
-          ['src/properties.ts', 'ts', 1000],
-          ['src/helper.ts', 'ts', 1000],
-          ['src/yaml.ts', 'ts', 1000]
+          ['src/properties.ts', 'ts'],
+          ['src/helper.ts', 'ts'],
+          ['src/yaml.ts', 'ts']
         ],
-        support: [['support/test/base.ts', 'ts', 1000, 'test']],
+        support: [['support/test/base.ts', 'ts', 'test']],
         test: [
-          ['test/parser.ts', 'ts', 1000, 'test'],
-          ['test/other.ts', 'ts', 1000, 'test'],
-          ['test/shared.ts', 'ts', 1000, 'test']
+          ['test/parser.ts', 'ts', 'test'],
+          ['test/other.ts', 'ts', 'test'],
+          ['test/shared.ts', 'ts', 'test']
         ],
-        doc: [['doc/sample.ts', 'ts', 1000, 'doc']]
+        doc: [['doc/sample.ts', 'ts', 'doc']]
       }),
       'ext-mod': mod('ext-mod', 'module/ext', ['deep-mod'], {
         test: [
-          ['test/ext-fast.ts', 'ts', 1000, 'test'],
-          ['test/ext-slow.ts', 'ts', 1000, 'test'],
-          ['test/ext-unknown.ts', 'ts', 1000, 'test'],
-          ['test/ext-failing.ts', 'ts', 1000, 'test']
+          ['test/ext-fast.ts', 'ts', 'test'],
+          ['test/ext-slow.ts', 'ts', 'test'],
+          ['test/ext-unknown.ts', 'ts', 'test'],
+          ['test/ext-failing.ts', 'ts', 'test']
         ]
       }),
       'deep-mod': mod('deep-mod', 'module/deep', [], {
         test: [
-          ['test/deep-fast.ts', 'ts', 1000, 'test'],
-          ['test/deep-slow.ts', 'ts', 1000, 'test']
+          ['test/deep-fast.ts', 'ts', 'test'],
+          ['test/deep-slow.ts', 'ts', 'test']
         ]
       }),
       'zero-mod': mod('zero-mod', 'module/zero', ['ext-mod'], {
-        src: [['src/service.ts', 'ts', 1000]]
+        src: [['src/service.ts', 'ts']]
       })
     }
   };
@@ -248,13 +248,9 @@ class TestImpactGraphSuite {
       const manifest = buildManifest(path.toPosix(tempDirectory));
       const extraFast = Array.from(
         { length: 12 },
-        (_, idx) => [`test/fast-${`${idx}`.padStart(2, '0')}.ts`, 'ts', 1000, 'test'] as [string, 'ts', number, 'test']
+        (_, idx) => [`test/fast-${`${idx}`.padStart(2, '0')}.ts`, 'ts', 'test'] as [string, 'ts', 'test']
       );
-      manifest.modules['ext-mod'].files.test = [
-        ...extraFast,
-        ['test/ext-slow.ts', 'ts', 1000, 'test'],
-        ['test/ext-unknown.ts', 'ts', 1000, 'test']
-      ];
+      manifest.modules['ext-mod'].files.test = [...extraFast, ['test/ext-slow.ts', 'ts', 'test'], ['test/ext-unknown.ts', 'ts', 'test']];
 
       const index = new ManifestIndex(manifest);
       const summary = new CumulativeSummaryConsumer({ onEvent: (): void => {} });
@@ -290,9 +286,9 @@ class TestImpactGraphSuite {
       assert.strictEqual(standardRuns[10].import, 'ext-mod/test/fast-09.ts');
 
       manifest.modules['ext-mod'].files.test = [
-        ['test/fast-00.ts', 'ts', 1000, 'test'],
-        ['test/ext-slow.ts', 'ts', 1000, 'test'],
-        ['test/ext-unknown.ts', 'ts', 1000, 'test']
+        ['test/fast-00.ts', 'ts', 'test'],
+        ['test/ext-slow.ts', 'ts', 'test'],
+        ['test/ext-unknown.ts', 'ts', 'test']
       ];
       const fallbackIndex = new ManifestIndex(manifest);
       const fallbackGraph = new TestImpactGraph(
