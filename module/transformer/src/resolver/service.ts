@@ -68,19 +68,48 @@ export class SimpleResolver implements TransformResolver {
    */
   getFileImport(file: string): IndexedFile | undefined {
     let sourceFile = path.toPosix(file);
+    const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
-    const type = ManifestModuleUtil.getFileType(file);
-
-    if (type !== 'js' && type !== 'ts') {
-      sourceFile = `${sourceFile}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
+    if (isTypings) {
+      if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
+        return undefined;
+      }
+      sourceFile = ManifestModuleUtil.withoutOutputExtension(sourceFile);
+    } else {
+      const type = ManifestModuleUtil.getFileType(file);
+      if (type !== 'js' && type !== 'ts') {
+        sourceFile = `${sourceFile}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
+      }
     }
 
-    const sourceType = ManifestModuleUtil.getFileType(sourceFile);
+    const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
+    const fast = this.#manifestIndex.getEntry(sourceFile) ?? this.#manifestIndex.getFromImport(base.replace(/^.*node_modules\//, ''));
+    if (fast) {
+      return fast;
+    }
 
-    return (
-      this.#manifestIndex.getEntry(sourceType === 'ts' || sourceType === 'js' ? sourceFile : undefined!) ??
-      this.#manifestIndex.getFromImport(ManifestModuleUtil.withoutSourceExtension(sourceFile).replace(/^.*node_modules\//, ''))
-    );
+    for (const moduleName of this.#manifestIndex.getModuleList('all')) {
+      const module = this.#manifestIndex.getModule(moduleName);
+      if (!module) {
+        continue;
+      }
+      for (const prefix of [`${module.outputPath}/`, `${module.sourcePath}/dist/`, `${module.sourcePath}/`]) {
+        if (base.startsWith(prefix)) {
+          const hit = this.#manifestIndex.getFromImport(`${module.name}/${base.slice(prefix.length)}`);
+          if (hit) {
+            return hit;
+          }
+        }
+      }
+    }
+
+    if (base.includes('node_modules/')) {
+      const afterNodeModules = base.split('node_modules/').at(-1)!;
+      const normalized = afterNodeModules.replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
+      return this.#manifestIndex.getFromImport(normalized);
+    }
+
+    return undefined;
   }
 
   /**
