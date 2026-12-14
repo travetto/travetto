@@ -29,7 +29,10 @@ export class ManifestUtil {
    * Produce a manifest location given a current context and a module name
    */
   static getManifestLocation(ctx: ManifestContext, module?: string): string {
-    return path.resolve(ctx.workspace.path, ctx.build.outputFolder, 'node_modules', module ?? ctx.workspace.name);
+    if (!module || module === ctx.workspace.name) {
+      return path.resolve(ctx.workspace.path, '.trv', MANIFEST_FILE);
+    }
+    return path.resolve(ctx.workspace.path, '.trv', 'manifests', `${module}.json`);
   }
 
   /**
@@ -82,10 +85,7 @@ export class ManifestUtil {
    * Write manifest for a given context, return location
    */
   static writeManifest(manifest: ManifestRoot): Promise<string> {
-    return this.writeManifestToFile(
-      path.resolve(manifest.workspace.path, manifest.build.outputFolder, 'node_modules', manifest.main.name),
-      manifest
-    );
+    return this.writeManifestToFile(this.getManifestLocation(manifest, manifest.main.name), manifest);
   }
 
   /**
@@ -202,7 +202,7 @@ export class ManifestUtil {
     }
     const folderKey = ManifestModuleUtil.getFolderKey(relativeFile);
     const fileType = ManifestModuleUtil.getFileType(relativeFile);
-    const roleType = ManifestModuleUtil.getFileRole(relativeFile)!;
+    const roleType = ManifestModuleUtil.getFileRole(relativeFile);
 
     const manifestModuleFiles = (manifest.modules[moduleName].files[folderKey] ??= []);
     const idx = manifestModuleFiles.findIndex(indexedFile => indexedFile[0] === relativeFile);
@@ -210,7 +210,7 @@ export class ManifestUtil {
 
     switch (action) {
       case 'create':
-        manifestModuleFiles[wrappedIdx] = [relativeFile, fileType, Date.now(), roleType];
+        manifestModuleFiles[wrappedIdx] = roleType ? [relativeFile, fileType, roleType] : [relativeFile, fileType];
         break;
       case 'delete':
         idx >= 0 && manifestModuleFiles.splice(idx, 1);

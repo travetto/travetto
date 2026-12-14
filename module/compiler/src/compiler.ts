@@ -1,20 +1,13 @@
 import { setMaxListeners } from 'node:events';
 
-import {
-  type DeltaEvent,
-  getManifestContext,
-  type ManifestContext,
-  ManifestDeltaUtil,
-  ManifestIndex,
-  ManifestUtil,
-  path
-} from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, ManifestIndex, ManifestUtil, path } from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
 import { EventUtil } from './event.ts';
 import { IpcLog as log } from './log.ts';
 import { CompilerState } from './state.ts';
-import { type CompileEmitEvent, type CompilerEvent, CompilerReset, type CompilerWatchEvent } from './types.ts';
+import { type CompileEmitEvent, type CompilerEvent, CompilerReset, type CompilerWatchEvent, type StartupDeltaEvent } from './types.ts';
+import { CompilerUtil } from './util.ts';
 import { CompilerWatcher } from './watch.ts';
 
 /**
@@ -30,9 +23,10 @@ export class Compiler {
     try {
       ctx = ManifestUtil.getWorkspaceContext(getManifestContext());
       const manifest = await ManifestUtil.buildManifest(ctx);
-      const delta = await ManifestDeltaUtil.produceDelta(manifest);
       const watch = process.env.TRV_COMPILER_WATCH === 'true';
-      const state = await CompilerState.get(new ManifestIndex(manifest), watch);
+      const manifestIndex = new ManifestIndex(manifest);
+      const delta = await CompilerUtil.computeStartupDelta(manifestIndex);
+      const state = await CompilerState.get(manifestIndex, watch);
       await new Compiler(state, delta, watch).run();
     } catch (error) {
       log.error('Fatal initialization error in compiler', error, { phase: 'error' });
@@ -46,10 +40,10 @@ export class Compiler {
   #shutdownController: AbortController;
   #shutdownSignal: AbortSignal;
   #shuttingDown = false;
-  #deltaEvents: DeltaEvent[];
+  #deltaEvents: StartupDeltaEvent[];
   #watcher: CompilerWatcher;
 
-  constructor(state: CompilerState, deltaEvents: DeltaEvent[], watch?: boolean) {
+  constructor(state: CompilerState, deltaEvents: StartupDeltaEvent[], watch?: boolean) {
     this.#state = state;
     this.#watch = watch;
     this.#deltaEvents = deltaEvents;
@@ -279,7 +273,7 @@ export class Compiler {
 
     if (deleteEvents.length) {
       for (const deleteEvent of deleteEvents) {
-        if (this.#state.removeDelta(deleteEvent)) {
+        if (this.#state.removeSource(deleteEvent.sourceFile, deleteEvent.outputFile)) {
           log.info(`Purging deleted output ${deleteEvent.sourceFile}`);
         }
       }
