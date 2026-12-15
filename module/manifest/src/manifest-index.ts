@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 
-import { getManifestContext, isInPlaceBuild } from './context.ts';
+import { getManifestContext } from './context.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
 import path from './path.ts';
@@ -22,7 +22,6 @@ export class ManifestIndex {
   #manifest: ManifestRoot;
   #modules: IndexedModule[];
   #modulesByName: Record<string, IndexedModule> = {};
-  #outputRoot: string;
   #outputToEntry = new Map<string, IndexedFile>();
   #sourceToEntry = new Map<string, IndexedFile>();
   #importToEntry = new Map<string, IndexedFile>();
@@ -45,21 +44,12 @@ export class ManifestIndex {
     this.init(target);
   }
 
-  #resolveOutput(...parts: string[]): string {
-    return path.resolve(this.#outputRoot, ...parts);
-  }
-
   get manifest(): ManifestRoot {
     return this.#manifest;
   }
 
-  get outputRoot(): string {
-    return this.#outputRoot;
-  }
-
   init(manifestInput: string | ManifestRoot): void {
     this.#manifest = typeof manifestInput === 'string' ? ManifestUtil.readManifestSync(manifestInput) : manifestInput;
-    this.#outputRoot = path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder);
     this.#index();
   }
 
@@ -79,14 +69,12 @@ export class ManifestIndex {
     this.reinitForModule(this.manifest.main.name);
   }
 
-  #moduleFiles(module: ManifestModule, folder: ManifestModuleFolderType, files: ManifestModuleFile[], inPlace: boolean): IndexedFile[] {
+  #moduleFiles(module: ManifestModule, folder: ManifestModuleFolderType, files: ManifestModuleFile[]): IndexedFile[] {
     const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
     return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
       const sourceFile = path.resolve(sourcePath, file);
-      const outputFile = inPlace
-        ? ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, folder, file, type)
-        : this.#resolveOutput(module.outputFolder, isSource ? ManifestModuleUtil.withOutputExtension(file) : file);
+      const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, folder, file, type);
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
@@ -106,18 +94,16 @@ export class ManifestIndex {
     this.#sourceToEntry.clear();
     this.#arbitraryLookup = undefined;
 
-    const inPlace = isInPlaceBuild(this.#manifest);
-
     this.#modules = Object.values(this.#manifest.modules).map(module => {
       const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const outputPath = inPlace ? path.resolve(sourcePath, 'dist') : this.#resolveOutput(module.outputFolder);
+      const outputPath = path.resolve(sourcePath, 'dist');
       return {
         ...module,
         outputPath,
         sourcePath,
         children: new Set(),
         files: TypedObject.fromEntries(
-          TypedObject.entries(module.files).map(([folder, files]) => [folder, this.#moduleFiles(module, folder, files ?? [], inPlace)])
+          TypedObject.entries(module.files).map(([folder, files]) => [folder, this.#moduleFiles(module, folder, files ?? [])])
         )
       };
     });

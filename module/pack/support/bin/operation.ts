@@ -51,8 +51,7 @@ export class PackOperation {
    * Invoke bundler (rollup) to produce output in workspace folder
    */
   static async *bundle(config: CommonPackConfig): AsyncIterable<string[]> {
-    const cwd = RuntimeIndex.outputRoot;
-    const out = RuntimeIndex.manifest.build.outputFolder;
+    const cwd = RuntimeIndex.manifest.workspace.path;
 
     const bundleCommand = [
       process.argv0,
@@ -61,7 +60,7 @@ export class PackOperation {
       RuntimeIndex.resolveFileImport(config.rollupConfiguration)
     ];
 
-    const entryPointFile = RuntimeIndex.getFromImport(config.entryPoint)!.outputFile.split(`${out}/`)[1];
+    const entryPointFile = path.relative(cwd, RuntimeIndex.getFromImport(config.entryPoint)!.outputFile);
 
     const env = {
       ...Object.fromEntries(

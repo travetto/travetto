@@ -43,12 +43,12 @@ export class ManifestUtil {
     const moduleNames = new Set([...modules.map(module => module.name)]);
     return {
       generated: manifest.generated,
-      workspace: manifest.workspace,
-      build: {
-        ...manifest.build,
-        // Mark output folder/workspace path as portable
-        outputFolder: '$$PRODUCTION$$'
+      workspace: {
+        ...manifest.workspace,
+        // Mark workspace path as portable
+        path: '$$PRODUCTION$$'
       },
+      build: manifest.build,
       main: manifest.main,
       modules: Object.fromEntries(
         modules.map(module => [
@@ -73,9 +73,8 @@ export class ManifestUtil {
       file = path.resolve(file, MANIFEST_FILE);
     }
     const manifest: ManifestRoot = ManifestFileUtil.readAsJsonSync(file);
-    // Support packaged environments, by allowing empty manifest.build.outputFolder
-    if (manifest.build.outputFolder === '$$PRODUCTION$$') {
-      manifest.build.outputFolder = path.resolve();
+    // Support packaged environments by resolving portable production workspace path
+    if (manifest.workspace.path === '$$PRODUCTION$$') {
       manifest.workspace.path = path.resolve();
     }
     return manifest;

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import type * as ts from 'typescript/ast';
@@ -29,7 +30,9 @@ export class TransformerManager {
     for (const file of transformerFiles) {
       // Exclude based on blacklist
       const entry = manifestIndex.getEntry(file)!;
-      transformers.push(...getAllTransformers(await import(pathToFileURL(entry.sourceFile).href), entry.module));
+      const module = manifestIndex.getModule(entry.module)!;
+      const targetFile = !module.workspace || existsSync(entry.outputFile) ? entry.outputFile : entry.sourceFile;
+      transformers.push(...getAllTransformers(await import(pathToFileURL(targetFile).href), entry.module));
     }
 
     for (const transformer of transformers) {

@@ -18,8 +18,6 @@ export class CompilerState {
   }
 
   #failures = new Map<string, number>();
-  #outputPath: string;
-  #typingsPath: string;
   #sourceFiles = new Set<string>();
   #sourceToEntry = new Map<string, CompileStateEntry>();
 
@@ -56,13 +54,14 @@ export class CompilerState {
     this.#watch = watch;
     this.#manifestIndex = idx;
     this.#manifest = idx.manifest;
-    this.#outputPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder);
-    this.#typingsPath = path.resolve(this.#manifest.workspace.path, this.#manifest.build.typesFolder);
-    this.#tsProgram = new CompilerProgram(this.#manifestIndex, this.#outputPath);
+    this.#tsProgram = new CompilerProgram(this.#manifestIndex);
 
     this.#modules = Object.values(this.#manifest.modules);
 
     for (const module of this.#modules) {
+      if (!module.workspace) {
+        continue;
+      }
       const base = module?.files ?? {};
       const files = [
         ...(base.bin ?? []),
@@ -71,8 +70,7 @@ export class CompilerState {
         ...(base.doc ?? []),
         ...(base.test ?? []),
         ...(base.$transformer ?? []),
-        ...(base.$index ?? []),
-        ...(base.$package ?? [])
+        ...(base.$index ?? [])
       ];
       for (const [file, type] of files) {
         if (ManifestModuleUtil.isSourceType(type)) {
@@ -104,10 +102,6 @@ export class CompilerState {
     return this.#manifestIndex;
   }
 
-  resolveOutputFile(file: string): string {
-    return path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder, file);
-  }
-
   getArbitraryInputFile(): string {
     const randomSource = this.#manifestIndex.getWorkspaceModules().filter(module => module.files.src?.length)[0].files.src[0].sourceFile;
 
@@ -118,19 +112,8 @@ export class CompilerState {
     return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
   }
 
-  #resolveEmittedFilePath(entry: CompileStateEntry, emittedPath: string): { outputLocation: string; typingsLocation?: string } {
-    return CompilerUtil.resolveEmittedFilePath(entry.outputFile, emittedPath, {
-      moduleFile: entry.moduleFile,
-      outputPath: this.#outputPath,
-      typingsPath: this.#typingsPath
-    });
-  }
-
-  #writeOutput(outputLocation: string, text: string, typingsLocation?: string): void {
-    this.writeFile(outputLocation, text);
-    if (typingsLocation) {
-      this.writeFile(typingsLocation, text);
-    }
+  #resolveEmittedFilePath(entry: CompileStateEntry, emittedPath: string): { outputLocation: string } {
+    return CompilerUtil.resolveEmittedFilePath(entry.outputFile, emittedPath);
   }
 
   #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
@@ -232,21 +215,16 @@ export class CompilerState {
     this.#failures.delete(sourceFile);
 
     switch (ManifestModuleUtil.getFileType(entry.moduleFile)) {
-      case 'package-json': {
-        const text = this.readFile(sourceFile)!;
-        const finalText = CompilerUtil.rewritePackageJSON(this.#manifest, text);
-        const typingsLocation = CompilerUtil.isExternalTypings(entry.moduleFile)
-          ? output.replace(this.#outputPath, this.#typingsPath)
-          : undefined;
-        this.#writeOutput(output, finalText, typingsLocation);
-        break;
-      }
       case 'js':
-        this.#writeOutput(output, this.readFile(sourceFile)!);
+        if (output !== sourceFile) {
+          this.writeFile(output, this.readFile(sourceFile)!);
+        }
         break;
       case 'typings': {
-        const { outputLocation, typingsLocation } = this.#resolveEmittedFilePath(entry, output);
-        this.#writeOutput(outputLocation, this.readFile(sourceFile)!, typingsLocation);
+        const { outputLocation } = this.#resolveEmittedFilePath(entry, output);
+        if (outputLocation !== sourceFile) {
+          this.writeFile(outputLocation, this.readFile(sourceFile)!);
+        }
         break;
       }
       case 'ts': {
@@ -273,9 +251,6 @@ export class CompilerState {
                 transformed,
                 compilerOptions: this.#tsProgram.compilerOptions,
                 outputFile: output,
-                moduleFile: entry.moduleFile,
-                outputPath: this.#outputPath,
-                typingsPath: this.#typingsPath,
                 workspacePath: this.#manifest.workspace.path
               });
               return { emitted, program: activeProgram };
@@ -285,7 +260,7 @@ export class CompilerState {
             return;
           }
           for (const item of result.emitted.outputs) {
-            this.#writeOutput(item.outputLocation, item.text, item.typingsLocation);
+            this.writeFile(item.outputLocation, item.text);
           }
 
           if (this.#watch) {
@@ -397,9 +372,13 @@ export class CompilerState {
 
   registerInput(module: ManifestModule, moduleFile: string): CompileStateEntry {
     const relativeSource = `${module.sourceFolder || '.'}/${moduleFile}`;
-    const relativeOutput = `${module.outputFolder}/${moduleFile}`;
     const sourceFile = path.resolve(this.#manifest.workspace.path, relativeSource);
-    const outputFile = path.resolve(this.#outputPath, ManifestModuleUtil.withOutputExtension(relativeOutput));
+    const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(
+      path.resolve(this.#manifest.workspace.path, module.sourceFolder),
+      ManifestModuleUtil.getFolderKey(moduleFile),
+      moduleFile,
+      ManifestModuleUtil.getFileType(moduleFile)
+    );
 
     const entry: CompileStateEntry = {
       sourceFile,
@@ -469,13 +448,8 @@ export class CompilerState {
 
     let removed = false;
     for (const output of CompilerUtil.getEmittedOutputs(targetOutput)) {
-      if (fs.existsSync(output)) {
+      if (output !== sourceFile && fs.existsSync(output)) {
         fs.rmSync(output, { force: true });
-        removed = true;
-      }
-      const typingsOutput = output.replace(this.#outputPath, this.#typingsPath);
-      if (fs.existsSync(typingsOutput)) {
-        fs.rmSync(typingsOutput, { force: true });
         removed = true;
       }
     }

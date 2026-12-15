@@ -18,16 +18,35 @@
     "directory": "module/transformer"
   },
   "files": [
-    "index.ts",
-    "src",
-    "support",
+    "dist",
+    "!dist/**/*.d.ts.map",
     "tsconfig.trv.json",
     "tsconfig.trv-package.json",
     "tsconfig.trv-test.json",
     "tsconfig.trv-leaf.json"
   ],
   "type": "module",
-  "main": "index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./tsconfig.trv.json": "./tsconfig.trv.json",
+    "./tsconfig.trv-package.json": "./tsconfig.trv-package.json",
+    "./tsconfig.trv-test.json": "./tsconfig.trv-test.json",
+    "./tsconfig.trv-leaf.json": "./tsconfig.trv-leaf.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
