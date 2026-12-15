@@ -136,7 +136,11 @@ class $Runtime {
     location = ManifestModuleUtil.withOutputExtension(location);
     const entry = this.#idx.getFromImport(location);
     if (entry) {
-      return import(pathToFileURL(entry.outputFile).href);
+      try {
+        return await import(location);
+      } catch {
+        return import(pathToFileURL(entry.outputFile).href);
+      }
     }
     const imported = await import(location);
     return imported;

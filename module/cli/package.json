@@ -47,12 +47,14 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/compiler": "^8.1.0-rc.3",
     "@travetto/manifest": "^8.1.0-rc.2",
     "@travetto/registry": "^8.1.0-rc.5",
     "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/schema": "^8.1.0-rc.5",
     "@travetto/terminal": "^8.1.0-rc.5"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3"
   },
   "travetto": {
     "displayName": "Command Line Interface",
