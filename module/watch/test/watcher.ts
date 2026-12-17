@@ -4,7 +4,7 @@ import os from 'node:os';
 
 import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, path } from '@travetto/manifest';
 import { Suite, Test } from '@travetto/test';
-import { OutputWatcher, WorkspaceWatcher } from '@travetto/watch';
+import { BaseWatcher, OutputWatcher, WorkspaceWatcher } from '@travetto/watch';
 
 async function nextBatch<T>(iterator: AsyncIterator<T[]>, timeoutMs = 5000): Promise<T[]> {
   return Promise.race([
@@ -142,5 +142,37 @@ class WatchTests {
       PackageUtil.clearCache();
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
+  }
+
+  @Test()
+  async verifyWatchHelpersAndFilter() {
+    const context: ManifestContext = {
+      workspace: { name: 'helper-app', path: process.cwd(), mono: false, manager: 'npm' },
+      build: { compilerUrl: '', toolFolder: '.trv/tool' },
+      main: { name: 'helper-app', folder: '', version: '1.0.0' }
+    };
+
+    const singleEvents: number[] = [];
+    const singleWatcher = new BaseWatcher<number>({ context, filter: value => value % 2 === 0 });
+    const singleRun = singleWatcher.watch(value => {
+      singleEvents.push(value);
+    });
+    singleWatcher.enqueue([1, 3]);
+    singleWatcher.enqueue([2, 3, 4]);
+    await singleWatcher.close();
+    await singleRun;
+    assert.deepStrictEqual(singleEvents, [2, 4]);
+
+    const batches: number[][] = [];
+    const batchWatcher = new BaseWatcher<number>({ context, filter: value => value > 1 });
+    const batchRun = batchWatcher.watchBatch(batch => {
+      batches.push(batch);
+    });
+    batchWatcher.enqueue([0, 1]);
+    batchWatcher.enqueue([1, 2, 3]);
+    batchWatcher.enqueue([4]);
+    await batchWatcher.close();
+    await batchRun;
+    assert.deepStrictEqual(batches, [[2, 3], [4]]);
   }
 }

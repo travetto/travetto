@@ -56,54 +56,46 @@ export class TestWatcher {
     });
 
     const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
-    const outputWatcher = new OutputWatcher({ signal: ShutdownManager.signal });
-    const workspaceWatcher = new WorkspaceWatcher({ signal: ShutdownManager.signal });
 
-    const watchOutputs = (async () => {
-      for await (const batch of outputWatcher) {
-        for (const event of batch) {
-          if (event.action === 'create' || (event.action === 'update' && !RuntimeIndex.getEntry(event.outputFile))) {
-            RuntimeIndex.reinit();
-          }
+    const watchOutputs = new OutputWatcher({ signal: ShutdownManager.signal }).watch(async event => {
+      if (event.action === 'create' || (event.action === 'update' && !RuntimeIndex.getEntry(event.outputFile))) {
+        RuntimeIndex.reinit();
+      }
 
-          const entry = RuntimeIndex.getEntry(event.outputFile);
-          const entryImport = entry?.import ?? event.import;
-          queue.add(await impact.onOutputChange(event), true);
+      const entry = RuntimeIndex.getEntry(event.outputFile);
+      const entryImport = entry?.import ?? event.import;
+      queue.add(await impact.onOutputChange(event), true);
 
-          if (event.action === 'delete') {
-            durations.delete(entryImport);
-            consumer.removeTest(entryImport);
-            RuntimeIndex.reinit();
-          } else if (await RunUtil.isTestEntry(entry)) {
-            const diffSource = consumer.produceDiffSource(entryImport);
-            queue.add({ import: entryImport, diffSource }, true);
+      if (event.action === 'delete') {
+        durations.delete(entryImport);
+        consumer.removeTest(entryImport);
+        RuntimeIndex.reinit();
+      } else if (await RunUtil.isTestEntry(entry)) {
+        const diffSource = consumer.produceDiffSource(entryImport);
+        queue.add({ import: entryImport, diffSource }, true);
+      }
+    });
+
+    const watchAssets = new WorkspaceWatcher({ signal: ShutdownManager.signal }).watchBatch(async batch => {
+      let reinitialized = false;
+      const impactedModules = new Set<string>();
+      for (const event of batch) {
+        if (!reinitialized && (event.action === 'create' || event.action === 'delete')) {
+          RuntimeIndex.reinit();
+          reinitialized = true;
+        }
+        if (event.folder === 'test/fixtures' || event.folder === 'support/fixtures' || event.folder === 'resources') {
+          impactedModules.add(event.module);
+        }
+      }
+      for (const moduleName of impactedModules) {
+        for (const suite of RuntimeIndex.getModule(moduleName)?.files.test ?? []) {
+          if (await RunUtil.isTestEntry(suite)) {
+            queue.add({ import: suite.import, diffSource: consumer.produceDiffSource(suite.import) }, true);
           }
         }
       }
-    })();
-
-    const watchAssets = (async () => {
-      for await (const batch of workspaceWatcher) {
-        let reinitialized = false;
-        const impactedModules = new Set<string>();
-        for (const event of batch) {
-          if (!reinitialized && (event.action === 'create' || event.action === 'delete')) {
-            RuntimeIndex.reinit();
-            reinitialized = true;
-          }
-          if (event.folder === 'test/fixtures' || event.folder === 'support/fixtures' || event.folder === 'resources') {
-            impactedModules.add(event.module);
-          }
-        }
-        for (const moduleName of impactedModules) {
-          for (const suite of RuntimeIndex.getModule(moduleName)?.files.test ?? []) {
-            if (await RunUtil.isTestEntry(suite)) {
-              queue.add({ import: suite.import, diffSource: consumer.produceDiffSource(suite.import) }, true);
-            }
-          }
-        }
-      }
-    })();
+    });
 
     // Cleanup
     await Promise.all([queueProcessor, watchOutputs, watchAssets]);

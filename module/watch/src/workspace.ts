@@ -1,8 +1,8 @@
-import type { AsyncSubscription, Event as ParcelEvent } from '@parcel/watcher';
+import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+import { ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
 
-import { AsyncEventQueue } from './queue.ts';
+import { BaseWatcher } from './base.ts';
 import type { WorkspaceChangeEvent, WorkspaceWatcherOptions } from './types.ts';
 import { coalesceParcelEvents, findOwningModule } from './util.ts';
 
@@ -12,47 +12,35 @@ const WORKSPACE_IGNORES = ['dist', 'node_modules', '.trv', '.git', '**/dist/**',
 /**
  * Watches workspace source/asset folders, keeps manifest.json in sync, and emits WorkspaceChangeEvent batches
  */
-export class WorkspaceWatcher implements AsyncIterable<WorkspaceChangeEvent[]> {
-  #context: ManifestContext;
+export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
   #ignores: string[];
-  #queue: AsyncEventQueue<WorkspaceChangeEvent[]>;
-  #subscription?: AsyncSubscription;
   #manifestIndex?: ManifestIndex;
-  #started = false;
-  #closed = false;
 
   constructor(options: WorkspaceWatcherOptions = {}) {
-    this.#context = options.context ?? getManifestContext();
+    super(options);
     this.#ignores = [...WORKSPACE_IGNORES, ...(options.ignores ?? [])];
-    this.#queue = new AsyncEventQueue(options.signal);
-    options.signal?.addEventListener('abort', () => {
-      void this.close();
-    });
   }
 
-  async start(): Promise<void> {
-    if (this.#started || this.#closed) {
-      return;
-    }
-    this.#started = true;
-    const manifest = await ManifestUtil.ensureManifest(this.#context);
+  async onStart(): Promise<void> {
+    const manifest = await ManifestUtil.ensureManifest(this.context);
     this.#manifestIndex = new ManifestIndex(manifest);
     const { subscribe } = await import('@parcel/watcher');
-    this.#subscription = await subscribe(
-      this.#context.workspace.path,
+    const subscription = await subscribe(
+      this.context.workspace.path,
       (error, events) => {
         if (error) {
-          this.#queue.fail(error);
+          this.fail(error);
           return;
         }
-        void this.#handleEvents(events).catch(err => this.#queue.fail(err));
+        void this.#handleEvents(events).catch(err => this.fail(err));
       },
       { ignore: this.#ignores }
     );
+    this.setSubscription(subscription);
   }
 
   async #handleEvents(rawEvents: ParcelEvent[]): Promise<void> {
-    if (this.#closed || !this.#manifestIndex) {
+    if (this.isClosed() || !this.#manifestIndex) {
       return;
     }
 
@@ -91,7 +79,7 @@ export class WorkspaceWatcher implements AsyncIterable<WorkspaceChangeEvent[]> {
     }
 
     if (rebuildManifest) {
-      const rebuilt = await ManifestUtil.buildManifest(this.#context);
+      const rebuilt = await ManifestUtil.buildManifest(this.context);
       await ManifestUtil.writeManifest(rebuilt);
       await ManifestUtil.writeDependentManifests(rebuilt);
       this.#manifestIndex = new ManifestIndex(rebuilt);
@@ -102,29 +90,6 @@ export class WorkspaceWatcher implements AsyncIterable<WorkspaceChangeEvent[]> {
       this.#manifestIndex.init(this.#manifestIndex.manifest);
     }
 
-    if (emitted.length) {
-      this.#queue.add(emitted);
-    }
-  }
-
-  async close(): Promise<void> {
-    if (this.#closed) {
-      return;
-    }
-    this.#closed = true;
-    this.#queue.close();
-    await this.#subscription?.unsubscribe();
-    this.#subscription = undefined;
-  }
-
-  async *[Symbol.asyncIterator](): AsyncIterator<WorkspaceChangeEvent[]> {
-    await this.start();
-    try {
-      for await (const batch of this.#queue) {
-        yield batch;
-      }
-    } finally {
-      await this.close();
-    }
+    this.enqueue(emitted);
   }
 }

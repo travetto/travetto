@@ -35,24 +35,12 @@ export class CliUtil {
     let child: ChildProcess | undefined;
     const stop = (reason: 'restart' | 'quit') => () => ShutdownManager.shutdownWithChild(child, { reason, mode: 'exit' });
     const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
-    const outputWatcher = new OutputWatcher({ signal: ShutdownManager.signal });
-    const workspaceWatcher = new WorkspaceWatcher({ signal: ShutdownManager.signal });
 
-    void (async () => {
-      for await (const batch of outputWatcher) {
-        if (batch.length) {
-          stop('restart')();
-        }
-      }
-    })();
-
-    void (async () => {
-      for await (const batch of workspaceWatcher) {
-        if (batch.some(event => event.folder === 'resources')) {
-          stop('restart')();
-        }
-      }
-    })();
+    void new OutputWatcher({ signal: ShutdownManager.signal }).watch(() => stop('restart')());
+    void new WorkspaceWatcher({
+      signal: ShutdownManager.signal,
+      filter: event => event.folder === 'resources'
+    }).watch(() => stop('restart')());
 
     process
       .on('message', message => child?.send?.(message!))
