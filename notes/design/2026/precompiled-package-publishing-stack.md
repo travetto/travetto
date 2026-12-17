@@ -308,7 +308,7 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-22` | `[—]` | `—` | `v9/22-package-exports-and-files-sweep` | `v9/21-...` | Phase 2 | *(Combined into PR-21)* Kept atomic with `dist/` emit so package resolution stays green |
 | `PR-23` | `[x]` | `#623` | `v9/23-daemonless-manifest-sync-at-startup` | `v9/22-...` | Phase 2 | Add fast daemon-less startup manifest sync + duplicate validation to `trv`/`trv test`/`trv pack` |
 | `PR-24` | `[x]` | `#624` | `v9/24-create-watch-module` | `v9/23-...` | Phase 3 | Revive dev-only `@travetto/watch` (`WorkspaceWatcher` + debounced `OutputWatcher`) |
-| `PR-25` | `[ ]` | `—` | `v9/25-migrate-test-and-cli-watch` | `v9/24-...` | Phase 3 | Migrate `TestWatcher` (`test -w`) and `CliUtil.runWithRestartOnChange` (`run -w`) to `@travetto/watch` |
+| `PR-25` | `[x]` | `#626` | `v9/25-migrate-test-and-cli-watch` | `v9/24-...` | Phase 3 | Migrate `TestWatcher` (`test -w`) and `CliUtil.runWithRestartOnChange` (`run -w`) to `@travetto/watch` |
 | `PR-26` | `[ ]` | `—` | `v9/26-migrate-doc-and-email-watch` | `v9/25-...` | Phase 3 | Migrate `DocCommand`, `EmailCompileCommand`, and live email editor to `@travetto/watch` |
 | `PR-27` | `[ ]` | `—` | `v9/27-retire-compiler-http-daemon` | `v9/26-...` | Phase 3 | Remove `compiler/src/server/*`, `event.ts`, `watch.ts`, `runtime/src/watch.ts` compiler coupling; slim `trvc` |
 | `PR-28` | `[ ]` | `—` | `v9/28-vscode-plugin-retire-compiler-watch` | `v9/27-...` | Phase 3 | Remove `CompilerWatchFeature`/status bar from `vscode-plugin`; un-gate test and email features |

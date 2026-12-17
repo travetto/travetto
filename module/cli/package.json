@@ -56,6 +56,14 @@
   "devDependencies": {
     "@travetto/compiler": "^8.1.0-rc.3"
   },
+  "peerDependencies": {
+    "@travetto/watch": "^8.1.0-rc.2"
+  },
+  "peerDependenciesMeta": {
+    "@travetto/watch": {
+      "optional": true
+    }
+  },
   "travetto": {
     "displayName": "Command Line Interface",
     "workspaceInclude": true
