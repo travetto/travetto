@@ -132,10 +132,10 @@ export class PackageManager {
     let args: string[];
     switch (Runtime.workspace.manager) {
       case 'npm':
+      case 'pnpm':
         args = ['pack', '--dry-run', '--json'];
         break;
       case 'yarn':
-      case 'pnpm':
         args = ['pack', '--dry-run'];
         break;
     }
@@ -150,9 +150,11 @@ export class PackageManager {
       throw new Error(ExecUtil.toString(result, 'any') || 'Dry-run packaging failed');
     }
     const stdout = ExecUtil.toString(result, 'stdout').trim();
-    if (Runtime.workspace.manager === 'npm') {
-      const parsed = JSONUtil.fromUTF8<{ files?: { path: string }[] }[]>(stdout || '[]');
-      return parsed[0]?.files?.map(file => file.path) ?? [];
+    if (Runtime.workspace.manager === 'npm' || Runtime.workspace.manager === 'pnpm') {
+      type PackEntry = { files?: { path: string }[] };
+      const parsed = JSONUtil.fromUTF8<PackEntry | PackEntry[]>(stdout || '[]');
+      const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+      return entry?.files?.map(file => file.path) ?? [];
     }
     return stdout
       .split(/\r?\n/)
@@ -217,8 +219,10 @@ export class PackageManager {
     switch (Runtime.workspace.manager) {
       case 'npm':
       case 'yarn':
-      case 'pnpm':
         args = ['publish', '--tag', versionTag, '--access', 'public', ...(otp ? ['--otp', otp] : [])];
+        break;
+      case 'pnpm':
+        args = ['publish', '--tag', versionTag, '--access', 'public', '--no-git-checks', ...(otp ? ['--otp', otp] : [])];
         break;
     }
     return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
