@@ -1,7 +1,9 @@
 // @trv-no-transform
+import { pathToFileURL } from 'node:url';
+
 import chalk from 'chalk';
 
-import { getManifestContext, ManifestUtil } from '@travetto/manifest';
+import { getManifestContext, ManifestIndex, ManifestUtil } from '@travetto/manifest';
 
 import { CommonUtil } from '../src/common.ts';
 import { EventUtil } from '../src/event.ts';
@@ -68,6 +70,7 @@ const validateInputs = (value: string[]): value is [keyof typeof COMMANDS, ...st
  * Invoke the compiler
  */
 export async function invoke(...input: string[]): Promise<unknown> {
+  CommonUtil.enableSourceMaps();
   if (!validateInputs(input)) {
     return showHelp(input[0] ? `Unknown trvc command: ${input[0]}` : undefined);
   }
@@ -134,11 +137,14 @@ export async function invoke(...input: string[]): Promise<unknown> {
     case 'exec': {
       await CompilerManager.compileIfNecessary(ctx, client);
       Log.disabled = true;
-      process.env.TRV_MANIFEST = ManifestUtil.getManifestLocation(ctx, ctx.main.name); // Setup for running
-      const importTarget = CommonUtil.resolveWorkspace(ctx, ctx.build.outputFolder, 'node_modules', args[0]).replace(/\.ts$/, '.js');
+      const manifestLocation = ManifestUtil.getManifestLocation(ctx, ctx.main.name);
+      process.env.TRV_MANIFEST = manifestLocation; // Setup for running
+      const importTarget =
+        new ManifestIndex(manifestLocation).getFromImport(args[0])?.outputFile ??
+        CommonUtil.resolveWorkspace(ctx, args[0]).replace(/\.ts$/, '.js');
       process.argv = [process.argv0, importTarget, ...args.slice(1)];
       // Return function to run import on a module
-      return import(importTarget);
+      return import(pathToFileURL(importTarget).href);
     }
   }
 }

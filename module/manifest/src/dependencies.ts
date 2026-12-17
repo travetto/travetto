@@ -1,4 +1,3 @@
-import { isInPlaceBuild } from './context.ts';
 import { PackageUtil } from './package.ts';
 import path from './path.ts';
 import type { ManifestContext } from './types/context.ts';
@@ -47,7 +46,7 @@ export class PackageModuleVisitor {
   #create(sourcePath: string, { main, workspace, production = false, roleRoot = false, parent }: CreateOpts = {}): VisitableNode {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
-    const outputFolder = isInPlaceBuild(this.#ctx) ? path.join(sourceFolder, 'dist') : `node_modules/${pkg.name}`;
+    const outputFolder = path.join(sourceFolder, 'dist');
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,

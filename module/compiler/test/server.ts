@@ -14,7 +14,7 @@ class CompilerServerTests {
   #createContext(): ManifestContext {
     return {
       workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+      build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
       main: { name: 'test-app', folder: '', version: '1.0.0' }
     };
   }
@@ -89,7 +89,7 @@ class CompilerServerTests {
           file: 'src/beta.ts',
           relativeFile: 'src/beta.ts',
           import: 'test-app/src/beta.ts',
-          output: '.trv/output/src/beta.js',
+          output: 'dist/src/beta.js',
           module: 'test-app',
           time: Date.now()
         }

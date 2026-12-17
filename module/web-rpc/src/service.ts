@@ -2,7 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { Inject, Injectable, PostConstruct } from '@travetto/di';
-import { ManifestModuleUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { ControllerRegistryIndex } from '@travetto/web';
@@ -28,11 +27,10 @@ export class WebRpcClientGeneratorService {
       })
       .filter(cls => SchemaRegistryIndex.getConfig(cls).private !== true)
       .map(config => {
-        const imp = ManifestModuleUtil.withOutputExtension(Runtime.getImport(config));
-        const base = Runtime.workspaceRelative(RuntimeIndex.manifest.build.typesFolder);
+        const entry = RuntimeIndex.getEntry(Runtime.getSourceFile(config))!;
         return {
           name: config.name,
-          import: path.relative(relativeTo, `${base}/node_modules/${imp}`)
+          import: path.relative(relativeTo, entry.outputFile)
         };
       });
   }

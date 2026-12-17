@@ -59,13 +59,8 @@ function resolvePackageManager(workspacePath: string): NodePackageManager {
   );
 }
 
-/** Determine if build outputs are emitted in-place per package (dist/ and .trv/test/) */
-export function isInPlaceBuild(context: Pick<ManifestContext, 'build'>): boolean {
-  return !context.build.outputFolder || context.build.outputFolder === '.';
-}
-
 /** Resolve the main package for a manifest context */
-function resolveMainPackage(root: string, workspace: Pkg, context: Pick<ManifestContext, 'workspace' | 'build'>): Pkg {
+function resolveMainPackage(root: string, workspace: Pkg, context: Pick<ManifestContext, 'workspace'>): Pkg {
   const moduleName = process.env.TRV_MODULE;
   if (moduleName === workspace.name) {
     return workspace;
@@ -101,11 +96,9 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
   };
   const buildContext: ManifestContext['build'] = {
     compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,
-    outputFolder: toPosix(build.outputFolder ?? '.trv/output'),
-    toolFolder: toPosix(build.toolFolder ?? '.trv/tool'),
-    typesFolder: toPosix(build.typesFolder ?? '.trv/types')
+    toolFolder: toPosix(build.toolFolder ?? '.trv/tool')
   };
-  const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext, build: buildContext });
+  const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });
 
   return {
     workspace: workspaceContext,

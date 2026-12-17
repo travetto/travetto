@@ -9,7 +9,6 @@ import { CompilerUtil } from './util.ts';
 
 export interface EmitOutputEntry {
   outputLocation: string;
-  typingsLocation?: string;
   text: string;
   isDeclaration: boolean;
 }
@@ -21,9 +20,6 @@ export interface EmitSourceOptions {
   transformed: ts.SourceFile;
   compilerOptions: tss.RawCompilerOptions;
   outputFile: string;
-  moduleFile: string;
-  outputPath: string;
-  typingsPath: string;
   workspacePath: string;
 }
 
@@ -95,8 +91,7 @@ export class CompilerEmitUtil {
    * Emit declarations, JS + source maps (native or AST-patched), and formatted diagnostics for one source file
    */
   static emitSourceFile(options: EmitSourceOptions): { outputs: EmitOutputEntry[]; diagnostics: CompilerDiagnosticItem[] } {
-    const { api, program, sourceFile, transformed, compilerOptions, outputFile, moduleFile, outputPath, typingsPath, workspacePath } =
-      options;
+    const { api, program, sourceFile, transformed, compilerOptions, outputFile, workspacePath } = options;
     const sourcePath = sourceFile.fileName;
 
     const [declEmit, semantic, syntactic, declaration] = api.batch(
@@ -106,8 +101,7 @@ export class CompilerEmitUtil {
       program.getDeclarationDiagnostics.gen(sourcePath)
     );
 
-    const resolvePath = (emittedPath: string): { outputLocation: string; typingsLocation?: string } =>
-      CompilerUtil.resolveEmittedFilePath(outputFile, emittedPath, { moduleFile, outputPath, typingsPath });
+    const resolvePath = (emittedPath: string): { outputLocation: string } => CompilerUtil.resolveEmittedFilePath(outputFile, emittedPath);
 
     const outputs: EmitOutputEntry[] = [];
     for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {

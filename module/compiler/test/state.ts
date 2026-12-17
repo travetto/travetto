@@ -24,7 +24,7 @@ class CompilerStateTests {
     return {
       generated: Date.now(),
       workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+      build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
       main: { name: 'test-app', folder: '', version: '1.0.0' },
       modules: {
         'test-app': {
@@ -50,8 +50,6 @@ class CompilerStateTests {
     return new CompilerWatcher(
       {
         root: state.manifest.workspace.path,
-        outputFolder: state.manifest.build.outputFolder,
-        typesFolder: state.manifest.build.typesFolder,
         isCompilerFile: file => state.isCompilerFile(file),
         getBySource: file => state.getBySource(file),
         registerArbitraryFile: file => state.registerArbitraryFile(file),
@@ -162,7 +160,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -216,7 +214,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -259,7 +257,7 @@ class CompilerStateTests {
     let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
-      const outputDir = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const outputDir = path.join(tempDirectory, 'dist');
       await fs.promises.mkdir(srcDir, { recursive: true });
       await fs.promises.mkdir(outputDir, { recursive: true });
       await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
@@ -269,7 +267,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -318,7 +316,7 @@ class CompilerStateTests {
     let state: CompilerState | undefined;
     try {
       const srcDir = path.join(tempDirectory, 'src');
-      const outputDir = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const outputDir = path.join(tempDirectory, 'dist');
       await fs.promises.mkdir(srcDir, { recursive: true });
       await fs.promises.mkdir(outputDir, { recursive: true });
       await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
@@ -329,7 +327,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -381,26 +379,17 @@ class CompilerStateTests {
       '/app/dist/index.d.ts.map'
     ]);
 
-    assert.strictEqual(CompilerUtil.isExternalTypings('src/main.ts'), true);
-    assert.strictEqual(CompilerUtil.isExternalTypings('test/main.ts'), false);
-
     const jsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.js');
     assert.strictEqual(jsResolution.outputLocation, '/app/dist/src/main.js');
-    assert.strictEqual(jsResolution.typingsLocation, undefined);
 
-    const dtsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.d.ts', {
-      moduleFile: 'src/main.ts',
-      outputPath: '/app/dist',
-      typingsPath: '/app/dist/typings'
-    });
+    const dtsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.d.ts');
     assert.strictEqual(dtsResolution.outputLocation, '/app/dist/src/main.d.ts');
-    assert.strictEqual(dtsResolution.typingsLocation, '/app/dist/typings/src/main.d.ts');
   }
 
   @Test()
   verifyConfigurationFileChangesTriggerSoftReset() {
     const controller = new AbortController();
-    const watcher = new CompilerWatcher({ root: '/test/app', outputFolder: '.trv/output', typesFolder: '.trv/types' }, controller.signal);
+    const watcher = new CompilerWatcher({ root: '/test/app' }, controller.signal);
 
     assert.throws(
       () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/package.json') }]),
@@ -445,50 +434,80 @@ class CompilerStateTests {
       { action: 'update', file: path.resolve('/test/app/module/sub/.cache/package.json') }
     ]);
     assert.deepStrictEqual(ignoredEvents, []);
+
+    const compilerWatcher = new CompilerWatcher(
+      { root: '/test/app', isCompilerFile: file => file.endsWith('/module/compiler/src/watch.ts') },
+      controller.signal
+    );
+    assert.throws(
+      () => compilerWatcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/module/compiler/src/watch.ts') }]),
+      (error: unknown) => error instanceof CompilerReset && error.soft === true
+    );
   }
 
   @Test()
-  async verifyPackageJsonExportsRewrite() {
-    const baseManifest = this.#createManifest();
-    const rewritten = JSON.parse(
-      CompilerUtil.rewritePackageJSON(
-        baseManifest,
-        JSON.stringify({
-          name: 'test-app',
-          main: 'index.ts',
-          exports: {
-            '.': './index.ts',
-            './support/jsx-runtime': './support/jsx-runtime.ts',
-            './nested': {
-              import: './src/nested.ts',
-              default: './src/nested.ts'
-            },
-            './*': './*'
-          }
-        })
-      )
-    );
-    assert.strictEqual(rewritten.main, 'index.js');
-    assert.deepStrictEqual(rewritten.exports, {
-      '.': './index.js',
-      './support/jsx-runtime': './support/jsx-runtime.js',
-      './nested': {
-        import: './src/nested.js',
-        default: './src/nested.js'
-      },
-      './*': './*'
-    });
-
-    const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    const targetPath = path.resolve('.trv/test-jsx-runtime.js');
-    const sourceText = 'import { jsx } from "@travetto/doc/support/jsx-runtime";';
+  async verifyInPlaceDistAndTestEmit() {
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
+    let state: CompilerState | undefined;
     try {
-      state.writeFile(targetPath, sourceText);
-      const content = fs.readFileSync(targetPath, 'utf8');
-      assert.strictEqual(content, sourceText);
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'test'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'bin'), { recursive: true });
+
+      const sourceFile = path.toPosix(path.join(tempDirectory, 'src/alpha.ts'));
+      const testFile = path.toPosix(path.join(tempDirectory, 'test/alpha.ts'));
+      const binFile = path.toPosix(path.join(tempDirectory, 'bin/cli.js'));
+
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
+        'utf8'
+      );
+      await fs.promises.writeFile(sourceFile, 'export const alpha: number = 1;\n', 'utf8');
+      await fs.promises.writeFile(testFile, "import { alpha } from '../src/alpha.ts';\nexport const testValue = alpha;\n", 'utf8');
+      await fs.promises.writeFile(binFile, "console.log('cli');\n", 'utf8');
+
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' },
+        modules: {
+          'test-app': {
+            main: true,
+            name: 'test-app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: '',
+            outputFolder: 'dist',
+            roles: ['std', 'test'],
+            parents: [],
+            files: {
+              src: [['src/alpha.ts', 'ts']],
+              test: [['test/alpha.ts', 'ts', 'test']],
+              bin: [['bin/cli.js', 'js']]
+            }
+          }
+        }
+      };
+
+      state = await CompilerState.get(new ManifestIndex(manifest), false);
+      for await (const result of state.compileAffectedFiles([sourceFile, testFile, binFile])) {
+        assert.deepStrictEqual(result.diagnostics, []);
+      }
+
+      const distJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
+      const distDts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
+      const testJs = await fs.promises.readFile(path.join(tempDirectory, '.trv/test/test/alpha.js'), 'utf8');
+
+      assert.ok(distJs.includes('export const alpha = 1;'));
+      assert.ok(distDts.includes('export declare const alpha: number;'));
+      assert.ok(testJs.includes('../../../dist/src/alpha.js'));
+      assert.strictEqual(await fs.promises.readFile(binFile, 'utf8'), "console.log('cli');\n");
     } finally {
-      state.dispose();
-      fs.rmSync(targetPath, { force: true });
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
 
@@ -501,7 +520,7 @@ class CompilerStateTests {
       await executeFile('git', ['config', 'user.name', 'Test'], { cwd: tempDirectory });
       await executeFile('git', ['config', 'user.email', 'test@test.com'], { cwd: tempDirectory });
       await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'git-test' }), 'utf8');
-      await fs.promises.mkdir(path.join(tempDirectory, '.trv/output'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, '.trv/manifests'), { recursive: true });
       await fs.promises.writeFile(path.join(tempDirectory, 'README.md'), '# Initial', 'utf8');
       await executeFile('git', ['add', '.'], { cwd: tempDirectory });
       await executeFile('git', ['commit', '-m', 'Initial commit'], { cwd: tempDirectory });
@@ -509,7 +528,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'git-test', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'git-test', folder: '', version: '1.0.0' },
         modules: {
           'git-test': {
@@ -528,10 +547,7 @@ class CompilerStateTests {
       };
 
       const controller = new AbortController();
-      const watcher = new CompilerWatcher(
-        { root: tempDirectory, outputFolder: '.trv/output', typesFolder: '.trv/types' },
-        controller.signal
-      );
+      const watcher = new CompilerWatcher({ root: tempDirectory }, controller.signal);
 
       const iteratorPromise = (async () => {
         try {
@@ -613,7 +629,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -711,14 +727,14 @@ class CompilerStateTests {
       );
 
       // Block output directory creation with a regular file so program.emit throws
-      const blockingOutput = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const blockingOutput = path.join(tempDirectory, 'dist');
       await fs.promises.mkdir(path.dirname(blockingOutput), { recursive: true });
       await fs.promises.writeFile(blockingOutput, 'blocker', 'utf8');
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -802,7 +818,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -852,7 +868,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -917,7 +933,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1027,7 +1043,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1069,11 +1085,8 @@ class CompilerStateTests {
         assert.deepStrictEqual(result.diagnostics, []);
       }
 
-      const plainOutput = await fs.promises.readFile(path.join(tempDirectory, '.trv/output/node_modules/test-app/src/plain.js'), 'utf8');
-      const consumerOutput = await fs.promises.readFile(
-        path.join(tempDirectory, '.trv/output/node_modules/test-app/src/consumer.js'),
-        'utf8'
-      );
+      const plainOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/plain.js'), 'utf8');
+      const consumerOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/consumer.js'), 'utf8');
       assert.notStrictEqual(plainOutput.indexOf('export const answer = 42;'), -1);
       assert.notStrictEqual(consumerOutput.indexOf('./helper.js'), -1);
       assert.strictEqual(consumerOutput.indexOf('type { Item }'), -1);
@@ -1096,7 +1109,7 @@ class CompilerStateTests {
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true } }),
+        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
         'utf8'
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
@@ -1104,7 +1117,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1140,7 +1153,7 @@ class CompilerStateTests {
       assert.strictEqual(refreshedResults.length, 1);
       assert.ok(refreshedResults[0].diagnostics > 0);
 
-      const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, '.trv/output/node_modules/test-app/src/alpha.js'), 'utf8');
+      const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
       assert.ok(emittedOutput.includes('bad'));
     } finally {
       state?.dispose();
@@ -1161,7 +1174,7 @@ class CompilerStateTests {
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true } }),
+        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
         'utf8'
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
@@ -1169,7 +1182,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1189,8 +1202,7 @@ class CompilerStateTests {
         }
       };
 
-      const outputPath = path.join(tempDirectory, '.trv/output');
-      compilerProgram = new CompilerProgram(new ManifestIndex(manifest), outputPath);
+      compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
       const initialProgram = await compilerProgram.getProgram(() => [alphaFile]);
       assert.strictEqual(initialProgram.getSemanticDiagnostics(alphaFile).length, 0);
 
@@ -1242,7 +1254,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1262,13 +1274,13 @@ class CompilerStateTests {
         }
       };
 
-      compilerProgram = new CompilerProgram(new ManifestIndex(manifest), path.resolve(tempDirectory, '.trv/output'));
+      compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
       await compilerProgram.initialize();
       const options = compilerProgram.compilerOptions;
 
       assert.strictEqual(options.noEmit, false);
       assert.strictEqual(options.rootDir, tempDirectory);
-      assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/output'));
+      assert.strictEqual(options.outDir, path.resolve(tempDirectory, 'dist'));
     } finally {
       compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -1282,15 +1294,18 @@ class CompilerStateTests {
     );
     try {
       const sourceDirectory = path.join(tempDirectory, 'src');
-      const outputModuleRoot = path.join(tempDirectory, '.trv/output/node_modules/test-app');
+      const outputModuleRoot = path.join(tempDirectory, 'dist');
       const outputSourceDirectory = path.join(outputModuleRoot, 'src');
+      const outputTestDirectory = path.join(tempDirectory, '.trv/test/test');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
       await fs.promises.mkdir(outputSourceDirectory, { recursive: true });
+      await fs.promises.mkdir(outputTestDirectory, { recursive: true });
 
       const freshSource = path.join(sourceDirectory, 'fresh.ts');
       const staleSource = path.join(sourceDirectory, 'stale.ts');
       const missingOutputSource = path.join(sourceDirectory, 'missing.ts');
       const orphanedOutput = path.join(outputSourceDirectory, 'orphaned.js');
+      const orphanedTestOutput = path.join(outputTestDirectory, 'orphaned-test.js');
 
       await fs.promises.writeFile(freshSource, 'export const fresh = 1;', 'utf8');
       await fs.promises.writeFile(staleSource, 'export const stale = 1;', 'utf8');
@@ -1301,6 +1316,7 @@ class CompilerStateTests {
       await fs.promises.writeFile(freshOutput, 'export const fresh = 1;', 'utf8');
       await fs.promises.writeFile(staleOutput, 'export const stale = 1;', 'utf8');
       await fs.promises.writeFile(orphanedOutput, 'export const orphaned = 1;', 'utf8');
+      await fs.promises.writeFile(orphanedTestOutput, 'export const orphanedTest = 1;', 'utf8');
 
       const earlier = new Date(Date.now() - 60_000);
       const later = new Date(Date.now() + 60_000);
@@ -1312,7 +1328,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -1322,7 +1338,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -1331,6 +1347,19 @@ class CompilerStateTests {
                 ['src/stale.ts', 'ts'],
                 ['src/missing.ts', 'ts']
               ]
+            }
+          },
+          'ext-lib': {
+            name: 'ext-lib',
+            version: '1.0.0',
+            workspace: false,
+            production: true,
+            sourceFolder: 'node_modules/ext-lib',
+            outputFolder: 'node_modules/ext-lib/dist',
+            roles: ['std'],
+            parents: [],
+            files: {
+              src: [['src/missing-ext.js', 'js']]
             }
           }
         }
@@ -1347,8 +1376,11 @@ class CompilerStateTests {
         [staleSource]
       );
       assert.deepStrictEqual(
-        delta.filter(event => event.type === 'delete').map(event => event.outputFile),
-        [orphanedOutput]
+        delta
+          .filter(event => event.type === 'delete')
+          .map(event => event.outputFile)
+          .sort(),
+        [orphanedTestOutput, orphanedOutput].sort()
       );
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

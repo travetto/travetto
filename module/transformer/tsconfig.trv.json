@@ -22,7 +22,7 @@
     "removeComments": false,
     "importHelpers": true,
     "noEmitHelpers": true,
-    "outDir": "build/",
+    "outDir": "${configDir}/dist",
     "noEmit": true
   },
   "watchOptions": {

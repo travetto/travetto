@@ -55,7 +55,6 @@ export type Package = {
     workspaceInclude?: boolean;
     build?: Partial<ManifestContext['build']> & {
       watchIgnores?: string[];
-      typesFolder?: string;
       externalDependencies?: string[];
     };
   };

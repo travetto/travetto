@@ -73,17 +73,18 @@ export class VisitorFactory<S extends State = State> {
    */
   transform(file: ts.SourceFile): ts.SourceFile {
     const type = ManifestModuleUtil.getFileType(file.fileName);
-    if (type !== 'ts' || /^\/\/\s*@trv-no-transform/.test(file.text)) {
+    if (type !== 'ts') {
       // Skip all non-ts files
       return file;
     }
 
     try {
       const state = this.#getState(file);
-      // Skip transforming all the compiler related content
+      // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
       if (
-        /@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
-        COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, '')))
+        /^(?:#![^\n]*\n)?\/\/\s*@trv-no-transform/.test(file.text) ||
+        (/@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
+          COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, ''))))
       ) {
         return state.finalize(file);
       }

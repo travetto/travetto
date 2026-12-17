@@ -30,7 +30,7 @@ export class CompilerManager {
     const queue = new AsyncQueue<CompilerEvent>();
 
     log.info('Launching compiler');
-    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../bin/trvc-target.js', import.meta.url))], {
+    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../../bin/trvc-target.js', import.meta.url))], {
       env: {
         ...process.env,
         TRV_COMPILER_WATCH: watching.toString(),
@@ -64,7 +64,7 @@ export class CompilerManager {
   /** Spawn the compiler server as a detached background daemon */
   static async #spawnProcess(ctx: ManifestContext, client: CompilerClient): Promise<boolean> {
     log.info('Spawning compiler daemon in background');
-    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../bin/trvc.js', import.meta.url)), 'server'], {
+    const subProcess = spawn(process.argv0, [fileURLToPath(new URL('../../../bin/trvc.js', import.meta.url)), 'server'], {
       env: {
         ...process.env,
         TRV_COMPILER_WATCH: 'true'

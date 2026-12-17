@@ -68,11 +68,24 @@ export class ImportManager {
     if (specifier && ts.isStringLiteral(specifier) && this.#isKnownImport(specifier.text)) {
       const specifierText = specifier.text.replace(/['"]/g, '');
 
-      const type = ManifestModuleUtil.getFileType(specifierText);
-      const normalizedText =
-        type === 'js' || type === 'ts'
-          ? ManifestModuleUtil.withOutputExtension(specifierText)
-          : `${specifierText}${ManifestModuleUtil.OUTPUT_EXT}`;
+      let normalizedText: string | undefined;
+      if (specifierText.startsWith('.') && this.#sourceEntry) {
+        const resolvedSource = path.resolve(path.dirname(this.#sourceEntry.sourceFile), specifierText);
+        const targetEntry = this.#resolver.getFileImport(resolvedSource);
+        if (targetEntry && targetEntry.sourceFile === resolvedSource) {
+          const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
+          normalizedText = relative.startsWith('.') ? relative : `./${relative}`;
+        }
+      }
+
+      if (!normalizedText) {
+        const type = ManifestModuleUtil.getFileType(specifierText);
+        normalizedText =
+          type === 'js' || type === 'ts'
+            ? ManifestModuleUtil.withOutputExtension(specifierText)
+            : `${specifierText}${ManifestModuleUtil.OUTPUT_EXT}`;
+      }
+
       if (normalizedText === specifier.text) {
         return specifier;
       }

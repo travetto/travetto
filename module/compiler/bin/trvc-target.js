@@ -1,5 +1,3 @@
 // @ts-check
-import './hook.js';
-
-const { Compiler } = await import('../src/compiler.ts');
+const { Compiler } = await import('../dist/src/compiler.js');
 await Compiler.main();

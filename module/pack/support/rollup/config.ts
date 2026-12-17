@@ -3,7 +3,7 @@ import path from 'node:path';
 import type terser from '@rollup/plugin-terser';
 import type { OutputOptions } from 'rollup';
 
-import { type ManifestModule, ManifestModuleUtil } from '@travetto/manifest';
+import { type ManifestModule } from '@travetto/manifest';
 import { EnvProp, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { CoreRollupConfig } from '../../src/types.ts';
@@ -17,7 +17,7 @@ function getFilesFromModule(module: ManifestModule): string[] {
   ]
     .filter(([, type]) => type === 'ts' || type === 'js' || type === 'json')
     .filter(([, , role]) => (role ?? 'std') === 'std') // Only include standard files
-    .map(([file]) => ManifestModuleUtil.withOutputExtension(path.resolve(module.outputFolder, file)));
+    .map(([file]) => RuntimeIndex.getFromImport(`${module.name}/${file}`)!.outputFile);
 }
 
 export function getOutput(): OutputOptions {
