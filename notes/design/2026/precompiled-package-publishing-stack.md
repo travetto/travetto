@@ -306,7 +306,7 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-20` | `[x]` | `#621` | `v9/20-bootstrap-gitignore-and-trvc-fallback` | `v9/19-...` | Phase 2 | Generate `.gitignore` (`dist/`, `.trv/`) in `project-bootstrap` and add monorepo `support/bootstrap.js` |
 | `PR-21` | `[x]` | `#622` | `v9/21-inplace-dist-and-package-exports` | `v9/20-...` | Phase 2 | Switch compiler emit to `<pkg>/dist/` + `<pkg>/.trv/test/`, sweep `module/*/package.json` `exports`/`files`, and drop `hook.js` |
 | `PR-22` | `[—]` | `—` | `v9/22-package-exports-and-files-sweep` | `v9/21-...` | Phase 2 | *(Combined into PR-21)* Kept atomic with `dist/` emit so package resolution stays green |
-| `PR-23` | `[ ]` | `—` | `v9/23-daemonless-manifest-sync-at-startup` | `v9/22-...` | Phase 2 | Add fast daemon-less startup manifest sync + duplicate validation to `trv`/`trv test`/`trv pack` |
+| `PR-23` | `[x]` | `#623` | `v9/23-daemonless-manifest-sync-at-startup` | `v9/22-...` | Phase 2 | Add fast daemon-less startup manifest sync + duplicate validation to `trv`/`trv test`/`trv pack` |
 | `PR-24` | `[ ]` | `—` | `v9/24-create-watch-module` | `v9/23-...` | Phase 3 | Revive dev-only `@travetto/watch` (`WorkspaceWatcher` + debounced `OutputWatcher`) |
 | `PR-25` | `[ ]` | `—` | `v9/25-migrate-test-and-cli-watch` | `v9/24-...` | Phase 3 | Migrate `TestWatcher` (`test -w`) and `CliUtil.runWithRestartOnChange` (`run -w`) to `@travetto/watch` |
 | `PR-26` | `[ ]` | `—` | `v9/26-migrate-doc-and-email-watch` | `v9/25-...` | Phase 3 | Migrate `DocCommand`, `EmailCompileCommand`, and live email editor to `@travetto/watch` |
