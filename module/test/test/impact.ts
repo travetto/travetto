@@ -2,10 +2,10 @@ import assert from 'node:assert';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
-import type { CompilerChangeEvent } from '@travetto/compiler';
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { AsyncQueue } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
+import type { OutputChangeEvent } from '@travetto/watch';
 
 import { CumulativeSummaryConsumer } from '../src/consumer/types/cumulative.ts';
 import { TestDurationCache } from '../src/execute/duration.ts';
@@ -145,17 +145,14 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
   });
 }
 
-const change = (index: ManifestIndex, action: 'update' | 'delete', importName: string): CompilerChangeEvent => {
+const change = (index: ManifestIndex, action: 'update' | 'delete', importName: string): OutputChangeEvent => {
   const entry = index.getFromImport(importName)!;
-  const workspacePath = index.manifest.workspace.path;
   return {
     action,
-    file: path.relative(workspacePath, entry.sourceFile),
     relativeFile: entry.relativeFile,
-    import: importName,
-    output: path.relative(workspacePath, entry.outputFile),
-    module: entry.module,
-    time: Date.now()
+    import: importName.replace(/\.ts$/, '.js'),
+    outputFile: entry.outputFile,
+    module: entry.module
   };
 };
 
@@ -223,13 +220,13 @@ class TestImpactGraphSuite {
         index
       );
 
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/src/properties.ts')), [
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/src/properties.ts')), [
         { import: 'test-app/test/parser.ts' },
         { import: 'ext-mod/test/ext-failing.ts' },
         { import: 'ext-mod/test/ext-fast.ts' },
         { import: 'deep-mod/test/deep-fast.ts' }
       ]);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/doc/sample.ts')), []);
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/doc/sample.ts')), []);
 
       await writeFilePair(
         index,
@@ -238,13 +235,13 @@ class TestImpactGraphSuite {
         "import './shared.js';\nimport '../../../dist/src/properties.js';\n"
       );
       recordSuite(summary, 'test-app/test/other.ts', 'passed', 20);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/test/other.ts')), []);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/test/shared.ts')), [
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/other.ts')), []);
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/shared.ts')), [
         { import: 'test-app/test/other.ts' }
       ]);
 
-      await graph.onCompilerChange(change(index, 'delete', 'test-app/src/helper.ts'));
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/src/properties.ts')), [
+      await graph.onOutputChange(change(index, 'delete', 'test-app/src/helper.ts'));
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/src/properties.ts')), [
         { import: 'test-app/test/other.ts' },
         { import: 'test-app/test/parser.ts' },
         { import: 'ext-mod/test/ext-failing.ts' },
@@ -253,7 +250,7 @@ class TestImpactGraphSuite {
       ]);
 
       recordSuite(summary, 'test-app/test/other.ts', 'failed', 55);
-      await graph.onCompilerChange(change(index, 'delete', 'test-app/test/other.ts'));
+      await graph.onOutputChange(change(index, 'delete', 'test-app/test/other.ts'));
       assert.strictEqual(summary.isFailing('test-app/test/parser.ts'), false);
       assert.strictEqual(durations.get('test-app/test/parser.ts'), undefined);
     } finally {
@@ -300,7 +297,7 @@ class TestImpactGraphSuite {
           failing: summary.isFailing(importName)
         }),
         index
-      ).onCompilerChange(change(index, 'update', 'test-app/src/properties.ts'));
+      ).onOutputChange(change(index, 'update', 'test-app/src/properties.ts'));
       assert.strictEqual(standardRuns.length, 11);
       assert.strictEqual(standardRuns[0].import, 'test-app/test/parser.ts');
       assert.strictEqual(standardRuns[10].import, 'ext-mod/test/fast-09.ts');
@@ -325,11 +322,11 @@ class TestImpactGraphSuite {
         { import: 'deep-mod/test/deep-fast.ts' }
       ];
       assert.deepStrictEqual(
-        await fallbackGraph.onCompilerChange(change(fallbackIndex, 'update', 'test-app/support/test/base.ts')),
+        await fallbackGraph.onOutputChange(change(fallbackIndex, 'update', 'test-app/support/test/base.ts')),
         expectedFallback
       );
       assert.deepStrictEqual(
-        await fallbackGraph.onCompilerChange(change(fallbackIndex, 'update', 'zero-mod/src/service.ts')),
+        await fallbackGraph.onOutputChange(change(fallbackIndex, 'update', 'zero-mod/src/service.ts')),
         expectedFallback
       );
 
