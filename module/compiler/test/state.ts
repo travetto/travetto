@@ -1,8 +1,6 @@
 import assert from 'node:assert';
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
-import { promisify } from 'node:util';
 
 import * as tss from 'typescript/sync';
 
@@ -12,11 +10,8 @@ import { TransformerManager } from '@travetto/transformer';
 
 import { CompilerEmitUtil } from '../src/emit.ts';
 import { CompilerProgram } from '../src/program.ts';
-import { AsyncQueue } from '../src/queue.ts';
 import { CompilerState } from '../src/state.ts';
-import { CompilerReset } from '../src/types.ts';
 import { CompilerUtil } from '../src/util.ts';
-import { CompilerWatcher } from '../src/watch.ts';
 
 @Suite()
 class CompilerStateTests {
@@ -44,19 +39,6 @@ class CompilerStateTests {
         }
       }
     };
-  }
-
-  #createWatcher(state: CompilerState, signal: AbortSignal): CompilerWatcher {
-    return new CompilerWatcher(
-      {
-        root: state.manifest.workspace.path,
-        isCompilerFile: file => state.isCompilerFile(file),
-        getBySource: file => state.getBySource(file),
-        registerArbitraryFile: file => state.registerArbitraryFile(file),
-        checkIfSourceChanged: file => state.checkIfSourceChanged(file)
-      },
-      signal
-    );
   }
 
   @Test()
@@ -123,329 +105,6 @@ class CompilerStateTests {
   }
 
   @Test()
-  async verifyAsyncQueueHas() {
-    const queue = new AsyncQueue<{ file: string }>();
-    assert.strictEqual(
-      queue.has(item => item.file === 'test.ts'),
-      false
-    );
-    queue.add({ file: 'test.ts' });
-    assert.strictEqual(
-      queue.has(item => item.file === 'test.ts'),
-      true
-    );
-    assert.strictEqual(
-      queue.has(item => item.file === 'other.ts'),
-      false
-    );
-    const next = await queue.next();
-    assert.strictEqual(next.value?.file, 'test.ts');
-    assert.strictEqual(
-      queue.has(item => item.file === 'test.ts'),
-      false
-    );
-    queue.close();
-  }
-
-  @Test()
-  async verifyAtomicSaveCollapsing() {
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'atomic-save-test-'));
-    let state: CompilerState | undefined;
-    try {
-      const srcDir = path.join(tempDirectory, 'src');
-      await fs.promises.mkdir(srcDir, { recursive: true });
-      const alphaFile = path.join(srcDir, 'alpha.ts');
-      await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
-
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']],
-              $package: [['package.json', 'package-json']]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest));
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-
-      const batch = watcher.prepareBatch([
-        { action: 'delete', file: path.toPosix(alphaFile) },
-        { action: 'create', file: path.toPosix(alphaFile) }
-      ]);
-
-      assert.strictEqual(batch.length, 1);
-      assert.strictEqual(batch[0].action, 'update');
-      assert.strictEqual(batch[0].entry.sourceFile, path.toPosix(alphaFile));
-    } finally {
-      state?.dispose();
-      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
-    }
-  }
-
-  @Test()
-  async verifyInvalidModuleFilesIgnored() {
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'invalid-module-file-test-'));
-    let state: CompilerState | undefined;
-    try {
-      const unknownFile = path.join(tempDirectory, 'scripts', 'helper.ts');
-      const fixtureFile = path.join(tempDirectory, 'test', 'fixtures', 'sample.ts');
-      await fs.promises.mkdir(path.dirname(unknownFile), { recursive: true });
-      await fs.promises.mkdir(path.dirname(fixtureFile), { recursive: true });
-      await fs.promises.writeFile(unknownFile, 'export const x = 1;', 'utf8');
-      await fs.promises.writeFile(fixtureFile, 'export const y = 2;', 'utf8');
-
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']],
-              $package: [['package.json', 'package-json']]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest));
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-
-      const batch = watcher.prepareBatch([
-        { action: 'create', file: path.toPosix(unknownFile) },
-        { action: 'create', file: path.toPosix(fixtureFile) }
-      ]);
-
-      assert.deepStrictEqual(batch, []);
-    } finally {
-      state?.dispose();
-      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
-    }
-  }
-
-  @Test()
-  async verifyWatchManifestSync() {
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-sync-test-'));
-    let state: CompilerState | undefined;
-    try {
-      const srcDir = path.join(tempDirectory, 'src');
-      const outputDir = path.join(tempDirectory, 'dist');
-      await fs.promises.mkdir(srcDir, { recursive: true });
-      await fs.promises.mkdir(outputDir, { recursive: true });
-      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
-      const betaFile = path.join(srcDir, 'beta.ts');
-      await fs.promises.writeFile(betaFile, 'export const b = 2;', 'utf8');
-
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']],
-              $package: [['package.json', 'package-json']]
-            }
-          }
-        }
-      };
-
-      const manifestFile = ManifestUtil.getManifestLocation(manifest, manifest.main.name);
-      await fs.promises.mkdir(path.dirname(manifestFile), { recursive: true });
-      await fs.promises.writeFile(manifestFile, JSON.stringify(manifest), 'utf8');
-      state = await CompilerState.get(new ManifestIndex(manifest));
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-
-      const batch = watcher.prepareBatch([{ action: 'create', file: path.toPosix(betaFile) }]);
-      state.updateManifestInMemory(batch);
-      assert.strictEqual(batch.length, 1);
-      assert.ok(state.manifestIndex.getEntry(path.toPosix(betaFile)));
-
-      await state.writeBatchManifests(batch);
-      const savedManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8'));
-      assert.ok(savedManifest.modules['test-app'].files.src?.some(([file]) => file === 'src/beta.ts'));
-      assert.strictEqual(savedManifest.modules['test-app'].files.src?.find(([file]) => file === 'src/beta.ts')?.length, 2);
-    } finally {
-      state?.dispose();
-      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
-    }
-  }
-
-  @Test()
-  async verifyUntrackedUpdateRegistersExistingFile() {
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'untracked-update-test-'));
-    let state: CompilerState | undefined;
-    try {
-      const srcDir = path.join(tempDirectory, 'src');
-      const outputDir = path.join(tempDirectory, 'dist');
-      await fs.promises.mkdir(srcDir, { recursive: true });
-      await fs.promises.mkdir(outputDir, { recursive: true });
-      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
-      const betaFile = path.join(srcDir, 'beta.ts');
-      const missingFile = path.join(srcDir, 'missing.ts');
-      await fs.promises.writeFile(betaFile, 'export const b = 2;', 'utf8');
-
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']],
-              $package: [['package.json', 'package-json']]
-            }
-          }
-        }
-      };
-
-      const manifestFile = ManifestUtil.getManifestLocation(manifest, manifest.main.name);
-      await fs.promises.mkdir(path.dirname(manifestFile), { recursive: true });
-      await fs.promises.writeFile(manifestFile, JSON.stringify(manifest), 'utf8');
-      state = await CompilerState.get(new ManifestIndex(manifest));
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-
-      const batch = watcher.prepareBatch([
-        { action: 'update', file: path.toPosix(betaFile) },
-        { action: 'update', file: path.toPosix(missingFile) }
-      ]);
-
-      assert.strictEqual(batch.length, 1);
-      assert.strictEqual(batch[0].action, 'create');
-      assert.strictEqual(batch[0].entry.sourceFile, path.toPosix(betaFile));
-      assert.strictEqual(state.getBySource(path.toPosix(missingFile)), undefined);
-    } finally {
-      state?.dispose();
-      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
-    }
-  }
-
-  @Test()
-  verifyEmittedPathsAndOutputs() {
-    assert.deepStrictEqual(CompilerUtil.getEmittedOutputs('/app/dist/index.js'), [
-      '/app/dist/index.js',
-      '/app/dist/index.js.map',
-      '/app/dist/index.d.ts',
-      '/app/dist/index.d.ts.map'
-    ]);
-
-    const jsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.js');
-    assert.strictEqual(jsResolution.outputLocation, '/app/dist/src/main.js');
-
-    const dtsResolution = CompilerUtil.resolveEmittedFilePath('/app/dist/src/main.js', 'main.d.ts');
-    assert.strictEqual(dtsResolution.outputLocation, '/app/dist/src/main.d.ts');
-  }
-
-  @Test()
-  verifyConfigurationFileChangesTriggerSoftReset() {
-    const controller = new AbortController();
-    const watcher = new CompilerWatcher({ root: '/test/app' }, controller.signal);
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/package.json') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'create', file: path.resolve('/test/app/module/sub/package.json') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/tsconfig.json') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/yarn.lock') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/pnpm-lock.yaml') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/pnpm-workspace.yaml') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    assert.throws(
-      () => watcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/package-lock.json') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-
-    // Should NOT reset for changes in separate work folders (.<name>/)
-    const ignoredEvents = watcher.prepareBatch([
-      { action: 'update', file: path.resolve('/test/app/.worktrees/branch-a/package.json') },
-      { action: 'update', file: path.resolve('/test/app/.worktree/package.json') },
-      { action: 'update', file: path.resolve('/test/app/.gemini/scratch/tsconfig.json') },
-      { action: 'update', file: path.resolve('/test/app/module/sub/.cache/package.json') }
-    ]);
-    assert.deepStrictEqual(ignoredEvents, []);
-
-    const compilerWatcher = new CompilerWatcher(
-      { root: '/test/app', isCompilerFile: file => file.endsWith('/module/compiler/src/watch.ts') },
-      controller.signal
-    );
-    assert.throws(
-      () => compilerWatcher.prepareBatch([{ action: 'update', file: path.resolve('/test/app/module/compiler/src/watch.ts') }]),
-      (error: unknown) => error instanceof CompilerReset && error.soft === true
-    );
-  }
-
-  @Test()
   async verifyInPlaceDistAndTestEmit() {
     const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
     let state: CompilerState | undefined;
@@ -507,76 +166,6 @@ class CompilerStateTests {
       assert.strictEqual(await fs.promises.readFile(binFile, 'utf8'), "console.log('cli');\n");
     } finally {
       state?.dispose();
-      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
-    }
-  }
-
-  @Test()
-  async verifyGitHeadChangeTriggersSoftReset() {
-    const executeFile = promisify(execFile);
-    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'git-watch-test-'));
-    try {
-      await executeFile('git', ['init', '-b', 'main'], { cwd: tempDirectory });
-      await executeFile('git', ['config', 'user.name', 'Test'], { cwd: tempDirectory });
-      await executeFile('git', ['config', 'user.email', 'test@test.com'], { cwd: tempDirectory });
-      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'git-test' }), 'utf8');
-      await fs.promises.mkdir(path.join(tempDirectory, '.trv/manifests'), { recursive: true });
-      await fs.promises.writeFile(path.join(tempDirectory, 'README.md'), '# Initial', 'utf8');
-      await executeFile('git', ['add', '.'], { cwd: tempDirectory });
-      await executeFile('git', ['commit', '-m', 'Initial commit'], { cwd: tempDirectory });
-
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'git-test', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
-        main: { name: 'git-test', folder: '', version: '1.0.0' },
-        modules: {
-          'git-test': {
-            main: true,
-            name: 'git-test',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'node_modules/git-test',
-            roles: ['std'],
-            parents: [],
-            files: {}
-          }
-        }
-      };
-
-      const controller = new AbortController();
-      const watcher = new CompilerWatcher({ root: tempDirectory }, controller.signal);
-
-      const iteratorPromise = (async () => {
-        try {
-          for await (const _ of watcher) {
-            // Wait for events
-          }
-        } catch (error) {
-          return error;
-        }
-      })();
-
-      // Wait a moment for watcher to initialize
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      // Make a new commit to change HEAD
-      await fs.promises.writeFile(path.join(tempDirectory, 'README.md'), '# Updated', 'utf8');
-      await executeFile('git', ['commit', '-am', 'Second commit'], { cwd: tempDirectory });
-
-      const result = await Promise.race([
-        iteratorPromise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out waiting for git reset')), 5000))
-      ]);
-
-      controller.abort();
-
-      assert.ok(result instanceof CompilerReset);
-      assert.strictEqual(result.soft, true);
-      assert.ok(result.message.includes('Git branch or commit change detected'));
-    } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
@@ -779,32 +368,6 @@ class CompilerStateTests {
   }
 
   @Test()
-  async verifyCoalescedCreateDeleteOnTrackedFile() {
-    const baseManifest = this.#createManifest();
-    const state = await CompilerState.get(new ManifestIndex(baseManifest));
-    try {
-      const alphaSource = path.resolve('/test/app/src/alpha.ts');
-      const untrackedSource = path.resolve('/test/app/src/untracked.ts');
-
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-
-      const batch = watcher.prepareBatch([
-        { action: 'create', file: alphaSource },
-        { action: 'delete', file: alphaSource },
-        { action: 'create', file: untrackedSource },
-        { action: 'delete', file: untrackedSource }
-      ]);
-
-      assert.strictEqual(batch.length, 1);
-      assert.strictEqual(batch[0].action, 'delete');
-      assert.strictEqual(batch[0].entry.sourceFile, alphaSource);
-    } finally {
-      state.dispose();
-    }
-  }
-
-  @Test()
   async verifyMissingBatchManifestFallback() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-fallback-test-'));
     let state: CompilerState | undefined;
@@ -840,9 +403,9 @@ class CompilerStateTests {
       };
 
       state = await CompilerState.get(new ManifestIndex(manifest));
-      const controller = new AbortController();
-      const watcher = this.#createWatcher(state, controller.signal);
-      const batch = watcher.prepareBatch([{ action: 'create', file: path.toPosix(betaFile) }]);
+      const entry = state.registerArbitraryFile(path.toPosix(betaFile));
+      assert.ok(entry);
+      const batch = [{ action: 'create' as const, file: entry.sourceFile, entry, moduleFile: entry.moduleFile }];
       state.updateManifestInMemory(batch);
 
       // Should not throw even though manifest.json was missing on disk
