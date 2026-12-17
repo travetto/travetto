@@ -80,7 +80,8 @@
   ],
   "activationEvents": [
     "workspaceContains:node_modules/@travetto",
-    "onView:travetto.email-compiler.context"
+    "onView:travetto.email-compiler.context",
+    "onTaskType:travetto"
   ],
   "icon": "images/logo.png",
   "galleryBanner": {
@@ -88,6 +89,20 @@
     "theme": "light"
   },
   "contributes": {
+    "taskDefinitions": [
+      {
+        "type": "travetto",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The trvc command to execute (e.g., watch, build)"
+          }
+        }
+      }
+    ],
     "configuration": {
       "title": "Travetto",
       "properties": {
