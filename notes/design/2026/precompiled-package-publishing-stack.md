@@ -317,7 +317,7 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-31` | `[x]` | `#632` | `v9/31-pack-migrate-rollup-to-rolldown` | `v9/30-...` | Phase 4 | Replace Rollup + plugins + custom sourcemap code with Rolldown |
 | `PR-32` | `[-]` | `#633 (closed)` | `v9/32-pack-unbundled-docker` | `v9/31-...` | Phase 4 | Add first-class unbundled `pack:docker` deploy mode (skipped for now) |
 | `PR-33` | `[x]` | `#634` | `v9/33-repo-publish-dist-validation` | `feat/ts71-migration` | Phase 4 | Update `@travetto/repo` publish pipeline to build `dist/` and validate packed tarballs |
-| `PR-34` | `[ ]` | `—` | `v9/34-multi-pm-and-pnpm-validation` | `v9/33-...` | Phase 4 | Flip pnpm `active: true` and validate npm nested, Yarn, pnpm, and Bun end-to-end |
+| `PR-34` | `[x]` | `#635` | `v9/34-multi-pm-and-pnpm-validation` | `v9/33-...` | Phase 4 | Flip pnpm `active: true` and validate npm nested, Yarn, pnpm, and Bun end-to-end |
 
 ### Handoff Notes
 
