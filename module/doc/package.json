@@ -61,10 +61,14 @@
     "prismjs": "^1.30.0"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "^8.1.0-rc.6",
+    "@travetto/watch": "^8.1.0-rc.2"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
+      "optional": true
+    },
+    "@travetto/watch": {
       "optional": true
     }
   },
