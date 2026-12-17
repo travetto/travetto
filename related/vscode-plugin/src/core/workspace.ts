@@ -16,8 +16,6 @@ import {
 } from '@travetto/manifest';
 import { hasProperty } from '@travetto/runtime';
 
-import type { CompilerStateType } from '@travetto/compiler/src/types.ts';
-
 const SUFFIXES = ['.ts', '.js', '.tsx', '.jsx', '.d.ts'];
 
 /**
@@ -27,34 +25,9 @@ export class Workspace {
   static #context: vscode.ExtensionContext;
   static #manifestContext: ManifestContext;
   static #workspaceIndex: ManifestIndex;
-  static #compilerState: CompilerStateType = 'closed';
-  static #compilerStateListeners: ((event: CompilerStateType) => void)[] = [];
   static #importToFile: Record<string, string | undefined> = {};
 
   static readonly folder: vscode.WorkspaceFolder;
-
-  static onCompilerState(handler: (event: CompilerStateType) => void): void {
-    this.#compilerStateListeners.push(handler);
-    handler(this.compilerState);
-  }
-
-  static set compilerState(state: CompilerStateType) {
-    if (state !== this.#compilerState) {
-      this.#compilerState = state;
-      for (const listener of this.#compilerStateListeners) {
-        listener(this.compilerState);
-      }
-    }
-  }
-
-  /** Get the current compiler state */
-  static get compilerState(): CompilerStateType {
-    return this.#compilerState;
-  }
-
-  static get isCompilerWatching(): boolean {
-    return this.#compilerState === 'watch-start';
-  }
 
   /** Resolve an import to a file path */
   static resolveImport(imp: string): string {
@@ -63,11 +36,6 @@ export class Workspace {
       imp = imp.replace(`${this.moduleName}/`, './');
     }
     return PackageUtil.resolveImport(imp, this.path);
-  }
-
-  /** Get workspace output folder */
-  static get outputFolder(): string {
-    return this.#manifestContext.build.outputFolder;
   }
 
   /** Get workspace uri */
