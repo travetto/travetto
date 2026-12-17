@@ -5,7 +5,7 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 import { CliParseUtil, ENV_PREFIX } from '../parse.ts';
 import type { CliCommandConfig, CliCommandShape } from '../types.ts';
 
-const CLI_FILE_REGEX = /\/cli[.](?<name>.{0,100}?)([.]tsx?)?$/;
+const CLI_FILE_REGEX = /\/cli[.](?<name>.{0,100}?)([.][jt]sx?)?$/;
 
 const getName = (name: string): string => (name.match(CLI_FILE_REGEX)?.groups?.name ?? name).replaceAll('_', ':');
 const stripDashes = (flag?: string): string | undefined => flag?.replace(/^-+/, '');
