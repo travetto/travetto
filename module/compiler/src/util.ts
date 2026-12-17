@@ -7,25 +7,15 @@ import {
   type ManifestModuleFileType,
   type ManifestModuleFolderType,
   ManifestModuleUtil,
-  type ManifestRoot,
   ManifestUtil,
-  type Package,
+  PackageUtil,
   path
 } from '@travetto/manifest';
 
 import type { CompilerServerInfo, StartupDeltaEvent } from './types.ts';
 
-const VALID_STARTUP_FOLDERS = new Set<ManifestModuleFolderType>([
-  'bin',
-  'src',
-  'support',
-  'doc',
-  'test',
-  '$transformer',
-  '$index',
-  '$package'
-]);
-const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts', 'package-json']);
+const VALID_STARTUP_FOLDERS = new Set<ManifestModuleFolderType>(['bin', 'src', 'support', 'doc', 'test', '$transformer', '$index']);
+const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
 const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number => Math.max(stat.mtimeMs, stat.ctimeMs);
 
 const sendSignal = (processId: number, signal?: NodeJS.Signals) => {
@@ -40,15 +30,6 @@ const sendSignal = (processId: number, signal?: NodeJS.Signals) => {
  * Standard utilities for compiler
  */
 export class CompilerUtil {
-  static readonly TYPINGS_FOLDER_KEYS = new Set<ManifestModuleFolderType>(['$index', 'support', 'src', '$package']);
-
-  /**
-   * Determine if a module file is in a folder whose typings are exported
-   */
-  static isExternalTypings(moduleFile: string): boolean {
-    return this.TYPINGS_FOLDER_KEYS.has(ManifestModuleUtil.getFolderKey(moduleFile));
-  }
-
   /**
    * Get all expected output files for a primary output file
    */
@@ -63,17 +44,9 @@ export class CompilerUtil {
   }
 
   /**
-   * Resolve an emitted path to its final output and optional external typings location
+   * Resolve an emitted path to its final output location
    */
-  static resolveEmittedFilePath(
-    outputFile: string,
-    emittedPath: string,
-    options?: {
-      moduleFile?: string;
-      outputPath?: string;
-      typingsPath?: string;
-    }
-  ): { outputLocation: string; typingsLocation?: string } {
+  static resolveEmittedFilePath(outputFile: string, emittedPath: string): { outputLocation: string } {
     const isMap = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT);
     const isTypings = ManifestModuleUtil.isTypingsWithMapFile(emittedPath);
 
@@ -83,48 +56,7 @@ export class CompilerUtil {
         ? `${outputFile}${ManifestModuleUtil.MAP_EXT}`
         : outputFile;
 
-    let typingsLocation: string | undefined;
-    if (isTypings && options?.outputPath && options?.typingsPath && (!options.moduleFile || this.isExternalTypings(options.moduleFile))) {
-      typingsLocation = outputLocation.replace(options.outputPath, options.typingsPath);
-    }
-
-    return { outputLocation, typingsLocation };
-  }
-  /**
-   * Rewrites the package.json to target output file names, and pins versions
-   * @param manifest
-   * @param file
-   * @param text
-   * @returns
-   */
-  static rewritePackageJSON(manifest: ManifestRoot, text: string): string {
-    const pkg: Package = JSON.parse(text);
-    if (pkg.files) {
-      pkg.files = pkg.files.map(file => ManifestModuleUtil.withOutputExtension(file));
-    }
-    if (pkg.main) {
-      pkg.main = ManifestModuleUtil.withOutputExtension(pkg.main);
-    }
-    if (pkg.exports) {
-      const rewriteExportTarget = (target: string | Record<string, string>): string | Record<string, string> =>
-        typeof target === 'string'
-          ? ManifestModuleUtil.withOutputExtension(target)
-          : Object.fromEntries(
-              Object.entries(target).map(([condition, pathTarget]) => [condition, ManifestModuleUtil.withOutputExtension(pathTarget)])
-            );
-      pkg.exports = Object.fromEntries(Object.entries(pkg.exports).map(([subpath, target]) => [subpath, rewriteExportTarget(target)]));
-    }
-    pkg.type = 'module';
-    for (const key of ['devDependencies', 'dependencies', 'peerDependencies'] as const) {
-      if (key in pkg) {
-        for (const dependency of Object.keys(pkg[key] ?? {})) {
-          if (dependency in manifest.modules) {
-            pkg[key]![dependency] = manifest.modules[dependency].version;
-          }
-        }
-      }
-    }
-    return JSON.stringify(pkg, null, 2);
+    return { outputLocation };
   }
 
   /**
@@ -132,19 +64,28 @@ export class CompilerUtil {
    */
   static async clearCaches(context: ManifestContext, deleteOutput = false): Promise<void> {
     if (deleteOutput && process.env.TRV_ROLE !== 'test') {
+      const removeTree = async (target: string): Promise<void> => {
+        const staged = `${target}.deleting.${process.pid}.${Date.now()}`;
+        try {
+          await fs.rename(target, staged);
+          void fs.rm(staged, { recursive: true, force: true });
+        } catch {
+          await fs.rm(target, { recursive: true, force: true });
+        }
+      };
+
+      const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
+      const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
+      const foldersToRemove: string[] = [];
+      for (const root of roots) {
+        foldersToRemove.push(path.resolve(root, 'dist'), path.resolve(root, '.trv/test'));
+      }
+
       await Promise.all([
-        ...[context.build.outputFolder, context.build.typesFolder].map(async folder => {
-          const target = path.resolve(context.workspace.path, folder);
-          const staged = `${target}.deleting.${process.pid}.${Date.now()}`;
-          try {
-            await fs.rename(target, staged);
-            void fs.rm(staged, { recursive: true, force: true });
-          } catch {
-            await fs.rm(target, { recursive: true, force: true });
-          }
-        }),
+        ...foldersToRemove.map(folder => removeTree(path.resolve(context.workspace.path, folder))),
         fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),
-        fs.rm(path.resolve(context.workspace.path, '.trv/manifests'), { recursive: true, force: true })
+        fs.rm(path.resolve(context.workspace.path, '.trv/manifests'), { recursive: true, force: true }),
+        fs.rm(path.resolve(context.workspace.path, '.trv/workspaces.json'), { force: true })
       ]);
     }
   }
@@ -187,7 +128,10 @@ export class CompilerUtil {
       file: file => ManifestModuleUtil.isSourceType(file.type),
       sourceOnly: false
     })) {
-      expectedByModule.getOrInsert(entry.module, new Set()).add(ManifestModuleUtil.withoutSourceExtension(entry.relativeFile));
+      if (!index.getModule(entry.module)?.workspace || entry.outputFile === entry.sourceFile) {
+        continue;
+      }
+      expectedByModule.getOrInsert(entry.module, new Set()).add(entry.outputFile);
       const [sourceStat, outputStat] = await Promise.all([
         fs.stat(entry.sourceFile, { throwIfNoEntry: false }),
         fs.stat(entry.outputFile, { throwIfNoEntry: false })
@@ -201,18 +145,26 @@ export class CompilerUtil {
 
     for (const module of index.getManifestModules()) {
       const indexedModule = index.getModule(module.name)!;
-      const scannedOutputs = await ManifestModuleUtil.scanFolder(index.manifest, indexedModule.outputPath, indexedModule.main);
+      if (!indexedModule.workspace) {
+        continue;
+      }
       const expected = expectedByModule.get(indexedModule.name);
-      for (const file of scannedOutputs) {
-        if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(file))) {
-          continue;
-        }
-        if (!expected?.has(ManifestModuleUtil.withoutSourceExtension(file))) {
-          out.push({
-            type: 'delete',
-            sourceFile: path.resolve(indexedModule.sourcePath, file),
-            outputFile: path.resolve(indexedModule.outputPath, file)
-          });
+      const scanRoots = [indexedModule.outputPath, path.resolve(indexedModule.sourcePath, '.trv/test')];
+
+      for (const scanRoot of scanRoots) {
+        const scannedOutputs = await ManifestModuleUtil.scanFolder(index.manifest, scanRoot, true);
+        for (const file of scannedOutputs) {
+          if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(file))) {
+            continue;
+          }
+          const outputFile = path.resolve(scanRoot, file);
+          if (!expected?.has(outputFile)) {
+            out.push({
+              type: 'delete',
+              sourceFile: path.resolve(indexedModule.sourcePath, file),
+              outputFile
+            });
+          }
         }
       }
     }

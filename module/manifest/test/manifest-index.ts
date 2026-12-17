@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 import {
-  isInPlaceBuild,
   type ManifestContext,
   ManifestIndex,
   ManifestModuleUtil,
@@ -27,9 +26,7 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
     },
     build: {
       compilerUrl: 'http://localhost:20000',
-      outputFolder: '.trv/output',
-      toolFolder: '.trv/tool',
-      typesFolder: '.trv/types'
+      toolFolder: '.trv/tool'
     },
     main: {
       name: '@test/main',
@@ -281,7 +278,7 @@ class ManifestIndexCommandTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
 
@@ -368,17 +365,10 @@ class ManifestIndexCommandTests {
       const appSourcePath = path.join(workspacePath, 'module', 'app');
       const externalSourcePath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
 
-      assert.strictEqual(isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' } }), true);
-      assert.strictEqual(isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '.', toolFolder: '.trv/tool', typesFolder: '' } }), true);
-      assert.strictEqual(
-        isInPlaceBuild({ build: { compilerUrl: '', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' } }),
-        false
-      );
-
       const inPlaceManifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-        build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+        build: { compilerUrl: '', toolFolder: '.trv/tool' },
         main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
         modules: {
           '@test/app': {
@@ -478,9 +468,9 @@ class ManifestIndexCommandTests {
       assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, '.trv/test/doc/example.js'));
       assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, '.trv/test/DOC.js'));
 
-      // Plain-JS bin and non-compiled assets stay at sourcePath
+      // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
       assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFile, path.join(appSourcePath, 'bin/cli.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFile, path.join(appSourcePath, 'src/global.d.ts'));
+      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFile, path.join(appSourcePath, 'dist/src/global.d.ts'));
       assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFile, path.join(appSourcePath, 'package.json'));
       assert.strictEqual(
         index.getFromImport('@test/app/resources/config.yml')?.outputFile,
@@ -499,7 +489,7 @@ class ManifestIndexCommandTests {
       assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/src/service.js'))?.import, '@test/app/src/service.ts');
       assert.strictEqual(index.getEntry(path.join(appSourcePath, '.trv/test/test/service.js'))?.import, '@test/app/test/service.ts');
 
-      // PackageModuleVisitor assigns in-place outputFolder when build.outputFolder is empty
+      // PackageModuleVisitor assigns in-place outputFolder
       await writeJson(path.join(workspacePath, 'package.json'), {
         name: 'test-workspace',
         version: '1.0.0',
@@ -516,7 +506,7 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-            build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+            build: { compilerUrl: '', toolFolder: '.trv/tool' },
             main: { name: '@test/app', folder: 'module/app', version: '1.0.0' }
           },
           { '@test/app': appSourcePath }
@@ -528,31 +518,13 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: false, manager: 'npm' },
-            build: { compilerUrl: '', outputFolder: '', toolFolder: '.trv/tool', typesFolder: '' },
+            build: { compilerUrl: '', toolFolder: '.trv/tool' },
             main: { name: 'test-workspace', folder: '', version: '1.0.0' }
           },
           {}
         ).visit())
       ];
       assert.strictEqual(visitedRoot.find(module => module.name === 'test-workspace')?.outputFolder, 'dist');
-
-      // Legacy .trv/output mode preserves existing outputPath and test outputFile parity
-      const legacyIndex = new ManifestIndex({
-        ...inPlaceManifest,
-        build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
-        modules: {
-          '@test/app': {
-            ...inPlaceManifest.modules['@test/app'],
-            outputFolder: 'node_modules/@test/app'
-          }
-        }
-      });
-      const legacyApp = legacyIndex.getModule('@test/app')!;
-      assert.strictEqual(legacyApp.outputPath, path.join(workspacePath, '.trv/output/node_modules/@test/app'));
-      assert.strictEqual(
-        legacyIndex.getFromImport('@test/app/test/service.ts')?.outputFile,
-        path.join(workspacePath, '.trv/output/node_modules/@test/app/test/service.js')
-      );
     } finally {
       ManifestModuleUtil.clearScanCache();
       PackageUtil.clearCache();

@@ -80,6 +80,17 @@ export class CommonUtil {
   }
 
   /**
+   * Enable source maps for compilation and child processes
+   */
+  static enableSourceMaps(): void {
+    process.setSourceMapsEnabled(true);
+    if (!process.env.NODE_OPTIONS?.includes('--enable-source-maps')) {
+      process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --enable-source-maps`.trim();
+    }
+    Error.stackTraceLimit = Number.POSITIVE_INFINITY;
+  }
+
+  /**
    * Write to stdout with backpressure handling
    */
   static async writeStdout(level: number, data: unknown): Promise<void> {

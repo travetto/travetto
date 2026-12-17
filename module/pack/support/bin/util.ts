@@ -46,7 +46,13 @@ export class PackUtil {
    */
   static async writeEjectOutput(workspace: string, module: string, output: AsyncIterable<string>, file: string): Promise<void> {
     const repoRoot = Runtime.workspaceRelative('.');
-    const vars = { ROOT: path.resolve(), TRV_OUT: RuntimeIndex.outputRoot, REPO_ROOT: repoRoot, DIST: workspace, MODULE: module };
+    const vars = {
+      ROOT: path.resolve(),
+      TRV_OUT: RuntimeIndex.manifest.workspace.path,
+      REPO_ROOT: repoRoot,
+      DIST: workspace,
+      MODULE: module
+    };
 
     const replaceArgs = (text: string): string =>
       Object.entries(vars).reduce((result, [key, value]) => result.replaceAll(value, ActiveShellCommand.var(key)), text);

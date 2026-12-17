@@ -1,4 +1,4 @@
-const { oxfmtConfig } = await import('./.trv/output/node_modules/@travetto/lint/support/oxfmt.js');
+const { oxfmtConfig } = await import('@travetto/lint/support/oxfmt.ts');
 export default oxfmtConfig({
   ignorePatterns: ['**/ui/**', '**/api-client/**', '**/DOC.html', '**/README.md']
 });

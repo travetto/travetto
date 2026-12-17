@@ -96,9 +96,9 @@ export class PackageUtil {
     this.#workspaces = {};
   }
 
-  static #readCachedWorkspaces(ctx: Pick<ManifestContext, 'workspace' | 'build'>): PackageWorkspaceEntry[] | undefined {
+  static #readCachedWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] | undefined {
     const rootPath = ctx.workspace.path;
-    const cache = path.resolve(rootPath, ctx.build.outputFolder, 'workspaces.json');
+    const cache = path.resolve(rootPath, '.trv', 'workspaces.json');
     try {
       const cacheStats = statSync(cache);
       const workspaceFileName = PACKAGE_MANAGERS.find(item => item.type === ctx.workspace.manager)?.workspaceFile;
@@ -145,21 +145,21 @@ export class PackageUtil {
   /**
    * Find workspace values synchronously from cache or package manager without writing cache
    */
-  static resolveWorkspacesSync(ctx: Pick<ManifestContext, 'workspace' | 'build'>): PackageWorkspaceEntry[] {
+  static resolveWorkspacesSync(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] {
     return this.#readCachedWorkspaces(ctx) ?? (this.#workspaces[ctx.workspace.path] ??= this.#queryWorkspaces(ctx));
   }
 
   /**
    * Find workspace values from rootPath
    */
-  static async resolveWorkspaces(ctx: ManifestContext): Promise<PackageWorkspaceEntry[]> {
+  static async resolveWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): Promise<PackageWorkspaceEntry[]> {
     const cached = this.#readCachedWorkspaces(ctx);
     if (cached) {
       return cached;
     }
     const rootPath = ctx.workspace.path;
     const filtered = (this.#workspaces[rootPath] ??= this.#queryWorkspaces(ctx));
-    const cache = path.resolve(rootPath, ctx.build.outputFolder, 'workspaces.json');
+    const cache = path.resolve(rootPath, '.trv', 'workspaces.json');
     await ManifestFileUtil.bufferedFileWrite(cache, JSON.stringify(filtered));
     return filtered;
   }

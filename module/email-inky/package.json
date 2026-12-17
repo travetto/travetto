@@ -20,17 +20,35 @@
     "directory": "module/email-inky"
   },
   "files": [
-    "index.ts",
-    "jsx-runtime.ts",
-    "resources/email/inky.wrapper.html",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "resources"
   ],
   "type": "module",
-  "main": "index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./index.ts",
-    "./support/jsx-runtime": "./support/jsx-runtime.ts",
-    "./*": "./*"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./support/jsx-runtime": {
+      "types": "./dist/support/jsx-runtime.d.ts",
+      "default": "./dist/support/jsx-runtime.js"
+    },
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.tsx": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "publishConfig": {
     "access": "public"

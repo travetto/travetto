@@ -93,11 +93,12 @@ export class ManifestModuleUtil {
     fileType: ManifestModuleFileType
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
+    const isEmitted = isSource || fileType === 'typings';
     const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
-    if (this.DEV_OUTPUT_FOLDERS.has(folder) && isSource) {
+    if (this.DEV_OUTPUT_FOLDERS.has(folder) && isEmitted) {
       return path.resolve(sourcePath, '.trv/test', outputRelative);
     }
-    if (this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isSource)) {
+    if (this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return path.resolve(sourcePath, 'dist', outputRelative);
     }
     return path.resolve(sourcePath, relativeFile);
@@ -125,10 +126,7 @@ export class ManifestModuleUtil {
 
     const out: string[] = [];
 
-    const exclude = new Set([
-      path.resolve(ctx.workspace.path, ctx.build.outputFolder),
-      path.resolve(ctx.workspace.path, ctx.build.toolFolder)
-    ]);
+    const exclude = new Set([path.resolve(ctx.workspace.path, ctx.build.toolFolder)]);
 
     const stack: [string, number][] = [[folder, 0]];
     while (stack.length) {
