@@ -36,7 +36,7 @@ export class EmailCompilerFeature extends BaseFeature {
   }
 
   #startServer(): void {
-    if (this.#server || Workspace.compilerState !== 'watch-start') {
+    if (this.#server) {
       return;
     }
 
@@ -166,10 +166,7 @@ export class EmailCompilerFeature extends BaseFeature {
   activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidSaveTextDocument(document => this.savedFile(document), null, context.subscriptions);
     vscode.window.onDidChangeActiveTextEditor(editor => this.activeEditorChanged(editor), null, context.subscriptions);
-
-    Workspace.onCompilerState(state =>
-      state === 'watch-start' ? this.activeEditorChanged(vscode.window.activeTextEditor) : this.#stopServer()
-    );
+    this.activeEditorChanged(vscode.window.activeTextEditor);
 
     this.register('preview-html', () => this.openPreview('html'));
     this.register('preview-text', () => this.openPreview('text'));
