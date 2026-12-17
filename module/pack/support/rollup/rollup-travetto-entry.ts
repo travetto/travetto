@@ -12,7 +12,7 @@ export const GLOBAL_IMPORT = '__trv_imp';
 export function travettoEntryPlugin(config: CoreRollupConfig): Plugin {
   const imports = config.files.flatMap(file => {
     const entry = RuntimeIndex.getEntry(file);
-    const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file.split('node_modules/').pop()!;
+    const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file;
     const keys = specifier.endsWith('/index.js') ? [specifier.replace('/index.js', ''), specifier] : [specifier];
     return keys.map(key => ({ key, file }));
   });

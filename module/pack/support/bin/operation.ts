@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { cliTpl } from '@travetto/cli';
-import { ManifestUtil } from '@travetto/manifest';
+import { getManifestContext, ManifestUtil } from '@travetto/manifest';
 import { Env, JSONUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { CommonPackConfig } from '../../src/types.ts';
@@ -230,20 +230,23 @@ export class PackOperation {
    */
   static async *writeManifest(config: CommonPackConfig): AsyncIterable<string[]> {
     const out = path.resolve(config.buildDirectory, config.manifestFile);
-    const cmd = [
-      process.argv0,
-      RuntimeIndex.resolvePackageCommand('@travetto/compiler', 'trvc', '@travetto/pack'),
-      'manifest:production',
-      out
-    ];
-    const env = { ...Env.TRV_MODULE.export(config.module) };
 
     yield* PackOperation.title(config, cliTpl`${{ title: 'Writing Manifest' }} ${{ path: config.manifestFile }}`);
 
     if (config.ejectFile) {
+      const cmd = [
+        process.argv0,
+        RuntimeIndex.resolvePackageCommand('@travetto/compiler', 'trvc', '@travetto/pack'),
+        'manifest:production',
+        out
+      ];
+      const env = { ...Env.TRV_MODULE.export(config.module) };
       yield [...Object.entries(env).map(([key, value]) => `${key}=${value}`), ...cmd];
     } else {
-      await PackUtil.runCommand(cmd, { env: { ...process.env, ...env } });
+      const targetModule = RuntimeIndex.getModule(config.module);
+      const manifest = await ManifestUtil.buildManifest(getManifestContext(targetModule?.sourcePath ?? Runtime.mainSourcePath));
+      const productionManifest = ManifestUtil.createProductionManifest(manifest);
+      await ManifestUtil.writeManifestToFile(out, productionManifest);
     }
   }
 
