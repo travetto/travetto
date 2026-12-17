@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { cliTpl } from '@travetto/cli';
-import { getManifestContext, ManifestUtil } from '@travetto/manifest';
+import { getManifestContext, type ManifestIndex, ManifestUtil, PackageUtil } from '@travetto/manifest';
 import { Env, JSONUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import type { CommonPackConfig } from '../../src/types.ts';
@@ -103,6 +103,82 @@ export class PackOperation {
       await PackUtil.runCommand(bundleCommand, { cwd, env: { ...process.env, ...env }, stdio: [0, 'pipe', 2] });
       const stat = await fs.stat(path.resolve(config.buildDirectory, config.mainFile));
       yield [cliTpl`${{ title: 'Bundled Output ' }} ${{ identifier: 'sizeKb' }}=${{ param: Math.trunc(stat.size / 2 ** 10) }}`];
+    }
+  }
+
+  /**
+   * Stage pre-compiled dist/ and pruned production dependencies for unbundled execution
+   */
+  static async *stageUnbundled(config: CommonPackConfig, index: ManifestIndex = RuntimeIndex): AsyncIterable<string[]> {
+    if (index === RuntimeIndex) {
+      const manifest = await ManifestUtil.ensureManifest();
+      if (manifest.generated !== RuntimeIndex.manifest.generated) {
+        RuntimeIndex.init(manifest);
+      }
+    }
+
+    const productionModules = [...index.getModuleList('all')].map(name => index.getModule(name)!).filter(module => module.production);
+
+    const externalDirectories = new Map<string, string>();
+    const pending: { name: string; fromPath: string }[] = [];
+
+    for (const module of productionModules) {
+      const packageJson = PackageUtil.readPackage(module.sourcePath);
+      for (const dependency of Object.keys(packageJson.dependencies ?? {})) {
+        if (!index.getModule(dependency)) {
+          pending.push({ name: dependency, fromPath: module.sourcePath });
+        }
+      }
+    }
+
+    while (pending.length) {
+      const { name, fromPath } = pending.shift()!;
+      if (externalDirectories.has(name)) {
+        continue;
+      }
+      try {
+        const resolved = PackageUtil.resolvePackagePath(name, fromPath);
+        externalDirectories.set(name, resolved);
+        const dependencyPackageJson = PackageUtil.readPackage(resolved);
+        for (const subDependency of Object.keys(dependencyPackageJson.dependencies ?? {})) {
+          if (!externalDirectories.has(subDependency) && !index.getModule(subDependency)) {
+            pending.push({ name: subDependency, fromPath: resolved });
+          }
+        }
+      } catch {
+        // Optional or peer dependency not installed
+      }
+    }
+
+    yield* PackOperation.title(
+      config,
+      cliTpl`${{ title: 'Staging Unbundled Output' }} modules=${{ param: productionModules.length }} deps=${{ param: externalDirectories.size }}`
+    );
+
+    for (const module of productionModules) {
+      const targetRoot = path.resolve(config.buildDirectory, 'node_modules', module.name);
+      const sourcePackageJson = path.resolve(module.sourcePath, 'package.json');
+      const targetPackageJson = path.resolve(targetRoot, 'package.json');
+      const targetDist = path.resolve(targetRoot, 'dist');
+
+      if (config.ejectFile) {
+        yield ActiveShellCommand.mkdir(targetRoot);
+        yield ActiveShellCommand.copy(sourcePackageJson, targetPackageJson);
+        yield ActiveShellCommand.copyRecursive(module.outputPath, targetDist, true);
+      } else {
+        await fs.mkdir(targetRoot, { recursive: true });
+        await fs.copyFile(sourcePackageJson, targetPackageJson);
+        await PackUtil.copyRecursive(module.outputPath, targetDist, true);
+      }
+    }
+
+    for (const [dependencyName, sourceDirectory] of externalDirectories) {
+      const targetDirectory = path.resolve(config.buildDirectory, 'node_modules', dependencyName);
+      if (config.ejectFile) {
+        yield ActiveShellCommand.copyRecursive(sourceDirectory, targetDirectory, true);
+      } else {
+        await PackUtil.copyRecursive(sourceDirectory, targetDirectory, true);
+      }
     }
   }
 

@@ -36,6 +36,7 @@ export type DockerPackConfig = {
   dockerPort?: number[];
   dockerPush?: boolean;
   dockerRegistry?: string;
+  unbundled?: boolean;
   dockerRuntime: {
     os?: 'alpine' | 'debian' | 'centos' | 'unknown';
     packages?: string[];

@@ -6,6 +6,7 @@ import { Ignore, Max, Min, Required } from '@travetto/schema';
 
 import type { DockerPackConfig } from '../src/types.ts';
 import { DockerPackOperation } from './bin/docker-operation.ts';
+import { PackOperation } from './bin/operation.ts';
 import { BasePackCommand, type PackOperationShape } from './pack.base.ts';
 
 const NODE_MAJOR = process.version.match(/\d+/)?.[0] ?? '22';
@@ -58,6 +59,9 @@ export class PackDockerCommand extends BasePackCommand {
   /**  Docker Registry */
   @CliFlag({ short: 'dr', envVars: ['PACK_DOCKER_REGISTRY'] })
   dockerRegistry?: string;
+  /**  Stage pre-compiled dist/ and pruned production dependencies without bundling */
+  @CliFlag({ short: 'u', envVars: ['PACK_UNBUNDLED'] })
+  unbundled = false;
 
   @Ignore()
   dockerRuntime: DockerPackConfig['dockerRuntime'];
@@ -109,8 +113,19 @@ export class PackDockerCommand extends BasePackCommand {
   }
 
   getOperations(): PackOperationShape<this>[] {
+    const base = this.unbundled
+      ? [
+          PackOperation.clean,
+          PackOperation.writeEnv,
+          PackOperation.copyMonoRepoResources,
+          PackOperation.copyResources,
+          PackOperation.writeManifest,
+          PackOperation.stageUnbundled
+        ]
+      : super.getOperations();
+
     return [
-      ...super.getOperations(),
+      ...base,
       DockerPackOperation.pullDockerBaseImage,
       DockerPackOperation.detectDockerImageOs,
       DockerPackOperation.writeDockerFile,

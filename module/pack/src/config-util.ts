@@ -1,3 +1,6 @@
+import { ManifestModuleUtil } from '@travetto/manifest';
+import { RuntimeIndex } from '@travetto/runtime';
+
 import type { DockerPackConfig } from './types.ts';
 
 /**
@@ -109,6 +112,19 @@ export class PackConfigUtil {
    */
   static dockerEntrypoint(config: DockerPackConfig): string {
     const { user, folder } = config.dockerRuntime;
+    if (config.unbundled) {
+      const entry = RuntimeIndex.getFromImport(config.entryPoint);
+      const entryPath = entry
+        ? `node_modules/${entry.module}/${ManifestModuleUtil.withOutputExtension(entry.relativeFile).replace(/^(?:dist\/)?/, 'dist/')}`
+        : config.mainFile;
+      const nodeFlags = [
+        ...config.nodeFlags,
+        `--env-file-if-exists=${config.envFile}`,
+        ...(config.disablePrototype ? ['--disable-proto=delete'] : [])
+      ];
+      const command = ['node', ...nodeFlags, entryPath, ...config.entryArguments];
+      return [`USER ${user}`, `WORKDIR ${folder}`, `CMD ${JSON.stringify(command)}`].join('\n');
+    }
     return [`USER ${user}`, `WORKDIR ${folder}`, `ENTRYPOINT ["${folder}/${config.mainName}.sh"]`].join('\n');
   }
   /**
