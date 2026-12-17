@@ -28,10 +28,12 @@ export class PackageUtil {
    */
   static resolveVersionPath(root: Package, ver: string): string | undefined {
     if (ver.startsWith('file:')) {
-      return path.resolve(this.getPackagePath(root), ver.replace('file:', ''));
-    } else {
-      return;
+      const resolved = path.resolve(this.getPackagePath(root), ver.replace('file:', ''));
+      if (existsSync(resolved) && statSync(resolved).isDirectory()) {
+        return resolved;
+      }
     }
+    return undefined;
   }
 
   /**

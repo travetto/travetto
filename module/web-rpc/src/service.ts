@@ -35,17 +35,25 @@ export class WebRpcClientGeneratorService {
       });
   }
 
+  async #resolveClientFile(importName: string): Promise<string> {
+    const entry = RuntimeIndex.getFromImport(importName);
+    if (!entry) {
+      return '<unknown>';
+    }
+    const sourcePath = entry.sourceFile.replace(/\.js$/, '.ts');
+    return (await fs.stat(sourcePath).catch(() => undefined)) ? sourcePath : entry.outputFile;
+  }
+
   async renderProvider(config: WebRpcClient): Promise<void> {
     await fs.mkdir(config.output, { recursive: true });
 
     const classes = await this.#getClasses(config.output);
 
-    const clientSourceFile = RuntimeIndex.getFromImport('@travetto/web-rpc/support/client/rpc.ts')!.sourceFile;
+    const clientSourceFile = await this.#resolveClientFile('@travetto/web-rpc/support/client/rpc.ts');
     const clientOutputFile = path.resolve(config.output, path.basename(clientSourceFile));
     const clientSourceContents = await fs.readFile(clientSourceFile, 'utf8');
 
-    const flavorSourceFile =
-      RuntimeIndex.getFromImport(`@travetto/web-rpc/support/client/rpc-${config.type}.ts`)?.sourceFile ?? '<unknown>';
+    const flavorSourceFile = await this.#resolveClientFile(`@travetto/web-rpc/support/client/rpc-${config.type}.ts`);
     const flavorOutputFile = path.resolve(config.output, path.basename(flavorSourceFile));
     const flavorSourceContents = (await fs.readFile(flavorSourceFile, 'utf8').catch(() => ''))
       .replaceAll(/^\s*\/\/\s*@ts-ignore[^\n]*\n/gms, '')
