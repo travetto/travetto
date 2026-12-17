@@ -36,8 +36,6 @@ export class RunUtil {
       input.main = Workspace.workspaceIndex.resolvePackageCommand('trv');
     }
 
-    const output = `${WORKSPACE}/${Workspace.outputFolder}`;
-
     const debugOverrides = vscode.workspace.getConfiguration('travetto.debugOptions');
 
     const config: vscode.DebugConfiguration = {
@@ -47,8 +45,8 @@ export class RunUtil {
       sourceMaps: true,
       pauseForSourceMap: true,
       runtimeArgs: [],
-      outFiles: [`${output}/**/*.js`],
-      runtimeSourcemapPausePatterns: [`${output}/**/test/**/*.js`],
+      outFiles: [`${WORKSPACE}/**/dist/**/*.js`, `${WORKSPACE}/**/.trv/test/**/*.js`],
+      runtimeSourcemapPausePatterns: [`${WORKSPACE}/**/.trv/test/**/*.js`],
       skipFiles: [
         '<node_internals>/**',
         'node:internals/**',
