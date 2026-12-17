@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { CliCommand, type CliCommandShape } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
-import { Env, ExecUtil, Runtime, WatchUtil } from '@travetto/runtime';
+import { Env, ExecUtil, Runtime, ShutdownManager } from '@travetto/runtime';
 import { MinLength, Validator } from '@travetto/schema';
 
 /**
@@ -42,17 +42,29 @@ export class DocCommand implements CliCommandShape {
   }
 
   async runWatch(): Promise<void> {
+    const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
     const [first, ...args] = process.argv.slice(2).filter(arg => !/(-w|--watch)/.test(arg));
-    await WatchUtil.watchCompilerEvents('change', async ({ file }) => {
-      if (file === this.input) {
-        const subProcess = ExecUtil.spawnPackageCommand('trv', [first, ...args], {
-          cwd: Runtime.mainSourcePath,
-          env: { ...process.env, ...Env.TRV_QUIET.export(true) },
-          stdio: 'inherit'
-        });
-        await ExecUtil.getResult(subProcess, { catch: true });
-      }
-    });
+    const runRender = async (): Promise<void> => {
+      const subProcess = ExecUtil.spawnPackageCommand('trv', [first, ...args], {
+        cwd: Runtime.mainSourcePath,
+        env: { ...process.env, ...Env.TRV_QUIET.export(true) },
+        stdio: 'inherit'
+      });
+      await ExecUtil.getResult(subProcess, { catch: true });
+    };
+    const isDocOutput = (relativeFile: string): boolean =>
+      relativeFile === 'DOC.js' || relativeFile.startsWith('doc/') || relativeFile.startsWith('support/');
+
+    await Promise.all([
+      new WorkspaceWatcher({
+        signal: ShutdownManager.signal,
+        filter: event => event.sourceFile === this.input || event.folder === 'doc' || event.folder === 'support'
+      }).watchBatch(runRender),
+      new OutputWatcher({
+        signal: ShutdownManager.signal,
+        filter: event => isDocOutput(event.relativeFile)
+      }).watchBatch(runRender)
+    ]);
   }
 
   async render(): Promise<void> {

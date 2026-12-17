@@ -1,6 +1,6 @@
 import { CliCommand, type CliCommandShape, cliTpl } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
-import { Env, Runtime, WatchUtil } from '@travetto/runtime';
+import { Env, Runtime, ShutdownManager } from '@travetto/runtime';
 
 import { EmailCompiler } from '../src/compiler.ts';
 import { EmailCompileUtil } from '../src/util.ts';
@@ -33,11 +33,11 @@ export class EmailCompileCommand implements CliCommandShape {
     }
 
     if (this.watch) {
-      await WatchUtil.watchCompilerEvents(
-        'change',
-        ({ file }) => EmailCompiler.spawnCompile(file),
-        ({ file }) => EmailCompileUtil.isTemplateFile(file)
-      );
+      const { WorkspaceWatcher } = await import('@travetto/watch');
+      await new WorkspaceWatcher({
+        signal: ShutdownManager.signal,
+        filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFile)
+      }).watch(event => EmailCompiler.spawnCompile(event.sourceFile));
     }
   }
 }
