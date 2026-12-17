@@ -1,4 +1,7 @@
 // @trv-no-transform
-import { ExecutionManager } from '@travetto/cli';
+import { ManifestUtil } from '@travetto/manifest';
 
-ExecutionManager.run(process.argv);
+await ManifestUtil.ensureManifest();
+
+const { ExecutionManager } = await import('@travetto/cli');
+await ExecutionManager.run(process.argv);

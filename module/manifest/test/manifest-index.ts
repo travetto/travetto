@@ -531,4 +531,49 @@ class ManifestIndexCommandTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyDaemonlessEnsureManifest() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ensure-manifest-test-')))
+    );
+    try {
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(temporaryDirectory, 'package.json'),
+        JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
+
+      const context: ManifestContext = {
+        workspace: { name: 'test-app', path: temporaryDirectory, mono: false, manager: 'npm' },
+        build: { compilerUrl: '', toolFolder: '.trv/tool' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' }
+      };
+
+      const initial = await ManifestUtil.ensureManifest(context);
+      assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context, context.main.name)), true);
+      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'external-modules.json')), true);
+      assert.strictEqual(
+        initial.modules['test-app'].files.src?.some(([file]) => file === 'src/alpha.ts'),
+        true
+      );
+
+      const second = await ManifestUtil.ensureManifest(context);
+      assert.strictEqual(second.generated, initial.generated);
+
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'beta.ts'), 'export const beta = 2;\n', 'utf8');
+      const updated = await ManifestUtil.ensureManifest(context);
+      assert.notStrictEqual(updated.generated, initial.generated);
+      assert.strictEqual(
+        updated.modules['test-app'].files.src?.some(([file]) => file === 'src/beta.ts'),
+        true
+      );
+    } finally {
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }
