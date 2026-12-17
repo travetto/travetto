@@ -1,5 +1,4 @@
 import fs from 'node:fs/promises';
-import { setTimeout } from 'node:timers/promises';
 
 import {
   type ManifestContext,
@@ -12,19 +11,11 @@ import {
   path
 } from '@travetto/manifest';
 
-import type { CompilerServerInfo, StartupDeltaEvent } from './types.ts';
+import type { StartupDeltaEvent } from './types.ts';
 
 const VALID_STARTUP_FOLDERS = new Set<ManifestModuleFolderType>(['bin', 'src', 'support', 'doc', 'test', '$transformer', '$index']);
 const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
 const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number => Math.max(stat.mtimeMs, stat.ctimeMs);
-
-const sendSignal = (processId: number, signal?: NodeJS.Signals) => {
-  try {
-    return process.kill(processId, signal ?? 0);
-  } catch {
-    return false;
-  }
-};
 
 /**
  * Standard utilities for compiler
@@ -91,32 +82,6 @@ export class CompilerUtil {
   }
 
   /**
-   * Terminate processes by PID and wait for it to exit
-   */
-  static async killProcesses(processIds: (number | undefined)[], timeoutMilliseconds = 3000): Promise<void> {
-    const start = Date.now();
-    await Promise.all(
-      processIds.map(async processId => {
-        if (processId && processId > 0 && sendSignal(processId, 'SIGINT')) {
-          while (sendSignal(processId) && Date.now() - start < timeoutMilliseconds) {
-            await setTimeout(50);
-          }
-          sendSignal(processId, 'SIGKILL');
-        }
-      })
-    );
-  }
-
-  /**
-   * Consume all items of an async iterable. The caller is responsible for handling cancellation.
-   */
-  static async consumeAsyncIterable<T>(input: AsyncIterable<T>, handler: (item: T) => unknown): Promise<void> {
-    for await (const event of input) {
-      handler(event);
-    }
-  }
-
-  /**
    * Compute startup delta by comparing tracked source files against emitted output files on disk
    */
   static async computeStartupDelta(index: ManifestIndex): Promise<StartupDeltaEvent[]> {
@@ -170,12 +135,5 @@ export class CompilerUtil {
     }
 
     return out;
-  }
-
-  /**
-   * Is the compiler server running?
-   */
-  static isServerRunning(info: CompilerServerInfo | undefined): info is CompilerServerInfo {
-    return !!info && info.state !== 'closed';
   }
 }
