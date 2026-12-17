@@ -51,6 +51,11 @@ export class PackOperation {
    * Invoke bundler (rollup) to produce output in workspace folder
    */
   static async *bundle(config: CommonPackConfig): AsyncIterable<string[]> {
+    const manifest = await ManifestUtil.ensureManifest();
+    if (manifest.generated !== RuntimeIndex.manifest.generated) {
+      RuntimeIndex.init(manifest);
+    }
+
     const cwd = RuntimeIndex.manifest.workspace.path;
 
     const bundleCommand = [
