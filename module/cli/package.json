@@ -21,23 +21,40 @@
     "trv": "bin/trv.js"
   },
   "files": [
-    "index.ts",
-    "bin",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "bin"
   ],
   "type": "module",
-  "main": "index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/compiler": "^8.1.0-rc.3",
     "@travetto/manifest": "^8.1.0-rc.2",
     "@travetto/registry": "^8.1.0-rc.5",
     "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/schema": "^8.1.0-rc.5",
     "@travetto/terminal": "^8.1.0-rc.5"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "^8.1.0-rc.3"
   },
   "travetto": {
     "displayName": "Command Line Interface",

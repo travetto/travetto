@@ -12,7 +12,7 @@ function buildManifest(workspacePath: string): ManifestRoot {
   return {
     generated: Date.now(),
     workspace: { name: 'test-app', path: workspacePath, mono: true, manager: 'npm' },
-    build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+    build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
     main: { name: 'test-app', folder: 'module/app', version: '1.0.0' },
     modules: {
       'test-app': {

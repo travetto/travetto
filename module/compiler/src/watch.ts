@@ -63,7 +63,7 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
   async #getWatchIgnores(): Promise<string[]> {
     const pkg = PackageUtil.readPackage(this.#root);
     const patterns = [...(pkg?.travetto?.build?.watchIgnores ?? []), '**/node_modules', '**/.*/'];
-    const ignores = new Set(['node_modules', '.git', this.#options.outputFolder, this.#options.typesFolder]);
+    const ignores = new Set(['node_modules', '.git', '.trv', '**/dist']);
     for (const item of patterns) {
       if (item.includes('*')) {
         for await (const sub of fs.glob(item, { cwd: this.#root, exclude: ['**/node_modules/**', '**/.*/**'] })) {
@@ -123,7 +123,7 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
         this.#lastWorkspaceEventTime = Date.now();
         if (error) {
           if (Error.isError(error) && error.message.includes('must be re-scanned')) {
-            this.#queue.throw(new CompilerReset('File system must be re-scanned'));
+            this.#queue.throw(new CompilerReset('File system must be re-scanned', { soft: true }));
           } else {
             this.#queue.throw(error);
           }
@@ -160,18 +160,13 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
   }
 
   async #listenToolFolder(): Promise<void> {
-    const toolRootFolder = path.dirname(path.resolve(this.#root, this.#options.outputFolder));
-    const toolFolders = new Set(
-      [toolRootFolder, this.#options.typesFolder, this.#options.outputFolder].map(folder => path.resolve(this.#root, folder))
-    );
+    const toolRootFolder = path.resolve(this.#root, '.trv');
+    const manifestsFolder = path.resolve(toolRootFolder, 'manifests');
 
-    log.debug(
-      'Tooling Folders',
-      [...toolFolders].map(folder => folder.replace(`${this.#root}/`, ''))
-    );
+    log.debug('Tooling Folders', [manifestsFolder.replace(`${this.#root}/`, '')]);
 
     await this.#cleanup.tool?.();
-    await fs.mkdir(toolRootFolder, { recursive: true });
+    await fs.mkdir(manifestsFolder, { recursive: true });
 
     const listener = watch(toolRootFolder, { encoding: 'utf8' }, async (event, file) => {
       if (!file) {
@@ -179,8 +174,8 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
       }
       const full = path.resolve(toolRootFolder, file);
       const stat = await fs.stat(full, { throwIfNoEntry: false });
-      if (toolFolders.has(full) && !stat) {
-        this.#queue.throw(new CompilerReset('Tooling folder removed', { files: [path.relative(this.#root, full)] }));
+      if (full === manifestsFolder && !stat) {
+        this.#queue.throw(new CompilerReset('Tooling folder removed', { files: [path.relative(this.#root, full)], soft: true }));
       }
     }).on('error', onWatchError);
     this.#cleanup.tool = (): void => listener.close();
@@ -268,7 +263,7 @@ export class CompilerWatcher implements AsyncIterable<CompilerWatchEvent[]> {
       .filter(item => this.#options.isCompilerFile?.(item.file))
       .map(item => path.relative(this.#root, item.file));
     if (changedCompilerFiles.length) {
-      throw new CompilerReset('Compiler source changed', { files: changedCompilerFiles });
+      throw new CompilerReset('Compiler source changed', { files: changedCompilerFiles, soft: true });
     }
 
     const changedConfigurationFiles = validEvents

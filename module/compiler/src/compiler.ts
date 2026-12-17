@@ -18,6 +18,7 @@ export class Compiler {
    * Run compiler as a main entry point
    */
   static async main(): Promise<void> {
+    CommonUtil.enableSourceMaps();
     let ctx: ManifestContext | undefined;
 
     try {
@@ -53,8 +54,6 @@ export class Compiler {
     this.#watcher = new CompilerWatcher(
       {
         root: this.#state.manifest.workspace.path,
-        outputFolder: this.#state.manifest.build.outputFolder,
-        typesFolder: this.#state.manifest.build.typesFolder,
         isCompilerFile: file => this.#state.isCompilerFile(file),
         getBySource: file => this.#state.getBySource(file),
         registerArbitraryFile: file => this.#state.registerArbitraryFile(file),

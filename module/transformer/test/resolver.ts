@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 import * as ts from 'typescript/ast';
+import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
@@ -15,7 +16,7 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
   return {
     generated: Date.now(),
     workspace: { name: 'test-workspace', path: workspaceDirectory, mono: true, manager: 'npm' },
-    build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+    build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
     main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
     modules: {
       '@test/app': {
@@ -25,7 +26,7 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
         workspace: true,
         production: true,
         sourceFolder: 'module/app',
-        outputFolder: 'node_modules/@test/app',
+        outputFolder: 'module/app/dist',
         roles: ['std'],
         parents: [],
         files: {
@@ -43,7 +44,7 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
         workspace: true,
         production: true,
         sourceFolder: 'module/ext',
-        outputFolder: 'node_modules/@test/ext',
+        outputFolder: 'module/ext/dist',
         roles: ['std'],
         parents: [],
         files: {
@@ -213,6 +214,73 @@ export class TransformerResolverSuite {
       assert.ok(updatedSourceFile);
       const printed = api.printer.printFile(updatedSourceFile);
       assert.ok(printed.includes('@test/ext/src/token.js'));
+    } finally {
+      snapshot?.dispose();
+      api.close();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test('Verify test/.trv/test imports rewrite relative paths against in-place dist outputs')
+  async verifyInPlaceTestRelativeImportRewritesToDist(): Promise<void> {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-inplace-')))
+    );
+    const helperFile = path.join(tempDirectory, 'module/app/src/helper.ts');
+    const testFile = path.join(tempDirectory, 'module/app/test/alpha.ts');
+
+    const api = new tss.API({ cwd: tempDirectory });
+    let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
+
+    try {
+      await fs.promises.mkdir(path.dirname(helperFile), { recursive: true });
+      await fs.promises.mkdir(path.dirname(testFile), { recursive: true });
+      await fs.promises.writeFile(helperFile, 'export const helper = 1;\n', 'utf8');
+      await fs.promises.writeFile(testFile, "import { helper } from '../src/helper.ts';\nexport const tested = helper;\n", 'utf8');
+
+      snapshot = api.createSnapshot({
+        createPrograms: [
+          {
+            rootFiles: [helperFile, testFile],
+            compilerOptions: {
+              module: tss.ModuleKind.ESNext,
+              moduleResolution: tss.ModuleResolutionKind.Bundler,
+              allowImportingTsExtensions: true
+            }
+          }
+        ]
+      });
+      const program = snapshot.operation.createdPrograms![0];
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-workspace', path: tempDirectory, mono: true, manager: 'npm' },
+        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
+        modules: {
+          '@test/app': {
+            main: true,
+            name: '@test/app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: 'module/app',
+            outputFolder: 'module/app/dist',
+            roles: ['std', 'test'],
+            parents: [],
+            files: {
+              src: [['src/helper.ts', 'ts']],
+              test: [['test/alpha.ts', 'ts', 'test']]
+            }
+          }
+        }
+      };
+
+      const manifestIndex = new ManifestIndex(manifest);
+      const resolver = new SimpleResolver(program.getProject().checker, manifestIndex, program);
+      const sourceFile = program.getSourceFile(testFile)!;
+      const importManager = new ImportManager(sourceFile, resolver);
+      const rewritten = importManager.normalizeModuleSpecifier(factory.createStringLiteral('../src/helper.ts', ts.TokenFlags.None));
+      assert.strictEqual(rewritten.text, '../../../dist/src/helper.js');
     } finally {
       snapshot?.dispose();
       api.close();

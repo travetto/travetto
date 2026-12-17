@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 
 import { CliCommand, type CliCommandShape } from '@travetto/cli';
-import { Runtime, RuntimeIndex } from '@travetto/runtime';
+import { Runtime } from '@travetto/runtime';
 
 /**
  * Generate the workspace oxlint, oxfmt, and cspell configuration entry files.
@@ -14,9 +14,8 @@ export class LintRegisterCommand implements CliCommandShape {
     // Bootstrap oxlint configuration
     const oxlintOutput = Runtime.workspaceRelative('oxlint.config.ts');
     if (!(await fs.stat(oxlintOutput, { throwIfNoEntry: false }))) {
-      const entry = RuntimeIndex.getFromImport('@travetto/lint/support/oxlint');
       const content = `
-const { oxlintConfig } = await import('./${Runtime.stripWorkspacePath(entry!.outputFile)}');
+const { oxlintConfig } = await import('@travetto/lint/support/oxlint.ts');
 export default oxlintConfig({
   // Override here
 });
@@ -30,9 +29,8 @@ export default oxlintConfig({
     // Bootstrap oxfmt configuration
     const oxfmtOutput = Runtime.workspaceRelative('oxfmt.config.ts');
     if (!(await fs.stat(oxfmtOutput, { throwIfNoEntry: false }))) {
-      const entry = RuntimeIndex.getFromImport('@travetto/lint/support/oxfmt');
       const content = `
-const { oxfmtConfig } = await import('./${Runtime.stripWorkspacePath(entry!.outputFile)}');
+const { oxfmtConfig } = await import('@travetto/lint/support/oxfmt.ts');
 export default oxfmtConfig({
   // Override here
 });

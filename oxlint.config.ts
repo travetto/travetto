@@ -1,4 +1,4 @@
-const { oxlintConfig } = await import('./.trv/output/node_modules/@travetto/lint/support/oxlint.js');
+const { oxlintConfig } = await import('@travetto/lint/support/oxlint.ts');
 export default oxlintConfig({
   ignorePatterns: ['**/ui/**', '**/api-client/**']
 });

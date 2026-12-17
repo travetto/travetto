@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
@@ -133,6 +134,14 @@ class $Runtime {
     }
 
     location = ManifestModuleUtil.withOutputExtension(location);
+    const entry = this.#idx.getFromImport(location);
+    if (entry) {
+      try {
+        return await import(location);
+      } catch {
+        return import(pathToFileURL(entry.outputFile).href);
+      }
+    }
     const imported = await import(location);
     return imported;
   }

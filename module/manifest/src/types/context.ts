@@ -14,12 +14,8 @@ export type ManifestContext = {
   build: {
     /** URL for the compiler server */
     compilerUrl: string;
-    /** Code output folder, relative to workspace */
-    outputFolder: string;
     /** Location of development-time tool output */
     toolFolder: string;
-    /** Location for type outputs */
-    typesFolder: string;
   };
   main: {
     /** Main module for manifest */

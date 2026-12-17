@@ -28,7 +28,6 @@ export class CompilerProgram {
 
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
-  #outputPath: string;
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
   #api?: tss.API;
@@ -40,10 +39,9 @@ export class CompilerProgram {
   #pendingDeleted = new Set<string>();
   #rootFilesDirty = false;
 
-  constructor(manifestIndex: ManifestIndex, outputPath: string) {
+  constructor(manifestIndex: ManifestIndex) {
     this.#manifestIndex = manifestIndex;
     this.#manifest = manifestIndex.manifest;
-    this.#outputPath = outputPath;
   }
 
   get api(): tss.API {
@@ -66,16 +64,26 @@ export class CompilerProgram {
     }
 
     const { options } = this.#api!.parseConfigFile(tsconfigFile);
+    const workspacePaths: Record<string, string[]> = {};
+    for (const module of this.#manifestIndex.getWorkspaceModules()) {
+      const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+      const indexEntry = module.files.$index?.[0]?.sourceFile;
+      if (indexEntry) {
+        workspacePaths[module.name] = [indexEntry];
+      }
+      workspacePaths[`${module.name}/*`] = [path.resolve(moduleRoot, '*')];
+    }
 
     return {
       ...options,
+      paths: { ...(options.paths ?? {}), ...workspacePaths },
       noEmit: false,
       allowJs: true,
       sourceRoot: this.#manifest.workspace.path,
       rootDir: this.#manifest.workspace.path,
       moduleResolution: tss.ModuleResolutionKind.Bundler,
       module: tss.ModuleKind.ESNext,
-      outDir: this.#outputPath
+      outDir: options.outDir ?? path.resolve(this.#manifest.workspace.path, 'dist')
     };
   }
 
