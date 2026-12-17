@@ -6,7 +6,6 @@ import type { RollupOptions } from 'rollup';
 
 import { getCoreConfig } from './config.ts';
 import { travettoEntryPlugin } from './rollup-travetto-entry.ts';
-import { travettoImportPlugin } from './rollup-travetto-import.ts';
 import { travettoSourcemaps } from './rollup-travetto-sourcemaps.ts';
 
 export default function buildConfig(): RollupOptions {
@@ -20,7 +19,6 @@ export default function buildConfig(): RollupOptions {
     plugins: [
       jsonImport(),
       travettoEntryPlugin(config),
-      travettoImportPlugin(config),
       commonjsRequire({ ignore: id => config.ignore.has(id) }),
       nodeResolve({ preferBuiltins: true }),
       travettoSourcemaps(config),
