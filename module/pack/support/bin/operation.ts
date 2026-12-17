@@ -60,7 +60,7 @@ export class PackOperation {
 
     const bundleCommand = [
       process.argv0,
-      RuntimeIndex.resolvePackageCommand('rollup', 'rollup', '@travetto/pack'),
+      RuntimeIndex.resolvePackageCommand('rolldown', 'rolldown', '@travetto/pack'),
       '-c',
       RuntimeIndex.resolveFileImport(config.rollupConfiguration)
     ];
