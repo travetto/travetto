@@ -1,28 +1,16 @@
-import commonjsRequire from '@rollup/plugin-commonjs';
-import jsonImport from '@rollup/plugin-json';
-import nodeResolve from '@rollup/plugin-node-resolve';
-import terser from '@rollup/plugin-terser';
-import type { RollupOptions } from 'rollup';
+import type { RolldownOptions } from 'rolldown';
 
 import { getCoreConfig } from './config.ts';
 import { travettoEntryPlugin } from './rollup-travetto-entry.ts';
-import { travettoSourcemaps } from './rollup-travetto-sourcemaps.ts';
 
-export default function buildConfig(): RollupOptions {
-  // Load up if not defined
+export default function buildConfig(): RolldownOptions {
   const config = getCoreConfig();
 
   return {
+    platform: 'node',
     input: [config.entry],
     output: config.output,
-    external: config.external,
-    plugins: [
-      jsonImport(),
-      travettoEntryPlugin(config),
-      commonjsRequire({ ignore: id => config.ignore.has(id) }),
-      nodeResolve({ preferBuiltins: true }),
-      travettoSourcemaps(config),
-      ...(config.output.compact ? [terser(config.minify)] : [])
-    ]
+    external: id => config.external.includes(id) || config.ignore.has(id),
+    plugins: [travettoEntryPlugin(config)]
   };
 }
