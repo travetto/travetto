@@ -56,17 +56,17 @@
   },
   "peerDependencies": {
     "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/compiler": "^8.1.0-rc.3",
-    "@travetto/transformer": "^8.1.0-rc.2"
+    "@travetto/transformer": "^8.1.0-rc.2",
+    "@travetto/watch": "^8.1.0-rc.2"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
       "optional": true
     },
-    "@travetto/compiler": {
+    "@travetto/transformer": {
       "optional": true
     },
-    "@travetto/transformer": {
+    "@travetto/watch": {
       "optional": true
     }
   },

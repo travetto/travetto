@@ -16,14 +16,16 @@ export type OutputChangeEvent = {
   import: string;
 };
 
-export type WorkspaceWatcherOptions = {
+export type WatcherOptions<T> = {
   context?: ManifestContext;
   signal?: AbortSignal;
+  filter?: (event: T) => boolean;
+};
+
+export type WorkspaceWatcherOptions = WatcherOptions<WorkspaceChangeEvent> & {
   ignores?: string[];
 };
 
-export type OutputWatcherOptions = {
-  context?: ManifestContext;
-  signal?: AbortSignal;
+export type OutputWatcherOptions = WatcherOptions<OutputChangeEvent> & {
   debounceMs?: number;
 };

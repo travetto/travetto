@@ -1,17 +1,8 @@
-import type { AsyncSubscription, Event as ParcelEvent } from '@parcel/watcher';
+import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import {
-  type ChangeEventType,
-  getManifestContext,
-  type IndexedModule,
-  type ManifestContext,
-  ManifestIndex,
-  ManifestModuleUtil,
-  ManifestUtil,
-  path
-} from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 
-import { AsyncEventQueue } from './queue.ts';
+import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
 import { coalesceChange, coalesceParcelEvents, findOwningModule } from './util.ts';
 
@@ -20,45 +11,33 @@ const OUTPUT_IGNORES = ['node_modules', '.git', '**/node_modules/**', '**/.git/*
 /**
  * Watches compiled workspace outputs (<pkg>/dist and <pkg>/.trv/test) with a sliding debounce
  */
-export class OutputWatcher implements AsyncIterable<OutputChangeEvent[]> {
-  #context: ManifestContext;
+export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   #debounceMs: number;
-  #queue: AsyncEventQueue<OutputChangeEvent[]>;
-  #subscription?: AsyncSubscription;
   #workspaceModules: IndexedModule[] = [];
   #pending = new Map<string, ChangeEventType>();
   #timer?: ReturnType<typeof setTimeout>;
-  #started = false;
-  #closed = false;
 
   constructor(options: OutputWatcherOptions = {}) {
-    this.#context = options.context ?? getManifestContext();
+    super(options);
     this.#debounceMs = options.debounceMs ?? 200;
-    this.#queue = new AsyncEventQueue(options.signal);
-    options.signal?.addEventListener('abort', () => {
-      void this.close();
-    });
   }
 
-  async start(): Promise<void> {
-    if (this.#started || this.#closed) {
-      return;
-    }
-    this.#started = true;
-    const manifest = await ManifestUtil.ensureManifest(this.#context);
+  async onStart(): Promise<void> {
+    const manifest = await ManifestUtil.ensureManifest(this.context);
     this.#workspaceModules = new ManifestIndex(manifest).getWorkspaceModules();
     const { subscribe } = await import('@parcel/watcher');
-    this.#subscription = await subscribe(
-      this.#context.workspace.path,
+    const subscription = await subscribe(
+      this.context.workspace.path,
       (error, events) => {
         if (error) {
-          this.#queue.fail(error);
+          this.fail(error);
           return;
         }
         this.#handleEvents(events);
       },
       { ignore: OUTPUT_IGNORES }
     );
+    this.setSubscription(subscription);
   }
 
   #resolveOutputEvent(file: string, action: ChangeEventType): OutputChangeEvent | undefined {
@@ -95,7 +74,7 @@ export class OutputWatcher implements AsyncIterable<OutputChangeEvent[]> {
   }
 
   #handleEvents(rawEvents: ParcelEvent[]): void {
-    if (this.#closed) {
+    if (this.isClosed()) {
       return;
     }
 
@@ -121,7 +100,7 @@ export class OutputWatcher implements AsyncIterable<OutputChangeEvent[]> {
 
   #flush(): void {
     this.#timer = undefined;
-    if (this.#closed || !this.#pending.size) {
+    if (this.isClosed() || !this.#pending.size) {
       return;
     }
     const batch: OutputChangeEvent[] = [];
@@ -132,34 +111,14 @@ export class OutputWatcher implements AsyncIterable<OutputChangeEvent[]> {
       }
     }
     this.#pending.clear();
-    if (batch.length) {
-      this.#queue.add(batch);
-    }
+    this.enqueue(batch);
   }
 
-  async close(): Promise<void> {
-    if (this.#closed) {
-      return;
-    }
-    this.#closed = true;
+  onClose(): void {
     if (this.#timer) {
       clearTimeout(this.#timer);
       this.#timer = undefined;
     }
     this.#pending.clear();
-    this.#queue.close();
-    await this.#subscription?.unsubscribe();
-    this.#subscription = undefined;
-  }
-
-  async *[Symbol.asyncIterator](): AsyncIterator<OutputChangeEvent[]> {
-    await this.start();
-    try {
-      for await (const batch of this.#queue) {
-        yield batch;
-      }
-    } finally {
-      await this.close();
-    }
   }
 }
