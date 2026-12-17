@@ -314,7 +314,7 @@ Default publishable shape (`module/*` except overrides below):
 | `PR-28` | `[x]` | `#629` | `v9/28-vscode-plugin-retire-compiler-watch` | `v9/27-...` | Phase 3 | Remove `CompilerWatchFeature`/status bar from `vscode-plugin`; un-gate test and email features |
 | `PR-29` | `[x]` | `#630` | `v9/29-pack-dist-paths-and-inprocess-manifest` | `v9/28-...` | Phase 4 | Update `@travetto/pack` entry/output paths to `IndexedFile` and write production manifest in-process |
 | `PR-30` | `[x]` | `#631` | `v9/30-pack-trv-imp-hook` | `v9/29-...` | Phase 4 | Add `globalThis.__trv_imp` in `Runtime.importFrom` and delete `rollup-travetto-import.ts` |
-| `PR-31` | `[ ]` | `—` | `v9/31-pack-migrate-rollup-to-rolldown` | `v9/30-...` | Phase 4 | Replace Rollup + plugins + custom sourcemap code with Rolldown |
+| `PR-31` | `[x]` | `#632` | `v9/31-pack-migrate-rollup-to-rolldown` | `v9/30-...` | Phase 4 | Replace Rollup + plugins + custom sourcemap code with Rolldown |
 | `PR-32` | `[ ]` | `—` | `v9/32-pack-unbundled-docker` | `v9/31-...` | Phase 4 | Add first-class unbundled `pack:docker` deploy mode |
 | `PR-33` | `[ ]` | `—` | `v9/33-repo-publish-dist-validation` | `v9/32-...` | Phase 4 | Update `@travetto/repo` publish pipeline to build `dist/` and validate packed tarballs |
 | `PR-34` | `[ ]` | `—` | `v9/34-multi-pm-and-pnpm-validation` | `v9/33-...` | Phase 4 | Flip pnpm `active: true` and validate npm nested, Yarn, pnpm, and Bun end-to-end |
