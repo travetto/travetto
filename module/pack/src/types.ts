@@ -72,4 +72,5 @@ export type CoreRollupConfig = {
   files: string[];
   ignore: Set<string>;
   external: string[];
+  minify: OutputOptions['minify'];
 };

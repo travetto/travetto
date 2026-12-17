@@ -28,7 +28,7 @@ export function getOutput(): OutputOptions {
     sourcemapPathTransform: (source, map): string => Runtime.stripWorkspacePath(path.resolve(path.dirname(map), source)),
     sourcemap: new EnvProp('BUNDLE_SOURCEMAP').bool ?? false,
     sourcemapExcludeSources: !(new EnvProp('BUNDLE_SOURCES').bool ?? false),
-    minify: compact,
+    minify: compact ? getMinifyConfig() : false,
     keepNames: compact,
     comments: { legal: !compact },
     file: path.resolve(output, mainFile),
@@ -52,18 +52,32 @@ export function getIgnoredModules(): ManifestModule[] {
   return [...RuntimeIndex.getModuleList('all')].map(name => RuntimeIndex.getManifestModule(name)).filter(module => !module.production);
 }
 
+export function getMinifyConfig(): OutputOptions['minify'] {
+  return {
+    compress: true,
+    mangle: {
+      keepNames: {
+        class: true,
+        function: true
+      }
+    }
+  };
+}
+
 export function getCoreConfig(): CoreRollupConfig {
   const output = getOutput();
   const entry = getEntry();
   const files = getFiles(entry);
   const ignoreModules = getIgnoredModules();
   const ignoreFiles = ignoreModules.flatMap(getFilesFromModule);
+  const minify = getMinifyConfig();
   const external = new EnvProp('BUNDLE_EXTERNAL').list ?? [];
 
   return {
     output,
     entry,
     files,
+    minify,
     external,
     ignore: new Set([...ignoreModules.map(module => module.name), ...ignoreFiles])
   };
