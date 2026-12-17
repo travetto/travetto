@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@travetto/di';
 import { type EmailCompiled, type MailInterpolator, MailUtil } from '@travetto/email';
-import { RuntimeError, TypedObject, WatchUtil, type UnknownRecord } from '@travetto/runtime';
+import { RuntimeError, ShutdownManager, TypedObject, type UnknownRecord } from '@travetto/runtime';
 
 import { EmailCompiler } from '../../src/compiler.ts';
 import { EmailCompileUtil } from '../../src/util.ts';
@@ -88,19 +88,18 @@ export class EditorService {
 
     process.send({ type: 'init' });
 
-    await WatchUtil.watchCompilerEvents(
-      'change',
-      ({ file }) =>
-        EmailCompiler.spawnCompile(file).then(success =>
-          success
-            ? this.#response(
-                this.#renderFile(file),
-                result => ({ type: 'compiled', ...result }),
-                error => ({ type: 'compiled-failed', message: error.message, stack: error.stack, file })
-              )
-            : undefined
-        ),
-      ({ file }) => EmailCompileUtil.isTemplateFile(file)
-    );
+    const { WorkspaceWatcher } = await import('@travetto/watch');
+    await new WorkspaceWatcher({
+      signal: ShutdownManager.signal,
+      filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFile)
+    }).watch(async ({ sourceFile: file }) => {
+      if (await EmailCompiler.spawnCompile(file)) {
+        await this.#response(
+          this.#renderFile(file),
+          result => ({ type: 'compiled', ...result }),
+          error => ({ type: 'compiled-failed', message: error.message, stack: error.stack, file })
+        );
+      }
+    });
   }
 }
