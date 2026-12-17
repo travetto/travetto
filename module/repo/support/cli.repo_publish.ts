@@ -1,5 +1,6 @@
 import { CliCommand, type CliCommandShape, cliTpl } from '@travetto/cli';
-import { RuntimeError } from '@travetto/runtime';
+import type { IndexedModule } from '@travetto/manifest';
+import { ExecUtil, type ExecutionResult, Runtime, RuntimeError } from '@travetto/runtime';
 
 import { RepoExecUtil } from './bin/exec.ts';
 import { PackageManager } from './bin/package-manager.ts';
@@ -7,7 +8,7 @@ import { PackageManager } from './bin/package-manager.ts';
 /**
  * Publish unpublished workspace modules to the package registry.
  *
- * The command performs a staleness scan first, then publishes candidates.
+ * The command performs a staleness scan first, builds dist/, validates packed tarballs, then publishes candidates.
  * Dry-run mode is enabled by default.
  */
 @CliCommand()
@@ -17,6 +18,16 @@ export class RepoPublishCommand implements CliCommandShape {
 
   /** OTP Token */
   otp?: string;
+
+  #reportFailures(title: string, failures: [IndexedModule, string][]): void {
+    console.error(cliTpl`\n${{ title }}`);
+    console.error(cliTpl`${'-'.repeat(50)}`);
+    const nameWidth = Math.max(...failures.map(([module]) => module.name.length));
+    for (const [module, reason] of failures) {
+      console.error(cliTpl`${{ identifier: module.name.padStart(nameWidth, ' ') }}: ${{ description: reason }}`);
+    }
+    process.exitCode = 1;
+  }
 
   async main(): Promise<void> {
     const published = await RepoExecUtil.execOnModules('workspace', module => PackageManager.isPublished(module), {
@@ -38,8 +49,12 @@ export class RepoPublishCommand implements CliCommandShape {
       );
     }
 
+    if (unpublished.length === 0) {
+      return;
+    }
+
     let otp = this.otp;
-    if (unpublished.length > 0 && !this.dryRun) {
+    if (!this.dryRun) {
       if (await PackageManager.needsLogin()) {
         throw new RuntimeError('NPM login is required to publish. Please run "npm login" to authenticate.');
       }
@@ -51,27 +66,54 @@ export class RepoPublishCommand implements CliCommandShape {
       }
     }
 
+    await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['build', '--clean'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
+
     const unpublishedSet = new Set(unpublished);
 
-    const results = await RepoExecUtil.execOnModules('workspace', module => PackageManager.publish(module, this.dryRun, otp), {
-      progressMessage: module => `Publishing [%completed/%total] -- ${module?.name ?? ''} (Failed %failed)`,
+    const packResults = await RepoExecUtil.execOnModules('workspace', module => PackageManager.dryRunPackaging(module), {
+      progressMessage: module => `Validating [%completed/%total] -- ${module?.name ?? ''} (Failed %failed)`,
       showStdout: false,
       showStderr: false,
       showProgressList: true,
       filter: module => unpublishedSet.has(module)
     });
 
+    const validationFailures: [IndexedModule, string][] = [];
+    for (const [module, result] of packResults.entries()) {
+      try {
+        await PackageManager.validatePackedTarball(module, result);
+      } catch (error) {
+        validationFailures.push([module, error instanceof Error ? error.message : `${error}`]);
+      }
+    }
+
+    if (validationFailures.length > 0) {
+      this.#reportFailures('Failed to validate the following modules:', validationFailures);
+      return;
+    }
+
+    if (this.dryRun) {
+      return;
+    }
+
+    const results: Map<IndexedModule, ExecutionResult> = await RepoExecUtil.execOnModules(
+      'workspace',
+      module => PackageManager.publish(module, false, otp),
+      {
+        progressMessage: module => `Publishing [%completed/%total] -- ${module?.name ?? ''} (Failed %failed)`,
+        showStdout: false,
+        showStderr: false,
+        showProgressList: true,
+        filter: module => unpublishedSet.has(module)
+      }
+    );
+
     const failures = [...results.entries()].filter(([, result]) => !result.valid);
     if (failures.length > 0) {
-      console.error(cliTpl`\n${{ title: 'Failed to publish the following modules:' }}`);
-      console.error(cliTpl`${'-'.repeat(50)}`);
-      const nameWidth = Math.max(...failures.map(([module]) => module.name.length));
-      for (const [module, result] of failures) {
-        console.error(
-          cliTpl`${{ identifier: module.name.padStart(nameWidth, ' ') }}: ${{ description: PackageManager.classifyPublishError(result) }}`
-        );
-      }
-      process.exitCode = 1;
+      this.#reportFailures(
+        'Failed to publish the following modules:',
+        failures.map(([module, result]) => [module, PackageManager.classifyPublishError(result)])
+      );
     }
   }
 }
