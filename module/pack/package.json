@@ -52,8 +52,6 @@
     "@travetto/runtime": "^8.1.0-rc.6",
     "@travetto/schema": "^8.1.0-rc.5",
     "@travetto/terminal": "^8.1.0-rc.5",
-    "estree-walker": "^2.0.2",
-    "magic-string": "^0.30.21",
     "rollup": "^4.68.6"
   },
   "peerDependencies": {
