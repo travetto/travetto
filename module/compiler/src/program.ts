@@ -83,7 +83,7 @@ export class CompilerProgram {
       rootDir: this.#manifest.workspace.path,
       moduleResolution: tss.ModuleResolutionKind.Bundler,
       module: tss.ModuleKind.ESNext,
-      outDir: path.resolve(this.#manifest.workspace.path, '.trv/emit')
+      outDir: options.outDir ?? path.resolve(this.#manifest.workspace.path, 'dist')
     };
   }
 

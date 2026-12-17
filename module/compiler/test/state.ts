@@ -1280,7 +1280,7 @@ class CompilerStateTests {
 
       assert.strictEqual(options.noEmit, false);
       assert.strictEqual(options.rootDir, tempDirectory);
-      assert.strictEqual(options.outDir, path.resolve(tempDirectory, '.trv/emit'));
+      assert.strictEqual(options.outDir, path.resolve(tempDirectory, 'dist'));
     } finally {
       compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
