@@ -1,5 +1,4 @@
-import type terser from '@rollup/plugin-terser';
-import type { OutputOptions } from 'rollup';
+import type { OutputOptions } from 'rolldown';
 
 export type CommonPackConfig = {
   buildDirectory: string;
@@ -73,5 +72,4 @@ export type CoreRollupConfig = {
   files: string[];
   ignore: Set<string>;
   external: string[];
-  minify: Parameters<typeof terser>[0];
 };

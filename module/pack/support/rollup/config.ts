@@ -1,7 +1,6 @@
 import path from 'node:path';
 
-import type terser from '@rollup/plugin-terser';
-import type { OutputOptions } from 'rollup';
+import type { OutputOptions } from 'rolldown';
 
 import { type ManifestModule } from '@travetto/manifest';
 import { EnvProp, Runtime, RuntimeIndex } from '@travetto/runtime';
@@ -23,14 +22,17 @@ function getFilesFromModule(module: ManifestModule): string[] {
 export function getOutput(): OutputOptions {
   const output = process.env.BUNDLE_OUTPUT!;
   const mainFile = process.env.BUNDLE_MAIN_FILE!;
+  const compact = new EnvProp('BUNDLE_COMPRESS').bool ?? true;
   return {
-    format: 'module',
+    format: 'esm',
     sourcemapPathTransform: (source, map): string => Runtime.stripWorkspacePath(path.resolve(path.dirname(map), source)),
     sourcemap: new EnvProp('BUNDLE_SOURCEMAP').bool ?? false,
     sourcemapExcludeSources: !(new EnvProp('BUNDLE_SOURCES').bool ?? false),
-    compact: new EnvProp('BUNDLE_COMPRESS').bool ?? true,
+    minify: compact,
+    keepNames: compact,
+    comments: { legal: !compact },
     file: path.resolve(output, mainFile),
-    inlineDynamicImports: true
+    codeSplitting: false
   };
 }
 
@@ -50,34 +52,18 @@ export function getIgnoredModules(): ManifestModule[] {
   return [...RuntimeIndex.getModuleList('all')].map(name => RuntimeIndex.getManifestModule(name)).filter(module => !module.production);
 }
 
-export function getMinifyConfig(): Parameters<typeof terser>[0] {
-  return {
-    mangle: true,
-    keep_classnames: true,
-    keep_fnames: true,
-    ecma: 2020,
-    compress: {},
-    output: {
-      shebang: false,
-      comments: false
-    }
-  };
-}
-
 export function getCoreConfig(): CoreRollupConfig {
   const output = getOutput();
   const entry = getEntry();
   const files = getFiles(entry);
   const ignoreModules = getIgnoredModules();
   const ignoreFiles = ignoreModules.flatMap(getFilesFromModule);
-  const minify = getMinifyConfig();
   const external = new EnvProp('BUNDLE_EXTERNAL').list ?? [];
 
   return {
     output,
     entry,
     files,
-    minify,
     external,
     ignore: new Set([...ignoreModules.map(module => module.name), ...ignoreFiles])
   };

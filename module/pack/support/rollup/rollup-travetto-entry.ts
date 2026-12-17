@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
 
 import { ManifestModuleUtil } from '@travetto/manifest';
 import { RuntimeIndex } from '@travetto/runtime';
