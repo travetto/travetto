@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-inky",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Email Inky templating module",
   "keywords": [
     "email",
@@ -20,30 +20,49 @@
     "directory": "module/email-inky"
   },
   "files": [
-    "__index__.ts",
-    "jsx-runtime.ts",
-    "resources/email/inky.wrapper.html",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "resources"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./__index__.ts",
-    "./support/jsx-runtime": "./support/jsx-runtime.ts",
-    "./*": "./*"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./support/jsx-runtime": {
+      "types": "./dist/support/jsx-runtime.d.ts",
+      "default": "./dist/support/jsx-runtime.js"
+    },
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.tsx": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/email": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/email": "workspace:^",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/runtime": "workspace:^",
     "foundation-emails": "^2.5.1"
   },
   "devDependencies": {
-    "@travetto/email-compiler": "^8.1.0-rc.5"
+    "@travetto/email-compiler": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

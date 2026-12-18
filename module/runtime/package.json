@@ -1,6 +1,6 @@
 {
   "name": "@travetto/runtime",
-  "version": "8.1.0-rc.6",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Runtime for travetto applications.",
   "keywords": [
@@ -20,22 +20,37 @@
     "directory": "module/runtime"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/manifest": "^8.1.0-rc.2",
+    "@travetto/manifest": "workspace:^",
     "@types/debug": "^4.1.13",
     "debug": "^4.4.3"
   },
   "peerDependencies": {
-    "@travetto/transformer": "^8.1.0-rc.2"
+    "@travetto/transformer": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/transformer": {

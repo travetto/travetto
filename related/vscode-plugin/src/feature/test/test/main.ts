@@ -46,7 +46,7 @@ class TestRunnerFeature extends BaseFeature {
   }
 
   #startServer(): void {
-    if (this.#server || Workspace.compilerState !== 'watch-start') {
+    if (this.#server) {
       return;
     }
 
@@ -111,7 +111,7 @@ class TestRunnerFeature extends BaseFeature {
 
   #isTestDocument(input: vscode.TextEditor | vscode.TextDocument | undefined): input is Exclude<typeof input, undefined> {
     const file = input ? ('fileName' in input ? input.fileName : input.document.fileName) : undefined;
-    return Workspace.isCompilerWatching && !!this.#getTestModule(file);
+    return !!this.#getTestModule(file);
   }
 
   #runFile(file: string): void {
@@ -249,13 +249,7 @@ class TestRunnerFeature extends BaseFeature {
     this.register('restart', () => this.#restartServer());
     this.register('rerun', () => this.#rerunActive());
 
-    Workspace.onCompilerState(state => {
-      if (state === 'watch-start') {
-        void this.onChangedActiveEditor(vscode.window.activeTextEditor);
-      } else if (state === 'closed' || state === 'reset') {
-        this.#stopServer();
-      }
-    });
+    void this.onChangedActiveEditor(vscode.window.activeTextEditor);
     vscode.workspace.onDidOpenTextDocument(document => this.onOpenTextDocument(document), null, context.subscriptions);
     vscode.workspace.onDidCloseTextDocument(document => this.onCloseTextDocument(document), null, context.subscriptions);
     vscode.window.onDidChangeActiveTextEditor(editor => this.onChangedActiveEditor(editor), null, context.subscriptions);

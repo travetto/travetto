@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-http",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Web HTTP Server Support",
   "keywords": [
     "http",
@@ -20,27 +20,47 @@
     "directory": "module/web-http"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/web": "^8.1.0-rc.5"
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@travetto/test": {
+    "@travetto/cli": {
       "optional": true
     },
-    "@travetto/cli": {
+    "@travetto/test": {
       "optional": true
     }
   },

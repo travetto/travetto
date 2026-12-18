@@ -1,6 +1,6 @@
 {
   "name": "@travetto/lint",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Linting and Formatting integration for Travetto",
   "keywords": [
     "cspell",
@@ -21,22 +21,38 @@
     "directory": "module/lint"
   },
   "files": [
-    "support",
-    "__index__.ts",
+    "dist",
+    "!dist/**/*.d.ts.map",
     "resources"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0"
+    "@travetto/runtime": "workspace:^",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

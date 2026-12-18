@@ -49,7 +49,7 @@ export class DocRunUtil {
   static workingDirectory(config: RunConfig): string {
     return path.resolve(
       config.module
-        ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? PackageUtil.resolvePackagePath(config.module, Runtime.workspace.path))
+        ? (RuntimeIndex.getModule(config.module)?.sourcePath ?? PackageUtil.resolvePackagePath(config.module, Runtime.mainSourcePath))
         : Runtime.mainSourcePath
     );
   }

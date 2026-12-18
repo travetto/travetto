@@ -1,6 +1,6 @@
 {
   "name": "@travetto/terminal",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "General terminal support",
   "keywords": [
@@ -20,16 +20,32 @@
     "directory": "module/terminal"
   },
   "files": [
-    "__index__.ts",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/runtime": "workspace:^",
     "chalk": "^6.0.1"
   },
   "travetto": {

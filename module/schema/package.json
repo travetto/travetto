@@ -1,6 +1,6 @@
 {
   "name": "@travetto/schema",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Data type registry for runtime validation, reflection and binding.",
   "keywords": [
     "ast-transformations",
@@ -21,20 +21,36 @@
     "directory": "module/schema"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/registry": "^8.1.0-rc.5"
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/transformer": "^8.1.0-rc.2"
+    "@travetto/transformer": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/transformer": {

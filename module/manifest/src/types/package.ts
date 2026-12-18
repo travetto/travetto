@@ -6,7 +6,7 @@ export const PackagePathSymbol = Symbol.for('@travetto/manifest:package-path');
 const ALL_PACKAGE_MANAGERS = [
   { lock: 'package-lock.json', type: 'npm', title: 'Npm', workspaceFile: undefined, active: true },
   { lock: 'yarn.lock', type: 'yarn', title: 'Yarn', workspaceFile: undefined, active: true },
-  { lock: 'pnpm-lock.yaml', type: 'pnpm', workspaceFile: 'pnpm-workspace.yaml', title: 'Pnpm', active: false }
+  { lock: 'pnpm-lock.yaml', type: 'pnpm', workspaceFile: 'pnpm-workspace.yaml', title: 'Pnpm', active: true }
 ] as const;
 
 export type NodePackageManager = (typeof ALL_PACKAGE_MANAGERS)[number]['type'];
@@ -32,7 +32,7 @@ export type Package = {
   exports?: Record<string, string | Record<string, string>>;
   homepage?: string;
   files?: string[];
-  bin?: Record<string, string>;
+  bin?: string | Record<string, string>;
   scripts?: Record<string, string>;
   engines?: Record<string, string>;
   keywords?: string[];
@@ -55,7 +55,6 @@ export type Package = {
     workspaceInclude?: boolean;
     build?: Partial<ManifestContext['build']> & {
       watchIgnores?: string[];
-      typesFolder?: string;
       externalDependencies?: string[];
     };
   };

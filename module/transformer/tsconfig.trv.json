@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "lib": ["ESNext"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": false,
+    "strictPropertyInitialization": false,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "noEmitOnError": false,
+    "allowJs": true,
+    "noErrorTruncation": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "inlineSourceMap": false,
+    "removeComments": false,
+    "importHelpers": true,
+    "noEmitHelpers": true,
+    "outDir": "${configDir}/dist",
+    "noEmit": true
+  },
+  "watchOptions": {
+    "excludeDirectories": ["**/node_modules", "**/.trv", "**/.git"]
+  }
+}

@@ -1,17 +1,28 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
+import * as tss from 'typescript/sync';
 
-import { type DeclDocumentation, transformCast } from '../types/shared.ts';
+import type { DeclDocumentation } from '../types/shared.ts';
 import { CoreUtil } from './core.ts';
 import { DeclarationUtil } from './declaration.ts';
+
+const checkerTagCache = new WeakMap<tss.Checker, Map<number, readonly tss.JSDocTagInfo[]>>();
 
 /**
  * Utilities for dealing with docs
  */
 export class DocUtil {
+  static #getSymbolTags(target: tss.Type | tss.Symbol, checker: tss.Checker): readonly tss.JSDocTagInfo[] {
+    const symbol = CoreUtil.getSymbol(target);
+    if (!symbol) {
+      return [];
+    }
+    const cache = checkerTagCache.getOrInsertComputed(checker, () => new Map());
+    return cache.getOrInsertComputed(symbol.id, () => symbol.getJsDocTags(checker));
+  }
   /**
    * See if node has js docs
    */
-  static hasJSDoc(node: ts.Node): node is ts.Node & { jsDoc: ts.JSDoc[] } {
+  static hasJSDoc(node: ts.Node): node is ts.Node & { jsDoc: readonly ts.JSDoc[] } {
     return 'jsDoc' in node && node.jsDoc !== null && node.jsDoc !== undefined && Array.isArray(node.jsDoc) && node.jsDoc.length > 0;
   }
 
@@ -19,14 +30,15 @@ export class DocUtil {
    * Read doc comment for node
    */
   static getDocComment(node: ts.JSDoc | ts.JSDocTag, def?: string): string | undefined {
-    return (typeof node.comment === 'string' ? node.comment : undefined) ?? def;
+    const text = typeof node.comment === 'string' ? node.comment : ts.getTextOfJSDocComment(node.comment);
+    return text || def;
   }
 
   /**
-   * Read JS Docs from a `ts.Declaration`
+   * Read JS Docs from a `ts.Node` or `tss.Type`
    */
-  static describeDocs(node: ts.Declaration | ts.Type): DeclDocumentation {
-    let toDescribe = node && !('getSourceFile' in node) ? DeclarationUtil.getOptionalPrimaryDeclarationNode(node) : node;
+  static describeDocs(node: ts.Node | tss.Type): DeclDocumentation {
+    let toDescribe: ts.Node | undefined = node && !('kind' in node) ? DeclarationUtil.getOptionalPrimaryDeclarationNode(node) : node;
 
     const out: DeclDocumentation = {
       description: undefined,
@@ -37,14 +49,18 @@ export class DocUtil {
 
     if (toDescribe) {
       while (!this.hasJSDoc(toDescribe) && CoreUtil.hasOriginal(toDescribe)) {
-        toDescribe = transformCast<ts.Declaration>(toDescribe.original);
+        toDescribe = ts.getOriginalNode(toDescribe);
+      }
+
+      if (!tss.isRemoteNode(toDescribe)) {
+        return out;
       }
 
       const tags = ts.getJSDocTags(toDescribe);
 
       const docs = this.hasJSDoc(toDescribe) ? toDescribe.jsDoc : undefined;
 
-      if (docs) {
+      if (docs?.length) {
         const top = docs.at(-1)!;
         if (ts.isJSDoc(top)) {
           out.description = this.getDocComment(top, out.description);
@@ -60,7 +76,7 @@ export class DocUtil {
               name: tag.name?.getText(),
               description: this.getDocComment(tag, '')!
             });
-          } else if (tag.tagName.getText() === 'example') {
+          } else if (tag.tagName.text === 'example') {
             (out.examples ??= []).push(this.getDocComment(tag, '')!);
           }
         }
@@ -69,48 +85,47 @@ export class DocUtil {
     return out;
   }
 
-  /**
-   * Read JS Doc tags for a type
-   */
-  static readDocTag(type: ts.Type | ts.Symbol, name: string): string[] {
-    const tags = CoreUtil.getSymbol(type)?.getJsDocTags() ?? [];
-    return tags.filter(tag => tag.name === name && !!tag.text).map(tag => tag.text!.map(part => part.text).join('')); // Join all text
+  static #getNodeDocTags(node: ts.Node, name: string): readonly ts.JSDocTag[] {
+    const original = ts.getOriginalNode(node);
+    return tss.isRemoteNode(original) ? ts.getJSDocTags(original).filter(tag => tag.tagName.text === name) : [];
   }
 
   /**
    * Read JS Doc tags for a node
    */
-  static readNodeDocTags(node: ts.Node, name: string): string[] {
-    return ts
-      .getJSDocTags(node)
-      .filter(tag => tag.tagName.getText() === name)
-      .map(tag =>
-        typeof tag.comment === 'string' ? tag.comment : Array.isArray(tag.comment) ? tag.comment.map(part => part.text).join('') : ''
-      )
-      .filter(Boolean);
+  static readDocTag(node: ts.Node, name: string): string[] {
+    return this.#getNodeDocTags(node, name)
+      .map(tag => this.getDocComment(tag, '') ?? '')
+      .filter(text => !!text);
   }
 
   /**
-   * Has JS Doc tags for a type
+   * Read JS Doc tags for a type or symbol
    */
-  static hasDocTag(type: ts.Type | ts.Symbol, name: string): boolean {
-    const tags = CoreUtil.getSymbol(type)?.getJsDocTags() ?? [];
-    return tags.some(tag => tag.name === name);
+  static readDocTagType(target: tss.Type | tss.Symbol, name: string, checker: tss.Checker): string[] {
+    return this.#getSymbolTags(target, checker)
+      .filter(tag => tag.name === name && !!tag.text)
+      .map(tag => tag.text!);
   }
 
   /**
-   * Read augments information
-   * @param type
+   * Has JS Doc tags for a node
    */
-  static readAugments(type: ts.Type | ts.Symbol): string[] {
-    return this.readDocTag(type, 'augments').map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static hasDocTag(node: ts.Node, name: string): boolean {
+    return this.#getNodeDocTags(node, name).length > 0;
   }
 
   /**
-   * Read example information
-   * @param type
+   * Has JS Doc tags for a type or symbol
    */
-  static readExample(type: ts.Type | ts.Symbol): string[] {
-    return this.readDocTag(type, 'example').map(line => line.replace(/^.*?([^` ]+).*?$/, (_, b) => b));
+  static hasDocTagType(target: tss.Type | tss.Symbol, name: string, checker: tss.Checker): boolean {
+    return this.#getSymbolTags(target, checker).some(tag => tag.name === name);
+  }
+
+  /**
+   * Extract a quoted token from a JS Doc tag value
+   */
+  static extractQuoted(line: string): string {
+    return line.replace(/^.{0,10}?([^` ]{0,100}).{0,10}?$/, (_, value) => value);
   }
 }

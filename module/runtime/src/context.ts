@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
@@ -132,9 +133,19 @@ class $Runtime {
       }
     }
 
+    const dynamicImport = <R = T>(id: string): Promise<R> =>
+      (globalThis as { __trv_imp?: <V>(target: string) => Promise<V> }).__trv_imp?.(id) ?? import(id);
+
     location = ManifestModuleUtil.withOutputExtension(location);
-    const imported = await import(location);
-    return imported;
+    const entry = this.#idx.getFromImport(location);
+    if (entry) {
+      try {
+        return await dynamicImport(location);
+      } catch {
+        return import(pathToFileURL(entry.outputFile).href);
+      }
+    }
+    return dynamicImport(location);
   }
 
   /** Get an install command for a given npm module */

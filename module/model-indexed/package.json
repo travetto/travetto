@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-indexed",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "description": "Basic indexing support for model sources that support it.",
   "keywords": [
     "datastore",
@@ -19,26 +19,50 @@
     "directory": "module/model-indexed"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.tsx": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@travetto/model": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/doc": "workspace:^",
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
+      "optional": true
+    },
+    "@travetto/doc": {
       "optional": true
     },
     "@travetto/test": {

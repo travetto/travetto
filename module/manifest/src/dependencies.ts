@@ -45,15 +45,17 @@ export class PackageModuleVisitor {
    */
   #create(sourcePath: string, { main, workspace, production = false, roleRoot = false, parent }: CreateOpts = {}): VisitableNode {
     const pkg = PackageUtil.readPackage(sourcePath);
+    const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
+    const outputFolder = path.join(sourceFolder, 'dist');
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,
       name: pkg.name,
       version: pkg.version,
-      workspace: workspace ?? pkg.name in this.#workspaceModules,
+      workspace: workspace ?? this.#workspaceModules[pkg.name] === sourcePath,
       internal: pkg.private === true,
-      sourceFolder: sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, ''),
-      outputFolder: `node_modules/${pkg.name}`,
+      sourceFolder,
+      outputFolder,
       state: {
         childSet: new Set(),
         parentSet: new Set(),
@@ -186,11 +188,23 @@ export class PackageModuleVisitor {
         seen.add(node);
       }
 
+      const parentRoot = PackageUtil.getPackagePath(pkg);
       const next = Object.entries(children)
-        .map(([name, location]) => PackageUtil.resolveVersionPath(pkg, location) ?? PackageUtil.resolvePackagePath(name))
+        .map(([name, location]) => PackageUtil.resolveVersionPath(pkg, location) ?? PackageUtil.resolvePackagePath(name, parentRoot))
         .map(location => this.#create(location, { parent: node }));
 
       queue.push(...next);
+    }
+
+    const byName = new Map<string, PackageModule>();
+    for (const module of seen) {
+      const existing = byName.get(module.name);
+      if (existing) {
+        throw new Error(
+          `Duplicate package detected: ${module.name} (${existing.version} at ${existing.sourceFolder || '.'} and ${module.version} at ${module.sourceFolder || '.'})`
+        );
+      }
+      byName.set(module.name, module);
     }
 
     return await this.#complete(seen);

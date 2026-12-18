@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-nodemailer",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Email transmission module.",
   "keywords": [
     "email",
@@ -19,21 +19,38 @@
     "directory": "module/email-nodemailer"
   },
   "files": [
-    "__index__.ts",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/email": "^8.1.0-rc.5",
+    "@travetto/email": "workspace:^",
+    "@travetto/runtime": "workspace:^",
     "@types/nodemailer": "^8.0.2",
-    "nodemailer": "^10.6.0"
+    "nodemailer": "^10.6.7"
   },
   "devDependencies": {
-    "@aws-sdk/client-sesv2": "^3.1171.0"
+    "@aws-sdk/client-sesv2": "^3.1193.0"
   },
   "travetto": {
     "displayName": "Email Nodemailer Support"

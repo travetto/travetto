@@ -1,6 +1,6 @@
 {
   "name": "@travetto/worker",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Process management utilities, with a focus on inter-process communication",
   "keywords": [
     "child-process",
@@ -20,16 +20,32 @@
     "directory": "module/worker"
   },
   "files": [
-    "__index__.ts",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/runtime": "workspace:^",
     "generic-pool": "^3.9.0"
   },
   "travetto": {

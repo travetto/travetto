@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-model",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Authentication model support for the Travetto framework",
   "keywords": [
@@ -20,21 +20,38 @@
     "directory": "module/auth-model"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/auth": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7"
+    "@travetto/auth": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/runtime": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

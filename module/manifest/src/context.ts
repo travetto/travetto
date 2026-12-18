@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { PackageUtil } from './package.ts';
 import type { ManifestContext } from './types/context.ts';
-import { PACKAGE_MANAGERS, type Package } from './types/package.ts';
+import { type NodePackageManager, PACKAGE_MANAGERS, type Package } from './types/package.ts';
 
 type Pkg = Package & { path: string };
 
@@ -43,43 +43,66 @@ function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
 const WORKSPACE_FILES = PACKAGE_MANAGERS.map(x => x.workspaceFile!).filter(Boolean);
 const LOCK_FILES = PACKAGE_MANAGERS.map(item => item.lock);
 
+/** Check if a package root represents a monorepo workspace */
+function isWorkspaceRoot(pkg?: Pkg): boolean {
+  return !!pkg?.workspaces || (!!pkg && WORKSPACE_FILES.some(file => existsSync(path.resolve(pkg.path, file))));
+}
+
+/** Resolve package manager for a workspace root */
+function resolvePackageManager(workspacePath: string): NodePackageManager {
+  return (
+    PACKAGE_MANAGERS.find(
+      item =>
+        existsSync(path.resolve(workspacePath, item.lock)) ||
+        (!!item.workspaceFile && existsSync(path.resolve(workspacePath, item.workspaceFile)))
+    )?.type ?? 'npm'
+  );
+}
+
+/** Resolve the main package for a manifest context */
+function resolveMainPackage(root: string, workspace: Pkg, context: Pick<ManifestContext, 'workspace'>): Pkg {
+  const moduleName = process.env.TRV_MODULE;
+  if (moduleName === workspace.name) {
+    return workspace;
+  }
+  if (context.workspace.mono && moduleName) {
+    const matched = PackageUtil.resolveWorkspacesSync(context).find(entry => entry.name === moduleName);
+    return readPackage(
+      matched ? path.resolve(matched.path, 'package.json') : PackageUtil.resolveImport(`${moduleName}/package.json`, workspace.path)
+    );
+  }
+  return findPackage(root, pkg => !!pkg) ?? workspace;
+}
+
 /**
  * Gets build context
  */
 export function getManifestContext(root: string = process.cwd()): ManifestContext {
   const workspace = findPackage(
     root,
-    pkg =>
-      !!pkg?.workspaces ||
-      (!!pkg && WORKSPACE_FILES.some(file => existsSync(path.resolve(pkg.path, file)))) ||
-      (!!pkg && LOCK_FILES.some(file => existsSync(path.resolve(pkg.path, file))))
+    pkg => isWorkspaceRoot(pkg) || (!!pkg && LOCK_FILES.some(file => existsSync(path.resolve(pkg.path, file))))
   );
   if (workspace.type !== 'module') {
     throw new Error('Only ESM modules are supported, package.json must be of type module');
   }
 
   const build = workspace.travetto?.build ?? {};
-  const resolve = createRequire(path.resolve(workspace.path, 'node_modules')).resolve.bind(null);
   const wsPrefix = `${workspace.path}/`;
-  const moduleName = process.env.TRV_MODULE === workspace.name ? workspace.path : process.env.TRV_MODULE;
-  const modulePkg =
-    workspace.workspaces && moduleName
-      ? readPackage(resolve(`${moduleName}/package.json`))
-      : (findPackage(root, pkg => !!pkg) ?? workspace);
+  const workspaceContext: ManifestContext['workspace'] = {
+    name: workspace.name ?? 'untitled',
+    path: workspace.path,
+    mono: isWorkspaceRoot(workspace),
+    manager: resolvePackageManager(workspace.path)
+  };
+  const buildContext: ManifestContext['build'] = {
+    compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,
+    toolFolder: toPosix(build.toolFolder ?? '.trv/tool')
+  };
+  const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });
 
   return {
-    workspace: {
-      name: workspace.name ?? 'untitled',
-      path: workspace.path,
-      mono: !!workspace.workspaces,
-      manager: PACKAGE_MANAGERS.find(item => existsSync(path.resolve(workspace.path, item.lock)))?.type ?? 'npm'
-    },
-    build: {
-      compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,
-      outputFolder: toPosix(build.outputFolder ?? '.trv/output'),
-      toolFolder: toPosix(build.toolFolder ?? '.trv/tool'),
-      typesFolder: toPosix(build.typesFolder ?? '.trv/types')
-    },
+    workspace: workspaceContext,
+    build: buildContext,
     main: {
       name: modulePkg.name ?? 'untitled',
       folder: modulePkg.path === workspace.path ? '' : modulePkg.path.replace(wsPrefix, ''),

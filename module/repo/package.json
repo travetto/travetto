@@ -1,6 +1,6 @@
 {
   "name": "@travetto/repo",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Monorepo utilities",
   "keywords": [
     "monorepo",
@@ -17,19 +17,44 @@
     "url": "git+https://github.com/travetto/travetto.git",
     "directory": "module/repo"
   },
+  "bin": {
+    "trv-sync-tsconfig": "./bin/sync-tsconfig.ts"
+  },
   "files": [
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "bin"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/worker": "^8.1.0-rc.5"
+    "@travetto/manifest": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/terminal": "workspace:^",
+    "@travetto/worker": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

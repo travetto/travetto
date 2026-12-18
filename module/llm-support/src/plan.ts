@@ -4,7 +4,7 @@ import type { LlmOperation, OperationPlan, PlannedChange, PlanResponse, Recommen
 function filesFor(op: LlmOperation): string[] {
   switch (op.id) {
     case 'project-bootstrap':
-      return ['package.json', 'resources/application.yml', 'src/', 'packages/app/'];
+      return ['package.json', '.gitignore', 'resources/application.yml', 'src/', 'packages/app/'];
     case 'create-web-route':
       return ['src/web/', 'src/service/'];
     case 'enable-file-upload':
@@ -12,7 +12,7 @@ function filesFor(op: LlmOperation): string[] {
     case 'enable-auth-session':
       return ['src/web/auth.ts', 'src/web/auth.config.ts'];
     case 'rest-rpc-client':
-      return ['src/client/', '__index__.ts'];
+      return ['src/client/', 'index.ts'];
     case 'model-indexed-assistant':
       return ['src/model/', 'src/service/'];
     case 'model-query-assistant':

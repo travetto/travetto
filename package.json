@@ -11,9 +11,12 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "prestart": "npm ci",
+    "bootstrap": "node support/bootstrap.js",
+    "postinstall": "npm run sync-tsconfig",
     "pretest": "trv service start -q",
-    "start": "trvc clean; trvc start",
+    "start": "trvc start",
+    "restart": "npm ci && trvc clean; npm run bootstrap && trvc start",
+    "sync-tsconfig": "node module/repo/bin/sync-tsconfig.ts",
     "test": "trv test -f tap-summary",
     "lint": "trv lint:check",
     "format": "trv lint:format",
@@ -39,15 +42,15 @@
     "module/*",
     "global-test/*",
     "doc-exec/*",
-    "related/todo-app"
+    "related/todo-app",
+    "related/vscode-plugin"
   ],
   "overrides": {
     "debug": "4.4.3",
     "minimatch": "^10.2.2"
   },
   "devDependencies": {
-    "@travetto/repo": "^8.1.0-rc.0",
-    "rollup-plugin-visualizer": "^7.1.3"
+    "@travetto/repo": "workspace:^"
   },
   "version": "0.0.0",
   "allowScripts": {

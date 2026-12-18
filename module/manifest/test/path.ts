@@ -47,7 +47,8 @@ class PathTests {
   verifyIsValidModuleFile() {
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('src/sample.ts'), true);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('support/sample.ts'), true);
-    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('__index__.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('index.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('__index__.ts'), false);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', false), false);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', true), true);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('scripts/sample.ts', true), false);

@@ -1,5 +1,5 @@
 import { Registry } from '@travetto/registry';
-import { AsyncQueue, RuntimeIndex, TimeUtil, WatchUtil } from '@travetto/runtime';
+import { AsyncQueue, RuntimeIndex, ShutdownManager, TimeUtil } from '@travetto/runtime';
 import { WorkPool } from '@travetto/worker';
 
 import { TestConsumerRegistryIndex } from '../consumer/registry-index.ts';
@@ -55,25 +55,49 @@ export class TestWatcher {
       max: WorkPool.DEFAULT_SIZE
     });
 
-    await WatchUtil.watchCompilerEvents('change', async event => {
-      if (event.action === 'create' || (event.action === 'update' && !RuntimeIndex.getFromImport(event.import))) {
+    const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
+
+    const watchOutputs = new OutputWatcher({ signal: ShutdownManager.signal }).watch(async event => {
+      if (event.action === 'create' || (event.action === 'update' && !RuntimeIndex.getEntry(event.outputFile))) {
         RuntimeIndex.reinit();
       }
 
-      queue.add(await impact.onCompilerChange(event), true);
+      const entry = RuntimeIndex.getEntry(event.outputFile);
+      const entryImport = entry?.import ?? event.import;
+      queue.add(await impact.onOutputChange(event), true);
 
       if (event.action === 'delete') {
-        durations.delete(event.import);
-        consumer.removeTest(event.import);
+        durations.delete(entryImport);
+        consumer.removeTest(entryImport);
         RuntimeIndex.reinit();
-      } else if (await RunUtil.isTestEntry(RuntimeIndex.getFromImport(event.import))) {
-        // Put at the top
-        const diffSource = consumer.produceDiffSource(event.import);
-        queue.add({ import: event.import, diffSource }, true);
+      } else if (await RunUtil.isTestEntry(entry)) {
+        const diffSource = consumer.produceDiffSource(entryImport);
+        queue.add({ import: entryImport, diffSource }, true);
+      }
+    });
+
+    const watchAssets = new WorkspaceWatcher({ signal: ShutdownManager.signal }).watchBatch(async batch => {
+      let reinitialized = false;
+      const impactedModules = new Set<string>();
+      for (const event of batch) {
+        if (!reinitialized && (event.action === 'create' || event.action === 'delete')) {
+          RuntimeIndex.reinit();
+          reinitialized = true;
+        }
+        if (event.folder === 'test/fixtures' || event.folder === 'support/fixtures' || event.folder === 'resources') {
+          impactedModules.add(event.module);
+        }
+      }
+      for (const moduleName of impactedModules) {
+        for (const suite of RuntimeIndex.getModule(moduleName)?.files.test ?? []) {
+          if (await RunUtil.isTestEntry(suite)) {
+            queue.add({ import: suite.import, diffSource: consumer.produceDiffSource(suite.import) }, true);
+          }
+        }
       }
     });
 
     // Cleanup
-    await queueProcessor;
+    await Promise.all([queueProcessor, watchOutputs, watchAssets]);
   }
 }

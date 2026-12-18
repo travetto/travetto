@@ -1,4 +1,4 @@
-import type ts from 'typescript';
+import type * as ts from 'typescript/ast';
 
 import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -30,7 +30,7 @@ export class DebugEntryTransformer {
       node.modifiers,
       node.asteriskToken,
       node.name,
-      node.questionToken,
+      node.postfixToken,
       node.typeParameters,
       node.parameters,
       node.type,

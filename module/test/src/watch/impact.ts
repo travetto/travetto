@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 
-import type { CompilerChangeEvent } from '@travetto/compiler';
 import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
 import { RuntimeIndex } from '@travetto/runtime';
+import type { OutputChangeEvent } from '@travetto/watch';
 
 import { RunUtil } from '../execute/run.ts';
 import type { TestRun } from '../model/test.ts';
@@ -44,7 +44,7 @@ export class TestImpactGraph {
     } else if (specifier === moduleName || specifier.startsWith(`${moduleName}/`)) {
       target =
         this.#index.getFromImport(specifier) ??
-        this.#index.getFromImport(`${specifier}/__index__.ts`) ??
+        this.#index.getFromImport(`${specifier}/index.ts`) ??
         this.#index.getFromImport(`${specifier}/src/index.ts`);
     }
     return target?.module === moduleName ? target : undefined;
@@ -138,51 +138,53 @@ export class TestImpactGraph {
   }
 
   /**
-   * Handle a compiler change event and return the prioritized impacted test runs to queue
+   * Handle a compiled output change event and return the prioritized impacted test runs to queue
    */
-  async onCompilerChange(event: CompilerChangeEvent): Promise<TestRun[]> {
-    const { module: moduleName, relativeFile } = event;
+  async onOutputChange(event: OutputChangeEvent): Promise<TestRun[]> {
+    const { module: moduleName, relativeFile, outputFile } = event;
+    const entry = this.#index.getEntry(outputFile);
+    const resolvedRelative = entry?.relativeFile ?? relativeFile;
     if (
-      !relativeFile ||
-      !SOURCE_TYPES.has(ManifestModuleUtil.getFileType(relativeFile)) ||
-      ManifestModuleUtil.getFileRole(relativeFile) === 'doc'
+      !resolvedRelative ||
+      !SOURCE_TYPES.has(ManifestModuleUtil.getFileType(resolvedRelative)) ||
+      ManifestModuleUtil.getFileRole(resolvedRelative) === 'doc'
     ) {
       return [];
     }
 
-    const workspacePath = this.#index.manifest.workspace.path;
-    const sourceFile = path.resolve(workspacePath, event.file);
-    const outputFile = path.resolve(workspacePath, event.output);
+    const moduleInfo = this.#index.getModule(moduleName);
+    const sourceFile = entry?.sourceFile ?? (moduleInfo ? path.resolve(moduleInfo.sourcePath, resolvedRelative) : outputFile);
+    const entryImport = entry?.import ?? event.import;
 
     await this.#ensureModuleIndexed(moduleName);
     RunUtil.resetFile(sourceFile);
 
-    if (event.action !== 'delete' && event.output) {
+    if (event.action !== 'delete' && outputFile) {
       await this.#indexOutputFile(moduleName, sourceFile, outputFile);
     }
 
-    const folder = ManifestModuleUtil.getFolderKey(relativeFile);
-    const role = ManifestModuleUtil.getFileRole(relativeFile);
+    const folder = ManifestModuleUtil.getFolderKey(resolvedRelative);
+    const role = ManifestModuleUtil.getFileRole(resolvedRelative);
     const isRunnable = folder === 'test' && (await RunUtil.isTestFile(sourceFile));
     const sameModule = await this.#getSameModuleImpacted(
       moduleName,
       sourceFile,
-      isRunnable || event.action === 'delete' ? event.import : undefined
+      isRunnable || event.action === 'delete' ? entryImport : undefined
     );
 
     const runs: TestRun[] = [...sameModule.map(importName => ({ import: importName }))];
 
     if (folder !== 'test') {
       let ownSuiteCount = 0;
-      for (const file of this.#index.getModule(moduleName)?.files.test ?? []) {
-        if (event.import !== file.import && (await RunUtil.isTestEntry(file))) {
+      for (const file of moduleInfo?.files.test ?? []) {
+        if (entryImport !== file.import && (await RunUtil.isTestEntry(file))) {
           ownSuiteCount += 1;
         }
       }
       const downstream = await this.#getDownstreamImpacted(
         moduleName,
         (folder === 'support' && role === 'test') || ownSuiteCount === 0,
-        event.action === 'delete' ? event.import : undefined
+        event.action === 'delete' ? entryImport : undefined
       );
       runs.push(...downstream.map(importName => ({ import: importName })));
     }

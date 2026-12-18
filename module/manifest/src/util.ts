@@ -1,17 +1,134 @@
+import { statSync } from 'node:fs';
+
+import { getManifestContext } from './context.ts';
 import { ManifestFileUtil } from './file.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
 import path from './path.ts';
 import type { ChangeEventType } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
-import type { ManifestRoot } from './types/manifest.ts';
+import type { ManifestModule, ManifestRoot } from './types/manifest.ts';
+import { PACKAGE_MANAGERS } from './types/package.ts';
 
 const MANIFEST_FILE = 'manifest.json';
+const EXTERNAL_CACHE_FILE = 'external-modules.json';
+
+type ExternalModulesCache = {
+  mtime: number;
+  modules: Record<string, ManifestModule>;
+};
+
+const getMtime = (filePath: string): number => statSync(filePath, { throwIfNoEntry: false })?.mtimeMs ?? 0;
 
 /**
  * Manifest utils
  */
 export class ManifestUtil {
+  static #getRootDependencyMtime(ctx: ManifestContext): number {
+    const manager = PACKAGE_MANAGERS.find(item => item.type === ctx.workspace.manager);
+    return Math.max(
+      getMtime(path.resolve(ctx.workspace.path, 'package.json')),
+      manager ? getMtime(path.resolve(ctx.workspace.path, manager.lock)) : 0,
+      manager?.workspaceFile ? getMtime(path.resolve(ctx.workspace.path, manager.workspaceFile)) : 0
+    );
+  }
+
+  static #getMaxPackageMtime(ctx: ManifestContext, manifest: ManifestRoot, rootDependencyMtime: number): number {
+    let latest = rootDependencyMtime;
+    for (const module of Object.values(manifest.modules)) {
+      if (module.workspace) {
+        latest = Math.max(latest, getMtime(path.resolve(ctx.workspace.path, module.sourceFolder, 'package.json')));
+      }
+    }
+    return latest;
+  }
+
+  static async #scanWorkspaceModuleFiles(
+    ctx: ManifestContext,
+    module: ManifestModule
+  ): Promise<{ changed: boolean; files: ManifestModule['files'] }> {
+    const modulePath = path.resolve(ctx.workspace.path, module.sourceFolder);
+    const scanned = await ManifestModuleUtil.scanFolder(ctx, modulePath, !!module.main);
+    const existingFiles = Object.values(module.files)
+      .flat()
+      .map(entry => entry[0])
+      .toSorted();
+    const currentFiles = [...scanned].toSorted();
+    const changed = existingFiles.length !== currentFiles.length || existingFiles.some((file, index) => file !== currentFiles[index]);
+
+    if (!changed) {
+      return { changed: false, files: module.files };
+    }
+
+    const files: ManifestModule['files'] = {};
+    for (const moduleFile of scanned) {
+      const key = ManifestModuleUtil.getFolderKey(moduleFile);
+      (files[key] ??= []).push(ManifestModuleUtil.transformFile(moduleFile));
+    }
+    return { changed: true, files };
+  }
+
+  static async #writeExternalCache(ctx: ManifestContext, manifest: ManifestRoot, rootDependencyMtime: number): Promise<void> {
+    const externalModules = Object.fromEntries(Object.entries(manifest.modules).filter(([, module]) => !module.workspace));
+    const cacheLocation = path.resolve(ctx.workspace.path, '.trv', EXTERNAL_CACHE_FILE);
+    const payload: ExternalModulesCache = { mtime: rootDependencyMtime, modules: externalModules };
+    await ManifestFileUtil.bufferedFileWrite(cacheLocation, JSON.stringify(payload));
+  }
+
+  /**
+   * Ensure the on-disk manifest is present and structurally up-to-date without a compiler daemon
+   */
+  static async ensureManifest(ctx: ManifestContext = getManifestContext()): Promise<ManifestRoot> {
+    ManifestModuleUtil.clearScanCache();
+    const manifestLocation = this.getManifestLocation(ctx, ctx.main.name);
+    const manifestMtime = getMtime(manifestLocation);
+    const rootDependencyMtime = this.#getRootDependencyMtime(ctx);
+
+    if (manifestMtime > 0) {
+      try {
+        const existing = this.readManifestSync(manifestLocation);
+        const maxPackageMtime = this.#getMaxPackageMtime(ctx, existing, rootDependencyMtime);
+
+        if (maxPackageMtime <= manifestMtime) {
+          let anyChanged = false;
+          for (const module of Object.values(existing.modules)) {
+            if (!module.workspace) {
+              continue;
+            }
+            const scanned = await this.#scanWorkspaceModuleFiles(ctx, module);
+            if (scanned.changed) {
+              module.files = scanned.files;
+              anyChanged = true;
+            }
+          }
+
+          if (!anyChanged) {
+            return existing;
+          }
+
+          const cacheLocation = path.resolve(ctx.workspace.path, '.trv', EXTERNAL_CACHE_FILE);
+          const externalCache =
+            getMtime(cacheLocation) > 0 ? ManifestFileUtil.readAsJsonSync<ExternalModulesCache>(cacheLocation) : undefined;
+          if (externalCache && externalCache.mtime >= rootDependencyMtime) {
+            const workspaceEntries = Object.entries(existing.modules).filter(([, module]) => module.workspace);
+            existing.modules = { ...Object.fromEntries(workspaceEntries), ...externalCache.modules };
+            existing.generated = Date.now();
+            await this.writeManifest(existing);
+            await this.writeDependentManifests(existing);
+            return existing;
+          }
+        }
+      } catch {
+        // Fall through to full rebuild on corrupt/unreadable manifest
+      }
+    }
+
+    const manifest = await this.buildManifest(ctx);
+    await this.#writeExternalCache(ctx, manifest, rootDependencyMtime);
+    await this.writeManifest(manifest);
+    await this.writeDependentManifests(manifest);
+    return manifest;
+  }
   /**
    * Produce manifest in memory
    */
@@ -29,7 +146,10 @@ export class ManifestUtil {
    * Produce a manifest location given a current context and a module name
    */
   static getManifestLocation(ctx: ManifestContext, module?: string): string {
-    return path.resolve(ctx.workspace.path, ctx.build.outputFolder, 'node_modules', module ?? ctx.workspace.name);
+    if (!module || module === ctx.workspace.name) {
+      return path.resolve(ctx.workspace.path, '.trv', MANIFEST_FILE);
+    }
+    return path.resolve(ctx.workspace.path, '.trv', 'manifests', `${module}.json`);
   }
 
   /**
@@ -40,12 +160,12 @@ export class ManifestUtil {
     const moduleNames = new Set([...modules.map(module => module.name)]);
     return {
       generated: manifest.generated,
-      workspace: manifest.workspace,
-      build: {
-        ...manifest.build,
-        // Mark output folder/workspace path as portable
-        outputFolder: '$$PRODUCTION$$'
+      workspace: {
+        ...manifest.workspace,
+        // Mark workspace path as portable
+        path: '$$PRODUCTION$$'
       },
+      build: manifest.build,
       main: manifest.main,
       modules: Object.fromEntries(
         modules.map(module => [
@@ -70,9 +190,8 @@ export class ManifestUtil {
       file = path.resolve(file, MANIFEST_FILE);
     }
     const manifest: ManifestRoot = ManifestFileUtil.readAsJsonSync(file);
-    // Support packaged environments, by allowing empty manifest.build.outputFolder
-    if (manifest.build.outputFolder === '$$PRODUCTION$$') {
-      manifest.build.outputFolder = path.resolve();
+    // Support packaged environments by resolving portable production workspace path
+    if (manifest.workspace.path === '$$PRODUCTION$$') {
       manifest.workspace.path = path.resolve();
     }
     return manifest;
@@ -82,10 +201,7 @@ export class ManifestUtil {
    * Write manifest for a given context, return location
    */
   static writeManifest(manifest: ManifestRoot): Promise<string> {
-    return this.writeManifestToFile(
-      path.resolve(manifest.workspace.path, manifest.build.outputFolder, 'node_modules', manifest.main.name),
-      manifest
-    );
+    return this.writeManifestToFile(this.getManifestLocation(manifest, manifest.main.name), manifest);
   }
 
   /**
@@ -202,7 +318,7 @@ export class ManifestUtil {
     }
     const folderKey = ManifestModuleUtil.getFolderKey(relativeFile);
     const fileType = ManifestModuleUtil.getFileType(relativeFile);
-    const roleType = ManifestModuleUtil.getFileRole(relativeFile)!;
+    const roleType = ManifestModuleUtil.getFileRole(relativeFile);
 
     const manifestModuleFiles = (manifest.modules[moduleName].files[folderKey] ??= []);
     const idx = manifestModuleFiles.findIndex(indexedFile => indexedFile[0] === relativeFile);
@@ -210,7 +326,7 @@ export class ManifestUtil {
 
     switch (action) {
       case 'create':
-        manifestModuleFiles[wrappedIdx] = [relativeFile, fileType, Date.now(), roleType];
+        manifestModuleFiles[wrappedIdx] = roleType ? [relativeFile, fileType, roleType] : [relativeFile, fileType];
         break;
       case 'delete':
         idx >= 0 && manifestModuleFiles.splice(idx, 1);

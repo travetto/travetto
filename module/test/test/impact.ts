@@ -2,10 +2,10 @@ import assert from 'node:assert';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
-import type { CompilerChangeEvent } from '@travetto/compiler';
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { AsyncQueue } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
+import type { OutputChangeEvent } from '@travetto/watch';
 
 import { CumulativeSummaryConsumer } from '../src/consumer/types/cumulative.ts';
 import { TestDurationCache } from '../src/execute/duration.ts';
@@ -25,7 +25,7 @@ function buildManifest(workspacePath: string): ManifestRoot {
     workspace: true,
     production: true,
     sourceFolder,
-    outputFolder: `node_modules/${name}`,
+    outputFolder: `${sourceFolder}/dist`,
     roles: ['std', 'test'],
     parents,
     files
@@ -33,40 +33,40 @@ function buildManifest(workspacePath: string): ManifestRoot {
   return {
     generated: Date.now(),
     workspace: { name: 'test-app', path: workspacePath, mono: true, manager: 'npm' },
-    build: { compilerUrl: 'http://localhost:20000', outputFolder: '.trv/output', toolFolder: '.trv/tool', typesFolder: '.trv/types' },
+    build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
     main: { name: 'test-app', folder: 'module/app', version: '1.0.0' },
     modules: {
       'test-app': mod('test-app', 'module/app', ['ext-mod'], {
-        $index: [['__index__.ts', 'ts', 1000]],
+        $index: [['index.ts', 'ts']],
         src: [
-          ['src/properties.ts', 'ts', 1000],
-          ['src/helper.ts', 'ts', 1000],
-          ['src/yaml.ts', 'ts', 1000]
+          ['src/properties.ts', 'ts'],
+          ['src/helper.ts', 'ts'],
+          ['src/yaml.ts', 'ts']
         ],
-        support: [['support/test/base.ts', 'ts', 1000, 'test']],
+        support: [['support/test/base.ts', 'ts', 'test']],
         test: [
-          ['test/parser.ts', 'ts', 1000, 'test'],
-          ['test/other.ts', 'ts', 1000, 'test'],
-          ['test/shared.ts', 'ts', 1000, 'test']
+          ['test/parser.ts', 'ts', 'test'],
+          ['test/other.ts', 'ts', 'test'],
+          ['test/shared.ts', 'ts', 'test']
         ],
-        doc: [['doc/sample.ts', 'ts', 1000, 'doc']]
+        doc: [['doc/sample.ts', 'ts', 'doc']]
       }),
       'ext-mod': mod('ext-mod', 'module/ext', ['deep-mod'], {
         test: [
-          ['test/ext-fast.ts', 'ts', 1000, 'test'],
-          ['test/ext-slow.ts', 'ts', 1000, 'test'],
-          ['test/ext-unknown.ts', 'ts', 1000, 'test'],
-          ['test/ext-failing.ts', 'ts', 1000, 'test']
+          ['test/ext-fast.ts', 'ts', 'test'],
+          ['test/ext-slow.ts', 'ts', 'test'],
+          ['test/ext-unknown.ts', 'ts', 'test'],
+          ['test/ext-failing.ts', 'ts', 'test']
         ]
       }),
       'deep-mod': mod('deep-mod', 'module/deep', [], {
         test: [
-          ['test/deep-fast.ts', 'ts', 1000, 'test'],
-          ['test/deep-slow.ts', 'ts', 1000, 'test']
+          ['test/deep-fast.ts', 'ts', 'test'],
+          ['test/deep-slow.ts', 'ts', 'test']
         ]
       }),
       'zero-mod': mod('zero-mod', 'module/zero', ['ext-mod'], {
-        src: [['src/service.ts', 'ts', 1000]]
+        src: [['src/service.ts', 'ts']]
       })
     }
   };
@@ -145,17 +145,14 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
   });
 }
 
-const change = (index: ManifestIndex, action: 'update' | 'delete', importName: string): CompilerChangeEvent => {
+const change = (index: ManifestIndex, action: 'update' | 'delete', importName: string): OutputChangeEvent => {
   const entry = index.getFromImport(importName)!;
-  const workspacePath = index.manifest.workspace.path;
   return {
     action,
-    file: path.relative(workspacePath, entry.sourceFile),
     relativeFile: entry.relativeFile,
-    import: importName,
-    output: path.relative(workspacePath, entry.outputFile),
-    module: entry.module,
-    time: Date.now()
+    import: importName.replace(/\.ts$/, '.js'),
+    outputFile: entry.outputFile,
+    module: entry.module
   };
 };
 
@@ -178,11 +175,26 @@ class TestImpactGraphSuite {
         "import { prop } from './properties.js';\nexport const h = prop;\n"
       );
       await writeFilePair(index, 'test-app/src/yaml.ts', 'export const yaml = 1;\n', 'export const yaml = 1;\n');
-      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import { prop } from '../../src/properties.js';\n");
-      await writeFilePair(index, 'test-app/test/shared.ts', 'export const x = 1;\n', "import { prop } from '../src/properties.js';\n");
-      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import { h } from '../src/helper.js';\n");
-      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import { yaml } from '../src/yaml.js';\n");
-      await writeFilePair(index, 'test-app/doc/sample.ts', 'export const x = 1;\n', "import { prop } from '../src/properties.js';\n");
+      await writeFilePair(
+        index,
+        'test-app/support/test/base.ts',
+        SUITE_SOURCE,
+        "import { prop } from '../../../../dist/src/properties.js';\n"
+      );
+      await writeFilePair(
+        index,
+        'test-app/test/shared.ts',
+        'export const x = 1;\n',
+        "import { prop } from '../../../dist/src/properties.js';\n"
+      );
+      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import { h } from '../../../dist/src/helper.js';\n");
+      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import { yaml } from '../../../dist/src/yaml.js';\n");
+      await writeFilePair(
+        index,
+        'test-app/doc/sample.ts',
+        'export const x = 1;\n',
+        "import { prop } from '../../../dist/src/properties.js';\n"
+      );
       for (const imp of [
         'ext-mod/test/ext-fast.ts',
         'ext-mod/test/ext-slow.ts',
@@ -208,23 +220,28 @@ class TestImpactGraphSuite {
         index
       );
 
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/src/properties.ts')), [
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/src/properties.ts')), [
         { import: 'test-app/test/parser.ts' },
         { import: 'ext-mod/test/ext-failing.ts' },
         { import: 'ext-mod/test/ext-fast.ts' },
         { import: 'deep-mod/test/deep-fast.ts' }
       ]);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/doc/sample.ts')), []);
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/doc/sample.ts')), []);
 
-      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import './shared.js';\nimport '../src/properties.js';\n");
+      await writeFilePair(
+        index,
+        'test-app/test/other.ts',
+        SUITE_SOURCE,
+        "import './shared.js';\nimport '../../../dist/src/properties.js';\n"
+      );
       recordSuite(summary, 'test-app/test/other.ts', 'passed', 20);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/test/other.ts')), []);
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/test/shared.ts')), [
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/other.ts')), []);
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/shared.ts')), [
         { import: 'test-app/test/other.ts' }
       ]);
 
-      await graph.onCompilerChange(change(index, 'delete', 'test-app/src/helper.ts'));
-      assert.deepStrictEqual(await graph.onCompilerChange(change(index, 'update', 'test-app/src/properties.ts')), [
+      await graph.onOutputChange(change(index, 'delete', 'test-app/src/helper.ts'));
+      assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/src/properties.ts')), [
         { import: 'test-app/test/other.ts' },
         { import: 'test-app/test/parser.ts' },
         { import: 'ext-mod/test/ext-failing.ts' },
@@ -233,7 +250,7 @@ class TestImpactGraphSuite {
       ]);
 
       recordSuite(summary, 'test-app/test/other.ts', 'failed', 55);
-      await graph.onCompilerChange(change(index, 'delete', 'test-app/test/other.ts'));
+      await graph.onOutputChange(change(index, 'delete', 'test-app/test/other.ts'));
       assert.strictEqual(summary.isFailing('test-app/test/parser.ts'), false);
       assert.strictEqual(durations.get('test-app/test/parser.ts'), undefined);
     } finally {
@@ -248,13 +265,9 @@ class TestImpactGraphSuite {
       const manifest = buildManifest(path.toPosix(tempDirectory));
       const extraFast = Array.from(
         { length: 12 },
-        (_, idx) => [`test/fast-${`${idx}`.padStart(2, '0')}.ts`, 'ts', 1000, 'test'] as [string, 'ts', number, 'test']
+        (_, idx) => [`test/fast-${`${idx}`.padStart(2, '0')}.ts`, 'ts', 'test'] as [string, 'ts', 'test']
       );
-      manifest.modules['ext-mod'].files.test = [
-        ...extraFast,
-        ['test/ext-slow.ts', 'ts', 1000, 'test'],
-        ['test/ext-unknown.ts', 'ts', 1000, 'test']
-      ];
+      manifest.modules['ext-mod'].files.test = [...extraFast, ['test/ext-slow.ts', 'ts', 'test'], ['test/ext-unknown.ts', 'ts', 'test']];
 
       const index = new ManifestIndex(manifest);
       const summary = new CumulativeSummaryConsumer({ onEvent: (): void => {} });
@@ -262,8 +275,8 @@ class TestImpactGraphSuite {
       summary.addConsumer(durations);
 
       await writeFilePair(index, 'test-app/src/properties.ts', 'export const prop = 1;\n', 'export const prop = 1;\n');
-      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import '../../src/properties.js';\n");
-      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import '../src/properties.js';\n");
+      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import '../../../../dist/src/properties.js';\n");
+      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import '../../../dist/src/properties.js';\n");
       await writeFilePair(index, 'zero-mod/src/service.ts', 'export const service = 1;\n', 'export const service = 1;\n');
       for (let idx = 0; idx < 12; idx += 1) {
         const importName = `ext-mod/test/fast-${`${idx}`.padStart(2, '0')}.ts`;
@@ -284,15 +297,15 @@ class TestImpactGraphSuite {
           failing: summary.isFailing(importName)
         }),
         index
-      ).onCompilerChange(change(index, 'update', 'test-app/src/properties.ts'));
+      ).onOutputChange(change(index, 'update', 'test-app/src/properties.ts'));
       assert.strictEqual(standardRuns.length, 11);
       assert.strictEqual(standardRuns[0].import, 'test-app/test/parser.ts');
       assert.strictEqual(standardRuns[10].import, 'ext-mod/test/fast-09.ts');
 
       manifest.modules['ext-mod'].files.test = [
-        ['test/fast-00.ts', 'ts', 1000, 'test'],
-        ['test/ext-slow.ts', 'ts', 1000, 'test'],
-        ['test/ext-unknown.ts', 'ts', 1000, 'test']
+        ['test/fast-00.ts', 'ts', 'test'],
+        ['test/ext-slow.ts', 'ts', 'test'],
+        ['test/ext-unknown.ts', 'ts', 'test']
       ];
       const fallbackIndex = new ManifestIndex(manifest);
       const fallbackGraph = new TestImpactGraph(
@@ -309,11 +322,11 @@ class TestImpactGraphSuite {
         { import: 'deep-mod/test/deep-fast.ts' }
       ];
       assert.deepStrictEqual(
-        await fallbackGraph.onCompilerChange(change(fallbackIndex, 'update', 'test-app/support/test/base.ts')),
+        await fallbackGraph.onOutputChange(change(fallbackIndex, 'update', 'test-app/support/test/base.ts')),
         expectedFallback
       );
       assert.deepStrictEqual(
-        await fallbackGraph.onCompilerChange(change(fallbackIndex, 'update', 'zero-mod/src/service.ts')),
+        await fallbackGraph.onOutputChange(change(fallbackIndex, 'update', 'zero-mod/src/service.ts')),
         expectedFallback
       );
 

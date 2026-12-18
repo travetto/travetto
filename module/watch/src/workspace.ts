@@ -1,0 +1,95 @@
+import type { Event as ParcelEvent } from '@parcel/watcher';
+
+import { ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+
+import { BaseWatcher } from './base.ts';
+import type { WorkspaceChangeEvent, WorkspaceWatcherOptions } from './types.ts';
+import { coalesceParcelEvents, findOwningModule } from './util.ts';
+
+const PACKAGE_META_PATTERN = /(^|\/)(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
+const WORKSPACE_IGNORES = ['dist', 'node_modules', '.trv', '.git', '**/dist/**', '**/node_modules/**', '**/.trv/**', '**/.git/**'];
+
+/**
+ * Watches workspace source/asset folders, keeps manifest.json in sync, and emits WorkspaceChangeEvent batches
+ */
+export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
+  #ignores: string[];
+  #manifestIndex?: ManifestIndex;
+
+  constructor(options: WorkspaceWatcherOptions = {}) {
+    super(options);
+    this.#ignores = [...WORKSPACE_IGNORES, ...(options.ignores ?? [])];
+  }
+
+  async onStart(): Promise<void> {
+    const manifest = await ManifestUtil.ensureManifest(this.context);
+    this.#manifestIndex = new ManifestIndex(manifest);
+    const { subscribe } = await import('@parcel/watcher');
+    const subscription = await subscribe(
+      this.context.workspace.path,
+      (error, events) => {
+        if (error) {
+          this.fail(error);
+          return;
+        }
+        void this.#handleEvents(events).catch(err => this.fail(err));
+      },
+      { ignore: this.#ignores }
+    );
+    this.setSubscription(subscription);
+  }
+
+  async #handleEvents(rawEvents: ParcelEvent[]): Promise<void> {
+    if (this.isClosed() || !this.#manifestIndex) {
+      return;
+    }
+
+    const coalesced = coalesceParcelEvents(rawEvents);
+    if (!coalesced.size) {
+      return;
+    }
+
+    let rebuildManifest = false;
+    let manifestDirty = false;
+    const emitted: WorkspaceChangeEvent[] = [];
+    const workspaceModules = this.#manifestIndex.getWorkspaceModules();
+
+    for (const [file, action] of coalesced) {
+      if (PACKAGE_META_PATTERN.test(file)) {
+        rebuildManifest = true;
+        continue;
+      }
+
+      const owner = findOwningModule(workspaceModules, file);
+      if (!owner) {
+        continue;
+      }
+
+      const relativeFile = file.slice(owner.sourcePath.length + 1);
+      if (!ManifestModuleUtil.isValidModuleFile(relativeFile, !!owner.main)) {
+        continue;
+      }
+
+      const folder = ManifestModuleUtil.getFolderKey(relativeFile);
+      if (action === 'create' || action === 'delete') {
+        ManifestUtil.updateManifest(this.#manifestIndex.manifest, owner.name, relativeFile, action);
+        manifestDirty = true;
+      }
+      emitted.push({ module: owner.name, file: relativeFile, action, sourceFile: file, folder });
+    }
+
+    if (rebuildManifest) {
+      const rebuilt = await ManifestUtil.buildManifest(this.context);
+      await ManifestUtil.writeManifest(rebuilt);
+      await ManifestUtil.writeDependentManifests(rebuilt);
+      this.#manifestIndex = new ManifestIndex(rebuilt);
+    } else if (manifestDirty) {
+      this.#manifestIndex.manifest.generated = Date.now();
+      await ManifestUtil.writeManifest(this.#manifestIndex.manifest);
+      await ManifestUtil.writeDependentManifests(this.#manifestIndex.manifest);
+      this.#manifestIndex.init(this.#manifestIndex.manifest);
+    }
+
+    this.enqueue(emitted);
+  }
+}

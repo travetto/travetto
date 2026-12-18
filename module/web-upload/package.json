@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-upload",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Provides integration between the travetto asset and web module.",
   "keywords": [
@@ -20,24 +20,44 @@
     "directory": "module/web-upload"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "support/fixtures"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@fastify/busboy": "^3.2.6",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/web": "^8.1.0-rc.5",
-    "file-type": "^22.3.0",
+    "@fastify/busboy": "^3.2.7",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "file-type": "^22.4.0",
     "mime": "^4.1.2"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

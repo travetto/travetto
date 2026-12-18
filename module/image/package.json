@@ -1,6 +1,6 @@
 {
   "name": "@travetto/image",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Image support, resizing, and optimization",
   "keywords": [
     "images",
@@ -18,17 +18,33 @@
     "directory": "module/image"
   },
   "files": [
-    "__index__.ts",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "sharp": "^0.35.5"
+    "@travetto/runtime": "workspace:^",
+    "sharp": "^0.35.6"
   },
   "travetto": {
     "displayName": "Image",

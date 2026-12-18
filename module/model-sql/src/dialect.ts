@@ -721,7 +721,7 @@ CREATE TABLE ${this.escapeIdentifier(context.tableName)} (
 
     if (items.length === 1) {
       const id = idSource.get(items[0]);
-      const { whereSQL, parameters = [] } = this.compileWhere(tableContext, idSource.where(id));
+      const { whereSQL, parameters = [] } = this.compileWhere(tableContext, ModelQueryUtil.getWhereById(tableContext.cls, id));
       return this.buildUpdate(tableContext, items[0], whereSQL, parameters);
     }
 

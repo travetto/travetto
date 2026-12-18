@@ -1,6 +1,6 @@
 {
   "name": "@travetto/cli",
-  "version": "8.1.0-rc.6",
+  "version": "9.0.0-alpha.0",
   "description": "CLI infrastructure for Travetto framework",
   "keywords": [
     "cli",
@@ -21,19 +21,48 @@
     "trv": "bin/trv.js"
   },
   "files": [
-    "__index__.ts",
-    "bin",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "bin"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/schema": "^8.1.0-rc.5",
-    "@travetto/terminal": "^8.1.0-rc.5"
+    "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/terminal": "workspace:^"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "workspace:^"
+  },
+  "peerDependencies": {
+    "@travetto/watch": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@travetto/watch": {
+      "optional": true
+    }
   },
   "travetto": {
     "displayName": "Command Line Interface",

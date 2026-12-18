@@ -1,6 +1,6 @@
 {
   "name": "@travetto/compiler",
-  "version": "8.1.0-rc.3",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "The compiler infrastructure for the Travetto framework",
   "keywords": [
@@ -22,30 +22,37 @@
     "trvc": "bin/trvc.js"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "bin",
-    "support",
-    "tsconfig.trv.json"
+    "dist",
+    "!dist/**/*.d.ts.map",
+    "bin"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@parcel/watcher": "^2.6.0",
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/transformer": "^8.1.0-rc.2",
-    "chalk": "^6.0.1"
-  },
-  "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
-  },
-  "peerDependenciesMeta": {
-    "@travetto/cli": {
-      "optional": true
-    }
+    "@travetto/manifest": "workspace:^",
+    "@travetto/transformer": "workspace:^",
+    "@travetto/watch": "workspace:^",
+    "chalk": "^6.0.1",
+    "typescript": "^7.1.2"
   },
   "travetto": {
     "displayName": "Compiler",

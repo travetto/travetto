@@ -1,6 +1,11 @@
 {
-  "extends": "@travetto/compiler/tsconfig.trv.json",
-  "watchOptions": {
-    "excludeDirectories": ["out/"]
-  }
+  "extends": "../../module/transformer/tsconfig.trv-package.json",
+  "references": [
+    {
+      "path": "../../module/registry"
+    },
+    {
+      "path": "../../module/runtime"
+    }
+  ]
 }

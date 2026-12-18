@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import * as ts from 'typescript/ast';
 
 import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
 
@@ -52,7 +52,7 @@ export class SchemaTransformer {
       return false;
     }
     if (ts.isMethodDeclaration(node)) {
-      if (!node.body || !state[AutoEnrollMethods]?.has(node.name.getText())) {
+      if (!node.body || !state[AutoEnrollMethods]?.has(state.getText(node.name))) {
         return true;
       }
     }
@@ -153,10 +153,12 @@ export class SchemaTransformer {
       const updatedCons = state.factory.updateConstructorDeclaration(
         consNode,
         consNode.modifiers,
+        consNode.typeParameters,
         consNode.parameters,
+        consNode.type,
         state.factory.createBlock(newStatements, true)
       );
-      newMembers = ts.factory.createNodeArray([...node.members.slice(0, consIndex), updatedCons, ...node.members.slice(consIndex + 1)]);
+      newMembers = state.factory.createNodeArray([...node.members.slice(0, consIndex), updatedCons, ...node.members.slice(consIndex + 1)]);
     }
 
     delete state[InSchema];
@@ -179,14 +181,7 @@ export class SchemaTransformer {
    * Handle explicitly registered methods
    */
   static processSchemaMethod(state: TransformerState & AutoState, node: ts.MethodDeclaration): ts.MethodDeclaration {
-    if (
-      this.isInvisible(
-        state,
-        node,
-        node.modifiers?.some(m => m.kind === ts.SyntaxKind.StaticKeyword)
-      ) &&
-      !state[AutoEnrollMethods]?.has(node.name.getText())
-    ) {
+    if (this.isInvisible(state, node, DeclarationUtil.isStatic(node)) && !state[AutoEnrollMethods]?.has(state.getText(node.name))) {
       return node;
     }
 
@@ -207,7 +202,7 @@ export class SchemaTransformer {
       DecoratorUtil.spliceDecorators(node, existing, [state.createDecorator(SchemaTransformUtil.METHOD_IMPORT, 'Method', ...params)]),
       node.asteriskToken,
       node.name,
-      node.questionToken,
+      node.postfixToken,
       node.typeParameters,
       node.parameters.map((parameter, i) => SchemaTransformUtil.computeInput(state, parameter, { index: i })),
       node.type,
@@ -232,11 +227,12 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    state[GettersSymbol]?.add(node.name.getText());
-    if (state[AccessorsSymbol]?.has(node.name.getText())) {
+    const name = state.getText(node.name);
+    state[GettersSymbol]?.add(name);
+    if (state[AccessorsSymbol]?.has(name)) {
       return node;
     } else {
-      state[AccessorsSymbol]?.add(node.name.getText());
+      state[AccessorsSymbol]?.add(name);
       return SchemaTransformUtil.computeInput(state, node);
     }
   }
@@ -248,10 +244,11 @@ export class SchemaTransformer {
     if (this.isInvisible(state, node) || DeclarationUtil.isStatic(node)) {
       return node;
     }
-    if (state[AccessorsSymbol]?.has(node.name.getText())) {
+    const name = state.getText(node.name);
+    if (state[AccessorsSymbol]?.has(name)) {
       return node;
     } else {
-      state[AccessorsSymbol]?.add(node.name.getText());
+      state[AccessorsSymbol]?.add(name);
       return SchemaTransformUtil.computeInput(state, node);
     }
   }

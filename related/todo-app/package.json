@@ -26,23 +26,23 @@
     "start": "trv web:http"
   },
   "dependencies": {
-    "@travetto/auth-web": "^8.1.0-rc.5",
-    "@travetto/auth-web-session": "^8.1.0-rc.7",
-    "@travetto/log": "^8.1.0-rc.5",
-    "@travetto/model-mongo": "^8.1.0-rc.7",
-    "@travetto/openapi": "^8.1.0-rc.5",
-    "@travetto/web-http": "^8.1.0-rc.5",
-    "@travetto/web-rpc": "^8.1.0-rc.5",
-    "vue": "^3.5.45"
+    "@travetto/auth-web": "workspace:^",
+    "@travetto/auth-web-session": "workspace:^",
+    "@travetto/log": "workspace:^",
+    "@travetto/model-mongo": "workspace:^",
+    "@travetto/openapi": "workspace:^",
+    "@travetto/web-http": "workspace:^",
+    "@travetto/web-rpc": "workspace:^",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@travetto/compiler": "^8.1.0-rc.3",
-    "@travetto/email-compiler": "^8.1.0-rc.5",
-    "@travetto/email-inky": "^8.1.0-rc.5",
-    "@travetto/pack": "^8.1.0-rc.5"
+    "@travetto/compiler": "workspace:^",
+    "@travetto/email-compiler": "workspace:^",
+    "@travetto/email-inky": "workspace:^",
+    "@travetto/pack": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/model-mysql": "^8.1.0-rc.7",
-    "@travetto/registry": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/model-mysql": "workspace:^",
+    "@travetto/registry": "workspace:^"
   },
   "devDependencies": {
-    "@travetto/compiler": "^8.1.0-rc.3"
+    "@travetto/compiler": "workspace:^"
   },
   "travetto": {
     "roles": [

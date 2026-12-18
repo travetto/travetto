@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-mysql",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "description": "MySQL backing for the travetto model module, with real-time modeling support for SQL schemas.",
   "keywords": [
     "data-modeling",
@@ -21,25 +21,43 @@
     "directory": "module/model-mysql"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/context": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/model-query": "^8.1.0-rc.7",
-    "@travetto/model-sql": "^8.1.0-rc.7",
-    "mysql2": "^3.24.6"
+    "@travetto/config": "workspace:^",
+    "@travetto/context": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/model-query": "workspace:^",
+    "@travetto/model-sql": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "mysql2": "^3.27.0"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

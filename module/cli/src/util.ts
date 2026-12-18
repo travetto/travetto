@@ -34,8 +34,13 @@ export class CliUtil {
 
     let child: ChildProcess | undefined;
     const stop = (reason: 'restart' | 'quit') => () => ShutdownManager.shutdownWithChild(child, { reason, mode: 'exit' });
-    await WatchUtil.watchCompilerEvents('change', stop('restart'));
-    await WatchUtil.watchCompilerLogs();
+    const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
+
+    void new OutputWatcher({ signal: ShutdownManager.signal }).watch(() => stop('restart')());
+    void new WorkspaceWatcher({
+      signal: ShutdownManager.signal,
+      filter: event => event.folder === 'resources'
+    }).watch(() => stop('restart')());
 
     process
       .on('message', message => child?.send?.(message!))
@@ -46,7 +51,6 @@ export class CliUtil {
 
     await WatchUtil.runWithRetry(
       async () => {
-        await WatchUtil.pauseUntilWatchReady(ShutdownManager.signal);
         child = spawn(process.argv0, process.argv.slice(1), { env, stdio: ['pipe', 1, 2, 'ipc'] });
         const { code } = await ExecUtil.getResult(child, { catch: true });
         return ShutdownManager.reasonForExitCode(code);

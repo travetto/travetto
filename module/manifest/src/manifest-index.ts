@@ -2,7 +2,9 @@ import { existsSync } from 'node:fs';
 
 import { getManifestContext } from './context.ts';
 import { ManifestModuleUtil } from './module.ts';
+import { PackageUtil } from './package.ts';
 import path from './path.ts';
+import type { ManifestModuleFolderType } from './types/common.ts';
 import type { FindConfig, IndexedFile, IndexedModule, ManifestModule, ManifestModuleFile, ManifestRoot } from './types/manifest.ts';
 import { ManifestUtil } from './util.ts';
 
@@ -20,7 +22,6 @@ export class ManifestIndex {
   #manifest: ManifestRoot;
   #modules: IndexedModule[];
   #modulesByName: Record<string, IndexedModule> = {};
-  #outputRoot: string;
   #outputToEntry = new Map<string, IndexedFile>();
   #sourceToEntry = new Map<string, IndexedFile>();
   #importToEntry = new Map<string, IndexedFile>();
@@ -43,21 +44,12 @@ export class ManifestIndex {
     this.init(target);
   }
 
-  #resolveOutput(...parts: string[]): string {
-    return path.resolve(this.#outputRoot, ...parts);
-  }
-
   get manifest(): ManifestRoot {
     return this.#manifest;
   }
 
-  get outputRoot(): string {
-    return this.#outputRoot;
-  }
-
   init(manifestInput: string | ManifestRoot): void {
     this.#manifest = typeof manifestInput === 'string' ? ManifestUtil.readManifestSync(manifestInput) : manifestInput;
-    this.#outputRoot = path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder);
     this.#index();
   }
 
@@ -66,7 +58,7 @@ export class ManifestIndex {
    * @private
    */
   reinitForModule(module: string): void {
-    this.init(`${this.outputRoot}/node_modules/${module}`);
+    this.init(ManifestUtil.getManifestLocation(this.#manifest, module));
   }
 
   /**
@@ -77,12 +69,12 @@ export class ManifestIndex {
     this.reinitForModule(this.manifest.main.name);
   }
 
-  #moduleFiles(module: ManifestModule, files: ManifestModuleFile[]): IndexedFile[] {
-    return files.map(([file, type, _ts, role = 'std']) => {
+  #moduleFiles(module: ManifestModule, folder: ManifestModuleFolderType, files: ManifestModuleFile[]): IndexedFile[] {
+    const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+    return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
-      const sourceFile = path.resolve(this.#manifest.workspace.path, module.sourceFolder, file);
-      const js = isSource ? ManifestModuleUtil.withOutputExtension(file) : file;
-      const outputFile = this.#resolveOutput(module.outputFolder, js);
+      const sourceFile = path.resolve(sourcePath, file);
+      const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, folder, file, type);
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
@@ -102,15 +94,19 @@ export class ManifestIndex {
     this.#sourceToEntry.clear();
     this.#arbitraryLookup = undefined;
 
-    this.#modules = Object.values(this.#manifest.modules).map(module => ({
-      ...module,
-      outputPath: this.#resolveOutput(module.outputFolder),
-      sourcePath: path.resolve(this.#manifest.workspace.path, module.sourceFolder),
-      children: new Set(),
-      files: TypedObject.fromEntries(
-        TypedObject.entries(module.files).map(([folder, files]) => [folder, this.#moduleFiles(module, files ?? [])])
-      )
-    }));
+    this.#modules = Object.values(this.#manifest.modules).map(module => {
+      const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+      const outputPath = path.resolve(sourcePath, 'dist');
+      return {
+        ...module,
+        outputPath,
+        sourcePath,
+        children: new Set(),
+        files: TypedObject.fromEntries(
+          TypedObject.entries(module.files).map(([folder, files]) => [folder, this.#moduleFiles(module, folder, files ?? [])])
+        )
+      };
+    });
 
     for (const module of this.#modules) {
       for (const files of Object.values(module.files ?? {})) {
@@ -159,7 +155,7 @@ export class ManifestIndex {
         for (const [folder, files] of TypedObject.entries(module.files)) {
           if (config.folder?.(folder) ?? true) {
             for (const file of files) {
-              if ((config.file?.(file) ?? true) && (config.sourceOnly === false || file.type === 'ts')) {
+              if ((config.file?.(file) ?? true) && (config.sourceOnly === false || file.type === 'ts' || file.type === 'js')) {
                 searchSpace.push(file);
               }
             }
@@ -348,8 +344,19 @@ export class ManifestIndex {
     }
   }
 
-  /** Resolve a package command tied to workspace */
-  resolvePackageCommand(command: string): string {
-    return path.resolve(this.manifest.workspace.path, 'node_modules', '.bin', command);
+  /**
+   * Resolve a package command script from a manifest module or standard node_modules resolution
+   */
+  resolvePackageCommand(packageName: string, command?: string, ownerModule?: IndexedModule | string): string {
+    const owner = typeof ownerModule === 'string' ? this.getModule(ownerModule) : ownerModule;
+    const searchRoot = owner?.sourcePath ?? this.mainModule?.sourcePath ?? this.manifest.workspace.path;
+    const packageDirectory = this.getModule(packageName)?.sourcePath ?? PackageUtil.resolvePackagePath(packageName, searchRoot);
+    const { bin } = PackageUtil.readPackage(packageDirectory);
+    const entry =
+      typeof bin === 'string' ? bin : command ? bin?.[command] : (bin?.[packageName.split('/').at(-1)!] ?? Object.values(bin ?? {})[0]);
+    if (!entry) {
+      throw new Error(`Command "${command ?? packageName}" not found in package "${packageName}"`);
+    }
+    return path.resolve(packageDirectory, entry);
   }
 }

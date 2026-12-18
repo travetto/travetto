@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Declarative support for creating Web Applications",
   "keywords": [
     "decorators",
@@ -19,37 +19,53 @@
     "directory": "module/web"
   },
   "files": [
-    "__index__.ts",
-    "src",
-    "support"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
-  "main": "__index__.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/context": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
-    "find-my-way": "^9.10.1"
+    "@travetto/config": "workspace:^",
+    "@travetto/context": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "find-my-way": "^9.10.2"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/test": "^8.1.0-rc.5",
-    "@travetto/transformer": "^8.1.0-rc.2"
+    "@travetto/cli": "workspace:^",
+    "@travetto/test": "workspace:^",
+    "@travetto/transformer": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@travetto/transformer": {
-      "optional": true
-    },
     "@travetto/cli": {
       "optional": true
     },
     "@travetto/test": {
+      "optional": true
+    },
+    "@travetto/transformer": {
       "optional": true
     }
   },

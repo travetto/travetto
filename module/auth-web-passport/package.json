@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-web-passport",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Web authentication integration support for the Travetto framework",
   "keywords": [
@@ -22,19 +22,37 @@
     "directory": "module/auth-web-passport"
   },
   "files": [
-    "__index__.ts",
-    "src"
+    "dist",
+    "!dist/**/*.d.ts.map"
   ],
-  "main": "__index__.ts",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/auth": "^8.1.0-rc.5",
-    "@travetto/auth-web": "^8.1.0-rc.5",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/web": "^8.1.0-rc.5",
-    "@travetto/web-connect": "^8.1.0-rc.5",
+    "@travetto/auth": "workspace:^",
+    "@travetto/auth-web": "workspace:^",
+    "@travetto/config": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "@travetto/web-connect": "workspace:^",
     "@types/passport": "^1.0.17",
     "passport": "^0.7.0"
   },

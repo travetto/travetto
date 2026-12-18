@@ -1,20 +1,26 @@
 import { readFileSync } from 'node:fs';
 
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
+
+import { ManifestModuleUtil } from '@travetto/manifest';
+import { RuntimeIndex } from '@travetto/runtime';
 
 import type { CoreRollupConfig } from '../../src/types.ts';
 
 export const GLOBAL_IMPORT = '__trv_imp';
 
 export function travettoEntryPlugin(config: CoreRollupConfig): Plugin {
-  const imports = config.files
-    .map(file => file.split('node_modules/').pop()!)
-    .flatMap(file => (file.endsWith('/__index__.js') ? [file.replace('/__index__.js', ''), file] : [file]));
+  const imports = config.files.flatMap(file => {
+    const entry = RuntimeIndex.getEntry(file);
+    const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file;
+    const keys = specifier.endsWith('/index.js') ? [specifier.replace('/index.js', ''), specifier] : [specifier];
+    return keys.map(key => ({ key, file }));
+  });
 
   const importer = `
 function trvImp(path) {
   switch (path) {
-${imports.map(file => `    case '${file}': return import('${file}')`).join('\n')}
+${imports.map(({ key, file }) => `    case '${key}': return import('${file}')`).join('\n')}
     default: return import(path); // Fall back for built-ins
   }
 }

@@ -16,12 +16,15 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
-const INDEX_FILES = new Set(['__index__', '__index', 'index'].flatMap(file => ['ts', 'tsx', 'js'].map(ext => `${file}.${ext}`)));
+const INDEX_FILES = new Set(['ts', 'tsx', 'js'].map(ext => `index.${ext}`));
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
 const STD_TOP_FILES = new Set([...INDEX_FILES, 'package.json']);
 const FULL_TOP_FILES = new Set([...STD_TOP_FILES, 'DOC.tsx', 'README.md', 'LICENSE', 'DOC.html']);
+const EXTERNAL_ROOT_TOP_FOLDERS = new Set(['bin', 'resources', 'support']);
+const EXTERNAL_ROOT_TOP_FILES = new Set(['package.json']);
+const EXTERNAL_ROOT_FOLDERS = new Set<ManifestModuleFolderType>(['$package', 'bin', 'resources', 'support/fixtures', 'support/resources']);
 
 const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
   transformer: 'compile',
@@ -46,6 +49,9 @@ export class ManifestModuleUtil {
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
+  static PUBLISHABLE_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', '$transformer']);
+  static DEV_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['test', 'doc']);
+
   static #scanCache = new Map<string, Promise<string[]>>();
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
 
@@ -64,15 +70,46 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Determine if a folder emits to the dev/test output root (.trv/test/)
+   */
+  static isDevOutputFolder(folder: ManifestModuleFolderType): boolean {
+    return this.DEV_OUTPUT_FOLDERS.has(folder);
+  }
+
+  /**
+   * Determine if a folder emits to the publishable output root (dist/)
+   */
+  static isPublishableOutputFolder(folder: ManifestModuleFolderType): boolean {
+    return this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder);
+  }
+
+  /**
+   * Resolve output file path for a module entry in in-place dist/ and .trv/test/ layout
+   */
+  static resolveInPlaceOutputFile(
+    sourcePath: string,
+    folder: ManifestModuleFolderType,
+    relativeFile: string,
+    fileType: ManifestModuleFileType
+  ): string {
+    const isSource = fileType === 'ts' || fileType === 'js';
+    const isEmitted = isSource || fileType === 'typings';
+    const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
+    if (this.DEV_OUTPUT_FOLDERS.has(folder) && isEmitted) {
+      return path.resolve(sourcePath, '.trv/test', outputRelative);
+    }
+    if (this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
+      return path.resolve(sourcePath, 'dist', outputRelative);
+    }
+    return path.resolve(sourcePath, relativeFile);
+  }
+
+  /**
    * Clear scan cache
    */
   static clearScanCache(): void {
     this.#scanCache.clear();
     this.#describeCache.clear();
-  }
-
-  static #getNewest(stat: { mtimeMs: number; ctimeMs: number }): number {
-    return Math.max(stat.mtimeMs, stat.ctimeMs);
   }
 
   /**
@@ -82,20 +119,14 @@ export class ManifestModuleUtil {
     return sourceFile.replace(ManifestModuleUtil.SOURCE_EXT_REGEX, ext);
   }
 
-  static async #scanFolder(ctx: ManifestContext, folder: string, full: boolean): Promise<string[]> {
+  static async #scanFolder(ctx: ManifestContext, folder: string, topFolders: Set<string>, topFiles: Set<string>): Promise<string[]> {
     if (!(await fs.stat(folder, { throwIfNoEntry: false }))) {
       return [];
     }
 
     const out: string[] = [];
 
-    const exclude = new Set([
-      path.resolve(ctx.workspace.path, ctx.build.outputFolder),
-      path.resolve(ctx.workspace.path, ctx.build.toolFolder)
-    ]);
-
-    const topFolders = full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS;
-    const topFiles = full ? FULL_TOP_FILES : STD_TOP_FILES;
+    const exclude = new Set([path.resolve(ctx.workspace.path, ctx.build.toolFolder)]);
 
     const stack: [string, number][] = [[folder, 0]];
     while (stack.length) {
@@ -141,7 +172,9 @@ export class ManifestModuleUtil {
    * Simple file scanning
    */
   static scanFolder(ctx: ManifestContext, folder: string, full = false): Promise<string[]> {
-    return this.#scanCache.getOrInsertComputed(`${folder}|${full}`, () => this.#scanFolder(ctx, folder, full));
+    return this.#scanCache.getOrInsertComputed(`${folder}|${full}`, () =>
+      this.#scanFolder(ctx, folder, full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS, full ? FULL_TOP_FILES : STD_TOP_FILES)
+    );
   }
 
   /**
@@ -219,26 +252,46 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Convert file (by ext) to a known file type and also retrieve its latest timestamp
+   * Convert file (by ext) to a known file type and optional role
    */
-  static async transformFile(moduleFile: string, full: string): Promise<ManifestModuleFile> {
-    const updated = this.#getNewest((await fs.stat(full, { throwIfNoEntry: false })) ?? { mtimeMs: 0, ctimeMs: 0 });
-    const moduleFileTuple: ManifestModuleFile = [moduleFile, this.getFileType(moduleFile), updated];
+  static transformFile(moduleFile: string): ManifestModuleFile {
+    const fileType = this.getFileType(moduleFile);
     const role = this.getFileRole(moduleFile);
-    return role ? [...moduleFileTuple, role] : moduleFileTuple;
+    return role ? [moduleFile, fileType, role] : [moduleFile, fileType];
   }
 
-  static async #describeModuleFiles(ctx: ManifestContext, sourcePath: string, full: boolean): Promise<ManifestModule['files']> {
+  static async #scanExternalModule(ctx: ManifestContext, module: PackageModule, sourcePath: string): Promise<string[]> {
+    const distPath = path.resolve(sourcePath, 'dist');
+    const hasDist = !!(await fs.stat(distPath, { throwIfNoEntry: false }))?.isDirectory();
+    if (hasDist) {
+      const distFiles = (await this.#scanFolder(ctx, distPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
+        file => !file.endsWith(this.MAP_EXT) && !this.isTypingsWithMapFile(file)
+      );
+      const distFileSet = new Set(distFiles);
+      const rootFiles = (await this.#scanFolder(ctx, sourcePath, EXTERNAL_ROOT_TOP_FOLDERS, EXTERNAL_ROOT_TOP_FILES)).filter(file =>
+        EXTERNAL_ROOT_FOLDERS.has(this.getFolderKey(file))
+      );
+      return [...distFiles, ...rootFiles.filter(file => !distFileSet.has(file))];
+    }
+
+    const scanned = await this.scanFolder(ctx, sourcePath, !!module.main);
+    if (module.state.travetto && scanned.some(file => this.getFileType(file) === 'ts')) {
+      throw new Error(
+        `External Travetto package "${module.name}@${module.version}" (${module.sourceFolder}) ships raw TypeScript source without a precompiled "dist/" directory. Build and publish precompiled outputs (dist/) or upgrade to a compatible package version.`
+      );
+    }
+    return scanned;
+  }
+
+  static async #describeModuleFiles(ctx: ManifestContext, module: PackageModule, sourcePath: string): Promise<ManifestModule['files']> {
     const files: ManifestModule['files'] = {};
-    const scanned = await this.scanFolder(ctx, sourcePath, full);
-    const entries = await Promise.all(
-      scanned.map(async moduleFile => ({
-        key: this.getFolderKey(moduleFile),
-        entry: await this.transformFile(moduleFile, `${sourcePath}/${moduleFile}`)
-      }))
-    );
-    for (const { key, entry } of entries) {
-      (files[key] ??= []).push(entry);
+    const scanned = module.workspace
+      ? await this.scanFolder(ctx, sourcePath, !!module.main)
+      : await this.#scanExternalModule(ctx, module, sourcePath);
+
+    for (const moduleFile of scanned) {
+      const key = this.getFolderKey(moduleFile);
+      (files[key] ??= []).push(this.transformFile(moduleFile));
     }
     return files;
   }
@@ -249,8 +302,8 @@ export class ManifestModuleUtil {
   static async describeModule(ctx: ManifestContext, module: PackageModule): Promise<ManifestModule> {
     const { state, ...rest } = module;
     const sourcePath = path.resolve(ctx.workspace.path, rest.sourceFolder);
-    const cachedFiles = await this.#describeCache.getOrInsertComputed(`${sourcePath}|${!!rest.main}`, () =>
-      this.#describeModuleFiles(ctx, sourcePath, !!rest.main)
+    const cachedFiles = await this.#describeCache.getOrInsertComputed(`${sourcePath}|${!!rest.main}|${!!rest.workspace}`, () =>
+      this.#describeModuleFiles(ctx, module, sourcePath)
     );
     const files: ManifestModule['files'] = Object.fromEntries(
       Object.entries(cachedFiles).map(([key, list]) => [key, list ? [...list] : []])

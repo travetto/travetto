@@ -132,12 +132,78 @@ export class PackageManager {
     let args: string[];
     switch (Runtime.workspace.manager) {
       case 'npm':
-      case 'yarn':
       case 'pnpm':
+        args = ['pack', '--dry-run', '--json'];
+        break;
+      case 'yarn':
         args = ['pack', '--dry-run'];
         break;
     }
     return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
+  }
+
+  /**
+   * Parse packed file paths from dry-run packaging output
+   */
+  static parsePackedFiles(result: ExecutionResult): string[] {
+    if (!result.valid) {
+      throw new Error(ExecUtil.toString(result, 'any') || 'Dry-run packaging failed');
+    }
+    const stdout = ExecUtil.toString(result, 'stdout').trim();
+    if (Runtime.workspace.manager === 'npm' || Runtime.workspace.manager === 'pnpm') {
+      type PackEntry = { files?: { path: string }[] };
+      const parsed = JSONUtil.fromUTF8<PackEntry | PackEntry[]>(stdout || '[]');
+      const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+      return entry?.files?.map(file => file.path) ?? [];
+    }
+    return stdout
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => !!line);
+  }
+
+  /**
+   * Validate packed tarball contents for a workspace module
+   */
+  static async validatePackedTarball(module: IndexedModule, result?: ExecutionResult): Promise<string[]> {
+    const executionResult = result ?? (await ExecUtil.getResult(this.dryRunPackaging(module), { catch: true }));
+    const packedFiles = this.parsePackedFiles(executionResult);
+    const packedSet = new Set(packedFiles);
+    const errors: string[] = [];
+
+    const jsFiles = packedFiles.filter(file => file.startsWith('dist/') && file.endsWith('.js'));
+    if (jsFiles.length === 0) {
+      errors.push('Missing compiled dist/*.js files');
+    }
+
+    for (const jsFile of jsFiles) {
+      const basePath = jsFile.slice(0, -3);
+      const declarationFile = `${basePath}.d.ts`;
+      const sourceMapFile = `${basePath}.js.map`;
+      if (!packedSet.has(declarationFile)) {
+        errors.push(`Missing declaration file ${declarationFile}`);
+      }
+      if (!packedSet.has(sourceMapFile)) {
+        errors.push(`Missing source map file ${sourceMapFile}`);
+      } else {
+        const rawMap = await fs.readFile(path.resolve(module.sourcePath, sourceMapFile), 'utf8').catch(() => '');
+        const parsedMap = rawMap ? JSONUtil.fromUTF8<{ sourcesContent?: unknown[] }>(rawMap) : undefined;
+        if (!Array.isArray(parsedMap?.sourcesContent) || parsedMap.sourcesContent.length === 0) {
+          errors.push(`Source map ${sourceMapFile} is missing inlineSources (sourcesContent)`);
+        }
+      }
+    }
+
+    const forbiddenFiles = packedFiles.filter(file => file.startsWith('src/') || file.startsWith('test/') || file.endsWith('.d.ts.map'));
+    if (forbiddenFiles.length > 0) {
+      errors.push(`Contains forbidden files: ${forbiddenFiles.slice(0, 5).join(', ')}`);
+    }
+
+    if (errors.length > 0) {
+      throw new Error(errors.join('; '));
+    }
+
+    return packedFiles;
   }
 
   /**
@@ -153,8 +219,10 @@ export class PackageManager {
     switch (Runtime.workspace.manager) {
       case 'npm':
       case 'yarn':
-      case 'pnpm':
         args = ['publish', '--tag', versionTag, '--access', 'public', ...(otp ? ['--otp', otp] : [])];
+        break;
+      case 'pnpm':
+        args = ['publish', '--tag', versionTag, '--access', 'public', '--no-git-checks', ...(otp ? ['--otp', otp] : [])];
         break;
     }
     return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
