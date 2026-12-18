@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-inky",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Email Inky templating module",
   "keywords": [
     "email",
@@ -54,15 +54,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/email": "^8.1.0-rc.5",
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/email": "workspace:^",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/runtime": "workspace:^",
     "foundation-emails": "^2.5.1"
   },
   "devDependencies": {
-    "@travetto/email-compiler": "^8.1.0-rc.5"
+    "@travetto/email-compiler": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

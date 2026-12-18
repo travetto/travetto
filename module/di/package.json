@@ -1,6 +1,6 @@
 {
   "name": "@travetto/di",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Dependency registration/management and injection support.",
   "keywords": [
     "ast-transformations",
@@ -46,13 +46,13 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5",
-    "@travetto/transformer": "^8.1.0-rc.2"
+    "@travetto/test": "workspace:^",
+    "@travetto/transformer": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

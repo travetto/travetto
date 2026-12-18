@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-elasticsearch",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "description": "Elasticsearch backing for the travetto model module, with real-time modeling support for Elasticsearch mappings.",
   "keywords": [
     "data-modeling",
@@ -47,17 +47,17 @@
     "access": "public"
   },
   "dependencies": {
-    "@elastic/elasticsearch": "^9.5.1",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/model-indexed": "^8.1.0-rc.7",
-    "@travetto/model-query": "^8.1.0-rc.7",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@elastic/elasticsearch": "^9.6.1",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/model-indexed": "workspace:^",
+    "@travetto/model-query": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

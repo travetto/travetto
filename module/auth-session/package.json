@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-session",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "description": "Session provider for the travetto auth module.",
   "keywords": [
     "auth",
@@ -44,16 +44,16 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/auth": "^8.1.0-rc.5",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/context": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@travetto/auth": "workspace:^",
+    "@travetto/config": "workspace:^",
+    "@travetto/context": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

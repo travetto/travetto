@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-compiler",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Email compiling module",
   "keywords": [
     "email",
@@ -44,24 +44,24 @@
     "access": "public"
   },
   "dependencies": {
-    "@css-inline/css-inline": "^0.25.0",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/email": "^8.1.0-rc.5",
-    "@travetto/image": "^8.1.0-rc.5",
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/worker": "^8.1.0-rc.5",
+    "@css-inline/css-inline": "^0.28.0",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/email": "workspace:^",
+    "@travetto/image": "workspace:^",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/worker": "workspace:^",
     "html-entities": "^2.6.0",
     "purgecss": "^9.1.0",
-    "sass": "^1.108.2",
+    "sass": "^2.1.0",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/email-nodemailer": "^8.1.0-rc.5",
-    "@travetto/watch": "^8.1.0-rc.2"
+    "@travetto/cli": "workspace:^",
+    "@travetto/email-nodemailer": "workspace:^",
+    "@travetto/watch": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
