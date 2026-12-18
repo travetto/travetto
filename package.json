@@ -42,15 +42,15 @@
     "module/*",
     "global-test/*",
     "doc-exec/*",
-    "related/todo-app"
+    "related/todo-app",
+    "related/vscode-plugin"
   ],
   "overrides": {
     "debug": "4.4.3",
     "minimatch": "^10.2.2"
   },
   "devDependencies": {
-    "@travetto/repo": "^8.1.0-rc.0",
-    "rollup-plugin-visualizer": "^7.1.3"
+    "@travetto/repo": "workspace:^"
   },
   "version": "0.0.0",
   "allowScripts": {

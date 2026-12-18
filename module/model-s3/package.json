@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-s3",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "description": "S3 backing for the travetto model module.",
   "keywords": [
     "model",
@@ -45,19 +45,19 @@
     "access": "public"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1171.0",
-    "@aws-sdk/credential-provider-ini": "^3.973.30",
-    "@aws-sdk/s3-request-presigner": "^3.1171.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@aws-sdk/credential-provider-ini": "^3.974.2",
+    "@aws-sdk/s3-request-presigner": "^3.1193.0",
     "@aws-sdk/types": "^3.975.2",
     "@smithy/node-http-handler": "^4.14.2",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/model": "^8.1.0-rc.7",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/model": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

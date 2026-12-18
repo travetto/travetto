@@ -42,6 +42,7 @@ export class MysqlConnection extends SQLConnection<PoolConnection> {
       host: this.config.host,
       port: this.config.port,
       supportBigNumbers: true,
+      allowPublicKeyRetrieval: true,
       timezone: '+00:00',
       typeCast: this.typeCast.bind(this),
       ...this.config.options

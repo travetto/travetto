@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/web": "^8.1.0-rc.5",
-    "@travetto/web-rpc": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "@travetto/web-http": "workspace:^"
   },
   "devDependencies": {
-    "@travetto/compiler": "^8.1.0-rc.3"
+    "@travetto/compiler": "workspace:^"
   },
   "travetto": {
     "roles": [

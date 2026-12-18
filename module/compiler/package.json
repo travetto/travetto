@@ -1,6 +1,6 @@
 {
   "name": "@travetto/compiler",
-  "version": "8.1.0-rc.3",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "The compiler infrastructure for the Travetto framework",
   "keywords": [
@@ -48,11 +48,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/transformer": "^8.1.0-rc.2",
-    "@travetto/watch": "^8.1.0-rc.2",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/transformer": "workspace:^",
+    "@travetto/watch": "workspace:^",
     "chalk": "^6.0.1",
-    "typescript": "^7.1.1-rc"
+    "typescript": "^7.1.2"
   },
   "travetto": {
     "displayName": "Compiler",

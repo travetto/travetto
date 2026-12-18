@@ -1,6 +1,6 @@
 {
   "name": "@travetto/test",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Declarative test framework",
   "keywords": [
     "ast-transformations",
@@ -46,18 +46,18 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
-    "@travetto/terminal": "^8.1.0-rc.5",
-    "@travetto/worker": "^8.1.0-rc.5",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/terminal": "workspace:^",
+    "@travetto/worker": "workspace:^",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/transformer": "^8.1.0-rc.2",
-    "@travetto/watch": "^8.1.0-rc.2"
+    "@travetto/cli": "workspace:^",
+    "@travetto/transformer": "workspace:^",
+    "@travetto/watch": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

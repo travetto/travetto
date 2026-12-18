@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Email transmission module.",
   "keywords": [
     "email",
@@ -44,9 +44,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/runtime": "workspace:^",
     "@types/mustache": "^4.2.6",
     "mustache": "^4.2.0"
   },

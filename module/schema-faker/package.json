@@ -1,6 +1,6 @@
 {
   "name": "@travetto/schema-faker",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Data generation for schema-registered objects.",
   "keywords": [
     "decorators",
@@ -46,8 +46,8 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5"
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "travetto": {
     "displayName": "Schema Faker"

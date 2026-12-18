@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-aws-lambda",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Web APIs entry point support for AWS Lambdas.",
   "keywords": [
     "aws-lambda",
@@ -44,17 +44,17 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/web": "^8.1.0-rc.5",
-    "@types/aws-lambda": "^8.10.164"
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "@types/aws-lambda": "^8.10.165"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/pack": "^8.1.0-rc.5",
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/pack": "workspace:^",
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

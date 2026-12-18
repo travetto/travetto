@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-upload",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Provides integration between the travetto asset and web module.",
   "keywords": [
@@ -46,18 +46,18 @@
     "access": "public"
   },
   "dependencies": {
-    "@fastify/busboy": "^3.2.6",
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
-    "@travetto/web": "^8.1.0-rc.5",
-    "file-type": "^22.3.0",
+    "@fastify/busboy": "^3.2.7",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "file-type": "^22.4.0",
     "mime": "^4.1.2"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {
