@@ -1,6 +1,6 @@
 {
   "name": "@travetto/doc",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Documentation support for the Travetto framework",
   "keywords": [
@@ -52,17 +52,17 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
     "@types/markdown-it": "^14.2.0",
     "@types/prismjs": "^1.26.6",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "prismjs": "^1.30.0"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/watch": "^8.1.0-rc.2"
+    "@travetto/cli": "workspace:^",
+    "@travetto/watch": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

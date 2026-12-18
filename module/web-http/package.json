@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-http",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "Web HTTP Server Support",
   "keywords": [
     "http",
@@ -45,16 +45,16 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
-    "@travetto/web": "^8.1.0-rc.5"
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6",
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/cli": "workspace:^",
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

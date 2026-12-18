@@ -1,0 +1,35 @@
+{
+  "extends": "../../module/transformer/tsconfig.trv-test.json",
+  "references": [
+    {
+      "path": "."
+    },
+    {
+      "path": "../../module/cli"
+    },
+    {
+      "path": "../../module/doc"
+    },
+    {
+      "path": "../../module/email-compiler"
+    },
+    {
+      "path": "../../module/lint"
+    },
+    {
+      "path": "../../module/log"
+    },
+    {
+      "path": "../../module/pack"
+    },
+    {
+      "path": "../../module/registry"
+    },
+    {
+      "path": "../../module/runtime"
+    },
+    {
+      "path": "../../module/test"
+    }
+  ]
+}

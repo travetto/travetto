@@ -1,6 +1,6 @@
 {
   "name": "@travetto/openapi",
-  "version": "8.1.0-rc.5",
+  "version": "9.0.0-alpha.0",
   "description": "OpenAPI integration support for the Travetto framework",
   "keywords": [
     "decorators",
@@ -45,18 +45,18 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/config": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/manifest": "^8.1.0-rc.2",
-    "@travetto/registry": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/schema": "^8.1.0-rc.5",
-    "@travetto/web": "^8.1.0-rc.5",
-    "openapi3-ts": "^4.6.2",
+    "@travetto/config": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "openapi3-ts": "^4.6.3",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {
-    "@travetto/cli": "^8.1.0-rc.6"
+    "@travetto/cli": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {

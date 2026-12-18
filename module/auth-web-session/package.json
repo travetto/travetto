@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-web-session",
-  "version": "8.1.0-rc.7",
+  "version": "9.0.0-alpha.0",
   "private": false,
   "description": "Web authentication session integration support for the Travetto framework",
   "keywords": [
@@ -46,15 +46,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/auth": "^8.1.0-rc.5",
-    "@travetto/auth-session": "^8.1.0-rc.7",
-    "@travetto/auth-web": "^8.1.0-rc.5",
-    "@travetto/di": "^8.1.0-rc.5",
-    "@travetto/runtime": "^8.1.0-rc.6",
-    "@travetto/web": "^8.1.0-rc.5"
+    "@travetto/auth": "workspace:^",
+    "@travetto/auth-session": "workspace:^",
+    "@travetto/auth-web": "workspace:^",
+    "@travetto/di": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/web": "workspace:^"
   },
   "peerDependencies": {
-    "@travetto/test": "^8.1.0-rc.5"
+    "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/test": {

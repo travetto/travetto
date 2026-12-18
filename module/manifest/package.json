@@ -1,6 +1,6 @@
 {
   "name": "@travetto/manifest",
-  "version": "8.1.0-rc.2",
+  "version": "9.0.0-alpha.0",
   "description": "Support for project indexing, manifesting, along with file watching",
   "keywords": [
     "manifest",
@@ -45,7 +45,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.12"
   },
   "engines": {
     "node": ">=26.12.1"
