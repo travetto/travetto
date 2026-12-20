@@ -145,6 +145,8 @@ class $Runtime {
         return import(pathToFileURL(entry.outputFile).href);
       }
     }
+    // In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;
+    // resolve <workspace.name>/... imports from submodules (e.g., workspace-level doc hooks) against the root output folder.
     if (this.workspace.mono && location.startsWith(`${this.workspace.name}/`)) {
       const workspaceOutput = path.resolve(
         this.workspace.path,
