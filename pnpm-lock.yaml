@@ -17,6 +17,9 @@ importers:
       '@travetto/cli':
         specifier: workspace:^
         version: link:../../module/cli
+      '@travetto/schema':
+        specifier: workspace:^
+        version: link:../../module/schema
     devDependencies:
       '@travetto/compiler':
         specifier: workspace:^
@@ -65,6 +68,12 @@ importers:
       '@travetto/di':
         specifier: workspace:^
         version: link:../../module/di
+      '@travetto/registry':
+        specifier: workspace:^
+        version: link:../../module/registry
+      '@travetto/runtime':
+        specifier: workspace:^
+        version: link:../../module/runtime
       '@travetto/web-http':
         specifier: workspace:^
         version: link:../../module/web-http
@@ -84,6 +93,9 @@ importers:
       '@travetto/web-http':
         specifier: workspace:^
         version: link:../../module/web-http
+      '@travetto/web-rpc':
+        specifier: workspace:^
+        version: link:../../module/web-rpc
     devDependencies:
       '@travetto/compiler':
         specifier: workspace:^
