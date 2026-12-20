@@ -1,13 +1,31 @@
 import { setMaxListeners } from 'node:events';
 
-import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CommonUtil } from './common.ts';
+import { CompilerEmitUtil } from './emit.ts';
 import { Log as log } from './log.ts';
+import { CompilerProgram } from './program.ts';
 import { CompilerState } from './state.ts';
-import { type CompileEmitEvent, CompilerReset, type CompilerWatchEvent, type StartupDeltaEvent } from './types.ts';
+import {
+  type CompileEmitEvent,
+  type CompilerDiagnosticItem,
+  CompilerReset,
+  type CompilerWatchEvent,
+  type CompilerWatchOptions,
+  type StartupDeltaEvent
+} from './types.ts';
 import { CompilerUtil } from './util.ts';
+
+const formatWatchTime = (): string => new Date().toLocaleTimeString();
+const formatErrorSummary = (count: number): string => (count === 1 ? 'Found 1 error.' : `Found ${count} errors.`);
+
+export interface CompilerRunOptions {
+  watch?: boolean;
+  noEmit?: boolean;
+  watchOptions?: CompilerWatchOptions;
+}
 
 /**
  * Compilation support
@@ -16,29 +34,68 @@ export class Compiler {
   /**
    * Run compiler as a main entry point
    */
-  static async main(options: { watch?: boolean; clean?: boolean } = {}): Promise<boolean> {
+  static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
     CommonUtil.enableSourceMaps();
     const watch = options.watch ?? process.env.TRV_COMPILER_WATCH === 'true';
-    const context = ManifestUtil.getWorkspaceContext(getManifestContext());
-    log.workspace = context.workspace.path;
+    const noEmit = !!options.noEmit;
+    const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
+    log.workspace = baseContext.workspace.path;
+
+    let cachedConfig: ReturnType<typeof CompilerProgram.readWorkspaceConfig> | undefined;
+    const loadWorkspaceConfig = (): { context: ManifestContext; watchOptions: CompilerWatchOptions } => {
+      const parsedConfig = cachedConfig ?? CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
+      cachedConfig = undefined;
+      return {
+        context: {
+          ...baseContext,
+          build: {
+            ...baseContext.build,
+            outputFolder: parsedConfig.outputFolder
+          }
+        },
+        watchOptions: parsedConfig.watchOptions
+      };
+    };
+
+    try {
+      cachedConfig = CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : `${error}`;
+      console.error(message);
+      process.exitCode = 1;
+      return false;
+    }
 
     if (options.clean) {
-      await CompilerUtil.clearCaches(context, true);
+      const cleanContext: ManifestContext = {
+        ...baseContext,
+        build: {
+          ...baseContext.build,
+          outputFolder: cachedConfig.outputFolder
+        }
+      };
+      await CompilerUtil.clearCaches(cleanContext, true);
     }
 
     while (true) {
       try {
+        const { context, watchOptions } = loadWorkspaceConfig();
         const manifest = await ManifestUtil.buildManifest(context);
         const manifestIndex = new ManifestIndex(manifest);
-        const delta = await CompilerUtil.computeStartupDelta(manifestIndex);
-        const state = await CompilerState.get(manifestIndex, watch);
-        return await new Compiler(context, state, delta, watch).run();
+        const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(manifestIndex);
+        const state = await CompilerState.get(manifestIndex, watch, noEmit);
+        return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
         if (error instanceof CompilerReset && watch) {
           log.warn(`Restarting compiler: ${error.message}`);
           continue;
         }
-        log.error('Fatal initialization error in compiler', error, { phase: 'error' });
+        const message = error instanceof Error ? error.message : `${error}`;
+        if (message.startsWith('error TS5057:')) {
+          console.error(message);
+        } else {
+          log.error('Fatal initialization error in compiler', error, { phase: 'error' });
+        }
         process.exitCode = 1;
         return false;
       }
@@ -47,33 +104,63 @@ export class Compiler {
 
   #context: ManifestContext;
   #state: CompilerState;
-  #watch?: boolean;
+  #watch: boolean;
+  #noEmit: boolean;
   #shutdownController: AbortController;
   #shutdownSignal: AbortSignal;
   #shuttingDown = false;
   #deltaEvents: StartupDeltaEvent[];
   #watcher?: WorkspaceWatcher;
-  #signalHandler = (): void => {
-    this.#shutdown('manual');
+  #sigintHandler = (): void => {
+    this.#shutdown('manual', undefined, 130);
+  };
+  #sigtermHandler = (): void => {
+    this.#shutdown('manual', undefined, 143);
   };
 
-  constructor(context: ManifestContext, state: CompilerState, deltaEvents: StartupDeltaEvent[], watch?: boolean) {
+  constructor(
+    context: ManifestContext,
+    state: CompilerState,
+    deltaEvents: StartupDeltaEvent[],
+    options: boolean | CompilerRunOptions = false
+  ) {
+    const resolvedOptions: CompilerRunOptions = typeof options === 'boolean' ? { watch: options } : options;
     this.#context = context;
     this.#state = state;
-    this.#watch = watch;
+    this.#watch = !!resolvedOptions.watch;
+    this.#noEmit = !!resolvedOptions.noEmit;
     this.#deltaEvents = deltaEvents;
 
     this.#shutdownController = new AbortController();
     this.#shutdownSignal = this.#shutdownController.signal;
     setMaxListeners(1000, this.#shutdownSignal);
 
-    if (watch) {
-      this.#watcher = new WorkspaceWatcher({ context: this.#context, signal: this.#shutdownSignal });
-      process.once('SIGINT', this.#signalHandler).once('SIGTERM', this.#signalHandler);
+    if (this.#watch) {
+      const ignores = CompilerEmitUtil.normalizeWatchIgnores(resolvedOptions.watchOptions);
+      this.#watcher = new WorkspaceWatcher({
+        context: this.#context,
+        signal: this.#shutdownSignal,
+        ...(ignores.length ? { ignores } : {})
+      });
+      process.once('SIGINT', this.#sigintHandler).once('SIGTERM', this.#sigtermHandler);
     }
   }
 
-  #shutdown(mode: 'error' | 'manual' | 'complete', errorMessage?: string): void {
+  #writeDiagnostics(diagnostics: readonly CompilerDiagnosticItem[]): void {
+    if (!diagnostics.length) {
+      return;
+    }
+    const formatted = CompilerEmitUtil.formatDiagnosticsForDisplay(diagnostics, this.#state.getFormatDiagnosticsHost());
+    if (formatted) {
+      process.stdout.write(formatted.endsWith('\n') ? formatted : `${formatted}\n`);
+    }
+  }
+
+  #logWatchSummary(): void {
+    console.log(`[${formatWatchTime()}] ${formatErrorSummary(this.#state.getTotalErrorCount())} Watching for file changes.`);
+  }
+
+  #shutdown(mode: 'error' | 'manual' | 'complete', errorMessage?: string, exitCode?: number): void {
     if (this.#shuttingDown) {
       return;
     }
@@ -81,12 +168,11 @@ export class Compiler {
     this.#shuttingDown = true;
     switch (mode) {
       case 'manual': {
-        log.error('Shutting down manually');
-        process.exitCode = 2;
+        process.exitCode = exitCode ?? 130;
         break;
       }
       case 'error': {
-        process.exitCode = 1;
+        process.exitCode = exitCode ?? 1;
         if (errorMessage) {
           log.error('Shutting down due to failure', errorMessage, { phase: 'error' });
         }
@@ -94,8 +180,8 @@ export class Compiler {
       }
     }
 
-    process.removeListener('SIGINT', this.#signalHandler);
-    process.removeListener('SIGTERM', this.#signalHandler);
+    process.removeListener('SIGINT', this.#sigintHandler);
+    process.removeListener('SIGTERM', this.#sigtermHandler);
     this.#state.dispose();
     this.#shutdownController.abort();
   }
@@ -139,14 +225,8 @@ export class Compiler {
         nodeModuleIndex >= 0 ? result.sourceFile.substring(nodeModuleIndex + nodeModuleSeparator.length) : result.sourceFile;
 
       if (result.diagnostics.length) {
-        const normalizedFile = path.relative(this.#state.manifest.workspace.path, result.sourceFile);
-        for (const diagnostic of result.diagnostics) {
-          failures += 1;
-          log.error(`ERROR ${importName}:${diagnostic.line}:${diagnostic.column} -- ${diagnostic.message}`, [], {
-            phase: 'error',
-            file: normalizedFile
-          });
-        }
+        failures += result.diagnostics.length;
+        this.#writeDiagnostics(result.diagnostics);
       }
 
       yield { file: importName, sourceFile: result.sourceFile, i: (index += 1), total: files.length, duration: result.duration };
@@ -202,6 +282,23 @@ export class Compiler {
       return;
     }
 
+    console.log(`[${formatWatchTime()}] File change detected. Starting incremental compilation...`);
+
+    if (this.#noEmit) {
+      this.#state.updateManifestInMemory(events);
+      for (const event of events) {
+        if (event.action === 'delete') {
+          this.#state.removeSource(event.entry.sourceFile);
+        } else {
+          this.#state.resetSource(event.entry.sourceFile);
+        }
+      }
+      const diagnostics = await this.#state.checkAllFiles();
+      this.#writeDiagnostics(diagnostics);
+      this.#logWatchSummary();
+      return;
+    }
+
     this.#state.updateManifestInMemory(events);
     await this.#state.ensureDependencies();
 
@@ -212,30 +309,19 @@ export class Compiler {
     for (const deleteEvent of deleteEvents) {
       this.#state.getImporters(deleteEvent.entry.sourceFile).forEach(importer => affected.add(importer));
       if (this.#state.removeSource(deleteEvent.entry.sourceFile)) {
-        log.info(`Removed ${deleteEvent.entry.sourceFile}, ${deleteEvent.entry.outputFile}`);
+        log.debug(`Removed ${deleteEvent.entry.sourceFile}, ${deleteEvent.entry.outputFile}`);
       }
     }
     deleteEvents.forEach(deleteEvent => affected.delete(deleteEvent.entry.sourceFile));
 
     for await (const result of this.#state.compileAffectedFiles([...affected])) {
-      const normalizedFile = path.relative(this.#state.manifest.workspace.path, result.sourceFile);
       if (result.diagnostics.length) {
-        log.error('Compilation failed', `${result.sourceFile}: ${result.diagnostics.length} errors found`, {
-          phase: 'failure',
-          file: normalizedFile
-        });
-        for (const diagnostic of result.diagnostics) {
-          log.error(`ERROR ${result.sourceFile}:${diagnostic.line}:${diagnostic.column} -- ${diagnostic.message}`, [], {
-            phase: 'error',
-            file: normalizedFile
-          });
-        }
-      } else {
-        log.info(`Compiled ${result.sourceFile}`);
+        this.#writeDiagnostics(result.diagnostics);
       }
     }
 
     await this.#state.writeBatchManifests(events);
+    this.#logWatchSummary();
   }
 
   /**
@@ -245,60 +331,61 @@ export class Compiler {
     log.debug('Compilation started');
     log.debug(`Compiler loaded: ${this.#deltaEvents.length} files changed`);
 
-    const deleteEvents = this.#deltaEvents.filter(event => event.type === 'delete');
-    const createOrUpdateEvents = this.#deltaEvents.filter(event => event.type !== 'delete');
-
-    if (deleteEvents.length) {
-      for (const deleteEvent of deleteEvents) {
-        if (this.#state.removeSource(deleteEvent.sourceFile, deleteEvent.outputFile)) {
-          log.info(`Purging deleted output ${deleteEvent.sourceFile}`);
-        }
-      }
+    if (this.#watch) {
+      console.log(`[${formatWatchTime()}] Starting compilation in watch mode...`);
     }
-
-    const metrics: CompileEmitEvent[] = [];
-    const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFile));
-    const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFile);
 
     if (this.#watcher && !this.#shutdownSignal.aborted) {
       await this.#watcher.start();
     }
 
-    if (changedFiles.length) {
-      for await (const event of this.emit(changedFiles)) {
-        metrics.push(event);
-      }
-      if (this.#shutdownSignal.aborted) {
-        log.debug('Compilation aborted');
-      } else if (this.#state.hasErrors()) {
-        const sortedFailures = this.#state.getAllErrors().sort((a, b) => a[0].localeCompare(b[0]));
-        log.error(
-          'Compilation failed',
-          ['', sortedFailures.flatMap(([file, count]) => `- ${file}: ${count} errors found`)].flat(3).join('\n'),
-          { phase: 'failure' }
-        );
-      } else {
-        log.debug('Compilation succeeded');
-      }
-    }
+    if (this.#noEmit) {
+      const diagnostics = await this.#state.checkAllFiles();
+      this.#writeDiagnostics(diagnostics);
+    } else {
+      const deleteEvents = this.#deltaEvents.filter(event => event.type === 'delete');
+      const createOrUpdateEvents = this.#deltaEvents.filter(event => event.type !== 'delete');
 
-    if (changedFiles.length || deleteEvents.length || !this.#state.hasManifestOnDisk()) {
-      await this.#state.rebuildManifests(!!this.#watch && !this.#state.hasErrors());
-
-      if (this.#state.hasErrors() && !this.#watch) {
-        this.#shutdown('error', `Compilation failed with ${this.#state.failureCount} errors`);
-        return false;
+      if (deleteEvents.length) {
+        for (const deleteEvent of deleteEvents) {
+          if (this.#state.removeSource(deleteEvent.sourceFile, deleteEvent.outputFile)) {
+            log.debug(`Purging deleted output ${deleteEvent.sourceFile}`);
+          }
+        }
       }
-    }
 
-    if (process.env.TRV_BUILD === 'debug' && metrics.length) {
-      this.logStatistics(metrics);
+      const metrics: CompileEmitEvent[] = [];
+      const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFile));
+      const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFile);
+
+      if (changedFiles.length) {
+        for await (const event of this.emit(changedFiles)) {
+          metrics.push(event);
+        }
+        if (this.#shutdownSignal.aborted) {
+          log.debug('Compilation aborted');
+        } else if (this.#state.hasErrors()) {
+          log.debug('Compilation failed');
+        } else {
+          log.debug('Compilation succeeded');
+        }
+      }
+
+      if (changedFiles.length || deleteEvents.length || !this.#state.hasManifestOnDisk()) {
+        await this.#state.rebuildManifests(!!this.#watch && !this.#state.hasErrors());
+      }
+
+      if (process.env.TRV_BUILD === 'debug' && metrics.length) {
+        this.logStatistics(metrics);
+      }
     }
 
     if (this.#watcher && !this.#shutdownSignal.aborted) {
       await this.#state.getProgram();
-      log.info('Watch is ready');
-      void this.#state.ensureDependencies(this.#shutdownSignal, true);
+      this.#logWatchSummary();
+      if (!this.#noEmit) {
+        void this.#state.ensureDependencies(this.#shutdownSignal, true);
+      }
 
       try {
         await this.#watcher.watchBatch(batch => this.#onWatchBatch(batch));
@@ -314,8 +401,19 @@ export class Compiler {
       }
     }
 
+    const hasErrors = this.#state.hasErrors();
+    const exitCode = CompilerEmitUtil.resolveExitCode({
+      hasErrors,
+      noEmit: this.#noEmit,
+      noEmitOnError: this.#state.getNoEmitOnError()
+    });
+    if (hasErrors && !this.#watch) {
+      this.#shutdown('error', undefined, exitCode);
+      return false;
+    }
+
     log.debug('Compiler process shutdown');
     this.#shutdown('complete');
-    return !this.#state.hasErrors();
+    return !hasErrors;
   }
 }
