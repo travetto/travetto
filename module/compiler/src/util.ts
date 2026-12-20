@@ -69,7 +69,7 @@ export class CompilerUtil {
       const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
       const foldersToRemove: string[] = [];
       for (const root of roots) {
-        foldersToRemove.push(path.resolve(root, 'dist'), path.resolve(root, '.trv/test'));
+        foldersToRemove.push(path.resolve(root, context.build.outputFolder), path.resolve(root, '.trv/test'));
       }
 
       await Promise.all([

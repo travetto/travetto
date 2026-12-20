@@ -1,3 +1,5 @@
+import type * as tss from 'typescript/sync';
+
 import type { ChangeEventType, ManifestModule } from '@travetto/manifest';
 
 export type CompilerLogPhase = 'failure' | 'error' | 'reset';
@@ -7,6 +9,13 @@ export type CompilerDiagnosticItem = {
   line: number;
   column: number;
   message: string;
+  code?: number;
+  raw?: tss.Diagnostic;
+};
+
+export type CompilerWatchOptions = {
+  excludeDirectories?: string[];
+  excludeFiles?: string[];
 };
 
 export type CompileEmitEvent = {

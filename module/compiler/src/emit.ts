@@ -4,7 +4,7 @@ import * as tss from 'typescript/sync';
 import { ManifestModuleUtil, path } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
-import type { CompilerDiagnosticItem } from './types.ts';
+import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
 export interface EmitOutputEntry {
@@ -21,6 +21,7 @@ export interface EmitSourceOptions {
   compilerOptions: tss.RawCompilerOptions;
   outputFile: string;
   workspacePath: string;
+  checkOnly?: boolean;
 }
 
 const IGNORED_DIAGNOSTIC_PREFIXES = [
@@ -38,6 +39,43 @@ const TRAILING_SOURCE_MAP_PATTERN = /^\/\/# sourceMappingURL=[^\r\n]*(?=\s*$)/m;
  * Stateless TypeScript 7.1 emit, source map, and diagnostic helpers
  */
 export class CompilerEmitUtil {
+  /**
+   * Resolve tsc-compatible exit code from compilation outcome
+   */
+  static resolveExitCode(options: { hasErrors: boolean; noEmit: boolean; noEmitOnError: boolean }): number {
+    if (!options.hasErrors) {
+      return 0;
+    }
+    return options.noEmit || options.noEmitOnError ? 1 : 2;
+  }
+
+  /**
+   * Normalize tsconfig watchOptions excludeDirectories and excludeFiles into watcher ignore globs
+   */
+  static normalizeWatchIgnores(watchOptions?: CompilerWatchOptions): string[] {
+    if (!watchOptions) {
+      return [];
+    }
+    const ignores: string[] = [];
+    for (const directory of watchOptions.excludeDirectories ?? []) {
+      const normalized = directory.replaceAll('\\', '/').replace(/\/+$/, '');
+      if (!normalized) {
+        continue;
+      }
+      ignores.push(normalized);
+      if (!normalized.endsWith('/**')) {
+        ignores.push(`${normalized}/**`);
+      }
+    }
+    for (const file of watchOptions.excludeFiles ?? []) {
+      const normalized = file.replaceAll('\\', '/');
+      if (normalized) {
+        ignores.push(normalized);
+      }
+    }
+    return ignores;
+  }
+
   /**
    * Attach or replace trailing sourceMappingURL directive in emitted JS
    */
@@ -65,10 +103,10 @@ export class CompilerEmitUtil {
   }
 
   /**
-   * Filter and format TS 7.1 diagnostics into compiler diagnostic items
+   * Filter raw TS 7.1 diagnostics down to actionable errors
    */
-  static formatDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): CompilerDiagnosticItem[] {
-    const diagnostics: CompilerDiagnosticItem[] = [];
+  static filterDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): tss.Diagnostic[] {
+    const filtered: tss.Diagnostic[] = [];
     for (const diagnostic of rawDiagnostics) {
       if (diagnostic.category !== tss.DiagnosticCategory.Error) {
         continue;
@@ -80,19 +118,77 @@ export class CompilerEmitUtil {
       ) {
         continue;
       }
+      filtered.push(diagnostic);
+    }
+    return filtered;
+  }
+
+  /**
+   * Filter and format TS 7.1 diagnostics into compiler diagnostic items
+   */
+  static formatDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): CompilerDiagnosticItem[] {
+    const diagnostics: CompilerDiagnosticItem[] = [];
+    for (const diagnostic of this.filterDiagnostics(rawDiagnostics)) {
+      const message = tss.flattenDiagnosticMessage(diagnostic, '\n');
       const line = diagnostic.startPosition ? diagnostic.startPosition.line + 1 : 1;
       const column = diagnostic.startPosition ? diagnostic.startPosition.character + 1 : 1;
-      diagnostics.push({ line, column, message });
+      diagnostics.push({ line, column, message, code: diagnostic.code, raw: diagnostic });
     }
     return diagnostics;
+  }
+
+  /**
+   * Format compiler diagnostics for terminal display matching tsc output
+   */
+  static formatDiagnosticsForDisplay(
+    diagnostics: readonly CompilerDiagnosticItem[],
+    host: tss.FormatDiagnosticsHost,
+    useColor = !!process.stdout.isTTY
+  ): string {
+    const rawDiagnostics: tss.Diagnostic[] = [];
+    const fallbackLines: string[] = [];
+    for (const diagnostic of diagnostics) {
+      if (diagnostic.raw) {
+        rawDiagnostics.push(diagnostic.raw);
+      } else {
+        fallbackLines.push(diagnostic.message);
+      }
+    }
+    const parts: string[] = [];
+    if (rawDiagnostics.length) {
+      parts.push(useColor ? tss.formatDiagnosticsWithColorAndContext(rawDiagnostics, host) : tss.formatDiagnostics(rawDiagnostics, host));
+    }
+    if (fallbackLines.length) {
+      parts.push(fallbackLines.join('\n'));
+    }
+    return parts.join('');
+  }
+
+  /**
+   * Collect filtered syntactic and semantic diagnostics across the entire program
+   */
+  static collectProgramDiagnostics(api: tss.API, program: tss.Program): CompilerDiagnosticItem[] {
+    const [syntactic, semantic] = api.batch(program.getSyntacticDiagnostics.gen(), program.getSemanticDiagnostics.gen());
+    return this.formatDiagnostics([...syntactic, ...semantic]);
   }
 
   /**
    * Emit declarations, JS + source maps (native or AST-patched), and formatted diagnostics for one source file
    */
   static emitSourceFile(options: EmitSourceOptions): { outputs: EmitOutputEntry[]; diagnostics: CompilerDiagnosticItem[] } {
-    const { api, program, sourceFile, transformed, compilerOptions, outputFile, workspacePath } = options;
+    const { api, program, sourceFile, transformed, compilerOptions, outputFile, workspacePath, checkOnly } = options;
     const sourcePath = sourceFile.fileName;
+
+    if (checkOnly) {
+      const [semantic, syntactic] = api.batch(
+        program.getSemanticDiagnostics.gen(sourcePath),
+        program.getSyntacticDiagnostics.gen(sourcePath)
+      );
+      return {
+        outputs: [],
+        diagnostics: this.formatDiagnostics([...semantic, ...syntactic])
+      };
+    }
 
     const [declEmit, semantic, syntactic, declaration] = api.batch(
       program.getDeclarationEmit.gen([sourcePath]),

@@ -3,18 +3,26 @@ import fs from 'node:fs';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { type ManifestIndex, type ManifestModule, ManifestModuleUtil, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
+import {
+  type ManifestContext,
+  type ManifestIndex,
+  type ManifestModule,
+  ManifestModuleUtil,
+  type ManifestRoot,
+  ManifestUtil,
+  path
+} from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
 import { IpcLog as log } from './log.ts';
 import { CompilerProgram } from './program.ts';
-import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
+import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent, CompilerWatchOptions } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
 export class CompilerState {
-  static async get(idx: ManifestIndex, watch = false): Promise<CompilerState> {
-    return new CompilerState().init(idx, watch);
+  static async get(idx: ManifestIndex, watch = false, noEmit = false): Promise<CompilerState> {
+    return new CompilerState().init(idx, watch, noEmit);
   }
 
   #failures = new Map<string, number>();
@@ -32,6 +40,7 @@ export class CompilerState {
   #modules: ManifestModule[];
   #tsProgram: CompilerProgram;
   #watch = false;
+  #noEmit = false;
   #dependenciesPromise?: Promise<void>;
 
   #readFile(sourceFile: string): string | undefined {
@@ -50,11 +59,12 @@ export class CompilerState {
     return fs.existsSync(location);
   }
 
-  async init(idx: ManifestIndex, watch = false): Promise<this> {
+  async init(idx: ManifestIndex, watch = false, noEmit = false): Promise<this> {
     this.#watch = watch;
+    this.#noEmit = noEmit;
     this.#manifestIndex = idx;
     this.#manifest = idx.manifest;
-    this.#tsProgram = new CompilerProgram(this.#manifestIndex);
+    this.#tsProgram = new CompilerProgram(this.#manifestIndex, { noEmit });
 
     this.#modules = Object.values(this.#manifest.modules);
 
@@ -216,13 +226,13 @@ export class CompilerState {
 
     switch (ManifestModuleUtil.getFileType(entry.moduleFile)) {
       case 'js':
-        if (output !== sourceFile) {
+        if (!this.#noEmit && output !== sourceFile) {
           this.writeFile(output, this.readFile(sourceFile)!);
         }
         break;
       case 'typings': {
         const { outputLocation } = this.#resolveEmittedFilePath(entry, output);
-        if (outputLocation !== sourceFile) {
+        if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }
         break;
@@ -243,7 +253,7 @@ export class CompilerState {
               if (!tsSourceFile) {
                 return;
               }
-              const transformed = this.#tsProgram.transformerManager.transform(tsSourceFile);
+              const transformed = this.#noEmit ? tsSourceFile : this.#tsProgram.transformerManager.transform(tsSourceFile);
               const emitted = CompilerEmitUtil.emitSourceFile({
                 api: this.#tsProgram.api,
                 program: activeProgram,
@@ -251,7 +261,8 @@ export class CompilerState {
                 transformed,
                 compilerOptions: this.#tsProgram.compilerOptions,
                 outputFile: output,
-                workspacePath: this.#manifest.workspace.path
+                workspacePath: this.#manifest.workspace.path,
+                checkOnly: this.#noEmit
               });
               return { emitted, program: activeProgram };
             }
@@ -259,11 +270,14 @@ export class CompilerState {
           if (!result) {
             return;
           }
-          for (const item of result.emitted.outputs) {
-            this.writeFile(item.outputLocation, item.text);
+          const skipEmit = this.#noEmit || (result.emitted.diagnostics.length > 0 && this.#tsProgram.getNoEmitOnError());
+          if (!skipEmit) {
+            for (const item of result.emitted.outputs) {
+              this.writeFile(item.outputLocation, item.text);
+            }
           }
 
-          if (this.#watch) {
+          if (this.#watch && !this.#noEmit) {
             this.#updateFileDependencies(sourceFile, result.program);
           }
 
@@ -339,12 +353,72 @@ export class CompilerState {
     }
   }
 
+  /**
+   * Type-check all program files in bulk without emitting outputs or updating manifests
+   */
+  async checkAllFiles(): Promise<CompilerDiagnosticItem[]> {
+    this.#failures.clear();
+    const diagnostics = await this.#tsProgram.withProgram(
+      () => this.getAllFiles(),
+      this.#watch,
+      program => CompilerEmitUtil.collectProgramDiagnostics(this.#tsProgram.api, program)
+    );
+    const countsByFile = new Map<string, number>();
+    for (const diagnostic of diagnostics) {
+      const file = diagnostic.raw?.fileName ?? '<program>';
+      countsByFile.set(file, (countsByFile.get(file) ?? 0) + 1);
+    }
+    for (const [file, count] of countsByFile) {
+      this.#failures.set(file, count);
+    }
+    return diagnostics;
+  }
+
+  /**
+   * Return the active TypeScript FormatDiagnosticsHost for display formatting
+   */
+  getFormatDiagnosticsHost(): tss.FormatDiagnosticsHost {
+    return this.#tsProgram.getFormatDiagnosticsHost();
+  }
+
+  /**
+   * Return the workspace-relative output folder derived from tsconfig.json outDir
+   */
+  getOutputFolder(): string {
+    return this.#tsProgram.getOutputFolder();
+  }
+
+  /**
+   * Return whether noEmitOnError is enabled in tsconfig.json
+   */
+  getNoEmitOnError(): boolean {
+    return this.#tsProgram.getNoEmitOnError();
+  }
+
+  /**
+   * Return leaf watchOptions extracted from tsconfig.json
+   */
+  getWatchOptions(): CompilerWatchOptions {
+    return this.#tsProgram.getWatchOptions();
+  }
+
   hasErrors(sourceFile?: string): boolean {
     return sourceFile ? this.#failures.has(sourceFile) : this.#failures.size > 0;
   }
 
   getAllErrors(): [file: string, count: number][] {
     return [...this.#failures.entries()];
+  }
+
+  /**
+   * Return the total active diagnostic error count across all failing files
+   */
+  getTotalErrorCount(): number {
+    let total = 0;
+    for (const count of this.#failures.values()) {
+      total += count;
+    }
+    return total;
   }
 
   getFailedFiles(): string[] {
@@ -528,7 +602,14 @@ export class CompilerState {
    * Rebuild and write workspace and dependent manifests after initial compilation
    */
   async rebuildManifests(reload = false): Promise<void> {
-    const manifest = await ManifestUtil.buildManifest(this.#manifestIndex.manifest);
+    const context: ManifestContext = {
+      ...this.#manifestIndex.manifest,
+      build: {
+        ...this.#manifestIndex.manifest.build,
+        outputFolder: this.#tsProgram.getOutputFolder()
+      }
+    };
+    const manifest = await ManifestUtil.buildManifest(context);
     await ManifestUtil.writeManifest(manifest);
     await ManifestUtil.writeDependentManifests(manifest);
     if (reload) {
