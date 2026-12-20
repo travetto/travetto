@@ -24,7 +24,8 @@
     "importHelpers": true,
     "noEmitHelpers": true,
     "outDir": "${configDir}/dist",
-    "noEmit": true
+    "noEmit": true,
+    "skipLibCheck": true
   },
   "watchOptions": {
     "excludeDirectories": ["**/node_modules", "**/.trv", "**/.git"]
