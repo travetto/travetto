@@ -585,8 +585,8 @@ class CompilerStateTests {
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
-            module: 'NodeNext',
-            moduleResolution: 'NodeNext',
+            module: 'ESNext',
+            moduleResolution: 'bundler',
             allowImportingTsExtensions: true,
             declaration: true,
             sourceMap: true,

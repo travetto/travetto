@@ -2,13 +2,20 @@ import fs from 'node:fs';
 
 import * as tss from 'typescript/sync';
 
-import { type ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, type ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
+import type { CompilerWatchOptions } from './types.ts';
 
 const TRANSPORT_ERROR_CODES = new Set(['EBADF', 'EPIPE', 'ECONNRESET']);
 const TRANSPORT_ERROR_MESSAGE_PATTERN = /Unexpected EOF|SyncRpcChannel is closed|Child process exited|bad file descriptor/i;
+
+export interface ParsedWorkspaceConfig {
+  options: tss.RawCompilerOptions;
+  outputFolder: string;
+  watchOptions: CompilerWatchOptions;
+}
 
 /**
  * Manages the TypeScript 7.1 API process, incremental snapshots, and transformer pipeline
@@ -26,8 +33,71 @@ export class CompilerProgram {
     return error instanceof Error && TRANSPORT_ERROR_MESSAGE_PATTERN.test(error.message);
   }
 
+  /**
+   * Resolve a workspace-relative output folder from tsconfig outDir, falling back when unset or external
+   */
+  static resolveOutputFolder(workspacePath: string, outDir: string | undefined, fallback: string = DEFAULT_OUTPUT_FOLDER): string {
+    if (!outDir) {
+      return fallback;
+    }
+    const resolvedOutDir = path.resolve(workspacePath, outDir);
+    const relative = path.toPosix(path.relative(workspacePath, resolvedOutDir));
+    return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
+  }
+
+  /**
+   * Extract leaf watchOptions from parsed tsconfig raw JSON.
+   * Note: TypeScript 7.1's parseConfigFile() does not populate parsed.watchOptions and raw only contains
+   * the leaf tsconfig.json settings; inherited watchOptions across extends are intentionally not merged.
+   */
+  static extractWatchOptions(raw: unknown): CompilerWatchOptions {
+    if (!raw || typeof raw !== 'object' || !('watchOptions' in raw)) {
+      return {};
+    }
+    const watchOptions = raw.watchOptions;
+    if (!watchOptions || typeof watchOptions !== 'object') {
+      return {};
+    }
+    const excludeDirectories =
+      'excludeDirectories' in watchOptions && Array.isArray(watchOptions.excludeDirectories)
+        ? watchOptions.excludeDirectories.filter((entry): entry is string => typeof entry === 'string')
+        : undefined;
+    const excludeFiles =
+      'excludeFiles' in watchOptions && Array.isArray(watchOptions.excludeFiles)
+        ? watchOptions.excludeFiles.filter((entry): entry is string => typeof entry === 'string')
+        : undefined;
+    return {
+      ...(excludeDirectories ? { excludeDirectories } : {}),
+      ...(excludeFiles ? { excludeFiles } : {})
+    };
+  }
+
+  /**
+   * Parse workspace tsconfig.json and extract compiler options, output folder, and leaf watch options.
+   * Throws an error TS5057 diagnostic if tsconfig.json does not exist.
+   */
+  static readWorkspaceConfig(workspacePath: string, fallbackOutputFolder: string = DEFAULT_OUTPUT_FOLDER): ParsedWorkspaceConfig {
+    const tsconfigFile = path.resolve(workspacePath, 'tsconfig.json');
+    if (!fs.existsSync(tsconfigFile)) {
+      throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
+    }
+    const api = new tss.API({ cwd: workspacePath });
+    try {
+      const parsed = api.parseConfigFile(tsconfigFile);
+      return {
+        options: parsed.options,
+        outputFolder: this.resolveOutputFolder(workspacePath, parsed.options.outDir, fallbackOutputFolder),
+        watchOptions: this.extractWatchOptions(parsed.raw)
+      };
+    } finally {
+      api.close();
+    }
+  }
+
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
+  #noEmit: boolean;
+  #watchOptions: CompilerWatchOptions = {};
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
   #api?: tss.API;
@@ -39,9 +109,10 @@ export class CompilerProgram {
   #pendingDeleted = new Set<string>();
   #rootFilesDirty = false;
 
-  constructor(manifestIndex: ManifestIndex) {
+  constructor(manifestIndex: ManifestIndex, options: { noEmit?: boolean } = {}) {
     this.#manifestIndex = manifestIndex;
     this.#manifest = manifestIndex.manifest;
+    this.#noEmit = !!options.noEmit;
   }
 
   get api(): tss.API {
@@ -56,14 +127,54 @@ export class CompilerProgram {
     return this.#transformerManager!;
   }
 
+  /**
+   * Get the workspace-relative output folder derived from tsconfig outDir (falling back to manifest build outputFolder)
+   */
+  getOutputFolder(): string {
+    return CompilerProgram.resolveOutputFolder(
+      this.#manifest.workspace.path,
+      this.#compilerOptions?.outDir,
+      this.#manifest.build.outputFolder
+    );
+  }
+
+  /**
+   * Get leaf watchOptions read from tsconfig.json (inherited watchOptions across extends are not merged)
+   */
+  getWatchOptions(): CompilerWatchOptions {
+    return this.#watchOptions;
+  }
+
+  /**
+   * Return whether noEmitOnError is enabled in the resolved compiler options
+   */
+  getNoEmitOnError(): boolean {
+    return !!this.#compilerOptions?.noEmitOnError;
+  }
+
+  /**
+   * Get a FormatDiagnosticsHost backed by the active TS 7.1 program or API instance
+   */
+  getFormatDiagnosticsHost(): tss.FormatDiagnosticsHost {
+    return (
+      this.#program ??
+      this.#api ?? {
+        getCurrentDirectory: () => this.#manifest.workspace.path,
+        getCanonicalFileName: fileName => fileName,
+        getNewLine: () => '\n'
+      }
+    );
+  }
+
   #initCompilerOptions(): tss.RawCompilerOptions {
     const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
     if (!fs.existsSync(tsconfigFile)) {
-      fs.mkdirSync(path.dirname(tsconfigFile), { recursive: true });
-      fs.writeFileSync(tsconfigFile, JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, null, 2), 'utf8');
+      throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${this.#manifest.workspace.path}`);
     }
 
-    const { options } = this.#api!.parseConfigFile(tsconfigFile);
+    const parsed = this.#api!.parseConfigFile(tsconfigFile);
+    this.#watchOptions = CompilerProgram.extractWatchOptions(parsed.raw);
+    const { options } = parsed;
     const workspacePaths: Record<string, string[]> = {};
     for (const module of this.#manifestIndex.getWorkspaceModules()) {
       const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
@@ -77,13 +188,10 @@ export class CompilerProgram {
     return {
       ...options,
       paths: { ...(options.paths ?? {}), ...workspacePaths },
-      noEmit: false,
-      allowJs: true,
+      noEmit: this.#noEmit,
       sourceRoot: this.#manifest.workspace.path,
       rootDir: this.#manifest.workspace.path,
-      moduleResolution: tss.ModuleResolutionKind.Bundler,
-      module: tss.ModuleKind.ESNext,
-      outDir: options.outDir ?? path.resolve(this.#manifest.workspace.path, 'dist')
+      outDir: options.outDir ?? path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder)
     };
   }
 
