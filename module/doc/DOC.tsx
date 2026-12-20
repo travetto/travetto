@@ -38,7 +38,7 @@ export const text = async () => {
       This module provides the ability to generate documentation in {d.library('HTML')} and/or {d.library('Markdown')}. The module relies on
       integrating with the source of the project, and providing a fully referenced code-base. This allows for automatic updates when code is
       changed and/or refactored.
-      <c.Code title="Document Sample" src="doc/sample.tsx" />
+      <c.Code title="Document Sample" src="@travetto-doc/doc/doc/sample.tsx" />
       <c.Code title="Document Context" src={toConcrete<DocumentShape>()} />
       As you can see, you need to export a field named {d.field('text')} as the body of the help text. The {d.field('text')} field can be
       either a direct invocation or an async function that returns the expected document output.

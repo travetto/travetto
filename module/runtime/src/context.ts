@@ -145,6 +145,16 @@ class $Runtime {
         return import(pathToFileURL(entry.outputFile).href);
       }
     }
+    if (this.workspace.mono && location.startsWith(`${this.workspace.name}/`)) {
+      const workspaceOutput = path.resolve(
+        this.workspace.path,
+        this.#idx.manifest.build.outputFolder,
+        location.slice(this.workspace.name.length + 1)
+      );
+      if (await fs.stat(workspaceOutput, { throwIfNoEntry: false })) {
+        return import(pathToFileURL(workspaceOutput).href);
+      }
+    }
     return dynamicImport(location);
   }
 
