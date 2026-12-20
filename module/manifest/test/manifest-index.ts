@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 import {
+  getManifestContext,
   type ManifestContext,
   ManifestIndex,
   ManifestModuleUtil,
@@ -649,6 +650,138 @@ class ManifestIndexCommandTests {
         path.join(externalSourcePath, 'dist', 'src', 'helper.js')
       );
     } finally {
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyEnsureManifestPreservesCustomOutputFolder() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-out-test-')))
+    );
+    const originalWorkingDirectory = process.cwd();
+    const originalModule = process.env.TRV_MODULE;
+    try {
+      delete process.env.TRV_MODULE;
+      const packageJsonPath = path.join(temporaryDirectory, 'package.json');
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
+      await fs.promises.writeFile(packageJsonPath, JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }), 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
+
+      process.chdir(temporaryDirectory);
+
+      // Seed on-disk manifest with a custom build.outputFolder
+      const seededContext: ManifestContext = {
+        ...getManifestContext(temporaryDirectory),
+        build: { outputFolder: 'build-out', toolFolder: '.trv/tool' }
+      };
+      const seeded = await ManifestUtil.buildManifest(seededContext);
+      await ManifestUtil.writeManifest(seeded);
+      assert.strictEqual(seeded.build.outputFolder, 'build-out');
+      assert.strictEqual(seeded.modules['test-app'].outputFolder, 'build-out');
+
+      // Cached fast path preserves custom build.outputFolder
+      const cached = await ManifestUtil.ensureManifest();
+      assert.strictEqual(cached.generated, seeded.generated);
+      assert.strictEqual(cached.build.outputFolder, 'build-out');
+      assert.strictEqual(cached.modules['test-app'].outputFolder, 'build-out');
+
+      // Full rebuild triggered by package.json mtime preserves custom build.outputFolder
+      const packageBumpTime = new Date(Date.now() + 5000);
+      await fs.promises.utimes(packageJsonPath, packageBumpTime, packageBumpTime);
+
+      const rebuilt = await ManifestUtil.ensureManifest();
+      assert.notStrictEqual(rebuilt.generated, seeded.generated);
+      assert.strictEqual(rebuilt.build.outputFolder, 'build-out');
+      assert.strictEqual(rebuilt.modules['test-app'].outputFolder, 'build-out');
+
+      const manifestLocation = ManifestUtil.getManifestLocation(rebuilt, rebuilt.main.name);
+      const persisted = ManifestUtil.readManifestSync(manifestLocation);
+      assert.strictEqual(persisted.build.outputFolder, 'build-out');
+      assert.strictEqual(persisted.modules['test-app'].outputFolder, 'build-out');
+
+      // Explicit context overrides cached custom build.outputFolder
+      const explicitContext = getManifestContext(temporaryDirectory);
+      assert.strictEqual(explicitContext.build.outputFolder, 'dist');
+      const overridden = await ManifestUtil.ensureManifest(explicitContext);
+      assert.strictEqual(overridden.build.outputFolder, 'dist');
+      assert.strictEqual(overridden.modules['test-app'].outputFolder, 'dist');
+    } finally {
+      process.chdir(originalWorkingDirectory);
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyEnsureManifestPreservesWorkspaceRootOutputFolderForSubmodule() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-root-out-test-')))
+    );
+    const originalWorkingDirectory = process.cwd();
+    const originalModule = process.env.TRV_MODULE;
+    const writeFile = async (file: string, content: string): Promise<void> => {
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
+      await fs.promises.writeFile(file, content, 'utf8');
+    };
+    try {
+      delete process.env.TRV_MODULE;
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const submodulePath = path.join(workspacePath, 'module', 'app');
+
+      await writeFile(
+        path.join(workspacePath, 'package.json'),
+        JSON.stringify({
+          name: 'preserve-root-out-workspace',
+          version: '1.0.0',
+          type: 'module',
+          workspaces: ['module/*']
+        })
+      );
+      await writeFile(
+        path.join(submodulePath, 'package.json'),
+        JSON.stringify({
+          name: '@test/app',
+          version: '1.0.0',
+          type: 'module',
+          travetto: {}
+        })
+      );
+      await writeFile(path.join(submodulePath, 'src', 'service.ts'), 'export const service = 1;\n');
+
+      // Seed only the workspace root .trv/manifest.json with custom build.outputFolder
+      const rootContext: ManifestContext = {
+        workspace: { name: 'preserve-root-out-workspace', path: workspacePath, mono: true, manager: 'npm' },
+        build: { outputFolder: 'build-out', toolFolder: '.trv/tool' },
+        main: { name: 'preserve-root-out-workspace', folder: '', version: '0.0.0' }
+      };
+      const rootManifest = await ManifestUtil.buildManifest(rootContext);
+      await ManifestUtil.writeManifest(rootManifest);
+
+      const submoduleManifestLocation = ManifestUtil.getManifestLocation(rootContext, '@test/app');
+      assert.strictEqual(fs.existsSync(submoduleManifestLocation), false);
+
+      process.chdir(submodulePath);
+
+      const ensured = await ManifestUtil.ensureManifest();
+      assert.strictEqual(ensured.main.name, '@test/app');
+      assert.strictEqual(ensured.build.outputFolder, 'build-out');
+      assert.strictEqual(ensured.modules['@test/app'].outputFolder, 'module/app/build-out');
+    } finally {
+      process.chdir(originalWorkingDirectory);
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
       ManifestModuleUtil.clearScanCache();
       PackageUtil.clearCache();
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });

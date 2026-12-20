@@ -239,7 +239,11 @@ export class PackOperation {
       yield [...Object.entries(env).map(([key, value]) => `${key}=${value}`), ...cmd];
     } else {
       const targetModule = RuntimeIndex.getModule(config.module);
-      const manifest = await ManifestUtil.buildManifest(getManifestContext(targetModule?.sourcePath ?? Runtime.mainSourcePath));
+      const context = getManifestContext(targetModule?.sourcePath ?? Runtime.mainSourcePath);
+      const manifest = await ManifestUtil.buildManifest({
+        ...context,
+        build: { ...context.build, outputFolder: RuntimeIndex.manifest.build.outputFolder }
+      });
       const productionManifest = ManifestUtil.createProductionManifest(manifest);
       await ManifestUtil.writeManifestToFile(out, productionManifest);
     }

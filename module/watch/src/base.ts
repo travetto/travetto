@@ -1,6 +1,6 @@
 import type { AsyncSubscription } from '@parcel/watcher';
 
-import { getManifestContext, type ManifestContext } from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, type ManifestRoot, ManifestUtil } from '@travetto/manifest';
 
 import { AsyncEventQueue } from './queue.ts';
 import type { WatcherOptions } from './types.ts';
@@ -10,6 +10,7 @@ import type { WatcherOptions } from './types.ts';
  */
 export class BaseWatcher<T> implements AsyncIterable<T[]> {
   context: ManifestContext;
+  #explicitContext: boolean;
   #filter?: (event: T) => boolean;
   #queue: AsyncEventQueue<T[]>;
   #subscription?: AsyncSubscription;
@@ -17,6 +18,7 @@ export class BaseWatcher<T> implements AsyncIterable<T[]> {
   #closed = false;
 
   constructor(options: WatcherOptions<T> = {}) {
+    this.#explicitContext = !!options.context;
     this.context = options.context ?? getManifestContext();
     this.#filter = options.filter;
     this.#queue = new AsyncEventQueue(options.signal);
@@ -46,6 +48,12 @@ export class BaseWatcher<T> implements AsyncIterable<T[]> {
       return;
     }
     this.#subscription = subscription;
+  }
+
+  async ensureManifest(): Promise<ManifestRoot> {
+    const manifest = await ManifestUtil.ensureManifest(this.#explicitContext ? this.context : undefined);
+    this.context = { ...this.context, build: manifest.build };
+    return manifest;
   }
 
   async onStart(): Promise<void> {}
