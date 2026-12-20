@@ -25,7 +25,7 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
       manager: 'pnpm'
     },
     build: {
-      compilerUrl: 'http://localhost:20000',
+      outputFolder: 'dist',
       toolFolder: '.trv/tool'
     },
     main: {
@@ -40,7 +40,7 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
         workspace: true,
         production: true,
         sourceFolder: 'module/owner',
-        outputFolder: 'node_modules/@test/owner',
+        outputFolder: 'module/owner/dist',
         roles: [],
         parents: [],
         files: {}
@@ -52,7 +52,7 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
         workspace: true,
         production: true,
         sourceFolder: 'module/main',
-        outputFolder: 'node_modules/@test/main',
+        outputFolder: 'module/main/dist',
         roles: [],
         parents: [],
         files: {}
@@ -63,7 +63,7 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
         workspace: true,
         production: false,
         sourceFolder: 'module/tool',
-        outputFolder: 'node_modules/@test/tool',
+        outputFolder: 'module/tool/dist',
         roles: [],
         parents: [],
         files: {}
@@ -232,7 +232,7 @@ class ManifestIndexCommandTests {
       workspace,
       production: true,
       sourceFolder,
-      outputFolder: `node_modules/${name}`,
+      outputFolder: path.join(sourceFolder, 'dist'),
       state: {
         travetto: {},
         dependencies: new Set(),
@@ -278,7 +278,7 @@ class ManifestIndexCommandTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
 
@@ -368,7 +368,7 @@ class ManifestIndexCommandTests {
       const inPlaceManifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-        build: { compilerUrl: '', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
         modules: {
           '@test/app': {
@@ -506,7 +506,7 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-            build: { compilerUrl: '', toolFolder: '.trv/tool' },
+            build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
             main: { name: '@test/app', folder: 'module/app', version: '1.0.0' }
           },
           { '@test/app': appSourcePath }
@@ -518,7 +518,7 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: false, manager: 'npm' },
-            build: { compilerUrl: '', toolFolder: '.trv/tool' },
+            build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
             main: { name: 'test-workspace', folder: '', version: '1.0.0' }
           },
           {}
@@ -548,7 +548,7 @@ class ManifestIndexCommandTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: temporaryDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: '', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
 
@@ -569,6 +569,84 @@ class ManifestIndexCommandTests {
       assert.strictEqual(
         updated.modules['test-app'].files.src?.some(([file]) => file === 'src/beta.ts'),
         true
+      );
+    } finally {
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyCustomOutputFolderFlowsToWorkspaceModulesOnly() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-custom-out-test-')))
+    );
+    const writeFile = async (file: string, content: string): Promise<void> => {
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
+      await fs.promises.writeFile(file, content, 'utf8');
+    };
+
+    try {
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const appSourcePath = path.join(workspacePath, 'module', 'app');
+      const externalSourcePath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
+
+      await writeFile(
+        path.join(workspacePath, 'package.json'),
+        JSON.stringify({
+          name: 'custom-out-workspace',
+          version: '1.0.0',
+          type: 'module',
+          workspaces: ['module/*'],
+          travetto: { build: { outputFolder: 'build-out' } }
+        })
+      );
+      await writeFile(
+        path.join(appSourcePath, 'package.json'),
+        JSON.stringify({
+          name: '@test/app',
+          version: '1.0.0',
+          type: 'module',
+          dependencies: { '@ext/compiled': '1.0.0' },
+          travetto: {}
+        })
+      );
+      await writeFile(path.join(appSourcePath, 'src', 'service.ts'), 'export const service = 1;\n');
+      await writeFile(
+        path.join(externalSourcePath, 'package.json'),
+        JSON.stringify({
+          name: '@ext/compiled',
+          version: '1.0.0',
+          type: 'module',
+          travetto: {}
+        })
+      );
+      await writeFile(path.join(externalSourcePath, 'dist', 'src', 'helper.js'), 'export const helper = 1;\n');
+
+      const context: ManifestContext = {
+        workspace: { name: 'custom-out-workspace', path: workspacePath, mono: true, manager: 'npm' },
+        build: { outputFolder: 'build-out', toolFolder: '.trv/tool' },
+        main: { name: '@test/app', folder: 'module/app', version: '1.0.0' }
+      };
+
+      const manifest = await ManifestUtil.buildManifest(context);
+      const index = new ManifestIndex(manifest);
+      const appModule = index.getModule('@test/app')!;
+      const externalModule = index.getModule('@ext/compiled')!;
+
+      assert.strictEqual(appModule.outputFolder, 'module/app/build-out');
+      assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'build-out'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/src/service.ts')?.outputFile,
+        path.join(appSourcePath, 'build-out', 'src', 'service.js')
+      );
+
+      assert.strictEqual(externalModule.outputFolder, 'node_modules/@ext/compiled/dist');
+      assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
+      assert.strictEqual(
+        index.getFromImport('@ext/compiled/src/helper.js')?.outputFile,
+        path.join(externalSourcePath, 'dist', 'src', 'helper.js')
       );
     } finally {
       ManifestModuleUtil.clearScanCache();
