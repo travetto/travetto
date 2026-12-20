@@ -22,8 +22,9 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
   }
 
   async onStart(): Promise<void> {
-    const manifest = await ManifestUtil.ensureManifest(this.context);
+    const manifest = await this.ensureManifest();
     this.#manifestIndex = new ManifestIndex(manifest);
+    const ignores = [...new Set([...this.#ignores, manifest.build.outputFolder, `**/${manifest.build.outputFolder}/**`])];
     const { subscribe } = await import('@parcel/watcher');
     const subscription = await subscribe(
       this.context.workspace.path,
@@ -34,7 +35,7 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
         }
         void this.#handleEvents(events).catch(err => this.fail(err));
       },
-      { ignore: this.#ignores }
+      { ignore: ignores }
     );
     this.setSubscription(subscription);
   }

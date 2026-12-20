@@ -75,21 +75,46 @@ export class ManifestUtil {
     await ManifestFileUtil.bufferedFileWrite(cacheLocation, JSON.stringify(payload));
   }
 
+  static #readExistingOutputFolder(context: ManifestContext, existing?: ManifestRoot): string | undefined {
+    if (existing?.build?.outputFolder) {
+      return existing.build.outputFolder;
+    }
+    const candidates = [
+      this.getManifestLocation(context, context.main.name),
+      ...(context.main.name !== context.workspace.name ? [this.getManifestLocation(context)] : [])
+    ];
+    for (const candidate of candidates) {
+      try {
+        const outputFolder = this.readManifestSync(candidate).build?.outputFolder;
+        if (outputFolder) {
+          return outputFolder;
+        }
+      } catch {
+        // Ignore missing or unreadable manifest candidates
+      }
+    }
+    return undefined;
+  }
+
   /**
    * Ensure the on-disk manifest is present and structurally up-to-date without a compiler daemon
    */
-  static async ensureManifest(ctx: ManifestContext = getManifestContext()): Promise<ManifestRoot> {
+  static async ensureManifest(inputContext?: ManifestContext): Promise<ManifestRoot> {
     ManifestModuleUtil.clearScanCache();
+    const hasExplicitContext = !!inputContext;
+    const ctx = inputContext ?? getManifestContext();
     const manifestLocation = this.getManifestLocation(ctx, ctx.main.name);
     const manifestMtime = getMtime(manifestLocation);
     const rootDependencyMtime = this.#getRootDependencyMtime(ctx);
+    let existing: ManifestRoot | undefined;
 
     if (manifestMtime > 0) {
       try {
-        const existing = this.readManifestSync(manifestLocation);
+        existing = this.readManifestSync(manifestLocation);
         const maxPackageMtime = this.#getMaxPackageMtime(ctx, existing, rootDependencyMtime);
+        const outputFolderMatches = !hasExplicitContext || existing.build.outputFolder === ctx.build.outputFolder;
 
-        if (maxPackageMtime <= manifestMtime) {
+        if (outputFolderMatches && maxPackageMtime <= manifestMtime) {
           let anyChanged = false;
           for (const module of Object.values(existing.modules)) {
             if (!module.workspace) {
@@ -123,8 +148,14 @@ export class ManifestUtil {
       }
     }
 
-    const manifest = await this.buildManifest(ctx);
-    await this.#writeExternalCache(ctx, manifest, rootDependencyMtime);
+    const preservedOutputFolder = !hasExplicitContext ? this.#readExistingOutputFolder(ctx, existing) : undefined;
+    const buildContext =
+      preservedOutputFolder && preservedOutputFolder !== ctx.build.outputFolder
+        ? { ...ctx, build: { ...ctx.build, outputFolder: preservedOutputFolder } }
+        : ctx;
+
+    const manifest = await this.buildManifest(buildContext);
+    await this.#writeExternalCache(buildContext, manifest, rootDependencyMtime);
     await this.writeManifest(manifest);
     await this.writeDependentManifests(manifest);
     return manifest;
@@ -170,9 +201,10 @@ export class ManifestUtil {
       modules: Object.fromEntries(
         modules.map(module => [
           module.name,
-          Object.assign(module, {
+          {
+            ...module,
             parents: module.parents.filter(parent => moduleNames.has(parent))
-          })
+          }
         ])
       )
     };

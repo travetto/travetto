@@ -1,6 +1,6 @@
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
@@ -23,7 +23,7 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   }
 
   async onStart(): Promise<void> {
-    const manifest = await ManifestUtil.ensureManifest(this.context);
+    const manifest = await this.ensureManifest();
     this.#workspaceModules = new ManifestIndex(manifest).getWorkspaceModules();
     const { subscribe } = await import('@parcel/watcher');
     const subscription = await subscribe(
