@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 
-import { RuntimeIndex } from '@travetto/runtime';
+import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
 @Suite()
@@ -45,6 +45,14 @@ class RuntimeIndexTests {
     assert(!found3.size);
     assert(!found3.has('@travetto/runtime'));
     assert(!found3.has('@travetto/manifest'));
+  }
+
+  @Test()
+  async testImportFromWorkspaceRootSupport() {
+    if (Runtime.workspace.mono) {
+      const loaded = await Runtime.importFrom<{ hook?: unknown }>('@travetto/mono-repo/support/doc.angular.ts');
+      assert(typeof loaded.hook === 'function');
+    }
   }
 }
 

@@ -25,10 +25,14 @@ export class DocCommand implements CliCommandShape {
 
   /** Outputs */
   @MinLength(1)
-  outputs: string[] = PackageUtil.readPackage(Runtime.workspace.path)?.travetto?.doc?.outputs ?? ['README.md'];
+  outputs: string[] = PackageUtil.readPackage(Runtime.mainSourcePath)?.travetto?.doc?.outputs ??
+    PackageUtil.readPackage(Runtime.workspace.path)?.travetto?.doc?.outputs ?? ['README.md'];
 
   /** Hooks */
-  hooks: string[] = PackageUtil.readPackage(Runtime.workspace.path)?.travetto?.doc?.hooks ?? [];
+  hooks: string[] =
+    PackageUtil.readPackage(Runtime.mainSourcePath)?.travetto?.doc?.hooks ??
+    PackageUtil.readPackage(Runtime.workspace.path)?.travetto?.doc?.hooks ??
+    [];
 
   /** Watch? */
   watch = false;
@@ -88,9 +92,11 @@ export class DocCommand implements CliCommandShape {
       }
     }
 
-    for (const hookTarget of this.hooks) {
-      const { hook } = await Runtime.importFrom<{ hook: (_: typeof rendered) => Promise<void> }>(hookTarget);
-      await hook(rendered);
+    if (outputs.some(([, out]) => !!out)) {
+      for (const hookTarget of this.hooks) {
+        const { hook } = await Runtime.importFrom<{ hook: (_: typeof rendered) => Promise<void> }>(hookTarget);
+        await hook(rendered);
+      }
     }
   }
 

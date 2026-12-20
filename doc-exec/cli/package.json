@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@travetto/cli": "workspace:^"
+    "@travetto/cli": "workspace:^",
+    "@travetto/schema": "workspace:^"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"
