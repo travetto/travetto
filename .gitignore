@@ -18,6 +18,7 @@ openapi.json
 
 # VSCode
 related/*/out
+related/vscode-plugin/bundle
 related/*/.vscode
 !related/vscode-plugin/.vscode
 
