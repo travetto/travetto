@@ -275,6 +275,14 @@ async function execProjectBootstrap(baseDir: string, request: ExecutionRequest, 
 
   await writeFile(
     'project-bootstrap',
+    path.join(baseDir, 'tsconfig.json'),
+    await renderSnippet('project-bootstrap.tsconfig.json.tpl'),
+    request,
+    artifacts
+  );
+
+  await writeFile(
+    'project-bootstrap',
     path.join(appDir, 'resources/application.yml'),
     await renderSnippet('project-bootstrap.application.yml.tpl', { projectName }),
     request,

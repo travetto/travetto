@@ -15,7 +15,7 @@ jobs:
       - name: Install monorepo deps
         run: npm ci
       - name: Build monorepo
-        run: npx trvc build
+        run: npx trvc -b
       - name: Install dependencies & Build UI
         run: |
           cd ui

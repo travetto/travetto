@@ -8,6 +8,13 @@ import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const IS_TRUE = /^(true|yes|on|1)$/i;
+const AUTO_BUILD_COMMANDS = /^(pack(:|$)|lint(:|$)|test$)/;
+
+process.setSourceMapsEnabled(true);
+if (!process.env.NODE_OPTIONS?.includes('--enable-source-maps')) {
+  process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --enable-source-maps`.trim();
+}
+Error.stackTraceLimit = Number.POSITIVE_INFINITY;
 
 /** @returns {never} */
 function failNotBuilt() {
@@ -15,22 +22,34 @@ function failNotBuilt() {
   process.exit(1);
 }
 
-if (IS_TRUE.test(process.env.TRV_AUTO_BUILD ?? '')) {
+const rawAutoBuild = process.env.TRV_AUTO_BUILD;
+const shouldAutoBuild =
+  rawAutoBuild !== undefined ? IS_TRUE.test(rawAutoBuild) : IS_TRUE.test(process.env.CI ?? '') || AUTO_BUILD_COMMANDS.test(args[0] ?? '');
+
+if (shouldAutoBuild) {
   let compilerPackage;
   try {
     compilerPackage = createRequire(path.join(process.cwd(), 'package.json')).resolve('@travetto/compiler/package.json');
   } catch {
-    compilerPackage = createRequire(import.meta.url).resolve('@travetto/compiler/package.json');
+    try {
+      compilerPackage = createRequire(import.meta.url).resolve('@travetto/compiler/package.json');
+    } catch (error) {
+      if (rawAutoBuild !== undefined) {
+        throw error;
+      }
+    }
   }
-  const trvc = path.resolve(path.dirname(compilerPackage), 'bin/trvc.js');
-  const result = spawnSync(process.argv0, [trvc, '-b'], { stdio: 'inherit' });
-  if (result.error) {
-    throw result.error;
+  if (compilerPackage) {
+    const trvc = path.resolve(path.dirname(compilerPackage), 'bin/trvc.js');
+    const result = spawnSync(process.argv0, [trvc, '-b'], { stdio: 'inherit' });
+    if (result.error) {
+      throw result.error;
+    }
+    if (result.status !== 0) {
+      process.exit(result.status ?? 1);
+    }
+    process.env.TRV_AUTO_BUILD = 'false';
   }
-  if (result.status !== 0) {
-    process.exit(result.status ?? 1);
-  }
-  delete process.env.TRV_AUTO_BUILD;
 }
 
 let manifestModule;
