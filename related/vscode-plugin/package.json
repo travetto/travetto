@@ -1,37 +1,49 @@
 {
   "name": "travetto-plugin",
-  "version": "9.0.0",
-  "type": "module",
   "displayName": "Travetto Plugin",
+  "version": "9.0.0",
   "description": "VS Code plugin for interacting with the Travetto framework ",
+  "categories": [
+    "Other",
+    "Snippets"
+  ],
   "keywords": [
-    "vscode",
-    "real-time feedback",
-    "launching",
     "debugging",
+    "launching",
+    "real-time feedback",
     "travetto",
-    "typescript"
+    "typescript",
+    "vscode"
   ],
   "homepage": "https://travetto.io",
   "license": "MIT",
   "author": {
-    "email": "travetto.framework@gmail.com",
-    "name": "Travetto Framework"
+    "name": "Travetto Framework",
+    "email": "travetto.framework@gmail.com"
   },
-  "files": [
-    "bin",
-    "src"
-  ],
-  "main": "./dist/travetto-plugin.js",
-  "mainAlt": "./out/node_modules/travetto-plugin/support/entry.launch.js",
   "repository": {
     "url": "https://github.com/travetto/travetto.git",
     "directory": "related/vscode-plugin"
   },
+  "publisher": "arcsine",
+  "files": [
+    "bin",
+    "src"
+  ],
+  "type": "module",
+  "main": "./bundle/travetto-plugin.js",
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
-    "vscode:prepublish": "trvc build && trv pack -sm -e travetto-plugin/support/entry.launch -b dist",
+    "vscode:prepublish": "TRV_AUTO_BUILD=true trv pack -sm -e travetto-plugin/support/entry.launch -b bundle",
     "package": "vsce package --no-dependencies",
-    "start": "trvc watch"
+    "start": "trvc -w"
+  },
+  "dependencies": {
+    "@travetto/registry": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "temporal-polyfill-lite": "^1.0.3"
   },
   "devDependencies": {
     "@travetto/cli": "workspace:^",
@@ -43,46 +55,6 @@
     "@travetto/test": "workspace:^",
     "@types/vscode": "^1.150.0"
   },
-  "dependencies": {
-    "@travetto/registry": "workspace:^",
-    "@travetto/runtime": "workspace:^",
-    "temporal-polyfill-lite": "^1.0.3"
-  },
-  "travetto": {
-    "displayName": "Travetto Plugin",
-    "doc": {
-      "root": "../..",
-      "baseUrl": "https://github.com/travetto/travetto/tree/main",
-      "outputs": [
-        "README.md",
-        "DOC.html"
-      ],
-      "hooks": [
-        "travetto-plugin/support/doc.angular.ts"
-      ]
-    }
-  },
-  "engines": {
-    "vscode": "^1.146.0"
-  },
-  "publishConfig": {
-    "access": "restricted"
-  },
-  "publisher": "arcsine",
-  "categories": [
-    "Other",
-    "Snippets"
-  ],
-  "activationEvents": [
-    "workspaceContains:node_modules/@travetto",
-    "onView:travetto.email-compiler.context",
-    "onTaskType:travetto"
-  ],
-  "icon": "images/logo.png",
-  "galleryBanner": {
-    "color": "#c6cdd3",
-    "theme": "light"
-  },
   "contributes": {
     "taskDefinitions": [
       {
@@ -93,7 +65,7 @@
         "properties": {
           "command": {
             "type": "string",
-            "description": "The trvc command to execute (e.g., watch, build)"
+            "description": "The trvc command to execute (e.g., -w, -b)"
           }
         }
       }
@@ -104,6 +76,11 @@
         "travetto.debugOptions": {
           "type": "object",
           "description": "Overrides for Debugging Options"
+        },
+        "travetto.compiler.autoWatch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run trvc -w when a Travetto workspace opens"
         }
       }
     },
@@ -128,6 +105,16 @@
       }
     ],
     "commands": [
+      {
+        "command": "travetto.compiler.watch:restart",
+        "title": "Restart Compiler Watch",
+        "category": "Travetto"
+      },
+      {
+        "command": "travetto.compiler.watch:stop",
+        "title": "Stop Compiler Watch",
+        "category": "Travetto"
+      },
       {
         "command": "travetto.test.test:rerun",
         "title": "Re-Run Tests",
@@ -245,6 +232,14 @@
       ],
       "commandPalette": [
         {
+          "command": "travetto.compiler.watch:restart",
+          "when": "travetto.compiler"
+        },
+        {
+          "command": "travetto.compiler.watch:stop",
+          "when": "travetto.compiler"
+        },
+        {
           "command": "travetto.test.test:start"
         },
         {
@@ -318,8 +313,36 @@
       }
     ]
   },
+  "activationEvents": [
+    "onTaskType:travetto",
+    "onView:travetto.email-compiler.context",
+    "workspaceContains:node_modules/@travetto"
+  ],
+  "icon": "images/logo.png",
+  "galleryBanner": {
+    "color": "#c6cdd3",
+    "theme": "light"
+  },
+  "engines": {
+    "vscode": "^1.146.0"
+  },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
     "fsevents@2.3.3": true
+  },
+  "mainAlt": "./out/node_modules/travetto-plugin/support/entry.launch.js",
+  "travetto": {
+    "displayName": "Travetto Plugin",
+    "doc": {
+      "root": "../..",
+      "baseUrl": "https://github.com/travetto/travetto/tree/main",
+      "outputs": [
+        "README.md",
+        "DOC.html"
+      ],
+      "hooks": [
+        "travetto-plugin/support/doc.angular.ts"
+      ]
+    }
   }
 }

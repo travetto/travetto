@@ -17,6 +17,10 @@ import {
 import { hasProperty } from '@travetto/runtime';
 
 const SUFFIXES = ['.ts', '.js', '.tsx', '.jsx', '.d.ts'];
+const PACKAGE_COMMAND_MAP: Record<string, string> = {
+  trv: '@travetto/cli',
+  trvc: '@travetto/compiler'
+};
 
 /**
  * Standard set of workspace utilities
@@ -156,8 +160,22 @@ export class Workspace {
     return (this.#importToFile[imp] = resolved);
   }
 
+  /** Resolve a package command without requiring a built manifest */
+  static resolvePackageCommand(command: string): string {
+    const packageName = PACKAGE_COMMAND_MAP[command];
+    if (packageName) {
+      const packageDirectory = PackageUtil.resolvePackagePath(packageName, this.path);
+      const packageJson = PackageUtil.readPackage(packageDirectory);
+      const binEntry = typeof packageJson.bin === 'string' ? packageJson.bin : packageJson.bin?.[command];
+      if (binEntry) {
+        return path.resolve(packageDirectory, binEntry);
+      }
+    }
+    return this.workspaceIndex.resolvePackageCommand(command);
+  }
+
   /** Spawn a package command */
   static spawnPackageCommand(cmd: string, args: string[], config: SpawnOptions = {}): ChildProcess {
-    return spawn('node', [this.workspaceIndex.resolvePackageCommand(cmd), ...args], config);
+    return spawn('node', [this.resolvePackageCommand(cmd), ...args], config);
   }
 }
