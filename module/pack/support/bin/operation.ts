@@ -234,13 +234,8 @@ export class PackOperation {
     yield* PackOperation.title(config, cliTpl`${{ title: 'Writing Manifest' }} ${{ path: config.manifestFile }}`);
 
     if (config.ejectFile) {
-      const cmd = [
-        process.argv0,
-        RuntimeIndex.resolvePackageCommand('@travetto/compiler', 'trvc', '@travetto/pack'),
-        'manifest:production',
-        out
-      ];
-      const env = { ...Env.TRV_MODULE.export(config.module) };
+      const cmd = [process.argv0, RuntimeIndex.resolvePackageCommand('@travetto/cli', 'trv', '@travetto/pack'), 'manifest:production', out];
+      const env = { ...Env.TRV_MODULE.export(config.module), ...Env.TRV_AUTO_BUILD.export(true) };
       yield [...Object.entries(env).map(([key, value]) => `${key}=${value}`), ...cmd];
     } else {
       const targetModule = RuntimeIndex.getModule(config.module);
