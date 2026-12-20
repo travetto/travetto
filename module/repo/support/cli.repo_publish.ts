@@ -66,7 +66,8 @@ export class RepoPublishCommand implements CliCommandShape {
       }
     }
 
-    await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['build', '--clean'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
+    await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['--clean'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
+    await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['-b'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
 
     const unpublishedSet = new Set(unpublished);
 
