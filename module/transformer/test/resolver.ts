@@ -16,7 +16,7 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
   return {
     generated: Date.now(),
     workspace: { name: 'test-workspace', path: workspaceDirectory, mono: true, manager: 'npm' },
-    build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+    build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
     main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
     modules: {
       '@test/app': {
@@ -254,7 +254,7 @@ export class TransformerResolverSuite {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-workspace', path: tempDirectory, mono: true, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
         modules: {
           '@test/app': {

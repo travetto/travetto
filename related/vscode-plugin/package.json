@@ -50,9 +50,6 @@
   },
   "travetto": {
     "displayName": "Travetto Plugin",
-    "build": {
-      "outputFolder": "out"
-    },
     "doc": {
       "root": "../..",
       "baseUrl": "https://github.com/travetto/travetto/tree/main",

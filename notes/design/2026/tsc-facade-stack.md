@@ -259,7 +259,7 @@ await import(pathToFileURL(entry).href);
 
 | PR | Status | PR # | Branch | Base | One-Line Summary |
 | :-- | :-- | :-- | :--- | :--- | :--- |
-| `PR-01` | `[ ]` | `—` | `tsc/01-manifest-output-folder` | `feat/ts71-migration` | Unify `outputFolder` in `ManifestContext.build` and drop dead `compilerUrl` |
+| `PR-01` | `[x]` | `#636` | `tsc/01-manifest-output-folder` | `feat/ts71-migration` | Unify `outputFolder` in `ManifestContext.build` and drop dead `compilerUrl` |
 | `PR-02` | `[ ]` | `—` | `tsc/02-compiler-tsc-core-alignment` | `tsc/01-manifest-output-folder` | Align `@travetto/compiler` core with `tsc` (diagnostics, watch protocol, exit codes, `--noEmit`, tsconfig source-of-truth, `outDir`, `watchOptions`) |
 | `PR-03` | `[ ]` | `—` | `tsc/03-runtime-env-and-pack-manifest` | `tsc/02-compiler-tsc-core-alignment` | Add `TRV_AUTO_BUILD` to `@travetto/runtime` and move `manifest:production` to `@travetto/pack` |
 | `PR-04` | `[ ]` | `—` | `tsc/04-trvc-facade-and-trv-loader` | `tsc/03-runtime-env-and-pack-manifest` | Switch `trvc` to tsc CLI facade with strip-types self-hosting, replace `trv.js` with fast loader, delete `support/bootstrap.js`, update root scripts & `repo:publish` |
@@ -268,7 +268,7 @@ await import(pathToFileURL(entry).href);
 
 ### Handoff Notes
 
-- *(Add short bullets here during stack execution for any non-obvious adjustments, path updates, or caveats discovered in earlier PRs.)*
+- **PR-01:** Exported `DEFAULT_OUTPUT_FOLDER = 'dist'` from `module/manifest/src/context.ts` so `'dist'` lives in one place in `@travetto/manifest`; `PackageModuleVisitor` uses `pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER` for external modules. Removed `ManifestModuleUtil.getRelativeOutputFolder` and changed `ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, outputPath, folder, relativeFile, fileType)` to take the resolved `outputPath` directly; `#scanExternalModule` scans `path.resolve(ctx.workspace.path, module.outputFolder)`. Updated stale `outputFolder: 'node_modules/...'` fixtures in `module/manifest/test/manifest-index.ts`, `module/compiler/test/state.ts`, and `module/test/test/duration.ts`. Note: `npm run format` reformats unrelated files under `related/vscode-plugin/`; restore any unrelated formatting churn before committing.
 
 ---
 

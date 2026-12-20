@@ -37,7 +37,7 @@ class WatchTests {
     const watcher = new WorkspaceWatcher({
       context: {
         workspace: { name: 'watch-app', path: temporaryDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: '', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'watch-app', folder: '', version: '1.0.0' }
       }
     });
@@ -100,7 +100,7 @@ class WatchTests {
     );
     const context: ManifestContext = {
       workspace: { name: 'output-app', path: temporaryDirectory, mono: false, manager: 'npm' },
-      build: { compilerUrl: '', toolFolder: '.trv/tool' },
+      build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
       main: { name: 'output-app', folder: '', version: '1.0.0' }
     };
     const watcher = new OutputWatcher({ context, debounceMs: 100 });
@@ -148,7 +148,7 @@ class WatchTests {
   async verifyWatchHelpersAndFilter() {
     const context: ManifestContext = {
       workspace: { name: 'helper-app', path: process.cwd(), mono: false, manager: 'npm' },
-      build: { compilerUrl: '', toolFolder: '.trv/tool' },
+      build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
       main: { name: 'helper-app', folder: '', version: '1.0.0' }
     };
 
