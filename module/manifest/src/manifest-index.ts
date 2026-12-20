@@ -71,10 +71,11 @@ export class ManifestIndex {
 
   #moduleFiles(module: ManifestModule, folder: ManifestModuleFolderType, files: ManifestModuleFile[]): IndexedFile[] {
     const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+    const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
     return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
       const sourceFile = path.resolve(sourcePath, file);
-      const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, folder, file, type);
+      const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, outputPath, folder, file, type);
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
@@ -96,7 +97,7 @@ export class ManifestIndex {
 
     this.#modules = Object.values(this.#manifest.modules).map(module => {
       const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const outputPath = path.resolve(sourcePath, 'dist');
+      const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
       return {
         ...module,
         outputPath,

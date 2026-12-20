@@ -19,7 +19,7 @@ class CompilerStateTests {
     return {
       generated: Date.now(),
       workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+      build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
       main: { name: 'test-app', folder: '', version: '1.0.0' },
       modules: {
         'test-app': {
@@ -29,7 +29,7 @@ class CompilerStateTests {
           workspace: true,
           production: true,
           sourceFolder: '',
-          outputFolder: 'node_modules/test-app',
+          outputFolder: 'dist',
           roles: ['std'],
           parents: [],
           files: {
@@ -129,7 +129,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -218,7 +218,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -228,7 +228,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -245,7 +245,7 @@ class CompilerStateTests {
             workspace: false,
             production: true,
             sourceFolder: 'node_modules/ext-lib',
-            outputFolder: 'node_modules/ext-lib',
+            outputFolder: 'node_modules/ext-lib/dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -323,7 +323,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -333,7 +333,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -381,7 +381,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -391,7 +391,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -431,7 +431,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -441,7 +441,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -496,7 +496,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -506,7 +506,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -606,7 +606,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -616,7 +616,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -680,7 +680,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -690,7 +690,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -745,7 +745,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -755,7 +755,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -817,7 +817,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
@@ -827,7 +827,7 @@ class CompilerStateTests {
             workspace: true,
             production: true,
             sourceFolder: '',
-            outputFolder: 'node_modules/test-app',
+            outputFolder: 'dist',
             roles: ['std'],
             parents: [],
             files: {
@@ -891,7 +891,7 @@ class CompilerStateTests {
       const manifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { compilerUrl: 'http://localhost:20000', toolFolder: '.trv/tool' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
           'test-app': {
