@@ -84,10 +84,11 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Resolve output file path for a module entry in in-place dist/ and .trv/test/ layout
+   * Resolve output file path for a module entry in in-place output and .trv/test/ layout
    */
   static resolveInPlaceOutputFile(
     sourcePath: string,
+    outputPath: string,
     folder: ManifestModuleFolderType,
     relativeFile: string,
     fileType: ManifestModuleFileType
@@ -99,7 +100,7 @@ export class ManifestModuleUtil {
       return path.resolve(sourcePath, '.trv/test', outputRelative);
     }
     if (this.PUBLISHABLE_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
-      return path.resolve(sourcePath, 'dist', outputRelative);
+      return path.resolve(outputPath, outputRelative);
     }
     return path.resolve(sourcePath, relativeFile);
   }
@@ -261,23 +262,24 @@ export class ManifestModuleUtil {
   }
 
   static async #scanExternalModule(ctx: ManifestContext, module: PackageModule, sourcePath: string): Promise<string[]> {
-    const distPath = path.resolve(sourcePath, 'dist');
-    const hasDist = !!(await fs.stat(distPath, { throwIfNoEntry: false }))?.isDirectory();
-    if (hasDist) {
-      const distFiles = (await this.#scanFolder(ctx, distPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
+    const outputPath = path.resolve(ctx.workspace.path, module.outputFolder);
+    const hasOutput = !!(await fs.stat(outputPath, { throwIfNoEntry: false }))?.isDirectory();
+    if (hasOutput) {
+      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
         file => !file.endsWith(this.MAP_EXT) && !this.isTypingsWithMapFile(file)
       );
-      const distFileSet = new Set(distFiles);
+      const outputFileSet = new Set(outputFiles);
       const rootFiles = (await this.#scanFolder(ctx, sourcePath, EXTERNAL_ROOT_TOP_FOLDERS, EXTERNAL_ROOT_TOP_FILES)).filter(file =>
         EXTERNAL_ROOT_FOLDERS.has(this.getFolderKey(file))
       );
-      return [...distFiles, ...rootFiles.filter(file => !distFileSet.has(file))];
+      return [...outputFiles, ...rootFiles.filter(file => !outputFileSet.has(file))];
     }
 
     const scanned = await this.scanFolder(ctx, sourcePath, !!module.main);
     if (module.state.travetto && scanned.some(file => this.getFileType(file) === 'ts')) {
+      const outputFolder = path.relative(sourcePath, outputPath) || module.outputFolder;
       throw new Error(
-        `External Travetto package "${module.name}@${module.version}" (${module.sourceFolder}) ships raw TypeScript source without a precompiled "dist/" directory. Build and publish precompiled outputs (dist/) or upgrade to a compatible package version.`
+        `External Travetto package "${module.name}@${module.version}" (${module.sourceFolder}) ships raw TypeScript source without a precompiled "${outputFolder}/" directory. Build and publish precompiled outputs (${outputFolder}/) or upgrade to a compatible package version.`
       );
     }
     return scanned;

@@ -1,3 +1,4 @@
+import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
 import path from './path.ts';
 import type { ManifestContext } from './types/context.ts';
@@ -46,13 +47,17 @@ export class PackageModuleVisitor {
   #create(sourcePath: string, { main, workspace, production = false, roleRoot = false, parent }: CreateOpts = {}): VisitableNode {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
-    const outputFolder = path.join(sourceFolder, 'dist');
+    const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
+    const outputFolder = path.join(
+      sourceFolder,
+      isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER)
+    );
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,
       name: pkg.name,
       version: pkg.version,
-      workspace: workspace ?? this.#workspaceModules[pkg.name] === sourcePath,
+      workspace: isWorkspace,
       internal: pkg.private === true,
       sourceFolder,
       outputFolder,

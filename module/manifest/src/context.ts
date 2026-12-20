@@ -5,9 +5,10 @@ import { PackageUtil } from './package.ts';
 import type { ManifestContext } from './types/context.ts';
 import { type NodePackageManager, PACKAGE_MANAGERS, type Package } from './types/package.ts';
 
+export const DEFAULT_OUTPUT_FOLDER = 'dist';
+
 type Pkg = Package & { path: string };
 
-const toPort = (location: string): number => (Math.abs([...location].reduce((a, b) => (a * 33) ^ b.charCodeAt(0), 5381)) % 29000) + 20000;
 const toPosix = (location: string): string => location.replaceAll('\\', '/');
 const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: toPosix(path.dirname(file)) });
 
@@ -95,7 +96,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     manager: resolvePackageManager(workspace.path)
   };
   const buildContext: ManifestContext['build'] = {
-    compilerUrl: build.compilerUrl ?? `http://localhost:${toPort(wsPrefix)}`,
+    outputFolder: toPosix(build.outputFolder ?? DEFAULT_OUTPUT_FOLDER),
     toolFolder: toPosix(build.toolFolder ?? '.trv/tool')
   };
   const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });
