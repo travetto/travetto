@@ -71,12 +71,16 @@ class LlmSupportExecuteTest {
 
     await assertFilesExist(loader, [
       'package.json',
+      'tsconfig.json',
       '.gitignore',
       'resources/application.yml',
       'src/service/home.ts',
       'src/web/home.ts',
       '.agents/AGENTS.md'
     ]);
+
+    const tsconfig: { extends?: string } = JSONUtil.fromUTF8(await loader.readUTF8('tsconfig.json'));
+    assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
     assert(gitignore.includes('node_modules/'));
@@ -118,6 +122,7 @@ class LlmSupportExecuteTest {
 
     await assertFilesExist(loader, [
       'package.json',
+      'tsconfig.json',
       '.gitignore',
       'packages/app/package.json',
       'packages/app/resources/application.yml',
@@ -125,6 +130,9 @@ class LlmSupportExecuteTest {
       'packages/app/src/web/home.ts',
       '.agents/AGENTS.md'
     ]);
+
+    const tsconfig: { extends?: string } = JSONUtil.fromUTF8(await loader.readUTF8('tsconfig.json'));
+    assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
     assert(gitignore.includes('dist/'));
