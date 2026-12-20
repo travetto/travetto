@@ -36,7 +36,7 @@ export class Compiler {
    */
   static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
     CommonUtil.enableSourceMaps();
-    const watch = options.watch ?? process.env.TRV_COMPILER_WATCH === 'true';
+    const watch = !!options.watch;
     const noEmit = !!options.noEmit;
     const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
     log.workspace = baseContext.workspace.path;
