@@ -50,5 +50,10 @@ declare module '@travetto/runtime' {
      * @default false
      */
     TRV_DEBUG_BREAK: boolean;
+    /**
+     * Automatically run `trvc -b` before executing `trv` when enabled, then clear for child processes
+     * @default false
+     */
+    TRV_AUTO_BUILD: boolean;
   }
 }
