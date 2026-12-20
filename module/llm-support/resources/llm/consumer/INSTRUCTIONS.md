@@ -20,7 +20,7 @@ Do not recommend excluded operations unless explicitly requested:
 1. Discover command shapes with `npx trv cli:schema` when uncertain.
 2. Request recommendations with `npx trv llm:support:recommend`.
 3. Select bundles, workflows, or operations and generate plan-first changes (`npx trv llm:support:plan`, then `npx trv llm:support:execute`).
-4. Check compiler status with `npx trvc info` (`state` of `'watch-start'` or `'compile-end'` indicates ready; `'compile-failed'` reports build errors in `messages.error`; empty output means stopped). Local `trv <cmd>` invocations auto-start the watch daemon if not running, and `npx trvc clean` clears caches and restarts automatically.
+4. Compile workspace changes with `npx trvc -b` (one-shot build), `npx trvc -w` (watch mode), or `npx trvc --clean` (clear compiled outputs and caches). Running `trv <cmd>` requires a built workspace unless `TRV_AUTO_BUILD=true` is set (`CI`, `pack`, `pack:*`, `lint`, `lint:*`, and `test` auto-build by default; set `TRV_AUTO_BUILD=false` to opt out).
 5. Clean up formatting and style violations with `npx trv lint --fix`.
 6. Validate with targeted tests (`npx trv test <pattern>`).
 
