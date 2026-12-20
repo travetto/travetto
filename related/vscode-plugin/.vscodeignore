@@ -4,6 +4,7 @@
 tsconfig.json
 vsc-extension-quickstart.md
 .trv/
+dist/
 src/
 support/
 out/
