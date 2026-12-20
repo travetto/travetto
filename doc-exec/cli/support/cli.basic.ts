@@ -1,1 +1,8 @@
-export * from '@travetto/cli/doc/cli.basic.ts';
+import { CliCommand } from '@travetto/cli';
+
+@CliCommand()
+export class BasicCommand {
+  main() {
+    console.log('Hello');
+  }
+}

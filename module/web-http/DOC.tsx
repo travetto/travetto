@@ -36,7 +36,7 @@ export const text = (
 
       <c.SubSection title="Creating a Custom CLI Entry Point">
         To customize a Web server, you may need to construct an entry point using the {CliCommand} decorator. This could look like:
-        <c.Code title="Application entry point for Web Applications" src="doc/cli.web_custom.ts" />
+        <c.Code title="Application entry point for Web Applications" src="@travetto-doc/web-http/support/cli.web_custom.ts" />
         And using the pattern established in the {d.module('Cli')} module, you would run your program using{' '}
         {d.command(`${d.trv} web:custom`)}.
         <c.Execution title="Custom application" cmd="trv" args={['web:custom']} config={{ module: '@travetto-doc/web-http' }} />
