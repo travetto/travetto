@@ -11,6 +11,7 @@ export const LIBRARIES = {
   Oxfmt: { title: 'Oxfmt', href: 'https://oxc.rs/docs/guide/usage/formatter.html' },
   CSpell: { title: 'CSpell', href: 'https://cspell.org' },
   Rollup: { title: 'Rollup', href: 'https://rollupjs.org/' },
+  Rolldown: { title: 'Rolldown', href: 'https://rolldown.rs/' },
   TSConfig: { title: 'TS Config', href: 'https://www.typescriptlang.org/docs/handbook/tsconfig-json.html' },
 
   // Module
