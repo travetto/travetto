@@ -13,7 +13,7 @@ export const text = (
     <c.StdHeader />
     This module provides the necessary tools to produce deliverable output for {d.library('Travetto')} based projects. The main interaction
     with this module is through the command line interface, and the operations it provides. Under the covers, the code bundling is performed
-    by {d.library('Rollup')}, with specific configuration to support the frameworks runtime expectations. <br />
+    by {d.library('Rolldown')}, with specific configuration to support the frameworks runtime expectations. <br />
     There are three primary cli commands for packing your code:
     <ul>
       <li>pack</li>
@@ -28,9 +28,9 @@ export const text = (
       Specific to this CLI command, the {d.input('output')} field determines where the final folder is written that contains all the
       compiled source.
       <c.SubSection title="Entry Point Configuration">
-        Every application requires an entry point to determine execution flow (and in {d.library('Rollup')}'s case, tree-shaking as well.).
-        By default the {d.module('Cli')} acts as the entry point. This bypasses the {d.module('Compiler')} intentionally, as the compiler is
-        not available at runtime. <br />
+        Every application requires an entry point to determine execution flow (and in {d.library('Rolldown')}'s case, tree-shaking as
+        well.). By default the {d.module('Cli')} acts as the entry point. This bypasses the {d.module('Compiler')} intentionally, as the
+        compiler is not available at runtime. <br />
         Within the command line, the {d.input('args')} are positional arguments that will be passed to the entry point on application run.
         <c.Code
           title="Packing an application run"
@@ -61,8 +61,8 @@ node cli run myapp
             primarily to identify the location of the manifest file needed to run.
           </li>
           <li>
-            {d.method('writePackageJson')} - Generates the {d.library('PackageJson')} with the appropriate module type (
-            {d.library('CommonJS')} or {d.library('EcmascriptModule')}) for interpreting plain {d.path('.js')} files
+            {d.method('writePackageJson')} - Generates the {d.library('PackageJson')} configured as an {d.library('EcmascriptModule')} for
+            interpreting plain {d.path('.js')} files
           </li>
           <li>
             {d.method('writeEntryScript')} - Create the entry script based on the {d.input('--entry-command')}, {d.input('args')}
@@ -71,17 +71,12 @@ node cli run myapp
             {d.method('copyResources')} - Will pull in local {d.path('resources/**')} files into the final output
           </li>
           <li>
-            {d.method('primeAppCache')} - Runs {d.input('trv run')} to ensure the appropriate files are generated to allow for running the
-            application. This only applies if the entry point is equivalent to {d.input('trv run')}
-          </li>
-          <li>
             {d.method('writeManifest')} - Produces the {d.input('production')}-ready manifest that is used at runtime. Removes all
             devDependencies from the manifest.json
           </li>
           <li>
-            {d.method('bundle')} - Invokes {d.library('Rollup')} with the appropriate file set to produce a single output .js file.
-            Depending on the module type ({d.library('CommonJS')} or {d.library('EcmascriptModule')}) the build process differs to handle
-            the dynamic loading that application does at runtime.
+            {d.method('bundle')} - Invokes {d.library('Rolldown')} with the appropriate file set to produce a single{' '}
+            {d.library('EcmascriptModule')} output .js file configured to handle the dynamic loading the application does at runtime.
           </li>
         </ul>
       </c.SubSection>
