@@ -51,7 +51,7 @@ declare module '@travetto/runtime' {
      */
     TRV_DEBUG_BREAK: boolean;
     /**
-     * Automatically run `trvc -b` before executing `trv` when enabled, then clear for child processes
+     * Automatically run `trvc -b` before executing `trv` (defaults to `true` in CI and for `pack`, `pack:*`, `lint`, `lint:*`, and `test`; set `false` to opt out). Set to `false` for child processes after building.
      * @default false
      */
     TRV_AUTO_BUILD: boolean;

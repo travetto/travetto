@@ -1,7 +1,7 @@
 # Framework Maintainer Instructions
 
 ## Toolchain & Workflow
-- **Compiler Daemon (`trvc`)**: Never invoke `tsc` directly. Check compiler status with `npx trvc info` (JSON `state` of `'watch-start'` or `'compile-end'` means ready; `'compile-failed'` means build errors are present in `messages.error`; empty output means stopped). Local CLI commands (`trv <cmd>`) auto-start the daemon if needed. Use `npx trvc start`, `npx trvc restart`, `npx trvc stop`, or `npx trvc clean` (clears caches and restarts) to manage it.
+- **Compiler (`trvc`)**: Never invoke `tsc` directly. Run `npx trvc -b` for one-shot incremental builds, `npx trvc -w` for watch mode, `npx trvc --clean` to clear compiled outputs and caches, and `npx trvc -b --noEmit` to type-check without emitting. Local `trv <cmd>` requires an existing build unless `TRV_AUTO_BUILD=true` is set (`CI`, `pack`, `pack:*`, `lint`, `lint:*`, and `test` auto-build by default; set `TRV_AUTO_BUILD=false` to opt out).
 - **Linting**: Always run `npx trv lint --fix` as a final step after making code changes.
 - **Documentation Generation**: Run `npx trv repo:exec -- trv doc` when updating documentation so both module docs and website docs (`related/travetto.github.io`) are generated.
 - **Barrel Exports**: Keep `index.ts` files updated when adding or removing source files.
