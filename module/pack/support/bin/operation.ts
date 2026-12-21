@@ -196,6 +196,7 @@ export class PackOperation {
     const sourceDirectory = Runtime.workspaceRelative('resources');
 
     if (config.ejectFile) {
+      yield ActiveShellCommand.mkdir(destinationDirectory);
       yield ActiveShellCommand.copyRecursive(sourceDirectory, destinationDirectory, true);
     } else {
       await PackUtil.copyRecursive(sourceDirectory, destinationDirectory, true);
@@ -216,7 +217,8 @@ export class PackOperation {
 
     if (config.ejectFile) {
       if (resources.count) {
-        yield ActiveShellCommand.copyRecursive(resources.sourceDirectory, path.resolve(config.buildDirectory, 'resources'), true);
+        yield ActiveShellCommand.mkdir(resources.destinationDirectory);
+        yield ActiveShellCommand.copyRecursive(resources.sourceDirectory, resources.destinationDirectory, true);
       }
     } else {
       if (resources.count) {
@@ -234,9 +236,15 @@ export class PackOperation {
     yield* PackOperation.title(config, cliTpl`${{ title: 'Writing Manifest' }} ${{ path: config.manifestFile }}`);
 
     if (config.ejectFile) {
+      const cwd = RuntimeIndex.manifest.workspace.path;
       const cmd = [process.argv0, RuntimeIndex.resolvePackageCommand('@travetto/cli', 'trv', '@travetto/pack'), 'manifest:production', out];
       const env = { ...Env.TRV_MODULE.export(config.module), ...Env.TRV_AUTO_BUILD.export(true) };
-      yield [...Object.entries(env).map(([key, value]) => `${key}=${value}`), ...cmd];
+      yield* Object.entries(env)
+        .filter(pair => !!pair[1])
+        .map(pair => ActiveShellCommand.export(pair[0], pair[1]));
+      yield ActiveShellCommand.chdir(cwd);
+      yield cmd;
+      yield ActiveShellCommand.chdir(path.resolve());
     } else {
       const targetModule = RuntimeIndex.getModule(config.module);
       const context = getManifestContext(targetModule?.sourcePath ?? Runtime.mainSourcePath);
