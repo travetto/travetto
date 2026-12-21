@@ -10,7 +10,7 @@
       ".git/**",
       "**/node_modules/**",
       "**/.trv/**",
-      "related/vscode-plugin/out/**",
+      "related/vscode-plugin/bundle/**",
       "**/.angular/**",
     ],
   },
