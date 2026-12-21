@@ -14,7 +14,7 @@ import { Uuid } from '@travetto/schema';
 import { Model } from './src/registry/decorator.ts';
 import { ModelExportCommand } from './support/cli.model_export.ts';
 import { ModelInstallCommand } from './support/cli.model_install.ts';
-import { Links } from './support/doc.support.ts';
+import { Links } from './support/doc.support.tsx';
 
 const ModelImplementations = () => {
   const modelImplHeader = ['Service', 'Basic', 'CRUD', 'Indexed', 'Expiry', 'Blob', 'Bulk'].map(name => <td>{name}</td>);

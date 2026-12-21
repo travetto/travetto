@@ -288,8 +288,8 @@ export class TransformerResolverSuite {
     }
   }
 
-  @Test('Verify DOC.tsx relative .ts imports targeting .tsx files rewrite to dist output')
-  async verifyInPlaceDocTsImportTargetingTsxRewritesToDist(): Promise<void> {
+  @Test('Verify DOC.tsx relative .tsx imports rewrite to dist output')
+  async verifyInPlaceDocTsxImportRewritesToDist(): Promise<void> {
     const tempDirectory = path.toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-doc-tsx-')))
     );
@@ -302,7 +302,11 @@ export class TransformerResolverSuite {
     try {
       await fs.promises.mkdir(path.dirname(supportFile), { recursive: true });
       await fs.promises.writeFile(supportFile, 'export const Links = { Basic: "Basic" };\n', 'utf8');
-      await fs.promises.writeFile(docFile, "import { Links } from './support/doc.support.ts';\nexport const text = Links.Basic;\n", 'utf8');
+      await fs.promises.writeFile(
+        docFile,
+        "import { Links } from './support/doc.support.tsx';\nexport const text = Links.Basic;\n",
+        'utf8'
+      );
 
       snapshot = api.createSnapshot({
         createPrograms: [
@@ -345,7 +349,9 @@ export class TransformerResolverSuite {
       const resolver = new SimpleResolver(program.getProject().checker, manifestIndex, program);
       const sourceFile = program.getSourceFile(docFile)!;
       const importManager = new ImportManager(sourceFile, resolver);
-      const rewritten = importManager.normalizeModuleSpecifier(factory.createStringLiteral('./support/doc.support.ts', ts.TokenFlags.None));
+      const rewritten = importManager.normalizeModuleSpecifier(
+        factory.createStringLiteral('./support/doc.support.tsx', ts.TokenFlags.None)
+      );
       assert.strictEqual(rewritten.text, '../../dist/support/doc.support.js');
     } finally {
       snapshot?.dispose();
