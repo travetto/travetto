@@ -119,7 +119,10 @@ export class PackageUtil {
     }
   }
 
-  static #queryWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] {
+  /**
+   * Query workspace entries directly from the active package manager
+   */
+  static queryWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] {
     let args: string[];
     switch (ctx.workspace.manager) {
       case 'yarn':
@@ -148,7 +151,7 @@ export class PackageUtil {
    * Find workspace values synchronously from cache or package manager without writing cache
    */
   static resolveWorkspacesSync(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] {
-    return this.#readCachedWorkspaces(ctx) ?? (this.#workspaces[ctx.workspace.path] ??= this.#queryWorkspaces(ctx));
+    return this.#readCachedWorkspaces(ctx) ?? (this.#workspaces[ctx.workspace.path] ??= this.queryWorkspaces(ctx));
   }
 
   /**
@@ -160,7 +163,7 @@ export class PackageUtil {
       return cached;
     }
     const rootPath = ctx.workspace.path;
-    const filtered = (this.#workspaces[rootPath] ??= this.#queryWorkspaces(ctx));
+    const filtered = (this.#workspaces[rootPath] ??= this.queryWorkspaces(ctx));
     const cache = path.resolve(rootPath, '.trv', 'workspaces.json');
     await ManifestFileUtil.bufferedFileWrite(cache, JSON.stringify(filtered));
     return filtered;
