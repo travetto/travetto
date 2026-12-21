@@ -33,49 +33,22 @@ export class ImportManager {
   }
 
   /**
-   * Is a known import an untyped file access
-   */
-  #isKnownImport(fileOrImport: ts.Expression | string | undefined): boolean {
-    if (fileOrImport && typeof fileOrImport !== 'string') {
-      if (ts.isStringLiteral(fileOrImport)) {
-        fileOrImport = fileOrImport.text.replace(/['"]/g, '');
-      } else {
-        return false;
-      }
-    }
-
-    return fileOrImport ? fileOrImport.startsWith('.') || this.#resolver.isKnownFile(fileOrImport) : false;
-  }
-
-  /**
-   * Normalize module specifier
+   * Normalize module specifier for split output directories (e.g., .trv/test -> dist)
    */
   normalizeModuleSpecifier<T extends ts.Expression | undefined>(specifier: T): T {
-    if (specifier && ts.isStringLiteral(specifier) && this.#isKnownImport(specifier.text)) {
+    if (specifier && ts.isStringLiteral(specifier) && this.#sourceEntry) {
       const specifierText = specifier.text.replace(/['"]/g, '');
-
-      let normalizedText: string | undefined;
-      if (specifierText.startsWith('.') && this.#sourceEntry) {
+      if (specifierText.startsWith('.')) {
         const resolvedSource = path.resolve(path.dirname(this.#sourceEntry.sourceFile), specifierText);
         const targetEntry = this.#resolver.getFileImport(resolvedSource);
         if (targetEntry && targetEntry.sourceFile === resolvedSource) {
           const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
-          normalizedText = relative.startsWith('.') ? relative : `./${relative}`;
+          const normalizedText = relative.startsWith('.') ? relative : `./${relative}`;
+          if (normalizedText !== specifier.text) {
+            return LiteralUtil.fromLiteral(factory, normalizedText) as unknown as T;
+          }
         }
       }
-
-      if (!normalizedText) {
-        const type = ManifestModuleUtil.getFileType(specifierText);
-        normalizedText =
-          type === 'js' || type === 'ts'
-            ? ManifestModuleUtil.withOutputExtension(specifierText)
-            : `${specifierText}${ManifestModuleUtil.OUTPUT_EXT}`;
-      }
-
-      if (normalizedText === specifier.text) {
-        return specifier;
-      }
-      return LiteralUtil.fromLiteral(factory, normalizedText) as unknown as T;
     }
     return specifier;
   }

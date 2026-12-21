@@ -89,7 +89,7 @@ export class AstPatcher {
 
     const transpiled = api.transpileModule(patchedCode, {
       fileName: originalSourceFile.fileName,
-      compilerOptions
+      compilerOptions: { ...compilerOptions, rewriteRelativeImportExtensions: true }
     });
 
     if (!transpiled.sourceMapText) {
