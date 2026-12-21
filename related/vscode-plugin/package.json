@@ -334,23 +334,5 @@
   },
   "engines": {
     "vscode": "^1.150.0"
-  },
-  "allowScripts": {
-    "@parcel/watcher@2.6.0": true,
-    "fsevents@2.3.3": true
-  },
-  "travetto": {
-    "displayName": "Travetto Plugin",
-    "doc": {
-      "root": "../..",
-      "baseUrl": "https://github.com/travetto/travetto/tree/main",
-      "outputs": [
-        "README.md",
-        "DOC.html"
-      ],
-      "hooks": [
-        "travetto-plugin/support/doc.angular.ts"
-      ]
-    }
   }
 }
