@@ -116,11 +116,14 @@ export class ManifestUtil {
 
         if (outputFolderMatches && maxPackageMtime <= manifestMtime) {
           let anyChanged = false;
-          for (const module of Object.values(existing.modules)) {
-            if (!module.workspace) {
-              continue;
-            }
-            const scanned = await this.#scanWorkspaceModuleFiles(ctx, module);
+          const workspaceModules = Object.values(existing.modules).filter(module => module.workspace);
+          const scanResults = await Promise.all(
+            workspaceModules.map(async module => ({
+              module,
+              scanned: await this.#scanWorkspaceModuleFiles(ctx, module)
+            }))
+          );
+          for (const { module, scanned } of scanResults) {
             if (scanned.changed) {
               module.files = scanned.files;
               anyChanged = true;

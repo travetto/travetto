@@ -68,8 +68,9 @@ const manifestLocation = ManifestUtil.getManifestLocation(context, context.main.
 if (!existsSync(manifestLocation)) {
   throw failNotBuilt();
 }
+const manifest = await ManifestUtil.ensureManifest();
 process.env.TRV_MANIFEST = manifestLocation;
-const entry = new ManifestIndex(manifestLocation).getFromImport('@travetto/cli/support/entry.trv.ts')?.outputFile;
+const entry = new ManifestIndex(manifest).getFromImport('@travetto/cli/support/entry.trv.ts')?.outputFile;
 if (!entry || !existsSync(entry)) {
   throw failNotBuilt();
 }
