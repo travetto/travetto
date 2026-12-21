@@ -72,7 +72,10 @@ export class ImportManager {
       if (specifierText.startsWith('.') && this.#sourceEntry) {
         const resolvedSource = path.resolve(path.dirname(this.#sourceEntry.sourceFile), specifierText);
         const targetEntry = this.#resolver.getFileImport(resolvedSource);
-        if (targetEntry && targetEntry.sourceFile === resolvedSource) {
+        if (
+          targetEntry &&
+          ManifestModuleUtil.withoutSourceExtension(targetEntry.sourceFile) === ManifestModuleUtil.withoutSourceExtension(resolvedSource)
+        ) {
           const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
           normalizedText = relative.startsWith('.') ? relative : `./${relative}`;
         }
