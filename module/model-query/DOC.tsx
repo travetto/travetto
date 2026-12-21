@@ -9,7 +9,7 @@ import type {
 } from '@travetto/model-query';
 import { toConcrete } from '@travetto/runtime';
 
-import { Links } from './support/doc.support.ts';
+import { Links } from './support/doc.support.tsx';
 
 export const text = (
   <>
