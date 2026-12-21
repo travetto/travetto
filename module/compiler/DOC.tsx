@@ -49,9 +49,14 @@ export const text = async () => {
           Automatic conversion to either {d.library('EcmascriptModule')} or {d.library('CommonJS')} based on the {d.library('PackageJson')}{' '}
           {d.field('type')} value
         </li>
-        <li>Removal of type only imports which can break {d.library('EcmascriptModule')}-style output</li>
         <li>
-          Automatic addition of {d.path('.js')} extension to imports to also support {d.library('EcmascriptModule')}-style output
+          Enforces {d.input('verbatimModuleSyntax')} via {d.path('tsconfig.trv.json')} so type-only imports are cleanly handled by{' '}
+          {d.library('Typescript')}
+        </li>
+        <li>
+          Rewrites relative {d.path('.ts')} / {d.path('.tsx')} import extensions to {d.path('.js')} during emit using{' '}
+          {d.library('Typescript')}&apos;s {d.input('rewriteRelativeImportExtensions')} option (passed to {d.method('transpileModule')}{' '}
+          rather than {d.path('tsconfig.trv.json')} to avoid {d.input('TS2877')} on bare package subpath imports)
         </li>
       </ul>
       Beyond the {d.library('Typescript')} compiler functionality, the module provides the primary entry point into the development process.

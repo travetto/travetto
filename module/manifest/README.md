@@ -123,10 +123,9 @@ The context contains:
    *  A generated timestamp
    *  The main module to execute. (*This primarily pertains to mono-repo support when there are multiple modules in the project*)
    *  The root path of the project/workspace
-   *  Whether or not the project is a mono-repo. (*This is determined by using the 'workspaces' field in your [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json)*)
-   *  The location where all compiled code will be stored. Defaults to: `.trv_output`. (*Can be overridden in your [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) in 'travetto.outputFolder'*)
-   *  The location where the intermediate compiler will be created. Defaults to: `.trv_compiler`
-   *  The location where tooling will be able to write to. Defaults to: `.trv_output`
+   *  Whether or not the project is a mono-repo. (*This is determined by using the 'workspaces' field in your [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) or a `pnpm-workspace.yaml` file*)
+   *  The location where each module's compiled output is written. Defaults to per-module `dist/` (configured via `outDir` in `tsconfig.json`)
+   *  The location where tooling state and generated manifests are written. Defaults to `.trv/`
    *  Which package manager is in use [Npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)/[Yarn](https://yarnpkg.com)/[Pnpm](https://pnpm.io/)
    *  The main module version
    *  The main module description
@@ -139,7 +138,7 @@ The modules represent all of the [Travetto](https://travetto.dev)-aware dependen
    *  A flag to determine if its a local module
    *  A flag to determine if the module is public (could be published to npm)
    *  The path to the source folder, relative to the workspace root
-   *  The path to the output folder, relative to the workspace output root
+   *  The path to the compiled output folder (default `dist/`)
    *  The list of all files
    *  The profiles a module applies to. Values are std, test, compile, doc. Any empty value implies std
    *  Parent modules that imported this module

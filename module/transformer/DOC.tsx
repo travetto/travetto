@@ -27,6 +27,34 @@ export const text = async () => {
       <br />
       Because working with the {d.library('Typescript')} API can be delicate (and open to breaking changes), creating new transformers
       should be done cautiously.
+      <c.Section title="TypeScript Configuration Presets">
+        All presets share the same per-module {d.path('dist/')} output directory ({d.input('outDir: "${configDir}/dist"')}), and exist to
+        keep project reference boundaries clean:
+        <ul>
+          <li>
+            {d.path('tsconfig.trv.json')} - Shared base compiler options ({d.input('strict')}, {d.input('verbatimModuleSyntax')},{' '}
+            {d.input('noEmit: true')})
+          </li>
+          <li>
+            {d.path('tsconfig.trv-package.json')} - {d.input('composite: true')}, {d.input('emitDeclarationOnly: true')}; includes runtime
+            and published code ({d.path('index.ts')}, {d.path('src/')}, {d.path('bin/')}, {d.path('support/')})
+          </li>
+          <li>
+            {d.path('tsconfig.trv-test.json')} - {d.input('composite: false')}, {d.input('noEmit: true')}; includes {d.path('test/')},{' '}
+            {d.path('doc/')}, and {d.path('DOC.tsx')} so dev dependencies like {d.module('Test')} and {d.module('Doc')} do not enter the
+            runtime reference graph
+          </li>
+          <li>
+            {d.path('tsconfig.trv-leaf.json')} - Single-config variant for leaf apps and packages that nothing else references (includes
+            both runtime and test/doc files)
+          </li>
+        </ul>
+        <c.Note>
+          Packages that are referenced by others keep {d.path('tsconfig.json')} and {d.path('tsconfig.test.json')} separate to avoid
+          circular TypeScript project references ({d.input('TS6202')}) between core modules and dev tooling ({d.module('Test')},{' '}
+          {d.module('Doc')}).
+        </c.Note>
+      </c.Section>
       <c.Section title="Monorepos and Idempotency">
         Within the framework, any build or compile step will target the entire workspace, and for mono-repo projects, will include all
         modules. The optimization this provides is great, but comes with a strict requirement that all compilation processes need to be

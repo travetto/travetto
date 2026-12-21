@@ -14,8 +14,8 @@ pnpm add @travetto/compiler
 This module expands upon the [Typescript](https://typescriptlang.org) compiler, with the additional features:
    *  Integration with the [Transformation](https://github.com/travetto/travetto/tree/main/module/transformer#readme "Functionality for AST transformations, with transformer registration, and general utils") module, allowing for rich, type-aware transformations
    *  Automatic conversion to either [Ecmascript Module](https://nodejs.org/api/esm.html) or [CommonJS](https://nodejs.org/api/modules.html) based on the [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) `type` value
-   *  Removal of type only imports which can break [Ecmascript Module](https://nodejs.org/api/esm.html)-style output
-   *  Automatic addition of `.js` extension to imports to also support [Ecmascript Module](https://nodejs.org/api/esm.html)-style output
+   *  Enforces `verbatimModuleSyntax` via `tsconfig.trv.json` so type-only imports are cleanly handled by [Typescript](https://typescriptlang.org)
+   *  Rewrites relative `.ts` / `.tsx` import extensions to `.js` during emit using [Typescript](https://typescriptlang.org)'s `rewriteRelativeImportExtensions` option (passed to `transpileModule` rather than `tsconfig.trv.json` to avoid `TS2877` on bare package subpath imports)
 
 Beyond the [Typescript](https://typescriptlang.org) compiler functionality, the module provides the primary entry point into the development process.
 
