@@ -253,13 +253,18 @@ chmod 755 $DIST/todo-app.cmd
 
 echo "Copying over module resources"
 
+mkdir -p $DIST/resources
 cp -r -p $ROOT/resources/* $DIST/resources
 
 # Writing Manifest manifest.json 
 
 echo "Writing Manifest manifest.json"
 
-TRV_MODULE=$MODULE TRV_AUTO_BUILD=true node $TRV_OUT/module/cli/bin/trv.js manifest:production $DIST/manifest.json
+export TRV_MODULE=$MODULE
+export TRV_AUTO_BUILD=true
+cd $TRV_OUT
+node $TRV_OUT/module/cli/bin/trv.js manifest:production $DIST/manifest.json
+cd $ROOT
 
 # Bundling Output minify=true sourcemap=false entryPoint=@travetto/cli/support/entry.trv.ts 
 
