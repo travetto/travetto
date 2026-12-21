@@ -7,13 +7,7 @@
 **Install: @travetto/compiler**
 ```bash
 npm install @travetto/compiler
-
-# or
-
 yarn add @travetto/compiler
-
-# or
-
 pnpm add @travetto/compiler
 ```
 

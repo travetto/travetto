@@ -7,13 +7,7 @@
 **Install: @travetto/manifest**
 ```bash
 npm install @travetto/manifest
-
-# or
-
 yarn add @travetto/manifest
-
-# or
-
 pnpm add @travetto/manifest
 ```
 

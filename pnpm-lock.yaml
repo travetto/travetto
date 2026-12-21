@@ -57,6 +57,16 @@ importers:
         specifier: workspace:^
         version: link:../../module/compiler
 
+  doc-exec/test:
+    dependencies:
+      '@travetto/test':
+        specifier: workspace:^
+        version: link:../../module/test
+    devDependencies:
+      '@travetto/compiler':
+        specifier: workspace:^
+        version: link:../../module/compiler
+
   doc-exec/web-http:
     dependencies:
       '@travetto/cli':

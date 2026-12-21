@@ -7,13 +7,7 @@
 **Install: @travetto/web-http**
 ```bash
 npm install @travetto/web-http
-
-# or
-
 yarn add @travetto/web-http
-
-# or
-
 pnpm add @travetto/web-http
 ```
 
@@ -224,7 +218,7 @@ export class SampleApp {
 }
 ```
 
-And using the pattern established in the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") module, you would run your program using `pnpm trv web:custom`.
+And using the pattern established in the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") module, you would run your program using `npx trv web:custom`.
 
 **Terminal: Custom application**
 ```bash

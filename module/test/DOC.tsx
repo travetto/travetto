@@ -1,6 +1,5 @@
 /** @jsxImportSource @travetto/doc/support */
 import { c, d } from '@travetto/doc';
-import { RuntimeIndex } from '@travetto/runtime';
 
 import { SkipIf, SkipUnless } from './src/decorator/common.ts';
 import { Suite } from './src/decorator/suite.ts';
@@ -44,13 +43,9 @@ export const text = (
       A common aspect of the tests themselves are the assertions that are made. {d.library('Node')} provides a built-in{' '}
       {d.library('NodeAssert')} library. The framework uses AST transformations to modify the assertions to provide integration with the
       test module, and to provide a much higher level of detail in the failed assertions. For example:
-      <c.Code title="Example assertion for deep comparison" src="doc/assert-example.ts" />
+      <c.Code title="Example assertion for deep comparison" src="@travetto-doc/test/src/assert-example.ts" />
       would translate to:
-      <c.Code
-        title="Transpiled test Code"
-        src={RuntimeIndex.resolveFileImport('@travetto/test/doc/assert-example.ts')}
-        language="javascript"
-      />
+      <c.Code title="Transpiled test Code" src="@travetto-doc/test/dist/src/assert-example.js" language="javascript" />
       This would ultimately produce the error like:
       <c.Code
         title="Sample Validation Error"

@@ -7,13 +7,7 @@
 **Install: @travetto/cli**
 ```bash
 npm install @travetto/cli
-
-# or
-
 yarn add @travetto/cli
-
-# or
-
 pnpm add @travetto/cli
 ```
 
@@ -387,7 +381,7 @@ As you can see in this file, it provides easy access to predefine the host, port
 
 **Code: Using a Flag File**
 ```bash
-pnpm trv call:db +=base --password <custom>
+npx trv call:db +=base --password <custom>
 ```
 
 The flag files can be included in one of a few ways:
@@ -399,7 +393,7 @@ Ultimately, after resolution, the content of these files will be injected inline
 
 **Code: Final arguments after Flag File resolution**
 ```bash
-pnpm trv call:db --host localhost --port 3306 --username app --password <custom>
+npx trv call:db --host localhost --port 3306 --username app --password <custom>
 ```
 
 ## VSCode Integration
@@ -605,14 +599,14 @@ $ trv service status
 
 Service          Version    Status
 -------------------------------------------------
-dynamodb           3.3.1    Not running
-elasticsearch      9.5.3    Not running
-firestore         latest    Not running
-mongodb              8.3    Not running
-mysql               26.7    Not running
-postgresql          19.0    Not running
-redis               8.10    Not running
-s3                 5.2.2    Not running
+dynamodb           3.3.1    Running 93af422e793a
+elasticsearch      9.5.3    Running ed76ee063d13
+firestore         latest    Running feec2e5e95b4
+mongodb              8.3    Running 5513eba6734e
+mysql               26.7    Running 307bc66d442a
+postgresql          19.0    Running e78291e71040
+redis               8.10    Running 77ba279b4e30
+s3                 5.2.2    Running fdacfc55b9e3
 ```
 
 ### Defining new Services
