@@ -330,7 +330,6 @@
     "@parcel/watcher@2.6.0": true,
     "fsevents@2.3.3": true
   },
-  "mainAlt": "./out/node_modules/travetto-plugin/support/entry.launch.js",
   "travetto": {
     "displayName": "Travetto Plugin",
     "doc": {
