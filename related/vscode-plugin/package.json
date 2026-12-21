@@ -116,6 +116,11 @@
         "category": "Travetto"
       },
       {
+        "command": "travetto.compiler.watch:showOutput",
+        "title": "Show Compiler Output",
+        "category": "Travetto"
+      },
+      {
         "command": "travetto.test.test:rerun",
         "title": "Re-Run Tests",
         "category": "Travetto"
@@ -237,6 +242,10 @@
         },
         {
           "command": "travetto.compiler.watch:stop",
+          "when": "travetto.compiler"
+        },
+        {
+          "command": "travetto.compiler.watch:showOutput",
           "when": "travetto.compiler"
         },
         {
