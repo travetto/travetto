@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import * as vscode from 'vscode';
 
-import { Log } from './log';
+import { Log } from './log.ts';
 
 const log = new Log('theme');
 

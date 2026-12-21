@@ -5,7 +5,7 @@ import { isClass } from '@travetto/runtime';
 import { Method, Schema, SchemaRegistryIndex } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
-import { GenericArray } from './models/generic';
+import { GenericArray } from './models/generic.ts';
 
 @Schema()
 class GenericItem {
