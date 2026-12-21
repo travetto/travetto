@@ -123,6 +123,7 @@ $ trv repo:list
 doc-exec/cli
 doc-exec/doc
 doc-exec/model
+doc-exec/test
 doc-exec/web-http
 doc-exec/web-rpc
 global-test/model_auth-model
@@ -223,6 +224,7 @@ $ trv repo:exec -w 1 pwd
 doc-exec/cli <workspace-root>/doc-exec/cli
                   doc-exec/doc <workspace-root>/doc-exec/doc
                 doc-exec/model <workspace-root>/doc-exec/model
+                 doc-exec/test <workspace-root>/doc-exec/test
              doc-exec/web-http <workspace-root>/doc-exec/web-http
               doc-exec/web-rpc <workspace-root>/doc-exec/web-rpc
   global-test/model_auth-model <workspace-root>/global-test/model_auth-model

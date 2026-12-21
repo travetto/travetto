@@ -22,9 +22,10 @@ $ trv lint:register --help
 Usage: lint:register [options]
 
 Description:
-  Generate the workspace oxlint, oxfmt, and cspell configuration entry files.
+  Generate the workspace oxlint, oxfmt, cspell, and VS Code configuration entry files.
 
-  This bootstraps `oxlint.config.ts`, `oxfmt.config.ts`, and `cspell.json` to extend the framework-provided rules and formatting configuration.
+  This bootstraps `oxlint.config.ts`, `oxfmt.config.ts`, `cspell.json`, `.vscode/settings.json`,
+  and `.vscode/extensions.json` to align editor formatting with the framework-provided rules.
 
 Options:
   --help  display help for command

@@ -28,7 +28,7 @@ Commands:
   firestore:indexes     Generate the Firestore composite indexes JSON for all registered models.
   lint:check            Run oxlint linter for the workspace or changed files.
   lint:format           Run oxfmt formatter for the workspace or changed files.
-  lint:register         Generate the workspace oxlint, oxfmt, and cspell configuration entry files.
+  lint:register         Generate the workspace oxlint, oxfmt, cspell, and VS Code configuration entry files.
   lint:spell            Run cspell spell checker for the workspace or changed files.
   llm:support:execute   Execute llm-support operations with dry-run by default.
   llm:support:inline    Inline and compile reference snippets for llm-support packaging.
