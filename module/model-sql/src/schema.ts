@@ -3,7 +3,7 @@ import type { Class } from '@travetto/runtime';
 import { castTo, RuntimeError, TypedObject } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
-import type { SchemaContext } from './types';
+import type { SchemaContext } from './types.ts';
 
 export class SQLModelSchemaUtil {
   static SCHEMA_CACHE = new Map<Class, SchemaContext<unknown>>();
