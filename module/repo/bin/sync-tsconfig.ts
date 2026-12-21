@@ -4,14 +4,15 @@ import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import type * as ManifestModule from '@travetto/manifest';
 
 type TsconfigReference = { path: string };
 
 type PackageManifest = {
   name?: string;
   private?: boolean;
-  workspaces?: string[] | { packages?: string[] };
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -80,44 +81,37 @@ async function readJson<T>(filePath: string): Promise<T> {
 }
 
 /**
- * Walk upward from the start directory to find the monorepo workspace root and patterns
+ * Load @travetto/manifest from dist when built, falling back to workspace TypeScript source on a fresh clone
  */
-async function findWorkspaceRoot(startDirectory: string): Promise<{ workspaceRoot: string; patterns: string[] }> {
-  let current = path.resolve(startDirectory);
-  while (true) {
-    try {
-      const packageManifest = await readJson<PackageManifest>(path.join(current, 'package.json'));
-      const rawWorkspaces = packageManifest.workspaces;
-      const patterns = Array.isArray(rawWorkspaces) ? rawWorkspaces : (rawWorkspaces?.packages ?? []);
-      if (patterns.length > 0) {
-        return { workspaceRoot: current, patterns };
-      }
-    } catch {
-      // Directory does not have a readable workspace package.json
-    }
-    const parent = path.dirname(current);
-    if (parent === current) {
-      throw new Error(`Unable to locate workspace root with "workspaces" from ${startDirectory}`);
-    }
-    current = parent;
+async function loadManifest(): Promise<typeof ManifestModule> {
+  try {
+    return await import('@travetto/manifest');
+  } catch {
+    const localIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../manifest/index.ts');
+    return await import(pathToFileURL(localIndex).href);
   }
 }
 
 /**
- * Discover all workspace modules under the configured workspace glob patterns
+ * Discover workspace root and all workspace modules via @travetto/manifest
  */
-async function discoverWorkspaceModules(workspaceRoot: string, patterns: string[]): Promise<WorkspaceModule[]> {
-  const manifestPatterns = patterns.map(pattern => `${pattern.replace(/\/+$/, '')}/package.json`);
-  const relativeManifests = await collectGlob(manifestPatterns, workspaceRoot);
+async function discoverWorkspaceModules(startDirectory: string): Promise<{ workspaceRoot: string; modules: WorkspaceModule[] }> {
+  const { getManifestContext, PackageUtil } = await loadManifest();
+  const context = getManifestContext(startDirectory);
+  if (!context.workspace.mono) {
+    throw new Error(`Unable to locate monorepo workspace root from ${startDirectory}`);
+  }
+  const workspaceRoot = context.workspace.path;
+  const workspaceEntries = PackageUtil.queryWorkspaces(context);
   const discovered: WorkspaceModule[] = [];
 
-  for (const relativeManifest of relativeManifests) {
-    const sourceFolder = toPosix(path.dirname(relativeManifest));
+  for (const entry of workspaceEntries) {
+    const sourcePath = path.resolve(entry.path);
+    const sourceFolder = toPosix(path.relative(workspaceRoot, sourcePath));
     if (!sourceFolder || sourceFolder === '.') {
       continue;
     }
-    const sourcePath = path.resolve(workspaceRoot, sourceFolder);
-    const packageManifest = await readJson<PackageManifest>(path.join(workspaceRoot, relativeManifest));
+    const packageManifest = await readJson<PackageManifest>(path.join(sourcePath, 'package.json'));
     if (!packageManifest.name) {
       continue;
     }
@@ -130,7 +124,10 @@ async function discoverWorkspaceModules(workspaceRoot: string, patterns: string[
     });
   }
 
-  return discovered.toSorted((left, right) => left.sourceFolder.localeCompare(right.sourceFolder));
+  return {
+    workspaceRoot,
+    modules: discovered.toSorted((left, right) => left.sourceFolder.localeCompare(right.sourceFolder))
+  };
 }
 
 /**
@@ -201,8 +198,7 @@ async function writeIfChanged(filePath: string, payload: Record<string, unknown>
  * Synchronize per-module tsconfig.json, tsconfig.test.json, leaf tsconfigs, and root tsconfig.solution.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
-  const { workspaceRoot, patterns } = await findWorkspaceRoot(startDirectory);
-  const workspaceModules = await discoverWorkspaceModules(workspaceRoot, patterns);
+  const { workspaceRoot, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
 
   const publishableByName = new Map(workspaceModules.filter(module => !module.internal).map(module => [module.name, module]));
   const publishableNames = new Set(publishableByName.keys());
