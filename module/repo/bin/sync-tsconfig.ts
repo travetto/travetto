@@ -4,14 +4,15 @@ import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import type * as ManifestModule from '@travetto/manifest';
 
 type TsconfigReference = { path: string };
 
 type PackageManifest = {
   name?: string;
   private?: boolean;
-  workspaces?: string[] | { packages?: string[] };
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -80,231 +81,37 @@ async function readJson<T>(filePath: string): Promise<T> {
 }
 
 /**
- * Parse a YAML scalar value, stripping quotes, escapes, and inline comments
+ * Load @travetto/manifest from dist when built, falling back to workspace TypeScript source on a fresh clone
  */
-function parseYamlScalar(rawValue: string): string {
-  const trimmed = rawValue.trim();
-  if (!trimmed || trimmed.startsWith('#')) {
-    return '';
-  }
-
-  if (trimmed.startsWith("'")) {
-    let result = '';
-    for (let index = 1; index < trimmed.length; index += 1) {
-      const character = trimmed[index];
-      if (character === "'") {
-        if (trimmed[index + 1] === "'") {
-          result += "'";
-          index += 1;
-        } else {
-          break;
-        }
-      } else {
-        result += character;
-      }
-    }
-    return result.trim();
-  }
-
-  if (trimmed.startsWith('"')) {
-    let result = '';
-    for (let index = 1; index < trimmed.length; index += 1) {
-      const character = trimmed[index];
-      if (character === '\\' && index + 1 < trimmed.length) {
-        const nextCharacter = trimmed[index + 1];
-        if (nextCharacter === '"' || nextCharacter === '\\') {
-          result += nextCharacter;
-        } else {
-          result += character + nextCharacter;
-        }
-        index += 1;
-      } else if (character === '"') {
-        break;
-      } else {
-        result += character;
-      }
-    }
-    return result.trim();
-  }
-
-  let commentIndex = -1;
-  for (let index = 0; index < trimmed.length; index += 1) {
-    if (trimmed[index] === '#' && (index === 0 || trimmed[index - 1] === ' ' || trimmed[index - 1] === '\t')) {
-      commentIndex = index;
-      break;
-    }
-  }
-  const withoutComment = commentIndex >= 0 ? trimmed.slice(0, commentIndex) : trimmed;
-  return withoutComment.trim();
-}
-
-/**
- * Parse an inline YAML flow sequence such as ['packages/*', "apps/*"]
- */
-function parseFlowSequence(rawValue: string): string[] {
-  const values: string[] = [];
-  let token = '';
-  let quote: string | undefined;
-
-  for (let index = 1; index < rawValue.length; index += 1) {
-    const character = rawValue[index];
-    if (quote) {
-      token += character;
-      if (quote === "'" && character === "'") {
-        if (rawValue[index + 1] === "'") {
-          token += "'";
-          index += 1;
-        } else {
-          quote = undefined;
-        }
-      } else if (quote === '"' && character === '\\' && index + 1 < rawValue.length) {
-        token += rawValue[index + 1];
-        index += 1;
-      } else if (quote === '"' && character === '"') {
-        quote = undefined;
-      }
-    } else if (character === "'" || character === '"') {
-      quote = character;
-      token += character;
-    } else if (character === ',' || character === ']') {
-      const parsed = parseYamlScalar(token);
-      if (parsed) {
-        values.push(parsed);
-      }
-      token = '';
-      if (character === ']') {
-        return values;
-      }
-    } else if (character === '#' && (token.length === 0 || token.endsWith(' ') || token.endsWith('\t'))) {
-      break;
-    } else {
-      token += character;
-    }
-  }
-
-  return values;
-}
-
-/**
- * Parse workspace package patterns from pnpm-workspace.yaml content
- */
-export function parsePnpmWorkspacePackages(content: string): string[] {
-  const lines = content.split(/\r?\n/);
-  const packages: string[] = [];
-  let inPackagesSection = false;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) {
-      continue;
-    }
-
-    if (!inPackagesSection) {
-      if (!line.startsWith('packages:')) {
-        continue;
-      }
-      const afterKey = line.slice('packages:'.length).trim();
-      if (afterKey.startsWith('[')) {
-        return parseFlowSequence(afterKey);
-      }
-      if (afterKey && !afterKey.startsWith('#')) {
-        return [];
-      }
-      inPackagesSection = true;
-      continue;
-    }
-
-    const startsAtColumnZero = line[0] !== ' ' && line[0] !== '\t';
-    if (trimmed.startsWith('-')) {
-      const hasItemSeparator = trimmed.length === 1 || trimmed[1] === ' ' || trimmed[1] === '\t';
-      if (hasItemSeparator) {
-        const value = parseYamlScalar(trimmed.slice(1));
-        if (value) {
-          packages.push(value);
-        }
-        continue;
-      }
-    }
-
-    if (startsAtColumnZero) {
-      break;
-    }
-  }
-
-  return packages;
-}
-
-/**
- * Read workspace package patterns from pnpm-workspace.yaml if present
- */
-async function readPnpmWorkspacePatterns(directory: string): Promise<string[]> {
+async function loadManifest(): Promise<typeof ManifestModule> {
   try {
-    const content = await fs.readFile(path.join(directory, 'pnpm-workspace.yaml'), 'utf8');
-    return parsePnpmWorkspacePackages(content);
+    return await import('@travetto/manifest');
   } catch {
-    return [];
+    const localIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../manifest/index.ts');
+    return await import(pathToFileURL(localIndex).href);
   }
 }
 
 /**
- * Walk upward from the start directory to find the monorepo workspace root and patterns
+ * Discover workspace root and all workspace modules via @travetto/manifest
  */
-async function findWorkspaceRoot(startDirectory: string): Promise<{ workspaceRoot: string; patterns: string[] }> {
-  let current = path.resolve(startDirectory);
-  while (true) {
-    const pnpmPatterns = await readPnpmWorkspacePatterns(current);
-    if (pnpmPatterns.length > 0) {
-      return { workspaceRoot: current, patterns: pnpmPatterns };
-    }
-    try {
-      const packageManifest = await readJson<PackageManifest>(path.join(current, 'package.json'));
-      const rawWorkspaces = packageManifest.workspaces;
-      const patterns = Array.isArray(rawWorkspaces) ? rawWorkspaces : (rawWorkspaces?.packages ?? []);
-      if (patterns.length > 0) {
-        return { workspaceRoot: current, patterns };
-      }
-    } catch {
-      // Directory does not have a readable workspace package.json
-    }
-    const parent = path.dirname(current);
-    if (parent === current) {
-      throw new Error(`Unable to locate workspace root with "workspaces" or "pnpm-workspace.yaml" from ${startDirectory}`);
-    }
-    current = parent;
+async function discoverWorkspaceModules(startDirectory: string): Promise<{ workspaceRoot: string; modules: WorkspaceModule[] }> {
+  const { getManifestContext, PackageUtil } = await loadManifest();
+  const context = getManifestContext(startDirectory);
+  if (!context.workspace.mono) {
+    throw new Error(`Unable to locate monorepo workspace root from ${startDirectory}`);
   }
-}
-
-/**
- * Discover all workspace modules under the configured workspace glob patterns
- */
-async function discoverWorkspaceModules(workspaceRoot: string, patterns: string[]): Promise<WorkspaceModule[]> {
-  const includePatterns: string[] = [];
-  const excludePatterns: string[] = [];
-
-  for (const pattern of patterns) {
-    if (pattern.startsWith('!')) {
-      const normalized = pattern.slice(1).replace(/\/+$/, '');
-      if (normalized) {
-        excludePatterns.push(normalized, `${normalized}/**`);
-      }
-    } else {
-      const normalized = pattern.replace(/\/+$/, '');
-      if (normalized) {
-        includePatterns.push(`${normalized}/package.json`);
-      }
-    }
-  }
-
-  const relativeManifests = await collectGlob(includePatterns, workspaceRoot, excludePatterns.length ? excludePatterns : undefined);
+  const workspaceRoot = context.workspace.path;
+  const workspaceEntries = PackageUtil.queryWorkspaces(context);
   const discovered: WorkspaceModule[] = [];
 
-  for (const relativeManifest of relativeManifests) {
-    const sourceFolder = toPosix(path.dirname(relativeManifest));
+  for (const entry of workspaceEntries) {
+    const sourcePath = path.resolve(entry.path);
+    const sourceFolder = toPosix(path.relative(workspaceRoot, sourcePath));
     if (!sourceFolder || sourceFolder === '.') {
       continue;
     }
-    const sourcePath = path.resolve(workspaceRoot, sourceFolder);
-    const packageManifest = await readJson<PackageManifest>(path.join(workspaceRoot, relativeManifest));
+    const packageManifest = await readJson<PackageManifest>(path.join(sourcePath, 'package.json'));
     if (!packageManifest.name) {
       continue;
     }
@@ -317,7 +124,10 @@ async function discoverWorkspaceModules(workspaceRoot: string, patterns: string[
     });
   }
 
-  return discovered.toSorted((left, right) => left.sourceFolder.localeCompare(right.sourceFolder));
+  return {
+    workspaceRoot,
+    modules: discovered.toSorted((left, right) => left.sourceFolder.localeCompare(right.sourceFolder))
+  };
 }
 
 /**
@@ -388,8 +198,7 @@ async function writeIfChanged(filePath: string, payload: Record<string, unknown>
  * Synchronize per-module tsconfig.json, tsconfig.test.json, leaf tsconfigs, and root tsconfig.solution.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
-  const { workspaceRoot, patterns } = await findWorkspaceRoot(startDirectory);
-  const workspaceModules = await discoverWorkspaceModules(workspaceRoot, patterns);
+  const { workspaceRoot, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
 
   const publishableByName = new Map(workspaceModules.filter(module => !module.internal).map(module => [module.name, module]));
   const publishableNames = new Set(publishableByName.keys());

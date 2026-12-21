@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Suite, Test } from '@travetto/test';
 
-import { parsePnpmWorkspacePackages, syncTsconfigs } from '../bin/sync-tsconfig.ts';
+import { syncTsconfigs } from '../bin/sync-tsconfig.ts';
 
 async function writeJson(filePath: string, payload: Record<string, unknown>): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -24,53 +24,11 @@ async function exists(filePath: string): Promise<boolean> {
 @Suite()
 class RepoSyncTsconfigTests {
   @Test()
-  verifyParsePnpmWorkspaceBlockSequence() {
-    const content = [
-      '# Top-level comment',
-      'packages:',
-      "  - 'packages/*'",
-      '  - "apps/*" # inline comment',
-      '  # full-line comment inside packages',
-      '',
-      '  - module/* # unquoted with comment',
-      "  - 'it''s/pkg'",
-      '  - "quoted/\\"pkg\\""',
-      "- '!packages/ignored'",
-      '- tools/*',
-      'publicHoistPattern:',
-      "  - '*'"
-    ].join('\n');
-
-    assert.deepStrictEqual(parsePnpmWorkspacePackages(content), [
-      'packages/*',
-      'apps/*',
-      'module/*',
-      "it's/pkg",
-      'quoted/"pkg"',
-      '!packages/ignored',
-      'tools/*'
-    ]);
-  }
-
-  @Test()
-  verifyParsePnpmWorkspaceFlowSequence() {
-    const content = "packages: ['packages/*', \"apps/*\"] # inline\npublicHoistPattern:\n  - '*'\n";
-    assert.deepStrictEqual(parsePnpmWorkspacePackages(content), ['packages/*', 'apps/*']);
-  }
-
-  @Test()
-  verifyParsePnpmWorkspaceEmptyOrMissing() {
-    assert.deepStrictEqual(parsePnpmWorkspacePackages(''), []);
-    assert.deepStrictEqual(parsePnpmWorkspacePackages('publicHoistPattern:\n  - "*"\n'), []);
-    assert.deepStrictEqual(parsePnpmWorkspacePackages('packages:\n'), []);
-    assert.deepStrictEqual(parsePnpmWorkspacePackages('packages:\npublicHoistPattern:\n  - "*"\n'), []);
-    assert.deepStrictEqual(parsePnpmWorkspacePackages('packages: []\n'), []);
-  }
-
-  @Test()
   async verifySyncTsconfigsWithPnpmWorkspaceOnly() {
-    const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-pnpm-sync-tsconfig-'));
+    const fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'repo-pnpm-sync-tsconfig-')));
+    const originalModule = process.env.TRV_MODULE;
     try {
+      delete process.env.TRV_MODULE;
       await writeJson(path.join(fixtureRoot, 'package.json'), {
         name: 'pnpm-mono-fixture',
         private: true,
@@ -143,6 +101,11 @@ class RepoSyncTsconfigTests {
       assert.strictEqual(secondResult.total, 4);
       assert.strictEqual(secondResult.written.length, 0);
     } finally {
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
       await fs.rm(fixtureRoot, { recursive: true, force: true });
     }
   }
