@@ -2,6 +2,7 @@ import assert from 'node:assert';
 
 import { Suite, Test } from '@travetto/test';
 
+import { Compiler } from '../src/compiler.ts';
 import { formatHelp, formatVersion, parseArgs } from '../support/flags.ts';
 
 @Suite()
@@ -74,5 +75,23 @@ class CompilerCliTests {
 
     const version = formatVersion();
     assert.match(version, /^trvc \S+ \(TypeScript \S+\)$/);
+  }
+
+  @Test()
+  verifyDroppedEventsDetectionAndResetWindow() {
+    assert.strictEqual(
+      Compiler.isDroppedEventsError(new Error('Events were dropped by the FSEvents client. File system must be re-scanned.')),
+      true
+    );
+    assert.strictEqual(Compiler.isDroppedEventsError(new Error('Permission denied')), false);
+    assert.strictEqual(Compiler.isDroppedEventsError('Events were dropped by the FSEvents client'), false);
+
+    const timestamps: number[] = [];
+    assert.strictEqual(Compiler.recordWatcherReset(timestamps, 1_000), true);
+    assert.strictEqual(Compiler.recordWatcherReset(timestamps, 2_000), true);
+    assert.strictEqual(Compiler.recordWatcherReset(timestamps, 3_000), true);
+    assert.strictEqual(Compiler.recordWatcherReset(timestamps, 4_000), false);
+    // After the 60s rolling window expires, resets are allowed again
+    assert.strictEqual(Compiler.recordWatcherReset(timestamps, 65_000), true);
   }
 }

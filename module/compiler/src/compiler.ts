@@ -20,6 +20,9 @@ import { CompilerUtil } from './util.ts';
 
 const formatWatchTime = (): string => new Date().toLocaleTimeString();
 const formatErrorSummary = (count: number): string => (count === 1 ? 'Found 1 error.' : `Found ${count} errors.`);
+const FSEVENTS_DROPPED_PATTERN = /Events were dropped by the FSEvents client/i;
+const MAX_WATCHER_RESETS = 3;
+const WATCHER_RESET_WINDOW_MS = 60_000;
 
 export interface CompilerRunOptions {
   watch?: boolean;
@@ -31,6 +34,29 @@ export interface CompilerRunOptions {
  * Compilation support
  */
 export class Compiler {
+  /**
+   * Determine if a watcher error indicates macOS FSEvents dropped events and requires a rescan
+   */
+  static isDroppedEventsError(error: unknown): boolean {
+    return error instanceof Error && FSEVENTS_DROPPED_PATTERN.test(error.message);
+  }
+
+  /**
+   * Record a watcher reset timestamp and return whether another restart is allowed within the rolling window
+   */
+  static recordWatcherReset(
+    timestamps: number[],
+    now = Date.now(),
+    maxResets = MAX_WATCHER_RESETS,
+    windowMs = WATCHER_RESET_WINDOW_MS
+  ): boolean {
+    const recent = timestamps.filter(timestamp => now - timestamp < windowMs);
+    recent.push(now);
+    timestamps.length = 0;
+    timestamps.push(...recent);
+    return timestamps.length <= maxResets;
+  }
+
   /**
    * Run compiler as a main entry point
    */
@@ -77,6 +103,8 @@ export class Compiler {
       await CompilerUtil.clearCaches(cleanContext, true);
     }
 
+    const watcherResetTimestamps: number[] = [];
+
     while (true) {
       try {
         const { context, watchOptions } = loadWorkspaceConfig();
@@ -87,6 +115,11 @@ export class Compiler {
         return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
         if (error instanceof CompilerReset && watch) {
+          if (Compiler.isDroppedEventsError(error.cause) && !Compiler.recordWatcherReset(watcherResetTimestamps)) {
+            log.error('Too many file watcher resets in a short window; shutting down', error.message, { phase: 'error' });
+            process.exitCode = 1;
+            return false;
+          }
           log.warn(`Restarting compiler: ${error.message}`);
           continue;
         }
@@ -398,6 +431,10 @@ export class Compiler {
         if (error instanceof CompilerReset) {
           this.#shutdown('complete');
           throw error;
+        }
+        if (Compiler.isDroppedEventsError(error)) {
+          this.#shutdown('complete');
+          throw new CompilerReset('File system events dropped; rescanning', { cause: error, soft: true });
         }
         if (error instanceof Error) {
           this.#shutdown('error', error.message);

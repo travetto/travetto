@@ -6,9 +6,11 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const distInvoke = new URL('../dist/support/invoke.js', import.meta.url);
-let target = distInvoke;
+const needsBootstrap = !existsSync(distInvoke);
+const isWatch = process.argv.includes('-w') || process.argv.includes('--watch');
+const target = needsBootstrap ? new URL('../support/invoke.ts', import.meta.url) : distInvoke;
 
-if (!existsSync(distInvoke)) {
+if (needsBootstrap || isWatch) {
   const modulesRoot = fileURLToPath(new URL('../..', import.meta.url));
   /** @param {string} specifier */
   const resolveWorkspaceSource = specifier => {
@@ -44,7 +46,6 @@ if (!existsSync(distInvoke)) {
       return nextResolve(specifier, context);
     }
   });
-  target = new URL('../support/invoke.ts', import.meta.url);
 }
 
 const { invoke } = await import(target.href);
