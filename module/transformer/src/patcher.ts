@@ -87,6 +87,8 @@ export class AstPatcher {
         leadingJsxPragmas && !printedRaw.trimStart().startsWith(leadingJsxPragmas) ? `${leadingJsxPragmas}\n${printedRaw}` : printedRaw;
     }
 
+    // Pass rewriteRelativeImportExtensions here instead of tsconfig.trv.json because
+    // enabling it at type-check time triggers TS2877 on bare @travetto/*/*.ts subpath imports.
     const transpiled = api.transpileModule(patchedCode, {
       fileName: originalSourceFile.fileName,
       compilerOptions: { ...compilerOptions, rewriteRelativeImportExtensions: true }

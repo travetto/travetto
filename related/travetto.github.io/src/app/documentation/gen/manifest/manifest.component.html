@@ -133,10 +133,9 @@ The context contains:
 <ul> <li>A generated timestamp</li>
 <li>The main module to execute. (<em>This primarily pertains to mono-repo support when there are multiple modules in the project</em>)</li>
 <li>The root path of the project/workspace</li>
-<li>Whether or not the project is a mono-repo. (<em>This is determined by using the 'workspaces' field in your <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a></em>)</li>
-<li>The location where all compiled code will be stored. Defaults to: <code class="item path">.trv_output</code>. (<em>Can be overridden in your <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a> in 'travetto.outputFolder'</em>)</li>
-<li>The location where the intermediate compiler will be created. Defaults to: <code class="item path">.trv_compiler</code></li>
-<li>The location where tooling will be able to write to. Defaults to: <code class="item path">.trv_output</code></li>
+<li>Whether or not the project is a mono-repo. (<em>This is determined by using the 'workspaces' field in your <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a> or a <code class="item path">pnpm-workspace.yaml</code> file</em>)</li>
+<li>The location where each module's compiled output is written. Defaults to per-module <code class="item path">dist/</code> (configured via <code class="item input">outDir</code> in <code class="item path">tsconfig.json</code>)</li>
+<li>The location where tooling state and generated manifests are written. Defaults to <code class="item path">.trv/</code></li>
 <li>Which package manager is in use <a target="_blank" class="external-link" href="https://docs.npmjs.com/downloading-and-installing-node-js-and-npm">Npm</a>/<a target="_blank" class="external-link" href="https://yarnpkg.com">Yarn</a>/<a target="_blank" class="external-link" href="https://pnpm.io/">Pnpm</a></li>
 <li>The main module version</li>
 <li>The main module description</li>
@@ -151,7 +150,7 @@ The modules represent all of the <a target="_blank" class="external-link" href="
 <li>A flag to determine if its a local module</li>
 <li>A flag to determine if the module is public (could be published to npm)</li>
 <li>The path to the source folder, relative to the workspace root</li>
-<li>The path to the output folder, relative to the workspace output root</li>
+<li>The path to the compiled output folder (default <code class="item path">dist/</code>)</li>
 <li>The list of all files</li>
 <li>The profiles a module applies to. Values are std, test, compile, doc. Any empty value implies std</li>
 <li>Parent modules that imported this module</li>

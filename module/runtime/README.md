@@ -216,8 +216,8 @@ export function work() {
 
 **Code: Sample After Transpilation**
 ```javascript
-import * as Δfunction from "../../../dist/src/function.js";
-import * as Δconsole from "../../../dist/src/console.js";
+import * as Δfunction from "../src/function.js";
+import * as Δconsole from "../src/console.js";
 const Δm_1 = ["@travetto/runtime", "doc/transpile.ts"];
 export function work() {
     Δconsole.log({ level: "debug", import: Δm_1, line: 2, scope: "work", args: ['Start Work'] });

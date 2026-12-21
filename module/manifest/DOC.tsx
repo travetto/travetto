@@ -80,14 +80,17 @@ export const text = (
           <li>The root path of the project/workspace</li>
           <li>
             Whether or not the project is a mono-repo. (
-            <em>This is determined by using the 'workspaces' field in your {d.library('PackageJson')}</em>)
+            <em>
+              This is determined by using the &apos;workspaces&apos; field in your {d.library('PackageJson')} or a{' '}
+              {d.path('pnpm-workspace.yaml')} file
+            </em>
+            )
           </li>
           <li>
-            The location where all compiled code will be stored. Defaults to: {d.path('.trv_output')}. (
-            <em>Can be overridden in your {d.library('PackageJson')} in 'travetto.outputFolder'</em>)
+            The location where each module&apos;s compiled output is written. Defaults to per-module {d.path('dist/')} (configured via{' '}
+            {d.input('outDir')} in {d.path('tsconfig.json')})
           </li>
-          <li>The location where the intermediate compiler will be created. Defaults to: {d.path('.trv_compiler')}</li>
-          <li>The location where tooling will be able to write to. Defaults to: {d.path('.trv_output')}</li>
+          <li>The location where tooling state and generated manifests are written. Defaults to {d.path('.trv/')}</li>
           <li>Which package manager is in use {PACKAGE_MANAGER_LIST}</li>
           <li>The main module version</li>
           <li>The main module description</li>
@@ -103,7 +106,7 @@ export const text = (
           <li>A flag to determine if its a local module</li>
           <li>A flag to determine if the module is public (could be published to npm)</li>
           <li>The path to the source folder, relative to the workspace root</li>
-          <li>The path to the output folder, relative to the workspace output root</li>
+          <li>The path to the compiled output folder (default {d.path('dist/')})</li>
           <li>The list of all files</li>
           <li>The profiles a module applies to. Values are std, test, compile, doc. Any empty value implies std</li>
           <li>Parent modules that imported this module</li>

@@ -212,6 +212,8 @@ export class CompilerEmitUtil {
     });
 
     const resolved = resolvePath(outputFile);
+    // Always route JS emit through AstPatcher.patchAndTranspile so untransformed files
+    // also receive rewriteRelativeImportExtensions: true (program.getJavaScriptEmit does not).
     const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(resolved.outputLocation));
     let outputText = patched.outputText;
     if (patched.sourceMapText) {
