@@ -1,7 +1,6 @@
 import { EventEmitter } from 'node:events';
 
 import { CliCommand, type CliCommandShape, CliUtil } from '@travetto/cli';
-import { ManifestUtil } from '@travetto/manifest';
 import { Env, RuntimeIndex } from '@travetto/runtime';
 import { Max, Min } from '@travetto/schema';
 import { WorkPool } from '@travetto/worker';
@@ -45,11 +44,6 @@ export class TestCommand implements CliCommandShape {
   }
 
   async main(first: string = '**/*', globs: string[] = []): Promise<void> {
-    const manifest = await ManifestUtil.ensureManifest();
-    if (manifest.generated !== RuntimeIndex.manifest.generated) {
-      RuntimeIndex.init(manifest);
-    }
-
     const { runTests } = await import('./bin/run.ts');
 
     const importPath = RuntimeIndex.getFromImportOrSource(first)?.import;
