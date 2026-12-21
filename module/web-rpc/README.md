@@ -7,13 +7,7 @@
 **Install: @travetto/web-rpc**
 ```bash
 npm install @travetto/web-rpc
-
-# or
-
 yarn add @travetto/web-rpc
-
-# or
-
 pnpm add @travetto/web-rpc
 ```
 
@@ -69,7 +63,7 @@ The configuration, while not necessary, makes it easy to consistently configure 
 
 **Terminal: Example Client Generation**
 ```bash
-pnpm trv web:rpc-client config
+npx trv web:rpc-client config
 ```
 
 You can manually invoke the client generation, but once configured, it will run automatically when running the web server as well.

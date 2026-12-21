@@ -7,13 +7,7 @@
 **Install: @travetto/pack**
 ```bash
 npm install @travetto/pack
-
-# or
-
 yarn add @travetto/pack
-
-# or
-
 pnpm add @travetto/pack
 ```
 
@@ -73,7 +67,7 @@ Within the command line, the `args` are positional arguments that will be passed
 
 **Code: Packing an application run**
 ```typescript
-$ pnpm trv pack run myapp
+$ npx trv pack run myapp
 ```
 
 Would then produce an executable script, in the output folder, that would look like:

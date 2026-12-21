@@ -1,0 +1,17 @@
+{
+  "name": "@travetto-doc/test",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@travetto/test": "workspace:^"
+  },
+  "devDependencies": {
+    "@travetto/compiler": "workspace:^"
+  },
+  "travetto": {
+    "roles": [
+      "doc"
+    ]
+  }
+}

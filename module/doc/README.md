@@ -7,13 +7,7 @@
 **Install: @travetto/doc**
 ```bash
 npm install @travetto/doc
-
-# or
-
 yarn add @travetto/doc
-
-# or
-
 pnpm add @travetto/doc
 ```
 
@@ -132,13 +126,7 @@ $ trv doc -i doc/sample.tsx -o html
     
     </figcaption>
     <pre><code class="language-bash"><span class="token function">npm</span> <span class="token function">install</span> @travetto-doc/doc
-
-<span class="token comment"># or</span>
-
 <span class="token function">yarn</span> <span class="token function">add</span> @travetto-doc/doc
-
-<span class="token comment"># or</span>
-
 <span class="token function">pnpm</span> <span class="token function">add</span> @travetto-doc/doc</code></pre>
   </figure>
 
