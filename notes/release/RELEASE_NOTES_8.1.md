@@ -1,5 +1,8 @@
 # Travetto 8.1 Release Notes
 
+> [!NOTE]
+> Travetto **8.1** was skipped and rolled into **Travetto 9.0**. See [RELEASE_NOTES_9.0.md](./RELEASE_NOTES_9.0.md) for the consolidated 9.0 release notes.
+
 > [!IMPORTANT]
 > **Travetto 8.1** is a major feature release highlighting a comprehensive architectural overhaul of `@travetto/compiler` and the watch pipeline (leveraging TypeScript's incremental `BuilderProgram`, AST dependency tracking, batched change events, and idle-based watcher rotation), model identifier standardization and reflection (`ModelId`, standard UUID generation, and optimized binary SQL storage), native full-text search across all SQL and Elasticsearch providers, conditional test decorators (`@SkipIf` and `@SkipUnless`), Angular documentation generation hooks, and shutdown signal coordination.
 
