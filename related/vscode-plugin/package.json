@@ -2,6 +2,7 @@
   "name": "travetto-plugin",
   "displayName": "Travetto Plugin",
   "version": "9.0.0",
+  "private": true,
   "description": "VS Code plugin for interacting with the Travetto framework ",
   "categories": [
     "Other",
@@ -37,8 +38,7 @@
   },
   "scripts": {
     "vscode:prepublish": "trv pack -sm -e travetto-plugin/support/entry.launch -b bundle",
-    "package": "vsce package --no-dependencies",
-    "start": "trvc -w"
+    "package": "vsce package --no-dependencies"
   },
   "dependencies": {
     "@travetto/registry": "workspace:^",

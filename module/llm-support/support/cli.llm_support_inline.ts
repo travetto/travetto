@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { CliCommand, type CliCommandShape } from '@travetto/cli';
-import { Runtime, RuntimeIndex, type UnknownRecord } from '@travetto/runtime';
+import { ConsoleManager, Runtime, RuntimeIndex, type UnknownRecord } from '@travetto/runtime';
 
 async function exists(filePath: string): Promise<boolean> {
   try {
@@ -90,9 +90,15 @@ async function readSourceContent(repoPath: string, relativePath: string): Promis
  */
 @CliCommand()
 export class LlmSupportInlineCommand implements CliCommandShape {
+  verbose = false;
+
   async main(): Promise<void> {
     const mod = RuntimeIndex.getModule('@travetto/llm-support')!;
     const sourceDir = path.resolve(mod.sourcePath, 'resources', 'snippets');
+
+    if (!this.verbose) {
+      ConsoleManager.filter('info', () => false);
+    }
 
     console.log(`Compiling snippets in ${sourceDir}`);
 

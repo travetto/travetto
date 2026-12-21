@@ -94,12 +94,13 @@ export class PackageManager {
    * Validate published result
    */
   static validatePublishedResult(result: ExecutionResult): boolean {
-    const stderr = ExecUtil.toString(result, 'stderr');
-    if (!result.valid && !stderr.includes('E404')) {
+    const stdout = ExecUtil.toString(result, 'stdout');
+    const stderr = ExecUtil.toString(result, 'stderr') || stdout;
+
+    if (!result.valid && !/E404|NOT_FOUND/i.test(stderr)) {
       throw new Error(stderr);
     }
 
-    const stdout = ExecUtil.toString(result, 'stdout');
     type PackageInfo = { dist?: { integrity?: string } };
     let parsed = JSONUtil.fromUTF8<PackageInfo | { data: PackageInfo }>(stdout || '{}');
     if ('data' in parsed) {
