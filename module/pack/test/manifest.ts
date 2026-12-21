@@ -4,11 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { getManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil } from '@travetto/manifest';
-import { RuntimeIndex } from '@travetto/runtime';
+import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
 import type { CommonPackConfig } from '../src/types.ts';
 import { PackOperation } from '../support/bin/operation.ts';
+import { ActiveShellCommand } from '../support/bin/shell.ts';
 import { ManifestProductionCommand } from '../support/cli.manifest_production.ts';
 
 @Suite()
@@ -60,20 +61,85 @@ class PackManifestTests {
       lines.push(line);
     }
 
-    const commandLine = lines.at(-1)!;
     const expectedTrv = RuntimeIndex.resolvePackageCommand('@travetto/cli', 'trv', '@travetto/pack');
     const expectedOutput = path.resolve(config.buildDirectory, config.manifestFile);
+    const expectedCommand = [process.argv0, expectedTrv, 'manifest:production', expectedOutput];
+    const expectedChdirBefore = ActiveShellCommand.chdir(RuntimeIndex.manifest.workspace.path);
+    const expectedChdirAfter = ActiveShellCommand.chdir(path.resolve());
+    const expectedModuleExport = ActiveShellCommand.export('TRV_MODULE', config.module);
+    const expectedAutoBuildExport = ActiveShellCommand.export('TRV_AUTO_BUILD', 'true');
 
-    assert.ok(commandLine.includes('TRV_AUTO_BUILD=true'), `Expected TRV_AUTO_BUILD=true in ${commandLine.join(' ')}`);
-    assert.ok(commandLine.includes(`TRV_MODULE=${config.module}`), `Expected TRV_MODULE in ${commandLine.join(' ')}`);
-    assert.ok(commandLine.includes(expectedTrv), `Expected trv bin path in ${commandLine.join(' ')}`);
-    assert.ok(commandLine.includes('manifest:production'), `Expected manifest:production in ${commandLine.join(' ')}`);
-    assert.ok(commandLine.includes(expectedOutput), `Expected output path in ${commandLine.join(' ')}`);
-    assert.strictEqual(
-      commandLine.some(token => token.includes('trvc')),
-      false,
-      `Did not expect trvc in ${commandLine.join(' ')}`
+    const findLineIndex = (expected: string[]): number =>
+      lines.findIndex(line => line.length === expected.length && line.every((token, index) => token === expected[index]));
+
+    const moduleExportIndex = findLineIndex(expectedModuleExport);
+    const autoBuildExportIndex = findLineIndex(expectedAutoBuildExport);
+    const chdirBeforeIndex = findLineIndex(expectedChdirBefore);
+    const commandIndex = findLineIndex(expectedCommand);
+    const chdirAfterIndex = lines.findIndex(
+      (line, index) =>
+        index > commandIndex &&
+        line.length === expectedChdirAfter.length &&
+        line.every((token, tokenIndex) => token === expectedChdirAfter[tokenIndex])
     );
+
+    assert.ok(moduleExportIndex >= 0, `Expected ${expectedModuleExport.join(' ')} in ejected lines`);
+    assert.ok(autoBuildExportIndex >= 0, `Expected ${expectedAutoBuildExport.join(' ')} in ejected lines`);
+    assert.ok(chdirBeforeIndex >= 0, `Expected ${expectedChdirBefore.join(' ')} before manifest:production command`);
+    assert.ok(commandIndex >= 0, `Expected ${expectedCommand.join(' ')} in ejected lines`);
+    assert.ok(chdirBeforeIndex < commandIndex, 'Expected chdir to workspace path before manifest:production command');
+    assert.ok(chdirAfterIndex > commandIndex, `Expected ${expectedChdirAfter.join(' ')} after manifest:production command`);
+    assert.strictEqual(
+      lines[commandIndex].some(token => token.includes('trvc')),
+      false,
+      `Did not expect trvc in ${lines[commandIndex].join(' ')}`
+    );
+  }
+
+  @Test()
+  async verifyCopyMonoRepoResourcesEjectCreatesDestinationDirectory() {
+    const config: CommonPackConfig = {
+      buildDirectory: '/tmp/trv-pack-build',
+      output: '/tmp/trv-pack-output.zip',
+      clean: false,
+      ejectFile: '/tmp/trv-eject.sh',
+      mainName: 'app',
+      mainFile: 'app.js',
+      module: '@travetto/pack',
+      envFile: '.env.js',
+      manifestFile: 'manifest.json',
+      workspaceResourceFolder: 'workspace-resources',
+      includeWorkspaceResources: true,
+      rollupConfiguration: '@travetto/pack/support/rollup/build.ts',
+      entryPoint: '@travetto/cli/support/entry.trv.ts',
+      nodeFlags: [],
+      entryArguments: [],
+      externalDependencies: [],
+      minify: false,
+      sourcemap: false,
+      includeSources: false
+    };
+
+    const lines: string[][] = [];
+    for await (const line of PackOperation.copyMonoRepoResources(config)) {
+      lines.push(line);
+    }
+
+    const destinationDirectory = path.resolve(config.buildDirectory, config.workspaceResourceFolder);
+    const sourceDirectory = Runtime.workspaceRelative('resources');
+    const expectedMkdir = ActiveShellCommand.mkdir(destinationDirectory);
+    const expectedCopy = ActiveShellCommand.copyRecursive(sourceDirectory, destinationDirectory, true);
+
+    const mkdirIndex = lines.findIndex(
+      line => line.length === expectedMkdir.length && line.every((token, index) => token === expectedMkdir[index])
+    );
+    const copyIndex = lines.findIndex(
+      line => line.length === expectedCopy.length && line.every((token, index) => token === expectedCopy[index])
+    );
+
+    assert.ok(mkdirIndex >= 0, `Expected ${expectedMkdir.join(' ')} in ejected lines`);
+    assert.ok(copyIndex >= 0, `Expected ${expectedCopy.join(' ')} in ejected lines`);
+    assert.ok(mkdirIndex < copyIndex, 'Expected mkdir before copyRecursive');
   }
 
   @Test()
