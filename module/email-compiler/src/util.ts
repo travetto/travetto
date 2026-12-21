@@ -120,10 +120,9 @@ export class EmailCompileUtil {
     const { inline } = await import('@css-inline/css-inline');
     return inline(html, {
       extraCss: css,
-      keepAtRules: true,
-      keepStyleTags: false,
-      keepLinkTags: false,
-      loadRemoteStylesheets: false
+      keepUninlinedCss: 'at_rules',
+      styleTags: 'remove',
+      linkTags: 'remove'
     });
   }
 

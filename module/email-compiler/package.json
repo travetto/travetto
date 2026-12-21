@@ -46,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@css-inline/css-inline": "^0.28.0",
+    "@css-inline/css-inline": "^1.0.0",
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/email": "workspace:^",
