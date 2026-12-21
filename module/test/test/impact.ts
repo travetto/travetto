@@ -175,26 +175,11 @@ class TestImpactGraphSuite {
         "import { prop } from './properties.js';\nexport const h = prop;\n"
       );
       await writeFilePair(index, 'test-app/src/yaml.ts', 'export const yaml = 1;\n', 'export const yaml = 1;\n');
-      await writeFilePair(
-        index,
-        'test-app/support/test/base.ts',
-        SUITE_SOURCE,
-        "import { prop } from '../../../../dist/src/properties.js';\n"
-      );
-      await writeFilePair(
-        index,
-        'test-app/test/shared.ts',
-        'export const x = 1;\n',
-        "import { prop } from '../../../dist/src/properties.js';\n"
-      );
-      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import { h } from '../../../dist/src/helper.js';\n");
-      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import { yaml } from '../../../dist/src/yaml.js';\n");
-      await writeFilePair(
-        index,
-        'test-app/doc/sample.ts',
-        'export const x = 1;\n',
-        "import { prop } from '../../../dist/src/properties.js';\n"
-      );
+      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import { prop } from '../../src/properties.js';\n");
+      await writeFilePair(index, 'test-app/test/shared.ts', 'export const x = 1;\n', "import { prop } from '../src/properties.js';\n");
+      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import { h } from '../src/helper.js';\n");
+      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import { yaml } from '../src/yaml.js';\n");
+      await writeFilePair(index, 'test-app/doc/sample.ts', 'export const x = 1;\n', "import { prop } from '../src/properties.js';\n");
       for (const imp of [
         'ext-mod/test/ext-fast.ts',
         'ext-mod/test/ext-slow.ts',
@@ -228,12 +213,7 @@ class TestImpactGraphSuite {
       ]);
       assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/doc/sample.ts')), []);
 
-      await writeFilePair(
-        index,
-        'test-app/test/other.ts',
-        SUITE_SOURCE,
-        "import './shared.js';\nimport '../../../dist/src/properties.js';\n"
-      );
+      await writeFilePair(index, 'test-app/test/other.ts', SUITE_SOURCE, "import './shared.js';\nimport '../src/properties.js';\n");
       recordSuite(summary, 'test-app/test/other.ts', 'passed', 20);
       assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/other.ts')), []);
       assert.deepStrictEqual(await graph.onOutputChange(change(index, 'update', 'test-app/test/shared.ts')), [
@@ -275,8 +255,8 @@ class TestImpactGraphSuite {
       summary.addConsumer(durations);
 
       await writeFilePair(index, 'test-app/src/properties.ts', 'export const prop = 1;\n', 'export const prop = 1;\n');
-      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import '../../../../dist/src/properties.js';\n");
-      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import '../../../dist/src/properties.js';\n");
+      await writeFilePair(index, 'test-app/support/test/base.ts', SUITE_SOURCE, "import '../../src/properties.js';\n");
+      await writeFilePair(index, 'test-app/test/parser.ts', SUITE_SOURCE, "import '../src/properties.js';\n");
       await writeFilePair(index, 'zero-mod/src/service.ts', 'export const service = 1;\n', 'export const service = 1;\n');
       for (let idx = 0; idx < 12; idx += 1) {
         const importName = `ext-mod/test/fast-${`${idx}`.padStart(2, '0')}.ts`;

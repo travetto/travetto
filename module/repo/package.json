@@ -21,7 +21,9 @@
     "trv-sync-tsconfig": "./bin/sync-tsconfig.ts"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/support",
+    "dist/bin",
     "!dist/**/*.d.ts.map",
     "bin"
   ],

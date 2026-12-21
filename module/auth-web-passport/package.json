@@ -22,7 +22,8 @@
     "directory": "module/auth-web-passport"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
     "!dist/**/*.d.ts.map"
   ],
   "type": "module",

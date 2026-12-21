@@ -19,7 +19,8 @@
     "directory": "module/email-nodemailer"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
     "!dist/**/*.d.ts.map"
   ],
   "type": "module",

@@ -19,7 +19,9 @@
     "directory": "module/model-redis"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
     "resources"
   ],

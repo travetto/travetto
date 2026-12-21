@@ -4,7 +4,7 @@
     "composite": false,
     "noEmit": true,
     "rootDir": "${configDir}",
-    "outDir": "${configDir}/.trv/test"
+    "outDir": "${configDir}/dist"
   },
   "include": [
     "${configDir}/test/**/*.ts",

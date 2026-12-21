@@ -107,7 +107,7 @@ class WatchTests {
 
     try {
       await fs.promises.mkdir(path.join(temporaryDirectory, 'dist', 'src'), { recursive: true });
-      await fs.promises.mkdir(path.join(temporaryDirectory, '.trv', 'test', 'test'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'dist', 'test'), { recursive: true });
       await fs.promises.writeFile(
         path.join(temporaryDirectory, 'package.json'),
         JSON.stringify({ name: 'output-app', version: '1.0.0', type: 'module' }),
@@ -118,7 +118,7 @@ class WatchTests {
       const iterator = watcher[Symbol.asyncIterator]();
 
       const distFile = path.join(temporaryDirectory, 'dist', 'src', 'index.js');
-      const testFile = path.join(temporaryDirectory, '.trv', 'test', 'test', 'sample.js');
+      const testFile = path.join(temporaryDirectory, 'dist', 'test', 'sample.js');
 
       await fs.promises.writeFile(distFile, 'export const v = 1;\n', 'utf8');
       await fs.promises.writeFile(distFile, 'export const v = 2;\n', 'utf8');

@@ -6,7 +6,6 @@ import { type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travet
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
 import { ImportUtil } from './util/import.ts';
-import { LiteralUtil } from './util/literal.ts';
 
 const D_OR_D_TS_EXT_REGEX = /[.]d([.]ts)?$/;
 
@@ -30,27 +29,6 @@ export class ImportManager {
     this.#sourceEntry = this.#resolver.getFileImport(source.fileName);
     this.#importName = this.#sourceEntry?.import ?? this.#resolver.getFileImportName(source.fileName);
     this.source = source;
-  }
-
-  /**
-   * Normalize module specifier for split output directories (e.g., .trv/test -> dist)
-   */
-  normalizeModuleSpecifier<T extends ts.Expression | undefined>(specifier: T): T {
-    if (specifier && ts.isStringLiteral(specifier) && this.#sourceEntry) {
-      const specifierText = specifier.text.replace(/['"]/g, '');
-      if (specifierText.startsWith('.')) {
-        const resolvedSource = path.resolve(path.dirname(this.#sourceEntry.sourceFile), specifierText);
-        const targetEntry = this.#resolver.getFileImport(resolvedSource);
-        if (targetEntry && targetEntry.sourceFile === resolvedSource) {
-          const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
-          const normalizedText = relative.startsWith('.') ? relative : `./${relative}`;
-          if (normalizedText !== specifier.text) {
-            return LiteralUtil.fromLiteral(factory, normalizedText) as unknown as T;
-          }
-        }
-      }
-    }
-    return specifier;
   }
 
   /**
@@ -167,45 +145,11 @@ export class ImportManager {
     }
   }
 
-  finalizeImportExportExtension(source: ts.SourceFile): ts.SourceFile {
-    const toAdd: ts.Statement[] = [];
-    let changed = false;
-
-    for (const statement of source.statements) {
-      if (ts.isExportDeclaration(statement) && !statement.isTypeOnly) {
-        const moduleSpecifier = this.normalizeModuleSpecifier(statement.moduleSpecifier);
-        if (moduleSpecifier !== statement.moduleSpecifier) {
-          changed = true;
-          toAdd.push(
-            factory.updateExportDeclaration(statement, statement.modifiers, statement.exportClause, moduleSpecifier, statement.attributes)
-          );
-        } else {
-          toAdd.push(statement);
-        }
-      } else if (ts.isImportDeclaration(statement) && statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
-        const moduleSpecifier = this.normalizeModuleSpecifier(statement.moduleSpecifier);
-        if (moduleSpecifier !== statement.moduleSpecifier) {
-          changed = true;
-          toAdd.push(
-            factory.updateImportDeclaration(statement, statement.modifiers, statement.importClause, moduleSpecifier, statement.attributes)
-          );
-        } else {
-          toAdd.push(statement);
-        }
-      } else {
-        toAdd.push(statement);
-      }
-    }
-    return changed ? factory.updateSourceFile(source, toAdd, source.endOfFileToken) : source;
-  }
-
   /**
    * Reset the imports into the source file
    */
   finalize(source: ts.SourceFile): ts.SourceFile {
-    let node = this.finalizeNewImports(source) ?? source;
-    node = this.finalizeImportExportExtension(node) ?? node;
-    return node;
+    return this.finalizeNewImports(source) ?? source;
   }
 
   /**
