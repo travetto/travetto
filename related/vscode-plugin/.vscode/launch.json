@@ -13,10 +13,10 @@
       "name": "Launch Extension",
       "runtimeExecutable": "${execPath}",
       "outFiles": [
-        "${workspaceFolder}/out/**/*.js"
+        "${workspaceFolder}/bundle/**/*.js"
       ],
       "resolveSourceMapLocations": [
-        "${workspaceFolder}/out/**/*.js"
+        "${workspaceFolder}/bundle/**/*.js"
       ],
       "skipFiles": [
         "<node_internals>/**",

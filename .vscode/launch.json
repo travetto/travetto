@@ -6,23 +6,20 @@
   "configurations": [
     {
       "name": "Launch Compiler",
-      "program": "${workspaceFolder}/.trv/compiler/node_modules/@travetto/compiler/support/compiler-entry.js",
-      "env": {
-        "TRV_MANIFEST": "${workspaceFolder}/.trv/manifests/@travetto/schema.json"
-      },
+      "program": "${workspaceFolder}/module/compiler/bin/trvc.js",
       "args": [
-        "${workspaceFolder}/module/schema/test/models/validation.ts"
+        "-b"
       ],
       "sourceMaps": true,
       "pauseForSourceMap": true,
       "outFiles": [
-        "${workspaceFolder}/.trv/compiler/**/*.js"
+        "${workspaceFolder}/module/*/dist/**/*.js"
       ],
       "resolveSourceMapLocations": [
-        "${workspaceFolder}/.trv/compiler/**"
+        "${workspaceFolder}/module/*/dist/**"
       ],
       "runtimeSourcemapPausePatterns": [
-        "${workspaceFolder}/.trv/compiler/**/*.js"
+        "${workspaceFolder}/module/*/dist/**/*.js"
       ],
       "request": "launch",
       "skipFiles": [
@@ -50,7 +47,8 @@
       "program": "${workspaceFolder}/node_modules/.bin/trv",
       "sourceMaps": true,
       "outFiles": [
-        "${workspaceFolder}/.trv/output/**/*.js"
+        "${workspaceFolder}/module/*/dist/**/*.js",
+        "${workspaceFolder}/related/todo-app/dist/**/*.js"
       ],
       "env": {
         "WEB_PORT": "4000",
@@ -71,7 +69,8 @@
       "program": "${workspaceFolder}/node_modules/.bin/trv",
       "sourceMaps": true,
       "outFiles": [
-        "${workspaceFolder}/.trv/output/**/*.js"
+        "${workspaceFolder}/module/*/dist/**/*.js",
+        "${workspaceFolder}/module/*/.trv/test/**/*.js"
       ],
       "env": {
         "TRV_MODULE": "@travetto/mono-repo"
@@ -91,10 +90,12 @@
       "name": "Launch Extension",
       "runtimeExecutable": "${execPath}",
       "outFiles": [
-        "${workspaceFolder}/related/vscode-plugin/out/**/*.js"
+        "${workspaceFolder}/related/vscode-plugin/bundle/**/*.js",
+        "${workspaceFolder}/related/vscode-plugin/dist/**/*.js"
       ],
       "resolveSourceMapLocations": [
-        "${workspaceFolder}/related/vscode-plugin/out/**/*.js"
+        "${workspaceFolder}/related/vscode-plugin/bundle/**/*.js",
+        "${workspaceFolder}/related/vscode-plugin/dist/**/*.js"
       ],
       "skipFiles": [
         "<node_internals>/**",
