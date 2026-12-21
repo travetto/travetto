@@ -1,12 +1,11 @@
 import { type NodePackageManager, PACKAGE_MANAGERS } from '@travetto/manifest';
-import { Runtime } from '@travetto/runtime';
 
 export class PackageDocUtil {
   /**
    * Get an the command for executing a package level binary
    */
-  static getPackageCommand(pkg: string, args: string[] = [], manager?: NodePackageManager): string {
-    switch (manager ?? Runtime.workspace.manager) {
+  static getPackageCommand(pkg: string, args: string[] = [], manager: NodePackageManager = 'npm'): string {
+    switch (manager) {
       case 'npm':
       case 'yarn':
         return `npx ${pkg} ${args.join(' ')}`.trim();
@@ -18,8 +17,8 @@ export class PackageDocUtil {
   /**
    * Get an the command for executing a package level binary
    */
-  static getWorkspaceInitCommand(manager?: NodePackageManager): string {
-    switch (manager ?? Runtime.workspace.manager) {
+  static getWorkspaceInitCommand(manager: NodePackageManager = 'npm'): string {
+    switch (manager) {
       case 'npm':
         return 'npm init -f';
       case 'yarn':
@@ -32,8 +31,8 @@ export class PackageDocUtil {
   /**
    * Get an install command for a given npm module
    */
-  static getInstallCommand(pkg: string, production = false, manager?: NodePackageManager): string {
-    switch (manager ?? Runtime.workspace.manager) {
+  static getInstallCommand(pkg: string, production = false, manager: NodePackageManager = 'npm'): string {
+    switch (manager) {
       case 'npm':
         return `npm install ${production ? '' : '--save-dev '}${pkg}`;
       case 'yarn':
@@ -47,6 +46,6 @@ export class PackageDocUtil {
    * Get install example for a given package
    */
   static getInstallInstructions(pkg: string, production = false): string {
-    return PACKAGE_MANAGERS.map(manager => this.getInstallCommand(pkg, production, manager.type)).join('\n\n# or\n\n');
+    return PACKAGE_MANAGERS.map(manager => this.getInstallCommand(pkg, production, manager.type)).join('\n');
   }
 }

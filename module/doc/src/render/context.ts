@@ -2,11 +2,12 @@ import path from 'node:path';
 
 import { CliCommandRegistryIndex } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
-import { type Class, castKey, RuntimeIndex } from '@travetto/runtime';
+import { type Class, castKey, Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { createElement, JSXRuntimeTag } from '../../support/jsx-runtime.ts';
-import { c, d, type JSXElementByFn } from '../jsx.ts';
+import { c, type JSXElementByFn } from '../jsx.ts';
+import { PackageDocUtil } from '../util/package.ts';
 import { DocResolveUtil, type ResolvedCode, type ResolvedRef, type ResolvedSnippetLink } from '../util/resolve.ts';
 import { DocRunUtil } from '../util/run.ts';
 
@@ -56,7 +57,8 @@ export class RenderContext {
    * Get rebuilt comment
    */
   get rebuildStamp(): string {
-    return `Please modify ${this.file.replace(this.repoRoot, this.baseUrl)} and execute "${d.trv} doc" to rebuild`;
+    const command = PackageDocUtil.getPackageCommand('trv', ['doc'], Runtime.workspace.manager);
+    return `Please modify ${this.file.replace(this.repoRoot, this.baseUrl)} and execute "${command}" to rebuild`;
   }
 
   /**

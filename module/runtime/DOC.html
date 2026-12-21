@@ -9,13 +9,7 @@
     
     </figcaption>
     <pre><code class="language-bash"><span class="token function">npm</span> <span class="token function">install</span> @travetto/runtime
-
-<span class="token comment"># or</span>
-
 <span class="token function">yarn</span> <span class="token function">add</span> @travetto/runtime
-
-<span class="token comment"># or</span>
-
 <span class="token function">pnpm</span> <span class="token function">add</span> @travetto/runtime</code></pre>
   </figure>
 
@@ -272,10 +266,10 @@ The <code class="item input">debug</code> messages can be filtered using the pat
 
 </figcaption>
     <pre><code class="language-bash"><span class="token comment"># Debug</span>
-$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>-@travetto/model <span class="token function">pnpm</span> trv run app
-$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>-@travetto/registry <span class="token function">pnpm</span> trv run app
-$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>@travetto/web <span class="token function">pnpm</span> trv run app
-$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>@travetto/*,-@travetto/model <span class="token function">pnpm</span> trv run app</code></pre>
+$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>-@travetto/model npx trv run app
+$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>-@travetto/registry npx trv run app
+$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>@travetto/web npx trv run app
+$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>@travetto/*,-@travetto/model npx trv run app</code></pre>
   </figure>
 
 Additionally, the logging framework will merge <a target="_blank" class="external-link" href="https://www.npmjs.com/package/debug">debug</a> into the output stream, and supports the standard usage
@@ -285,7 +279,7 @@ Additionally, the logging framework will merge <a target="_blank" class="externa
 
 </figcaption>
     <pre><code class="language-bash"><span class="token comment"># Debug</span>
-$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>express:*,@travetto/web <span class="token function">pnpm</span> trv run web</code></pre>
+$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>express:*,@travetto/web npx trv run web</code></pre>
   </figure>
 
 <h2 id="resource-access">Resource Access</h2>

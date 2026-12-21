@@ -7,13 +7,7 @@
 **Install: @travetto/runtime**
 ```bash
 npm install @travetto/runtime
-
-# or
-
 yarn add @travetto/runtime
-
-# or
-
 pnpm add @travetto/runtime
 ```
 
@@ -245,10 +239,10 @@ The `debug` messages can be filtered using the patterns from the [debug](https:/
 ```bash
 
 # Debug
-$ DEBUG=-@travetto/model pnpm trv run app
-$ DEBUG=-@travetto/registry pnpm trv run app
-$ DEBUG=@travetto/web pnpm trv run app
-$ DEBUG=@travetto/*,-@travetto/model pnpm trv run app
+$ DEBUG=-@travetto/model npx trv run app
+$ DEBUG=-@travetto/registry npx trv run app
+$ DEBUG=@travetto/web npx trv run app
+$ DEBUG=@travetto/*,-@travetto/model npx trv run app
 ```
 
 Additionally, the logging framework will merge [debug](https://www.npmjs.com/package/debug) into the output stream, and supports the standard usage
@@ -257,7 +251,7 @@ Additionally, the logging framework will merge [debug](https://www.npmjs.com/pac
 ```bash
 
 # Debug
-$ DEBUG=express:*,@travetto/web pnpm trv run web
+$ DEBUG=express:*,@travetto/web npx trv run web
 ```
 
 ## Resource Access
