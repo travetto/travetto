@@ -2,6 +2,8 @@ import type { ChildProcess } from 'node:child_process';
 
 import * as vscode from 'vscode';
 
+import { ExecUtil } from '@travetto/runtime';
+
 import { ActivateOn } from '../../../core/activation.ts';
 import { Workspace } from '../../../core/workspace.ts';
 import { BaseFeature } from '../../base.ts';
@@ -19,6 +21,8 @@ export class CompilerWatchFeature extends BaseFeature {
   #output?: vscode.OutputChannel;
   #statusBar?: vscode.StatusBarItem;
   #stopping = false;
+  #generation = 0;
+  #stopPromise?: Promise<unknown>;
 
   #handleOutputLine(line: string): void {
     if (!this.#statusBar) {
@@ -36,7 +40,7 @@ export class CompilerWatchFeature extends BaseFeature {
     }
   }
 
-  #attachStream(stream: NodeJS.ReadableStream | null): void {
+  #attachStream(stream: NodeJS.ReadableStream | null, child: ChildProcess): void {
     if (!stream) {
       return;
     }
@@ -48,14 +52,16 @@ export class CompilerWatchFeature extends BaseFeature {
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() ?? '';
       for (const line of lines) {
-        this.#handleOutputLine(line);
+        if (this.#process === child) {
+          this.#handleOutputLine(line);
+        }
       }
     });
     stream.on('end', () => {
-      if (buffer) {
+      if (buffer && this.#process === child) {
         this.#handleOutputLine(buffer);
-        buffer = '';
       }
+      buffer = '';
     });
   }
 
@@ -73,44 +79,64 @@ export class CompilerWatchFeature extends BaseFeature {
       stdio: ['ignore', 'pipe', 'pipe']
     });
     this.#process = child;
-    this.#attachStream(child.stdout);
-    this.#attachStream(child.stderr);
+    this.#attachStream(child.stdout, child);
+    this.#attachStream(child.stderr, child);
     child.on('exit', () => {
       if (this.#process === child) {
         this.#process = undefined;
-      }
-      if (this.#statusBar) {
-        this.#statusBar.text = this.#stopping ? '$(circle-slash) stopped' : '$(warning) stopped';
+        if (this.#statusBar) {
+          this.#statusBar.text = this.#stopping ? '$(circle-slash) stopped' : '$(warning) stopped';
+        }
       }
     });
   }
 
-  #stop(): void {
-    if (!this.#process) {
+  async #stop(): Promise<void> {
+    this.#generation += 1;
+    const child = this.#process;
+    if (!child) {
+      await this.#stopPromise;
       return;
     }
     this.#stopping = true;
-    const child = this.#process;
     this.#process = undefined;
-    child.kill('SIGTERM');
     if (this.#statusBar) {
       this.#statusBar.text = '$(circle-slash) stopped';
     }
+    if (child.exitCode !== null || child.signalCode !== null) {
+      return;
+    }
+    const waitForExit = ExecUtil.getResult(child, { catch: true });
+    child.kill('SIGTERM');
+    this.#stopPromise = waitForExit;
+    try {
+      await waitForExit;
+    } finally {
+      if (this.#stopPromise === waitForExit) {
+        this.#stopPromise = undefined;
+      }
+    }
   }
 
-  #restart(): void {
-    this.#stop();
+  async #restart(): Promise<void> {
+    const generation = this.#generation + 1;
+    await this.#stop();
+    if (this.#generation !== generation) {
+      return;
+    }
     this.#start();
   }
 
   activate(context: vscode.ExtensionContext): void {
     this.#output = vscode.window.createOutputChannel('Travetto Compiler');
     this.#statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-    this.#statusBar.tooltip = 'Travetto Compiler';
+    this.#statusBar.tooltip = 'Travetto Compiler (click to show output)';
+    this.#statusBar.command = `${this.moduleCommand}:showOutput`;
     context.subscriptions.push(this.#output, this.#statusBar);
 
     this.register('restart', () => this.#restart());
     this.register('stop', () => this.#stop());
+    this.register('showOutput', () => this.#output?.show(true));
 
     const autoWatch = vscode.workspace.getConfiguration('travetto.compiler').get<boolean>('autoWatch', true);
     const hasActiveWatchTask = vscode.tasks.taskExecutions.some(
@@ -125,6 +151,6 @@ export class CompilerWatchFeature extends BaseFeature {
   }
 
   deactivate(): void {
-    this.#stop();
+    void this.#stop();
   }
 }
