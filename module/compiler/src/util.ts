@@ -69,7 +69,7 @@ export class CompilerUtil {
       const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
       const foldersToRemove: string[] = [];
       for (const root of roots) {
-        foldersToRemove.push(path.resolve(root, context.build.outputFolder), path.resolve(root, '.trv/test'));
+        foldersToRemove.push(path.resolve(root, context.build.outputFolder));
       }
 
       await Promise.all([
@@ -114,7 +114,7 @@ export class CompilerUtil {
         continue;
       }
       const expected = expectedByModule.get(indexedModule.name);
-      const scanRoots = [indexedModule.outputPath, path.resolve(indexedModule.sourcePath, '.trv/test')];
+      const scanRoots = [indexedModule.outputPath];
 
       for (const scanRoot of scanRoots) {
         const scannedOutputs = await ManifestModuleUtil.scanFolder(index.manifest, scanRoot, true);

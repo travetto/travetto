@@ -19,7 +19,9 @@
     "directory": "module/cache"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map"
   ],
   "type": "module",

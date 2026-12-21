@@ -227,17 +227,13 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(diskManifest.build.outputFolder, 'build-out');
 
       const customOutputDir = path.join(tempDirectory, 'build-out');
-      const testOutputDir = path.join(tempDirectory, '.trv', 'test');
       await fs.promises.mkdir(customOutputDir, { recursive: true });
-      await fs.promises.mkdir(testOutputDir, { recursive: true });
       await fs.promises.writeFile(path.join(customOutputDir, 'alpha.js'), 'export const alpha = 1;\n', 'utf8');
-      await fs.promises.writeFile(path.join(testOutputDir, 'alpha.js'), 'export const alpha = 1;\n', 'utf8');
 
       delete process.env.TRV_ROLE;
       await CompilerUtil.clearCaches(context, true);
 
       assert.strictEqual(fs.existsSync(customOutputDir), false);
-      assert.strictEqual(fs.existsSync(testOutputDir), false);
       assert.strictEqual(fs.existsSync(manifestLocation), false);
     } finally {
       state?.dispose();

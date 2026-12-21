@@ -461,13 +461,10 @@ class ManifestIndexCommandTests {
         path.join(externalSourcePath, 'dist/src/service.js')
       );
 
-      // Dev/test/doc outputs map to .trv/test/
-      assert.strictEqual(
-        index.getFromImport('@test/app/test/service.ts')?.outputFile,
-        path.join(appSourcePath, '.trv/test/test/service.js')
-      );
-      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, '.trv/test/doc/example.js'));
-      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, '.trv/test/DOC.js'));
+      // Test/doc outputs also map to dist/
+      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFile, path.join(appSourcePath, 'dist/test/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, 'dist/doc/example.js'));
+      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, 'dist/DOC.js'));
 
       // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
       assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFile, path.join(appSourcePath, 'bin/cli.js'));
@@ -486,9 +483,9 @@ class ManifestIndexCommandTests {
         path.join(appSourcePath, 'test/fixtures/sample.txt')
       );
 
-      // Reverse lookup via outputFile works for both dist/ and .trv/test/
+      // Reverse lookup via outputFile works for src and test outputs in dist/
       assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/src/service.js'))?.import, '@test/app/src/service.ts');
-      assert.strictEqual(index.getEntry(path.join(appSourcePath, '.trv/test/test/service.js'))?.import, '@test/app/test/service.ts');
+      assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/test/service.js'))?.import, '@test/app/test/service.ts');
 
       // PackageModuleVisitor assigns in-place outputFolder
       await writeJson(path.join(workspacePath, 'package.json'), {

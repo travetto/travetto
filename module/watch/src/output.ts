@@ -9,7 +9,7 @@ import { coalesceChange, coalesceParcelEvents, findOwningModule } from './util.t
 const OUTPUT_IGNORES = ['node_modules', '.git', '**/node_modules/**', '**/.git/**'];
 
 /**
- * Watches compiled workspace outputs (<pkg>/dist and <pkg>/.trv/test) with a sliding debounce
+ * Watches compiled workspace outputs (<pkg>/dist) with a sliding debounce
  */
 export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   #debounceMs: number;
@@ -51,18 +51,10 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
     }
 
     const distPrefix = `${owner.outputPath}/`;
-    const testPrefix = `${path.resolve(owner.sourcePath, '.trv/test')}/`;
-
-    let relativeFile: string | undefined;
-    if (file.startsWith(distPrefix)) {
-      relativeFile = file.slice(distPrefix.length);
-    } else if (file.startsWith(testPrefix)) {
-      relativeFile = file.slice(testPrefix.length);
-    }
-
-    if (!relativeFile) {
+    if (!file.startsWith(distPrefix)) {
       return undefined;
     }
+    const relativeFile = file.slice(distPrefix.length);
 
     return {
       module: owner.name,

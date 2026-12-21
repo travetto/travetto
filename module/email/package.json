@@ -18,7 +18,8 @@
     "directory": "module/email"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
     "!dist/**/*.d.ts.map",
     "resources"
   ],
