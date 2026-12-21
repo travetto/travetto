@@ -2,6 +2,8 @@ import type { ChildProcess } from 'node:child_process';
 
 import * as vscode from 'vscode';
 
+import { ExecUtil } from '@travetto/runtime';
+
 import { ActivateOn } from '../../../core/activation.ts';
 import { Workspace } from '../../../core/workspace.ts';
 import { BaseFeature } from '../../base.ts';
@@ -9,7 +11,6 @@ import { BaseFeature } from '../../base.ts';
 const WATCH_BUILDING_PATTERN = /Starting compilation|File change detected/;
 const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
-const STOP_TIMEOUT_MILLISECONDS = 5000;
 
 /**
  * Keeps `trvc -w` running automatically in VS Code with a lightweight status bar and output channel
@@ -21,7 +22,7 @@ export class CompilerWatchFeature extends BaseFeature {
   #statusBar?: vscode.StatusBarItem;
   #stopping = false;
   #generation = 0;
-  #stopPromise?: Promise<void>;
+  #stopPromise?: Promise<unknown>;
 
   #handleOutputLine(line: string): void {
     if (!this.#statusBar) {
@@ -102,29 +103,11 @@ export class CompilerWatchFeature extends BaseFeature {
     if (this.#statusBar) {
       this.#statusBar.text = '$(circle-slash) stopped';
     }
-    const waitForExit = new Promise<void>(resolve => {
-      if (child.exitCode !== null || child.signalCode !== null) {
-        resolve();
-        return;
-      }
-      const finish = (): void => {
-        clearTimeout(timeout);
-        child.off('exit', finish);
-        child.off('error', finish);
-        resolve();
-      };
-      const timeout = setTimeout(() => {
-        child.off('exit', finish);
-        child.off('error', finish);
-        if (child.exitCode === null && child.signalCode === null) {
-          child.kill('SIGKILL');
-        }
-        resolve();
-      }, STOP_TIMEOUT_MILLISECONDS);
-      child.once('exit', finish);
-      child.once('error', finish);
-      child.kill('SIGTERM');
-    });
+    if (child.exitCode !== null || child.signalCode !== null) {
+      return;
+    }
+    const waitForExit = ExecUtil.getResult(child, { catch: true });
+    child.kill('SIGTERM');
     this.#stopPromise = waitForExit;
     try {
       await waitForExit;
