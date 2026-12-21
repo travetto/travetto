@@ -269,13 +269,18 @@ As indicated, any of the pack operations can be ejected, and produce an output t
 
 <span class="token builtin class-name">echo</span> <span class="token string">"Copying over module resources"</span>
 
+<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> <span class="token variable">$DIST</span>/resources
 <span class="token function">cp</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-p</span> <span class="token variable">$ROOT</span>/resources/* <span class="token variable">$DIST</span>/resources
 
 <span class="token comment"># Writing Manifest manifest.json</span>
 
 <span class="token builtin class-name">echo</span> <span class="token string">"Writing Manifest manifest.json"</span>
 
-<span class="token assign-left variable">TRV_MODULE</span><span class="token operator">=</span><span class="token variable">$MODULE</span> <span class="token assign-left variable">TRV_AUTO_BUILD</span><span class="token operator">=</span>true <span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/module/cli/bin/trv.js manifest:production <span class="token variable">$DIST</span>/manifest.json
+<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_MODULE</span><span class="token operator">=</span><span class="token variable">$MODULE</span>
+<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_AUTO_BUILD</span><span class="token operator">=</span>true
+<span class="token builtin class-name">cd</span> <span class="token variable">$TRV_OUT</span>
+<span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/module/cli/bin/trv.js manifest:production <span class="token variable">$DIST</span>/manifest.json
+<span class="token builtin class-name">cd</span> <span class="token variable">$ROOT</span>
 
 <span class="token comment"># Bundling Output minify=true sourcemap=false entryPoint=@travetto/cli/support/entry.trv.ts</span>
 
