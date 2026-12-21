@@ -19,7 +19,9 @@
     "directory": "module/model-mongo"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
     "resources"
   ],

@@ -20,7 +20,9 @@
     "directory": "module/email-inky"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
     "resources"
   ],

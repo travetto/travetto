@@ -19,7 +19,9 @@
     "directory": "module/model-s3"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
     "resources"
   ],

@@ -20,7 +20,9 @@
     "directory": "module/web-upload"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
     "support/fixtures"
   ],
