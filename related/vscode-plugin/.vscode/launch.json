@@ -12,19 +12,9 @@
       ],
       "name": "Launch Extension",
       "runtimeExecutable": "${execPath}",
-      "outFiles": [
-        "${workspaceFolder}/bundle/**/*.js"
-      ],
-      "resolveSourceMapLocations": [
-        "${workspaceFolder}/bundle/**/*.js"
-      ],
-      "skipFiles": [
-        "<node_internals>/**",
-        "node:internals/**",
-        "**/vs/*/api/**",
-        "**/@travetto/runtime/src/console.js",
-        "**/tslib/**"
-      ],
+      "outFiles": ["${workspaceFolder}/bundle/**/*.js"],
+      "resolveSourceMapLocations": ["${workspaceFolder}/bundle/**/*.js"],
+      "skipFiles": ["<node_internals>/**", "node:internals/**", "**/vs/*/api/**", "**/@travetto/runtime/src/console.js", "**/tslib/**"],
       "pauseForSourceMap": true,
       "sourceMaps": true,
       "request": "launch",
@@ -38,19 +28,9 @@
       ],
       "name": "Launch Extension Compiled",
       "runtimeExecutable": "${execPath}",
-      "outFiles": [
-        "${workspaceFolder}/dist/**/*.js"
-      ],
-      "resolveSourceMapLocations": [
-        "${workspaceFolder}/dist/**/*.js"
-      ],
-      "skipFiles": [
-        "<node_internals>/**",
-        "node:internals/**",
-        "**/vs/*/api/**",
-        "**/@travetto/runtime/src/console.js",
-        "**/tslib/**"
-      ],
+      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
+      "resolveSourceMapLocations": ["${workspaceFolder}/dist/**/*.js"],
+      "skipFiles": ["<node_internals>/**", "node:internals/**", "**/vs/*/api/**", "**/@travetto/runtime/src/console.js", "**/tslib/**"],
       "pauseForSourceMap": true,
       "sourceMaps": true,
       "request": "launch",

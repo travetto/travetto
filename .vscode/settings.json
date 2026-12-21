@@ -1,23 +1,28 @@
 {
   "js/ts.experimental.useTsgo": true,
   "js/ts.tsdk.path": "node_modules/typescript",
+  "editor.formatOnSave": true,
+  "files.insertFinalNewline": true,
+  "[json]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "files.exclude": {
     "**/.trv/**": true,
     ".git/**": true
   },
   "js/ts.tsserver.watchOptions": {
-    "excludeDirectories": [
-      ".git/**",
-      "**/node_modules/**",
-      "**/.trv/**",
-      "related/vscode-plugin/bundle/**",
-      "**/.angular/**",
-    ],
+    "excludeDirectories": [".git/**", "**/node_modules/**", "**/.trv/**", "related/vscode-plugin/bundle/**", "**/.angular/**"]
   },
   "search.exclude": {
     "**/node_modules": true,
     "**/*.code-search": true,
     "**/.dart_tool": true,
-    "archived/**": true,
+    "archived/**": true
   }
 }
