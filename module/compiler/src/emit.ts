@@ -211,36 +211,19 @@ export class CompilerEmitUtil {
       relativeSourcePath: path.toPosix(path.relative(workspacePath, sourcePath))
     });
 
-    if (transformed === sourceFile) {
-      const jsEmit = program.getJavaScriptEmit([sourcePath]);
-      for (const [emittedPath, emittedFile] of jsEmit.outputFiles.entries()) {
-        const resolved = resolvePath(emittedPath);
-        const text = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT)
-          ? AstPatcher.formatSourceMap(emittedFile.text, buildMapMetadata(resolved.outputLocation))
-          : emittedFile.text;
-        outputs.push({ ...resolved, text, isDeclaration: false });
-      }
-    } else {
-      const resolved = resolvePath(outputFile);
-      const patched = AstPatcher.patchAndTranspile(
-        api,
-        sourceFile,
-        transformed,
-        compilerOptions,
-        buildMapMetadata(resolved.outputLocation)
-      );
-      let outputText = patched.outputText;
-      if (patched.sourceMapText) {
-        const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
-        outputs.push({
-          outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
-          text: patched.sourceMapText,
-          isDeclaration: false
-        });
-        outputText = this.attachSourceMappingUrl(outputText, mapFileName);
-      }
-      outputs.push({ ...resolved, text: outputText, isDeclaration: false });
+    const resolved = resolvePath(outputFile);
+    const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(resolved.outputLocation));
+    let outputText = patched.outputText;
+    if (patched.sourceMapText) {
+      const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
+      outputs.push({
+        outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
+        text: patched.sourceMapText,
+        isDeclaration: false
+      });
+      outputText = this.attachSourceMappingUrl(outputText, mapFileName);
     }
+    outputs.push({ ...resolved, text: outputText, isDeclaration: false });
 
     return {
       outputs,

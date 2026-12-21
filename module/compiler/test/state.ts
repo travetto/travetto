@@ -158,11 +158,11 @@ class CompilerStateTests {
 
       const distJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
       const distDts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
-      const testJs = await fs.promises.readFile(path.join(tempDirectory, '.trv/test/test/alpha.js'), 'utf8');
+      const testJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/test/alpha.js'), 'utf8');
 
       assert.ok(distJs.includes('export const alpha = 1;'));
       assert.ok(distDts.includes('export declare const alpha: number;'));
-      assert.ok(testJs.includes('../../../dist/src/alpha.js'));
+      assert.ok(testJs.includes('../src/alpha.js'));
       assert.strictEqual(await fs.promises.readFile(binFile, 'utf8'), "console.log('cli');\n");
     } finally {
       state?.dispose();
@@ -642,7 +642,7 @@ class CompilerStateTests {
 
       assert.strictEqual(transformerManager.transform(plainSourceFile), plainSourceFile);
       assert.strictEqual(transformerManager.transform(helperSourceFile), helperSourceFile);
-      assert.notStrictEqual(transformerManager.transform(consumerSourceFile), consumerSourceFile);
+      assert.strictEqual(transformerManager.transform(consumerSourceFile), consumerSourceFile);
 
       for await (const result of state.compileAffectedFiles([plainFile, helperFile, consumerFile])) {
         assert.deepStrictEqual(result.diagnostics, []);
@@ -859,7 +859,7 @@ class CompilerStateTests {
       const sourceDirectory = path.join(tempDirectory, 'src');
       const outputModuleRoot = path.join(tempDirectory, 'dist');
       const outputSourceDirectory = path.join(outputModuleRoot, 'src');
-      const outputTestDirectory = path.join(tempDirectory, '.trv/test/test');
+      const outputTestDirectory = path.join(outputModuleRoot, 'test');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
       await fs.promises.mkdir(outputSourceDirectory, { recursive: true });
       await fs.promises.mkdir(outputTestDirectory, { recursive: true });

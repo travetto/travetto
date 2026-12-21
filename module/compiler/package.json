@@ -22,7 +22,10 @@
     "trvc": "bin/trvc.js"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
+    "dist/support",
+    "dist/bin",
     "!dist/**/*.d.ts.map",
     "bin"
   ],

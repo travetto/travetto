@@ -66,13 +66,6 @@ export class TransformerState implements State {
   }
 
   /**
-   * Rewrite module specifier normalizing output
-   */
-  normalizeModuleSpecifier<T extends ts.Expression | undefined>(spec: T): T {
-    return this.#imports.normalizeModuleSpecifier(spec);
-  }
-
-  /**
    * Get or import the node or external type
    */
   getOrImport(type: ManagedType | MappedType): ts.Identifier | ts.PropertyAccessExpression {

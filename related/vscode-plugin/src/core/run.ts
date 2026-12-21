@@ -45,8 +45,7 @@ export class RunUtil {
       sourceMaps: true,
       pauseForSourceMap: true,
       runtimeArgs: [],
-      outFiles: [`${WORKSPACE}/**/dist/**/*.js`, `${WORKSPACE}/**/.trv/test/**/*.js`],
-      runtimeSourcemapPausePatterns: [`${WORKSPACE}/**/.trv/test/**/*.js`],
+      outFiles: [`${WORKSPACE}/**/dist/**/*.js`],
       skipFiles: [
         '<node_internals>/**',
         'node:internals/**',

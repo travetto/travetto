@@ -18,7 +18,8 @@
     "directory": "module/log"
   },
   "files": [
-    "dist",
+    "dist/index.*",
+    "dist/src",
     "!dist/**/*.d.ts.map",
     "resources"
   ],
