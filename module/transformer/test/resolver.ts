@@ -287,4 +287,70 @@ export class TransformerResolverSuite {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test('Verify DOC.tsx relative .ts imports targeting .tsx files rewrite to dist output')
+  async verifyInPlaceDocTsImportTargetingTsxRewritesToDist(): Promise<void> {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-doc-tsx-')))
+    );
+    const supportFile = path.join(tempDirectory, 'module/app/support/doc.support.tsx');
+    const docFile = path.join(tempDirectory, 'module/app/DOC.tsx');
+
+    const api = new tss.API({ cwd: tempDirectory });
+    let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
+
+    try {
+      await fs.promises.mkdir(path.dirname(supportFile), { recursive: true });
+      await fs.promises.writeFile(supportFile, 'export const Links = { Basic: "Basic" };\n', 'utf8');
+      await fs.promises.writeFile(docFile, "import { Links } from './support/doc.support.ts';\nexport const text = Links.Basic;\n", 'utf8');
+
+      snapshot = api.createSnapshot({
+        createPrograms: [
+          {
+            rootFiles: [supportFile, docFile],
+            compilerOptions: {
+              module: tss.ModuleKind.ESNext,
+              moduleResolution: tss.ModuleResolutionKind.Bundler,
+              allowImportingTsExtensions: true
+            }
+          }
+        ]
+      });
+      const program = snapshot.operation.createdPrograms![0];
+      const manifest: ManifestRoot = {
+        generated: Date.now(),
+        workspace: { name: 'test-workspace', path: tempDirectory, mono: true, manager: 'npm' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
+        modules: {
+          '@test/app': {
+            main: true,
+            name: '@test/app',
+            version: '1.0.0',
+            workspace: true,
+            production: true,
+            sourceFolder: 'module/app',
+            outputFolder: 'module/app/dist',
+            roles: ['std', 'doc'],
+            parents: [],
+            files: {
+              support: [['support/doc.support.tsx', 'ts', 'doc']],
+              doc: [['DOC.tsx', 'ts', 'doc']]
+            }
+          }
+        }
+      };
+
+      const manifestIndex = new ManifestIndex(manifest);
+      const resolver = new SimpleResolver(program.getProject().checker, manifestIndex, program);
+      const sourceFile = program.getSourceFile(docFile)!;
+      const importManager = new ImportManager(sourceFile, resolver);
+      const rewritten = importManager.normalizeModuleSpecifier(factory.createStringLiteral('./support/doc.support.ts', ts.TokenFlags.None));
+      assert.strictEqual(rewritten.text, '../../dist/support/doc.support.js');
+    } finally {
+      snapshot?.dispose();
+      api.close();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }
