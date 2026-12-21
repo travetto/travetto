@@ -304,6 +304,11 @@ export class Compiler {
 
     const deleteEvents = events.filter(event => event.action === 'delete');
     const createOrUpdateEvents = events.filter(event => event.action !== 'delete');
+    for (const event of createOrUpdateEvents) {
+      if (event.action === 'update') {
+        this.#state.resetSource(event.entry.sourceFile);
+      }
+    }
     const affected = new Set(createOrUpdateEvents.map(event => event.entry.sourceFile));
 
     for (const deleteEvent of deleteEvents) {

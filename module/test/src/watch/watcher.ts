@@ -57,7 +57,7 @@ export class TestWatcher {
 
     const { OutputWatcher, WorkspaceWatcher } = await import('@travetto/watch');
 
-    const watchOutputs = new OutputWatcher({ signal: ShutdownManager.signal }).watch(async event => {
+    const watchOutputs = new OutputWatcher({ signal: ShutdownManager.signal, debounceMs: 10 }).watch(async event => {
       if (event.action === 'create' || (event.action === 'update' && !RuntimeIndex.getEntry(event.outputFile))) {
         RuntimeIndex.reinit();
       }
