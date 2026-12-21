@@ -12,6 +12,7 @@
     "strictPropertyInitialization": false,
     "erasableSyntaxOnly": true,
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "experimentalDecorators": true,
     "noEmitOnError": false,
     "allowJs": true,
