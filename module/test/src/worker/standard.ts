@@ -1,6 +1,6 @@
 import { fork } from 'node:child_process';
 
-import { Env, JSONUtil, RuntimeIndex } from '@travetto/runtime';
+import { JSONUtil, RuntimeIndex } from '@travetto/runtime';
 import { IpcChannel } from '@travetto/worker';
 
 import type { TestConsumerShape } from '../consumer/types.ts';
@@ -22,8 +22,7 @@ export async function buildStandardTestManager(consumer: TestConsumerShape, run:
   const channel = new IpcChannel<TestEvent & { error?: Error }>(
     fork(RuntimeIndex.resolveFileImport('@travetto/cli/support/entry.trv.ts'), ['test:child'], {
       env: {
-        ...process.env,
-        ...Env.TRV_LOG_LEVEL.export('error')
+        ...process.env
       },
       stdio: ['ignore', 'ignore', 2, 'ipc']
     })
