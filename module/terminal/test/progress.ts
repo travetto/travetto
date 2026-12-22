@@ -46,7 +46,7 @@ class TerminalProgressTests {
     await terminal.streamList(events());
 
     // Only 1 newline to allocate row 1 + 1 newline from finally cleanup
-    assert(written.length === 6);
+    assert.strictEqual(written.length, 6);
     assert(!written.find(x => x.includes('row-1-updated-with-very-long-text')));
     assert(written.find(x => x.includes('row-1-updated-with-…')));
   }

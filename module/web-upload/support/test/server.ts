@@ -72,7 +72,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const response = await this.request<{ hash: string }>({ body: uploads, context: { httpMethod: 'POST', path: '/test/upload/all' } });
 
     const file = this.fixture.readBinaryStream('/logo.png');
-    assert(response.body?.hash === (await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' })));
+    assert.strictEqual(response.body?.hash, await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' }));
   }
 
   @Test()
@@ -82,7 +82,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const response = await this.request<{ hash: string }>({ context: { httpMethod: 'POST', path: '/test/upload' }, body: sent });
 
     const file = this.fixture.readBinaryStream('/logo.png');
-    assert(response.body?.hash === (await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' })));
+    assert.strictEqual(response.body?.hash, await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' }));
   }
 
   @Test()
@@ -91,7 +91,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const response = await this.request<{ hash: string }>({ body: uploads, context: { httpMethod: 'POST', path: '/test/upload' } });
 
     const file = this.fixture.readBinaryStream('/logo.png');
-    assert(response.body?.hash === (await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' })));
+    assert.strictEqual(response.body?.hash, await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' }));
   }
 
   @Test()
@@ -110,8 +110,8 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const file = this.fixture.readBinaryStream('/logo.png');
     const hash = await BinaryMetadataUtil.hash(file, { hashAlgorithm: 'sha256' });
 
-    assert(response.body?.hash1 === hash);
-    assert(response.body?.hash2 === hash);
+    assert.strictEqual(response.body?.hash1, hash);
+    assert.strictEqual(response.body?.hash2, hash);
   }
 
   @Test()
@@ -128,7 +128,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(badResponse.context.httpStatusCode === 400);
+    assert.strictEqual(badResponse.context.httpStatusCode, 400);
 
     const uploads = await this.getUploads(
       { name: 'file1', resource: 'logo.gif', type: 'image/gif' },
@@ -141,7 +141,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
 
     const file1 = this.fixture.readBinaryStream('/logo.gif');
     const hash1 = await BinaryMetadataUtil.hash(file1, { hashAlgorithm: 'sha256' });
@@ -149,8 +149,8 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const file2 = this.fixture.readBinaryStream('/logo.png');
     const hash2 = await BinaryMetadataUtil.hash(file2, { hashAlgorithm: 'sha256' });
 
-    assert(response.body?.hash1 === hash1);
-    assert(response.body?.hash2 === hash2);
+    assert.strictEqual(response.body?.hash1, hash1);
+    assert.strictEqual(response.body?.hash2, hash2);
   }
 
   @Test()
@@ -167,7 +167,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(badResponse.context.httpStatusCode === 400);
+    assert.strictEqual(badResponse.context.httpStatusCode, 400);
 
     const uploads = await this.getUploads(
       { name: 'file1', resource: 'asset.yml', type: 'text/plain' },
@@ -180,7 +180,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
 
     const file1 = this.fixture.readBinaryStream('/asset.yml');
     const hash1 = await BinaryMetadataUtil.hash(file1, { hashAlgorithm: 'sha256' });
@@ -188,7 +188,7 @@ export abstract class WebUploadServerSuite extends BaseWebSuite {
     const file2 = this.fixture.readBinaryStream('/logo.png');
     const hash2 = await BinaryMetadataUtil.hash(file2, { hashAlgorithm: 'sha256' });
 
-    assert(response.body?.hash1 === hash1);
-    assert(response.body?.hash2 === hash2);
+    assert.strictEqual(response.body?.hash1, hash1);
+    assert.strictEqual(response.body?.hash2, hash2);
   }
 }

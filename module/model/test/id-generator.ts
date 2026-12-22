@@ -47,40 +47,40 @@ export class ModelIdGeneratorSuite {
   async testDefaultIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(DefaultModel).idSource.generator;
-    assert(typeof generator === 'function');
+    assert.strictEqual(typeof generator, 'function');
 
     const generatedId = generator();
-    assert(generatedId.length === 32);
-    assert(/^[0-9a-f]{32}$/i.test(generatedId));
+    assert.strictEqual(generatedId.length, 32);
+    assert.match(generatedId, /^[0-9a-f]{32}$/i);
 
     const secondId = generator();
-    assert(secondId.length === 32);
-    assert(generatedId !== secondId);
+    assert.strictEqual(secondId.length, 32);
+    assert.notStrictEqual(generatedId, secondId);
   }
 
   @Test('Verify custom ID generator on field via @Generator')
   async testCustomIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(CustomModel).idSource.generator;
-    assert(typeof generator === 'function');
+    assert.strictEqual(typeof generator, 'function');
 
     const id1 = generator();
     assert(id1.startsWith(customPrefix));
 
     const id2 = generator();
     assert(id2.startsWith(customPrefix));
-    assert(id1 !== id2);
+    assert.notStrictEqual(id1, id2);
   }
 
   @Test('Verify preCreate uses field generator when id is omitted')
   async testPreCreateUsesIdGenerator() {
     await Registry.init();
     const defaultItem = await ModelCrudUtil.preCreate(DefaultModel, DefaultModel.from({ name: 'test' }));
-    assert(defaultItem.id !== undefined);
-    assert(defaultItem.id.length === 32);
+    assert.notStrictEqual(defaultItem.id, undefined);
+    assert.strictEqual(defaultItem.id.length, 32);
 
     const customItem = await ModelCrudUtil.preCreate(CustomModel, CustomModel.from({ value: 'val' }));
-    assert(customItem.id !== undefined);
+    assert.notStrictEqual(customItem.id, undefined);
     assert(customItem.id.startsWith(customPrefix));
   }
 
@@ -89,14 +89,14 @@ export class ModelIdGeneratorSuite {
     await Registry.init();
     const specificId = `${customPrefix}999`;
     const item = await ModelCrudUtil.preCreate(CustomModel, CustomModel.from({ id: specificId, value: 'val' }));
-    assert(item.id === specificId);
+    assert.strictEqual(item.id, specificId);
   }
 
   @Test('Verify preUpsert uses field generator when id is omitted')
   async testPreUpsertUsesIdGenerator() {
     await Registry.init();
     const customItem = await ModelCrudUtil.preUpsert(CustomModel, CustomModel.from({ value: 'val' }));
-    assert(customItem.id !== undefined);
+    assert.notStrictEqual(customItem.id, undefined);
     assert(customItem.id.startsWith(customPrefix));
   }
 
@@ -114,14 +114,14 @@ export class ModelIdGeneratorSuite {
 
     // Default model without @Uuid accepts arbitrary string id
     const customItem = await ModelCrudUtil.preCreate(DefaultModel, DefaultModel.from({ id: 'arbitrary-custom-id', name: 'valid-custom' }));
-    assert(customItem.id === 'arbitrary-custom-id');
+    assert.strictEqual(customItem.id, 'arbitrary-custom-id');
 
     // UuidValidatedModel accepts 32-character hex uuid
     const valid32 = await ModelCrudUtil.preCreate(
       UuidValidatedModel,
       UuidValidatedModel.from({ id: '0123456789abcdef0123456789abcdef', name: 'valid' })
     );
-    assert(valid32.id === '0123456789abcdef0123456789abcdef');
+    assert.strictEqual(valid32.id, '0123456789abcdef0123456789abcdef');
 
     // UuidValidatedModel rejects hyphenated uuid
     await assert.rejects(
@@ -152,7 +152,7 @@ export class ModelIdGeneratorSuite {
 
     // OptionalModel has id?: string (optional), so direct validation without id passes
     const validOptional = await SchemaValidator.validate(OptionalModel, { name: 'Alice' });
-    assert(validOptional.id === undefined);
+    assert.strictEqual(validOptional.id, undefined);
   }
 
   @Test('Verify preUpdate without id fails validation')
@@ -191,7 +191,7 @@ export class ModelIdGeneratorSuite {
       },
       readBeforeUpdate: true
     });
-    assert(fetchedId === item.id);
+    assert.strictEqual(fetchedId, item.id);
   }
 
   @Test('Verify preUpdate skips getOperation when readBeforeUpdate is false')
@@ -205,6 +205,6 @@ export class ModelIdGeneratorSuite {
       },
       readBeforeUpdate: false
     });
-    assert(fetchedId === undefined);
+    assert.strictEqual(fetchedId, undefined);
   }
 }

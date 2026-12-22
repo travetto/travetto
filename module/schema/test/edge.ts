@@ -35,7 +35,7 @@ class EdgeCases {
       alias: 'bob'
     });
 
-    assert((await SchemaValidator.validate(OptionalAsUnion, data)).alias === 'bob');
+    assert.strictEqual((await SchemaValidator.validate(OptionalAsUnion, data)).alias, 'bob');
 
     const data2 = OptionalAsUnion.from({
       name: undefined,
@@ -49,13 +49,13 @@ class EdgeCases {
       alias: undefined
     });
 
-    assert((await SchemaValidator.validate(OptionalAsUnion, data3)).alias === undefined);
+    assert.strictEqual((await SchemaValidator.validate(OptionalAsUnion, data3)).alias, undefined);
 
     const data4 = OptionalAsUnion.from({
       name: 'bob'
     });
 
-    assert((await SchemaValidator.validate(OptionalAsUnion, data4)).alias === undefined);
+    assert.strictEqual((await SchemaValidator.validate(OptionalAsUnion, data4)).alias, undefined);
   }
 
   @Test()
@@ -63,7 +63,7 @@ class EdgeCases {
     const fields = SchemaRegistryIndex.get(WithEmptyObject).getFields();
     assert(fields);
     assert('empty' in fields);
-    assert(fields.empty.type === Object);
+    assert.strictEqual(fields.empty.type, Object);
   }
 
   @Test()
@@ -72,7 +72,7 @@ class EdgeCases {
     assert(fields);
     assert('single' in fields);
     assert(isClass(fields.single.type));
-    assert(fields.single.type !== Object);
-    assert(SchemaRegistryIndex.get(fields.single.type).getFields().field.type === Number);
+    assert.notStrictEqual(fields.single.type, Object);
+    assert.strictEqual(SchemaRegistryIndex.get(fields.single.type).getFields().field.type, Number);
   }
 }

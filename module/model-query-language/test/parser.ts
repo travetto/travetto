@@ -32,7 +32,7 @@ export class QueryStringTest {
 
     assert.throws(() => {
       QueryLanguageTokenizer.tokenize('"hello');
-    }, 'Unterminated string literal');
+    }, /Unterminated string literal/);
 
     assert.doesNotThrow(() => {
       QueryLanguageTokenizer.tokenize('"hello"');
@@ -159,26 +159,26 @@ export class QueryStringTest {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /^admin/');
     assert.deepStrictEqual(parsed, { user: { role: { $regex: /^admin/ } } });
     assert(parsed.user!.role!.$regex instanceof RegExp);
-    assert(parsed.user!.role!.$regex.toString() === '/^admin/');
+    assert.strictEqual(parsed.user!.role!.$regex.toString(), '/^admin/');
 
     const res2 = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>("user.role ~ 'admin'");
     assert.deepStrictEqual(res2, { user: { role: { $regex: /^admin/ } } });
     assert(res2.user!.role!.$regex instanceof RegExp);
-    assert(res2.user!.role!.$regex.toString() === '/^admin/');
+    assert.strictEqual(res2.user!.role!.$regex.toString(), '/^admin/');
   }
 
   @Test('Parse Regex with flags')
   async parseRegexWithFlags() {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /\badmin\b/i');
     assert(parsed.user!.role!.$regex instanceof RegExp);
-    assert(parsed.user!.role!.$regex.toString() === '/\badmin\b/i');
+    assert.strictEqual(parsed.user!.role!.$regex.toString(), '/\badmin\b/i');
   }
 
   @Test('Parse Regex with word boundaries')
   async parseRegexWithWordBoundaries() {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /\badmin\b/i');
     assert(parsed.user!.role!.$regex instanceof RegExp);
-    assert(parsed.user!.role!.$regex.toString() === '/\badmin\b/i');
+    assert.strictEqual(parsed.user!.role!.$regex.toString(), '/\badmin\b/i');
   }
 
   @Test('Relative date ranges')

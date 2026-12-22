@@ -7,8 +7,8 @@ import { Suite, Test } from '@travetto/test';
 class DataUtilTests {
   @Test()
   testCoerceNothing() {
-    assert(DataUtil.coerceType(null, Boolean) === null);
-    assert(DataUtil.coerceType(undefined, RegExp) === undefined);
+    assert.strictEqual(DataUtil.coerceType(null, Boolean), null);
+    assert.strictEqual(DataUtil.coerceType(undefined, RegExp), undefined);
   }
 
   @Test()
@@ -30,10 +30,10 @@ class DataUtilTests {
 
   @Test()
   testCoerceNumericType() {
-    assert(DataUtil.coerceType(0, Number) === 0);
-    assert(DataUtil.coerceType('0', Number) === 0);
-    assert(DataUtil.coerceType('-1', Number) === -1);
-    assert(DataUtil.coerceType('20.323', Number) === 20.323);
+    assert.strictEqual(DataUtil.coerceType(0, Number), 0);
+    assert.strictEqual(DataUtil.coerceType('0', Number), 0);
+    assert.strictEqual(DataUtil.coerceType('-1', Number), -1);
+    assert.strictEqual(DataUtil.coerceType('20.323', Number), 20.323);
     assert.throws(() => DataUtil.coerceType('trueE', Number));
     assert.doesNotThrow(() => DataUtil.coerceType('trueE', Number, false));
     assert(Number.isNaN(DataUtil.coerceType('trueE', Number, false)));
@@ -41,44 +41,44 @@ class DataUtilTests {
 
   @Test()
   testCoerceBigintType() {
-    assert(DataUtil.coerceType('0n', BigInt) === 0n);
-    assert(DataUtil.coerceType(0n, BigInt) === 0n);
-    assert(DataUtil.coerceType('-1', BigInt) === -1n);
-    assert(DataUtil.coerceType('20.333', BigInt) === 20n);
-    assert(DataUtil.coerceType('200.0000000000000000', BigInt) === 200n);
-    assert(DataUtil.coerceType(true, BigInt) === 1n);
+    assert.strictEqual(DataUtil.coerceType('0n', BigInt), 0n);
+    assert.strictEqual(DataUtil.coerceType(0n, BigInt), 0n);
+    assert.strictEqual(DataUtil.coerceType('-1', BigInt), -1n);
+    assert.strictEqual(DataUtil.coerceType('20.333', BigInt), 20n);
+    assert.strictEqual(DataUtil.coerceType('200.0000000000000000', BigInt), 200n);
+    assert.strictEqual(DataUtil.coerceType(true, BigInt), 1n);
     assert.throws(() => DataUtil.coerceType('invalid', BigInt));
-    assert(DataUtil.coerceType('invalid', BigInt, false) === undefined);
+    assert.strictEqual(DataUtil.coerceType('invalid', BigInt, false), undefined);
   }
 
   @Test()
   testCoerceDateType() {
-    assert(DataUtil.coerceType(2014, Date).getTime() === new Date(2014).getTime());
-    assert(DataUtil.coerceType('2014', Date).getTime() === new Date(2014).getTime());
-    assert(DataUtil.coerceType('2018-01-01', Date).toString() === new Date('2018-01-01').toString());
+    assert.strictEqual(DataUtil.coerceType(2014, Date).getTime(), new Date(2014).getTime());
+    assert.strictEqual(DataUtil.coerceType('2014', Date).getTime(), new Date(2014).getTime());
+    assert.strictEqual(DataUtil.coerceType('2018-01-01', Date).toString(), new Date('2018-01-01').toString());
     assert.throws(() => DataUtil.coerceType('a', Date));
     assert.doesNotThrow(() => DataUtil.coerceType('a', Date, false));
     assert(Number.isNaN(DataUtil.coerceType('a', Date, false).getTime()));
 
     const obj = { toDate: () => new Date(10) };
-    assert(DataUtil.coerceType(obj, Date).getTime() === 10);
+    assert.strictEqual(DataUtil.coerceType(obj, Date).getTime(), 10);
   }
 
   @Test()
   testCoerceRegex() {
-    assert(DataUtil.coerceType(/a/, RegExp).source === 'a');
-    assert(DataUtil.coerceType('/abc/i', RegExp).flags === 'i');
-    assert(DataUtil.coerceType('/abc/i', RegExp).source === 'abc');
-    assert(DataUtil.coerceType('abc', RegExp).source === 'abc');
-    assert(DataUtil.coerceType('(', RegExp, false) === undefined);
+    assert.strictEqual(DataUtil.coerceType(/a/, RegExp).source, 'a');
+    assert.strictEqual(DataUtil.coerceType('/abc/i', RegExp).flags, 'i');
+    assert.strictEqual(DataUtil.coerceType('/abc/i', RegExp).source, 'abc');
+    assert.strictEqual(DataUtil.coerceType('abc', RegExp).source, 'abc');
+    assert.strictEqual(DataUtil.coerceType('(', RegExp, false), undefined);
     assert.throws(() => DataUtil.coerceType('(', RegExp));
   }
 
   @Test()
   testMerge() {
-    assert(DataUtil.deepAssign({ a: 1, b: 2 }, { a: 5 }).a === 5);
-    assert(typeof DataUtil.deepAssign({ a: 1, b: () => {} }, { a: 5, c: 10 }).b !== 'number');
-    assert.deepEqual(DataUtil.deepAssign({ a: 1, b: () => {}, d: [1, 2, 3] }, { a: 5, c: 10, d: [1, 5, 6, 7] }).d, [1, 5, 6, 7]);
+    assert.strictEqual(DataUtil.deepAssign({ a: 1, b: 2 }, { a: 5 }).a, 5);
+    assert.notStrictEqual(typeof DataUtil.deepAssign({ a: 1, b: () => {} }, { a: 5, c: 10 }).b, 'number');
+    assert.deepStrictEqual(DataUtil.deepAssign({ a: 1, b: () => {}, d: [1, 2, 3] }, { a: 5, c: 10, d: [1, 5, 6, 7] }).d, [1, 5, 6, 7]);
 
     const right = {
       lines: { start: 15, end: 21 },
@@ -91,18 +91,18 @@ class DataUtilTests {
     };
 
     const merged = DataUtil.deepAssign(left, right);
-    assert.deepEqual(merged.lines, { start: 15, end: 21 });
-    assert(merged.methodName === 'test1a');
-    assert(merged.file === left.file);
+    assert.deepStrictEqual(merged.lines, { start: 15, end: 21 });
+    assert.strictEqual(merged.methodName, 'test1a');
+    assert.strictEqual(merged.file, left.file);
 
     assert.strictEqual(DataUtil.deepAssign({ a: {} }, { a: { b: Test } }).a.b, Test);
 
     // @ts-expect-error
-    assert(DataUtil.deepAssign({ a: { b: 5 } }, { a: null }).a === null);
+    assert.strictEqual(DataUtil.deepAssign({ a: { b: 5 } }, { a: null }).a, null);
     // @ts-expect-error
-    assert.deepEqual(DataUtil.deepAssign({ a: { b: 5 } }, { a: undefined }).a, { b: 5 });
+    assert.deepStrictEqual(DataUtil.deepAssign({ a: { b: 5 } }, { a: undefined }).a, { b: 5 });
 
-    assert(DataUtil.deepAssign({ line: 20, file: 30 }, { description: undefined }).description === undefined);
+    assert.strictEqual(DataUtil.deepAssign({ line: 20, file: 30 }, { description: undefined }).description, undefined);
   }
 
   @Test()
@@ -112,14 +112,14 @@ class DataUtilTests {
 
   @Test()
   testCoerce() {
-    assert(DataUtil.deepAssign({ a: 1 }, { a: '5' }, 'coerce').a === 5);
-    assert(DataUtil.deepAssign({ a: '1' }, { a: 5 }, 'coerce').a === '5');
+    assert.strictEqual(DataUtil.deepAssign({ a: 1 }, { a: '5' }, 'coerce').a, 5);
+    assert.strictEqual(DataUtil.deepAssign({ a: '1' }, { a: 5 }, 'coerce').a, '5');
     // @ts-expect-error
     assert(Number.isNaN(DataUtil.deepAssign({ a: 1 }, { a: true }, 'coerce').a));
     // @ts-expect-error
-    assert(DataUtil.deepAssign({ a: true }, { a: null }, 'coerce').a === null);
+    assert.strictEqual(DataUtil.deepAssign({ a: true }, { a: null }, 'coerce').a, null);
     // @ts-expect-error
-    assert(DataUtil.deepAssign({ a: true }, { a: null }, 'coerce').a === null);
+    assert.strictEqual(DataUtil.deepAssign({ a: true }, { a: null }, 'coerce').a, null);
   }
 
   @Test()
@@ -143,7 +143,7 @@ class DataUtilTests {
       // Do nothing
     }
 
-    assert(DataUtil.shallowClone(test) === test);
+    assert.strictEqual(DataUtil.shallowClone(test), test);
   }
 
   @Test()
@@ -154,7 +154,7 @@ class DataUtilTests {
 
     DataUtil.deepAssign(data, { showTime: false }, 'coerce');
     // @ts-expect-error
-    assert(data.showTime === 'false');
+    assert.strictEqual(data.showTime, 'false');
   }
 
   @Test()

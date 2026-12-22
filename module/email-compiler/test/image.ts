@@ -22,8 +22,8 @@ class ImageUtilTest {
     assert(!output.includes('red.gif'));
     assert(!output.includes('blue.gif'));
     assert(!output.includes('green.gif'));
-    assert(/src="[^"]+"/.test(output));
-    assert(/background:\s*url[(]'[^')]+'[)]/.test(output));
-    assert(/background-image:\s*url[(][^)]+[)]/.test(output));
+    assert.match(output, /src="[^"]+"/);
+    assert.match(output, /background:\s*url[(]'[^')]+'[)]/);
+    assert.match(output, /background-image:\s*url[(][^)]+[)]/);
   }
 }

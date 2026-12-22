@@ -136,7 +136,7 @@ export class SQLQueryCompilerTest {
   async testCompileSimple() {
     const context = getMockContext(User);
     const { whereSQL, parameters } = mockDialect.compileWhere(context, { name: 'john' });
-    assert(whereSQL === '"name" = $$1');
+    assert.strictEqual(whereSQL, '"name" = $$1');
     assert.deepStrictEqual(parameters, ['john']);
   }
 
@@ -146,7 +146,7 @@ export class SQLQueryCompilerTest {
     const { whereSQL, parameters } = mockDialect.compileWhere(context, {
       age: { $gt: 18, $lte: 100 }
     });
-    assert(whereSQL === '("age" > $$1 AND "age" <= $$2)');
+    assert.strictEqual(whereSQL, '("age" > $$1 AND "age" <= $$2)');
     assert.deepStrictEqual(parameters, [18, 100]);
   }
 
@@ -156,7 +156,7 @@ export class SQLQueryCompilerTest {
     const { whereSQL, parameters } = mockDialect.compileWhere(context, {
       nestedObj: { value: 'test' }
     });
-    assert(whereSQL === '"nestedObj"->\'value\' = $$1');
+    assert.strictEqual(whereSQL, '"nestedObj"->\'value\' = $$1');
     assert.deepStrictEqual(parameters, ['test']);
   }
 }

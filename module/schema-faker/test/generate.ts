@@ -88,14 +88,14 @@ class DataGenerationSuite {
   @Test('Verify field custom generator')
   verifyCustomGenerator() {
     const instance = SchemaFaker.generate(CustomGeneratorClass);
-    assert(instance.customField === 'custom-mocked-value');
+    assert.strictEqual(instance.customField, 'custom-mocked-value');
   }
 
   @Test('Verify UUID generator')
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
-    assert(typeof instance.uuidField === 'string');
-    assert(instance.uuidField.length === 32);
+    assert.strictEqual(typeof instance.uuidField, 'string');
+    assert.strictEqual(instance.uuidField.length, 32);
     assert(CommonRegex.uuid.test(instance.uuidField));
   }
 }

@@ -120,25 +120,25 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
 
     const response1 = await this.request<UserShape>({ context: { httpMethod: 'POST', path: '/test/schema/user' }, body: user });
 
-    assert(response1.body?.name === user.name);
+    assert.strictEqual(response1.body?.name, user.name);
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'POST', path: '/test/schema/user' }, body: { id: 'orange' } },
       false
     );
 
-    assert(response2.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
-    assert(response2.body?.details.errors[0].path === 'id');
+    assert.strictEqual(response2.context.httpStatusCode, 400);
+    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'POST', path: '/test/schema/user' }, body: { id: 0, name: 'bob', age: 'a' } },
       false
     );
 
-    assert(response3.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
-    assert(response3.body?.details.errors[0].path === 'age');
+    assert.strictEqual(response3.context.httpStatusCode, 400);
+    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
   @Test()
@@ -147,16 +147,16 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
 
     const response1 = await this.request<UserShape>({ context: { httpMethod: 'GET', path: '/test/schema/user', httpQuery: user } });
 
-    assert(response1.body?.name === user.name);
+    assert.strictEqual(response1.body?.name, user.name);
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'GET', path: '/test/schema/user', httpQuery: { id: 'orange' } } },
       false
     );
 
-    assert(response2.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
-    assert(response2.body?.details.errors[0].path === 'id');
+    assert.strictEqual(response2.context.httpStatusCode, 400);
+    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
       {
@@ -169,9 +169,9 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(response3.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
-    assert(response3.body?.details.errors[0].path === 'age');
+    assert.strictEqual(response3.context.httpStatusCode, 400);
+    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
   @Test()
@@ -180,17 +180,17 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
 
     const response1 = await this.request<UserShape>({ context: { httpMethod: 'GET', path: '/test/schema/interface', httpQuery: user } });
 
-    assert(response1.body?.name === user.name);
-    assert(response1.body?.age === 20);
+    assert.strictEqual(response1.body?.name, user.name);
+    assert.strictEqual(response1.body?.age, 20);
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'GET', path: '/test/schema/interface', httpQuery: { id: 'orange' } } },
       false
     );
 
-    assert(response2.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
-    assert(response2.body?.details.errors[0].path === 'id');
+    assert.strictEqual(response2.context.httpStatusCode, 400);
+    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
       {
@@ -203,9 +203,9 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(response3.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
-    assert(response3.body?.details.errors[0].path === 'age');
+    assert.strictEqual(response3.context.httpStatusCode, 400);
+    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
   @Test()
@@ -217,8 +217,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(response1.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response1.body?.message ?? ''));
+    assert.strictEqual(response1.context.httpStatusCode, 400);
+    assert.match(response1.body?.message ?? '', /Validation errors have occurred/);
     console.error(response1.body);
     assert(response1.body?.details.errors[0].path.startsWith('user2'));
 
@@ -227,8 +227,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(response2.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
+    assert.strictEqual(response2.context.httpStatusCode, 400);
+    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
     assert(response2.body?.details.errors[0].path);
     assert(!response2.body?.details.errors[0].path.startsWith('user'));
 
@@ -236,9 +236,9 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { ...user, user2: user } }
     });
 
-    assert(response3.context.httpStatusCode === 200);
-    assert(response3.body?.name === user.name);
-    assert(response3.body?.age === 20);
+    assert.strictEqual(response3.context.httpStatusCode, 200);
+    assert.strictEqual(response3.body?.name, user.name);
+    assert.strictEqual(response3.body?.age, 20);
 
     const response4 = await this.request<ValidationResultError>(
       {
@@ -251,8 +251,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(response4.context.httpStatusCode === 400);
-    assert(/Validation errors have occurred/.test(response4.body?.message ?? ''));
+    assert.strictEqual(response4.context.httpStatusCode, 400);
+    assert.match(response4.body?.message ?? '', /Validation errors have occurred/);
     assert(response4.body?.details.errors[0].path);
     assert(!response4.body?.details.errors[0].path.startsWith('user2.age'));
   }
@@ -260,19 +260,19 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
   @Test()
   async verifyVoid() {
     const responseType = getEndpointResponse('/void', 'GET');
-    assert(responseType?.type === undefined);
+    assert.strictEqual(responseType?.type, undefined);
   }
 
   @Test()
   async verifyVoidAll() {
     const responseType = getEndpointResponse('/voidAll', 'GET');
-    assert(responseType?.type === undefined);
+    assert.strictEqual(responseType?.type, undefined);
   }
 
   @Test()
   async verifyList() {
     const responseType = getEndpointResponse('/users', 'GET');
-    assert(responseType?.type === User);
+    assert.strictEqual(responseType?.type, User);
   }
 
   @Test()
@@ -290,18 +290,18 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
   @Test()
   async verifyResponseString() {
     const responseType = getEndpointResponse('/responseString/:age', 'GET');
-    assert(responseType?.type === undefined);
+    assert.strictEqual(responseType?.type, undefined);
   }
 
   @Test()
   async verifyCustomSerializable() {
     const responseType = getEndpointResponse('/customSerialize', 'GET');
-    assert(responseType?.type === User);
+    assert.strictEqual(responseType?.type, User);
   }
 
   @Test()
   async verifyCustomSerializable2() {
     const responseType = getEndpointResponse('/customSerialize2', 'GET');
-    assert(responseType?.type === User);
+    assert.strictEqual(responseType?.type, User);
   }
 }

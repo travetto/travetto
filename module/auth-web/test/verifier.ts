@@ -18,16 +18,16 @@ class VerifierSuite {
 
     let cfg = interceptor.finalizeConfig({ endpoint: undefined!, config: { ...base, permissions: ['!c|d', 'a|b'] } });
 
-    assert(cfg.matcher(new Set(['a', 'b'])) === true);
-    assert(cfg.matcher(new Set(['a', 'b', 'c', 'd'])) === false);
+    assert.strictEqual(cfg.matcher(new Set(['a', 'b'])), true);
+    assert.strictEqual(cfg.matcher(new Set(['a', 'b', 'c', 'd'])), false);
 
     cfg = interceptor.finalizeConfig({ endpoint: undefined!, config: { ...base, permissions: ['!c', '!d', 'a', 'b'] } });
-    assert(cfg.matcher(new Set(['a'])) === true);
-    assert(cfg.matcher(new Set(['b'])) === true);
-    assert(cfg.matcher(new Set(['a', 'b', 'c'])) === false);
+    assert.strictEqual(cfg.matcher(new Set(['a'])), true);
+    assert.strictEqual(cfg.matcher(new Set(['b'])), true);
+    assert.strictEqual(cfg.matcher(new Set(['a', 'b', 'c'])), false);
 
     cfg = interceptor.finalizeConfig({ endpoint: undefined!, config: { ...base, permissions: ['!c', '!d'] } });
-    assert(cfg.matcher(new Set(['a'])) === true);
-    assert(cfg.matcher(new Set([])) === true);
+    assert.strictEqual(cfg.matcher(new Set(['a'])), true);
+    assert.strictEqual(cfg.matcher(new Set([])), true);
   }
 }

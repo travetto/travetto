@@ -56,7 +56,7 @@ export abstract class AuthModelServiceSuite<T> {
     });
 
     const user = await this.authService.register(pre);
-    assert(user.password === undefined);
+    assert.strictEqual(user.password, undefined);
     assert.ok(user.hash);
     assert.ok(user.id);
   }
@@ -77,7 +77,7 @@ export abstract class AuthModelServiceSuite<T> {
         const user = await this.authService.register(pre);
         assert.ok(user.hash);
         assert.ok(user.id);
-        assert(user.password === undefined);
+        assert.strictEqual(user.password, undefined);
       } else {
         throw err;
       }

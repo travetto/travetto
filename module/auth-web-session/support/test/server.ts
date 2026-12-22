@@ -122,13 +122,13 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     let response = await this.request<Aged>({ context: { httpMethod: 'POST', path: '/test/session/complex' }, body: payload });
-    assert(response.context.httpStatusCode === 201);
+    assert.strictEqual(response.context.httpStatusCode, 201);
 
     const cookie = response.headers.get('Set-Cookie');
     assert(cookie);
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { Cookie: cookie } });
-    assert(response.body?.payload === payload);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.body?.payload, payload);
+    assert.strictEqual(response.body?.age, 1);
   }
 
   @Test()
@@ -137,7 +137,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     const response = await this.request<{ body: number }>({ context: { httpMethod: 'PUT', path: '/test/session/body' }, body: payload });
-    assert(response.headers.getSetCookie().length === 0);
+    assert.strictEqual(response.headers.getSetCookie().length, 0);
   }
 
   @Test()
@@ -170,12 +170,12 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     let response = await this.request<Aged>({ context: { httpMethod: 'POST', path: '/test/session/complex' }, body: payload });
-    assert(response.context.httpStatusCode === 201);
+    assert.strictEqual(response.context.httpStatusCode, 201);
 
     const header = response.headers.get(key);
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
-    assert(response.body?.payload === payload);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.body?.payload, payload);
+    assert.strictEqual(response.body?.age, 1);
   }
 
   @Test()
@@ -192,28 +192,28 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
     const key = this.config({ mode: 'header', maxAgeMs: 1000 });
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     let response = await this.request<Aged>({ context: { httpMethod: 'POST', path: '/test/session/complex' }, body: payload });
-    assert(response.context.httpStatusCode === 201);
+    assert.strictEqual(response.context.httpStatusCode, 201);
 
     const start = Date.now();
     let header = response.headers.get(key);
     assert(header);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
     header = response.headers.get(key) ?? header;
 
-    assert(response.body?.payload === payload);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.body?.payload, payload);
+    assert.strictEqual(response.body?.age, 1);
 
     await timers.setTimeout(1000 - (Date.now() - start));
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } }, false);
-    assert(response.context.httpStatusCode === 403);
+    assert.strictEqual(response.context.httpStatusCode, 403);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' } });
-    assert(response.context.httpStatusCode === 200);
-    assert(response.body?.payload === undefined);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.context.httpStatusCode, 200);
+    assert.strictEqual(response.body?.payload, undefined);
+    assert.strictEqual(response.body?.age, 1);
   }
 
   @Test()
@@ -222,24 +222,24 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     let response = await this.request<Aged>({ context: { httpMethod: 'POST', path: '/test/session/complex' }, body: payload });
-    assert(response.context.httpStatusCode === 201);
+    assert.strictEqual(response.context.httpStatusCode, 201);
     const start = Date.now();
 
     const cookie = response.headers.get('Set-Cookie');
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { Cookie: cookie } });
-    assert(response.body?.payload === payload);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.body?.payload, payload);
+    assert.strictEqual(response.body?.age, 1);
 
     await timers.setTimeout(1000 - (Date.now() - start));
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { Cookie: cookie } }, false);
-    assert(response.context.httpStatusCode === 403);
+    assert.strictEqual(response.context.httpStatusCode, 403);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: {} });
-    assert(response.context.httpStatusCode === 200);
-    assert(response.body?.payload === undefined);
-    assert(response.body?.age === 1);
+    assert.strictEqual(response.context.httpStatusCode, 200);
+    assert.strictEqual(response.body?.payload, undefined);
+    assert.strictEqual(response.body?.age, 1);
   }
 
   @Test()
@@ -248,24 +248,24 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     let response = await this.request<Aged>({ context: { httpMethod: 'POST', path: '/test/session/complex' }, body: payload });
-    assert(response.context.httpStatusCode === 201);
+    assert.strictEqual(response.context.httpStatusCode, 201);
     const header = response.headers.get(key);
     await timers.setTimeout(500);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
-    assert(response.context.httpStatusCode === 200);
-    assert(response.body?.payload === payload);
+    assert.strictEqual(response.context.httpStatusCode, 200);
+    assert.strictEqual(response.body?.payload, payload);
     assert(!response.headers.has(key));
     await timers.setTimeout(500);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
-    assert(response.body?.payload === payload);
+    assert.strictEqual(response.body?.payload, payload);
     assert(!response.headers.has(key));
     await timers.setTimeout(650);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
     assert(response.headers.has(key));
-    assert(response.body?.payload === payload);
-    assert(response.body?.age === 3);
+    assert.strictEqual(response.body?.payload, payload);
+    assert.strictEqual(response.body?.age, 3);
   }
 }

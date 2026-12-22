@@ -31,14 +31,14 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
 
     await this.saveAll(Worker, [doc, doc2, fire, eng]);
 
-    assert((await svc.query(Worker, {})).length === 4);
-    assert((await svc.query(Firefighter, {})).length === 1);
-    assert((await svc.query(Doctor, {})).length === 2);
-    assert((await svc.query(Engineer, {})).length === 1);
+    assert.strictEqual((await svc.query(Worker, {})).length, 4);
+    assert.strictEqual((await svc.query(Firefighter, {})).length, 1);
+    assert.strictEqual((await svc.query(Doctor, {})).length, 2);
+    assert.strictEqual((await svc.query(Engineer, {})).length, 1);
 
-    assert((await svc.countByQuery(Worker, { where: { name: 'bob' } })) === 1);
-    assert((await svc.countByQuery(Doctor, { where: { name: 'bob' } })) === 1);
-    assert((await svc.countByQuery(Engineer, { where: { name: 'bob' } })) === 0);
+    assert.strictEqual(await svc.countByQuery(Worker, { where: { name: 'bob' } }), 1);
+    assert.strictEqual(await svc.countByQuery(Doctor, { where: { name: 'bob' } }), 1);
+    assert.strictEqual(await svc.countByQuery(Engineer, { where: { name: 'bob' } }), 0);
 
     assert((await svc.getByQuery(Worker, { where: { name: 'bob' } })) instanceof Doctor);
     await assert.rejects(() => svc.getByQuery(Firefighter, { where: { name: 'bob' } }), NotFoundError);
@@ -56,19 +56,19 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     ];
 
     await this.saveAll(Worker, [doc, doc2, fire, eng]);
-    assert((await this.getSize(Worker)) === 4);
+    assert.strictEqual(await this.getSize(Worker), 4);
 
     const c = await svc.updatePartialByQuery(Doctor, { where: { specialty: 'feet' } }, { specialty: 'eyes' });
-    assert(c === 1);
+    assert.strictEqual(c, 1);
 
-    assert((await svc.countByQuery(Doctor, { where: { specialty: 'eyes' } })) === 2);
+    assert.strictEqual(await svc.countByQuery(Doctor, { where: { specialty: 'eyes' } }), 2);
 
     const removed = await svc.deleteByQuery(Worker, { where: { name: 'rob' } });
 
-    assert(removed === 1);
+    assert.strictEqual(removed, 1);
 
-    assert((await this.getSize(Worker)) === 3);
-    assert((await this.getSize(Firefighter)) === 0);
+    assert.strictEqual(await this.getSize(Worker), 3);
+    assert.strictEqual(await this.getSize(Firefighter), 0);
   }
 
   @Test()
@@ -83,17 +83,17 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     ];
 
     await this.saveAll(Worker, [doc, doc2, fire, eng]);
-    assert((await this.getSize(Worker)) === 4);
+    assert.strictEqual(await this.getSize(Worker), 4);
 
-    assert((await svc.suggestByQuery(Worker, 'name', '')).length === 4);
-    assert((await svc.suggestValuesByQuery(Worker, 'name', '')).length === 4);
-    assert((await svc.suggestByQuery(Worker, 'name', 'r')).length === 1);
+    assert.strictEqual((await svc.suggestByQuery(Worker, 'name', '')).length, 4);
+    assert.strictEqual((await svc.suggestValuesByQuery(Worker, 'name', '')).length, 4);
+    assert.strictEqual((await svc.suggestByQuery(Worker, 'name', 'r')).length, 1);
     assert((await svc.suggestByQuery(Worker, 'name', 'r'))[0] instanceof Firefighter);
-    assert((await svc.suggestByQuery(Doctor, 'name', 'r')).length === 0);
-    assert((await svc.suggestByQuery(Firefighter, 'name', 'r')).length === 1);
+    assert.strictEqual((await svc.suggestByQuery(Doctor, 'name', 'r')).length, 0);
+    assert.strictEqual((await svc.suggestByQuery(Firefighter, 'name', 'r')).length, 1);
 
-    assert((await svc.suggestValuesByQuery(Firefighter, 'name', 'r')).length === 1);
-    assert((await svc.suggestValuesByQuery(Firefighter, 'name', 'r'))[0] === 'rob');
+    assert.strictEqual((await svc.suggestValuesByQuery(Firefighter, 'name', 'r')).length, 1);
+    assert.strictEqual((await svc.suggestValuesByQuery(Firefighter, 'name', 'r'))[0], 'rob');
   }
 
   @Test()
@@ -108,9 +108,9 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     ];
 
     await this.saveAll(Worker, [doc, doc2, fire, eng]);
-    assert((await this.getSize(Worker)) === 4);
+    assert.strictEqual(await this.getSize(Worker), 4);
 
-    assert((await svc.facetByQuery(Worker, 'name')).length === 4);
+    assert.strictEqual((await svc.facetByQuery(Worker, 'name')).length, 4);
     const docFacet = await svc.facetByQuery(Doctor, 'specialty');
     assert.deepStrictEqual(docFacet, [{ count: 2, key: 'eyes' }]);
   }
@@ -127,13 +127,13 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     ];
 
     await this.saveAll(Worker, [doctorOne, doctorTwo, firefighterOne, firefighterTwo]);
-    assert((await this.getSize(Worker)) === 4);
+    assert.strictEqual(await this.getSize(Worker), 4);
 
     const aggregate = await service.aggregateFieldByQuery(Firefighter, 'firehouse');
-    assert(aggregate.count === 2);
-    assert(aggregate.min === 20);
-    assert(aggregate.max === 30);
-    assert(aggregate.avg === 25);
-    assert(aggregate.sum === 50);
+    assert.strictEqual(aggregate.count, 2);
+    assert.strictEqual(aggregate.min, 20);
+    assert.strictEqual(aggregate.max, 30);
+    assert.strictEqual(aggregate.avg, 25);
+    assert.strictEqual(aggregate.sum, 50);
   }
 }

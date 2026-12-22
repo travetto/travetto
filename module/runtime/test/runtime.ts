@@ -33,11 +33,11 @@ class RuntimeIndexTests {
     assert(found2.has('@travetto/manifest'));
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
-    assert(found3.size === found.size - 1);
+    assert.strictEqual(found3.size, found.size - 1);
     assert(!found3.has('@travetto/runtime'));
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
-    assert(found3.size === found2.size - 1);
+    assert.strictEqual(found3.size, found2.size - 1);
     assert(!found3.has('@travetto/runtime'));
     assert(found3.has('@travetto/manifest'));
 
@@ -51,7 +51,7 @@ class RuntimeIndexTests {
   async testImportFromWorkspaceRootSupport() {
     if (Runtime.workspace.mono) {
       const loaded = await Runtime.importFrom<{ hook?: unknown }>('@travetto/mono-repo/support/doc.angular.ts');
-      assert(typeof loaded.hook === 'function');
+      assert.strictEqual(typeof loaded.hook, 'function');
     }
   }
 }

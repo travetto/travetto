@@ -27,7 +27,7 @@ class AsyncContextInterceptorSuite {
       config: {}
     });
 
-    assert(response.body === true);
-    assert(request.headers.get('Modified') === '1');
+    assert.strictEqual(response.body, true);
+    assert.strictEqual(request.headers.get('Modified'), '1');
   }
 }

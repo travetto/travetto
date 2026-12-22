@@ -28,7 +28,7 @@ export class QueryTest {
   @Test()
   async validateQuery() {
     const out = MongoUtil.extractSimple(MongoUser, { a: { b: { c: 5 } } });
-    assert(out['a.b.c'] === 5);
+    assert.strictEqual(out['a.b.c'], 5);
 
     const out2 = MongoUtil.extractWhereClause(Type, {
       $and: [
@@ -42,7 +42,7 @@ export class QueryTest {
       ]
     });
 
-    assert.deepEqual(out2, {
+    assert.deepStrictEqual(out2, {
       $and: [{ 'a.b.c': 5 }, { 'd.e': true }, { $or: [{ name: 5 }, { age: 10 }] }, { 'g.z': 'a' }, { 'a.d': { $gt: 20 } }]
     });
   }

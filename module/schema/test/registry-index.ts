@@ -21,58 +21,58 @@ class SchemaRegistryIndexTests {
   @Test('Verify root-level field config resolution')
   testRootField() {
     const nameConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'name');
-    assert(nameConfiguration !== undefined);
-    assert(nameConfiguration.type === String);
+    assert.notStrictEqual(nameConfiguration, undefined);
+    assert.strictEqual(nameConfiguration.type, String);
 
     const ageConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'age');
-    assert(ageConfiguration !== undefined);
-    assert(ageConfiguration.type === Number);
+    assert.notStrictEqual(ageConfiguration, undefined);
+    assert.strictEqual(ageConfiguration.type, Number);
 
     const dateOfBirthConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'dob');
-    assert(dateOfBirthConfiguration !== undefined);
-    assert(dateOfBirthConfiguration.type === Date);
+    assert.notStrictEqual(dateOfBirthConfiguration, undefined);
+    assert.strictEqual(dateOfBirthConfiguration.type, Date);
   }
 
   @Test('Verify nested dotted field config resolution')
   testNestedField() {
     const streetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1');
-    assert(streetConfiguration !== undefined);
-    assert(streetConfiguration.type === String);
-    assert(streetConfiguration.required?.active === true);
+    assert.notStrictEqual(streetConfiguration, undefined);
+    assert.strictEqual(streetConfiguration.type, String);
+    assert.strictEqual(streetConfiguration.required?.active, true);
 
     const street2Configuration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street2');
-    assert(street2Configuration !== undefined);
-    assert(street2Configuration.type === String);
+    assert.notStrictEqual(street2Configuration, undefined);
+    assert.strictEqual(street2Configuration.type, String);
   }
 
   @Test('Verify array of segments field config resolution')
   testSegmentArrayField() {
     const streetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, ['address', 'street1']);
-    assert(streetConfiguration !== undefined);
-    assert(streetConfiguration.type === String);
+    assert.notStrictEqual(streetConfiguration, undefined);
+    assert.strictEqual(streetConfiguration.type, String);
   }
 
   @Test('Verify nested field within array of sub-schemas')
   testArraySubSchemaField() {
     const countListConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'counts');
-    assert(countListConfiguration !== undefined);
-    assert(countListConfiguration.type === Count);
-    assert(countListConfiguration.array === true);
+    assert.notStrictEqual(countListConfiguration, undefined);
+    assert.strictEqual(countListConfiguration.type, Count);
+    assert.strictEqual(countListConfiguration.array, true);
 
     const countValueConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'counts.value');
-    assert(countValueConfiguration !== undefined);
-    assert(countValueConfiguration.type === Number);
+    assert.notStrictEqual(countValueConfiguration, undefined);
+    assert.strictEqual(countValueConfiguration.type, Number);
   }
 
   @Test('Verify inherited field resolution in subclasses')
   testInheritedField() {
     const unitConfiguration = SchemaRegistryIndex.getNestedFieldConfig(SuperAddress, 'unit');
-    assert(unitConfiguration !== undefined);
-    assert(unitConfiguration.type === String);
+    assert.notStrictEqual(unitConfiguration, undefined);
+    assert.strictEqual(unitConfiguration.type, String);
 
     const inheritedStreetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(SuperAddress, 'street1');
-    assert(inheritedStreetConfiguration !== undefined);
-    assert(inheritedStreetConfiguration.type === String);
+    assert.notStrictEqual(inheritedStreetConfiguration, undefined);
+    assert.strictEqual(inheritedStreetConfiguration.type, String);
   }
 
   @Test('Verify caching returns identical reference')
@@ -81,21 +81,21 @@ class SchemaRegistryIndexTests {
     const secondCall = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1');
     const thirdCallViaArray = SchemaRegistryIndex.getNestedFieldConfig(Person, ['address', 'street1']);
 
-    assert(firstCall !== undefined);
-    assert(firstCall === secondCall);
-    assert(firstCall === thirdCallViaArray);
+    assert.notStrictEqual(firstCall, undefined);
+    assert.strictEqual(firstCall, secondCall);
+    assert.strictEqual(firstCall, thirdCallViaArray);
   }
 
   @Test('Verify non-existent fields return undefined')
   testNonExistentField() {
-    assert(SchemaRegistryIndex.getNestedFieldConfig(Person, 'nonExistent') === undefined);
-    assert(SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.nonExistent') === undefined);
-    assert(SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1.invalidChild') === undefined);
-    assert(SchemaRegistryIndex.getNestedFieldConfig(Address, 'nonExistent') === undefined);
+    assert.strictEqual(SchemaRegistryIndex.getNestedFieldConfig(Person, 'nonExistent'), undefined);
+    assert.strictEqual(SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.nonExistent'), undefined);
+    assert.strictEqual(SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1.invalidChild'), undefined);
+    assert.strictEqual(SchemaRegistryIndex.getNestedFieldConfig(Address, 'nonExistent'), undefined);
   }
 
   @Test('Verify unregistered class returns undefined')
   testUnregisteredClass() {
-    assert(SchemaRegistryIndex.getNestedFieldConfig(UnregisteredClass, 'name') === undefined);
+    assert.strictEqual(SchemaRegistryIndex.getNestedFieldConfig(UnregisteredClass, 'name'), undefined);
   }
 }

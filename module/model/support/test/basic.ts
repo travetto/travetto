@@ -55,8 +55,8 @@ export abstract class ModelBasicSuite extends BaseModelSuite<ModelCrudSupport> {
     );
 
     const single = await service.get(Person, person.id);
-    assert(single !== undefined);
-    assert(single.age === 25);
+    assert.notStrictEqual(single, undefined);
+    assert.strictEqual(single.age, 25);
 
     await assert.rejects(async () => {
       await service.get(Person, 'randomId');
@@ -80,8 +80,8 @@ export abstract class ModelBasicSuite extends BaseModelSuite<ModelCrudSupport> {
     });
 
     const single = await service.get(Person, id);
-    assert(single !== undefined);
-    assert(single.age === 25);
+    assert.notStrictEqual(single, undefined);
+    assert.strictEqual(single.age, 25);
   }
 
   @Test('Should not persist computed properties')
@@ -96,7 +96,7 @@ export abstract class ModelBasicSuite extends BaseModelSuite<ModelCrudSupport> {
     );
 
     const retrieved = await service.get(ComputedPerson, created.id);
-    assert(retrieved.nameUpper === 'BOB');
+    assert.strictEqual(retrieved.nameUpper, 'BOB');
 
     // Verify it wasn't saved in the database holistically:
     // When we fetch the document, the database driver retrieves a raw object and maps it.
@@ -105,11 +105,11 @@ export abstract class ModelBasicSuite extends BaseModelSuite<ModelCrudSupport> {
     // preparation (prePersist) recursively stripped the getter property from the stored object.
     const instance = ComputedPerson.from({ id: created.id, name: 'Bob', ignoredField: 'secret' });
     assert(Object.hasOwn(instance, 'nameUpper'));
-    assert(instance.ignoredField === 'secret');
+    assert.strictEqual(instance.ignoredField, 'secret');
 
     const prepared = await ModelCrudUtil.prePersist(ComputedPerson, instance, 'all');
-    assert(prepared.nameUpper === undefined);
-    assert(prepared.ignoredField === undefined);
+    assert.strictEqual(prepared.nameUpper, undefined);
+    assert.strictEqual(prepared.ignoredField, undefined);
   }
 
   @Test('deleteModel should not fail when underlying storage item is not found')

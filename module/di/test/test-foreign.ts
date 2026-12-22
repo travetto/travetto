@@ -78,9 +78,9 @@ class ForeignTest {
     assert(inst.stream);
     assert(inst.item);
     assert(inst.item.follow);
-    assert(inst.item.follow === 5);
+    assert.strictEqual(inst.item.follow, 5);
     assert(inst.ctx);
-    assert(inst.stream.writable === false);
-    assert(inst.stream2.writable === true);
+    assert.strictEqual(inst.stream.writable, false);
+    assert.strictEqual(inst.stream2.writable, true);
   }
 }

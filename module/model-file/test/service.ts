@@ -63,8 +63,8 @@ class FileExpirySuite extends ModelExpirySuite {
     let allFiles = await countFiles();
 
     total = await this.getSize(ExpiryUser);
-    assert(total === 0);
-    assert(allFiles === 0);
+    assert.strictEqual(total, 0);
+    assert.strictEqual(allFiles, 0);
 
     // Create
     await service.upsert(
@@ -83,7 +83,7 @@ class FileExpirySuite extends ModelExpirySuite {
 
     total = await this.getSize(ExpiryUser);
     allFiles = await countFiles();
-    assert(total === 0);
-    assert(allFiles === 0);
+    assert.strictEqual(total, 0);
+    assert.strictEqual(allFiles, 0);
   }
 }

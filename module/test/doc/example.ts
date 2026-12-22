@@ -12,12 +12,12 @@ class SimpleTest {
   @Test()
   async test1() {
     const value = await this.#complexService.doLongOperation();
-    assert(value === 5);
+    assert.strictEqual(value, 5);
   }
 
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert(/abc/.test(text));
+    assert.match(text, /abc/);
   }
 }

@@ -120,8 +120,8 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     );
     await this.saveAll(Person, people);
     const single = await service.get(Person, people[2].id);
-    assert(single !== undefined);
-    assert(single.age === 23);
+    assert.notStrictEqual(single, undefined);
+    assert.strictEqual(single.age, 23);
 
     await assert.rejects(async () => {
       await service.get(Person, 'randomId');
@@ -138,7 +138,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const z = await service.get(Simple, id);
 
-    assert(z.name === 'roger');
+    assert.strictEqual(z.name, 'roger');
   }
 
   @Test('Verify partial update with field removal')
@@ -157,16 +157,16 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       })
     );
     assert(o.id);
-    assert(o.name === 'bob');
+    assert.strictEqual(o.name, 'bob');
 
     const o2 = await service.updatePartial(Person, {
       id: o.id,
       name: 'oscar'
     });
 
-    assert(o2.name === 'oscar');
-    assert(o2.age === 20);
-    assert(o2.address.street2 === 'roader');
+    assert.strictEqual(o2.name, 'oscar');
+    assert.strictEqual(o2.age, 20);
+    assert.strictEqual(o2.address.street2, 'roader');
 
     await service.updatePartial(Person, {
       id: o2.id,
@@ -178,10 +178,10 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const o3 = await service.get(Person, o.id);
 
-    assert(o3.name === 'oscar');
-    assert(o3.age === 20);
-    assert(o3.gender === 'f');
-    assert(o3.address.street1 === 'changed\n');
+    assert.strictEqual(o3.name, 'oscar');
+    assert.strictEqual(o3.age, 20);
+    assert.strictEqual(o3.gender, 'f');
+    assert.strictEqual(o3.address.street1, 'changed\n');
     assert(!('street2' in o3.address));
   }
 
@@ -255,8 +255,8 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       })
     );
 
-    assert(o.address === undefined);
-    assert(o.name === 'bob-suffix');
+    assert.strictEqual(o.address, undefined);
+    assert.strictEqual(o.name, 'bob-suffix');
 
     await service.updatePartial(User2, {
       id: o.id,
@@ -267,9 +267,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const o3 = await service.get(User2, o.id);
 
-    assert(o3.address !== undefined);
-    assert(o3.address.street1 === 'blue');
-    assert(o3.address.street2 === undefined);
+    assert.notStrictEqual(o3.address, undefined);
+    assert.strictEqual(o3.address.street1, 'blue');
+    assert.strictEqual(o3.address.street2, undefined);
   }
 
   @Test('verify dates')
@@ -292,7 +292,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const final = await service.updatePartial(Dated, { id: result.id, value: 'random' });
     assert(final.createdDate instanceof Date);
-    assert(final.createdDate.getTime() === created?.getTime());
+    assert.strictEqual(final.createdDate.getTime(), created?.getTime());
     assert(final.updatedDate instanceof Date);
     assert(final.createdDate.getTime() < final.updatedDate?.getTime());
   }
@@ -314,9 +314,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const found = (await this.listAll(Person)).toSorted((a, b) => a.age - b.age);
 
-    assert(found[0].age === people[0].age);
-    assert(found[1].age === people[1].age);
-    assert(found[2].age === people[2].age);
+    assert.strictEqual(found[0].age, people[0].age);
+    assert.strictEqual(found[1].age, people[1].age);
+    assert.strictEqual(found[2].age, people[2].age);
   }
 
   @Test('verify list abort signal')
@@ -350,7 +350,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     if (this.indexLimitSkew) {
       assert(found.length > 0 && found.length < this.indexLimitSkew);
     } else {
-      assert(found.length === 1);
+      assert.strictEqual(found.length, 1);
     }
   }
 
@@ -373,8 +373,8 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     );
 
     const single = await service.get(Person, people[2].id);
-    assert(single !== undefined);
-    assert(single.age === 23);
+    assert.notStrictEqual(single, undefined);
+    assert.strictEqual(single.age, 23);
   }
 
   @Test('Verify update')
@@ -386,7 +386,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const z = await service.get(Simple, id);
 
-    assert(z.name === 'roger');
+    assert.strictEqual(z.name, 'roger');
   }
 
   @Test('Verify partial update with field removal')
@@ -402,16 +402,16 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       }
     });
     assert(o.id);
-    assert(o.name === 'bob');
+    assert.strictEqual(o.name, 'bob');
 
     const o2 = await service.updatePartial(Person, {
       id: o.id,
       name: 'oscar'
     });
 
-    assert(o2.name === 'oscar');
-    assert(o2.age === 20);
-    assert(o2.address.street2 === 'roader');
+    assert.strictEqual(o2.name, 'oscar');
+    assert.strictEqual(o2.age, 20);
+    assert.strictEqual(o2.address.street2, 'roader');
   }
 
   @Test('Verify nested list in partial update')
@@ -421,9 +421,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       names: ['rob', 'tom'],
       simples: [{ name: 'roger' }, { name: 'dodger' }]
     });
-    assert(o.names.length === 2);
+    assert.strictEqual(o.names.length, 2);
     assert(o.simples);
-    assert(o.simples.length === 2);
+    assert.strictEqual(o.simples.length, 2);
 
     const o2 = await service.updatePartial(SimpleList, {
       id: o.id,
@@ -431,9 +431,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       simples: [{ name: 'jim' }]
     });
 
-    assert(o2.names.length === 1);
+    assert.strictEqual(o2.names.length, 1);
     assert(o2.simples);
-    assert(o2.simples.length === 1);
+    assert.strictEqual(o2.simples.length, 1);
   }
 
   @Test('Verify bigint storage and retrieval')
@@ -514,7 +514,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const created = await service.create(SkuModel, SkuModel.from({ title: 'Item 1' }));
 
     assert(created.sku);
-    assert(/^SKU-\d+$/.test(created.sku));
+    assert.match(created.sku, /^SKU-\d+$/);
     assert.strictEqual(created.title, 'Item 1');
 
     const retrieved = await service.get(SkuModel, created.sku);
@@ -537,9 +537,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       config.readBeforeUpdate = false;
       const nonExistentId = ModelRegistryIndex.get(CustomIdModel).idSource.generator();
       const result = await service.update(CustomIdModel, CustomIdModel.from({ customId: nonExistentId, name: 'bob' }));
-      assert(result.customId === nonExistentId);
+      assert.strictEqual(result.customId, nonExistentId);
       const fetched = await service.get(CustomIdModel, nonExistentId);
-      assert(fetched.name === 'bob');
+      assert.strictEqual(fetched.name, 'bob');
     } finally {
       config.readBeforeUpdate = true;
     }

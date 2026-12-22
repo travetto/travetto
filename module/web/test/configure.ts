@@ -30,25 +30,25 @@ export class ConfigureTest {
     const config = ControllerRegistryIndex.getConfig(TestController);
     assert.ok(config);
 
-    assert(config.class === TestController);
-    assert(config.basePath === '/test');
+    assert.strictEqual(config.class, TestController);
+    assert.strictEqual(config.basePath, '/test');
     const schema = SchemaRegistryIndex.getConfig(TestController);
-    assert(/.*Fun.*/.test(schema.description ?? ''));
+    assert.match(schema.description ?? '', /.*Fun.*/);
 
-    assert(config.endpoints.length === 1);
+    assert.strictEqual(config.endpoints.length, 1);
 
     const ep = config.endpoints[0];
     const { parameters: params } = SchemaRegistryIndex.get(ep.class).getMethod(ep.methodName);
-    assert(ep.httpMethod === 'GET');
-    assert(ep.methodName === 'getUser');
-    assert(ep.class === TestController);
+    assert.strictEqual(ep.httpMethod, 'GET');
+    assert.strictEqual(ep.methodName, 'getUser');
+    assert.strictEqual(ep.class, TestController);
 
     const endpointSchema = SchemaRegistryIndex.get(TestController).getMethod(ep.methodName);
-    assert(endpointSchema.description === 'Get user by name');
+    assert.strictEqual(endpointSchema.description, 'Get user by name');
 
-    assert(ep.parameters.length === 1);
+    assert.strictEqual(ep.parameters.length, 1);
 
-    assert(params[0].name === 'name');
-    assert(params[0].description === 'User name as a number');
+    assert.strictEqual(params[0].name, 'name');
+    assert.strictEqual(params[0].description, 'User name as a number');
   }
 }

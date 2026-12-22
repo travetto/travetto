@@ -54,17 +54,17 @@ class CompilerStateTests {
       assert.strictEqual(state.failureCount, 0);
 
       const removed = await state.removeSource(alphaSource);
-      assert(removed === true);
+      assert.strictEqual(removed, true);
       assert(!state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);
 
       const secondRemoval = await state.removeSource(alphaSource);
-      assert(secondRemoval === false);
+      assert.strictEqual(secondRemoval, false);
 
       const nonExistentRemoved = await state.removeSource(path.resolve('/test/app/src/beta.ts'));
-      assert(nonExistentRemoved === false);
+      assert.strictEqual(nonExistentRemoved, false);
     } finally {
       state.dispose();
     }

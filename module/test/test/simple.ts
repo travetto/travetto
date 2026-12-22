@@ -40,23 +40,23 @@ class Simple {
   @Test()
   test1a() {
     console.log('howdy');
-    assert(1 === 1);
+    assert.strictEqual(1, 1);
   }
 
   @Test()
   test1b() {
-    assert(1 === 1);
+    assert.strictEqual(1, 1);
   }
 
   @Test()
   test1c() {
-    assert(1 === 1);
+    assert.strictEqual(1, 1);
   }
 
   @Test()
   async test1d() {
     await timers.setTimeout(100);
-    assert(1 === a);
+    assert.strictEqual(1, a);
   }
 
   @Test()
@@ -109,7 +109,7 @@ class Simple {
   asyncErrorChecking() {
     assert.throws(() => {
       throw new Error('Big Error');
-    }, 'Big Error');
+    }, /Big Error/);
 
     assert.throws(() => {
       throw new Error('Big Error');
@@ -132,7 +132,7 @@ class Simple {
     const op = () => [1, 2, 3];
 
     assert([1, 2, 3].includes(3));
-    assert(/[abc]/.test('a'));
+    assert.match('a', /[abc]/);
 
     assert(op().includes(3));
 
@@ -146,7 +146,7 @@ class Simple {
     const c = { name: 20 };
     const d = { name: 20 };
 
-    assert(c === d);
+    assert.deepStrictEqual(c, d);
   }
 
   @Test({ timeout: 50 })

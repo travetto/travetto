@@ -117,7 +117,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 401);
+    assert.strictEqual(statusCode, 401);
   }
 
   @Test()
@@ -138,7 +138,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert(headers.getSetCookie().length);
-    assert(statusCode === 201);
+    assert.strictEqual(statusCode, 201);
   }
 
   @Test()
@@ -153,7 +153,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 401);
+    assert.strictEqual(statusCode, 401);
   }
 
   @Test()
@@ -173,7 +173,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 201);
+    assert.strictEqual(statusCode, 201);
     const cookie = await this.getCookieHeader(headers);
     assert(cookie);
 
@@ -186,7 +186,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(lastStatus === 200);
+    assert.strictEqual(lastStatus, 200);
   }
 
   @Test()
@@ -206,7 +206,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 201);
+    assert.strictEqual(statusCode, 201);
 
     const {
       context: { httpStatusCode: lastStatus }
@@ -219,7 +219,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(lastStatus === 200);
+    assert.strictEqual(lastStatus, 200);
   }
 
   @Test()
@@ -234,7 +234,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 401);
+    assert.strictEqual(statusCode, 401);
 
     const {
       headers,
@@ -249,7 +249,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(authStatus === 201);
+    assert.strictEqual(authStatus, 201);
 
     const {
       context: { httpStatusCode: lastStatus }
@@ -262,7 +262,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(lastStatus === 200);
+    assert.strictEqual(lastStatus, 200);
   }
 
   @Test()
@@ -282,7 +282,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 201);
+    assert.strictEqual(statusCode, 201);
     const cookie = await this.getCookieHeader(headers);
     assert(cookie);
 
@@ -296,8 +296,8 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(lastStatus === 200);
-    assert(typeof body === 'string');
+    assert.strictEqual(lastStatus, 200);
+    assert.strictEqual(typeof body, 'string');
 
     const codec = await DependencyRegistryIndex.getInstance(JWTPrincipalCodec, CommonPrincipalCodecSymbol);
     await assert.doesNotReject(() => codec.verify(body));
@@ -320,7 +320,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(statusCode === 201);
+    assert.strictEqual(statusCode, 201);
 
     const start = Date.now();
     const cookie = await this.getCookieHeader(headers);
@@ -339,8 +339,8 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert((await this.getCookie(selfHeaders)) === undefined);
-    assert(lastStatus === 200);
+    assert.strictEqual(await this.getCookie(selfHeaders), undefined);
+    assert.strictEqual(lastStatus, 200);
 
     const used = Date.now() - start;
     assert(used < 1000);
@@ -356,7 +356,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(lastStatus2 === 200);
+    assert.strictEqual(lastStatus2, 200);
     assert(await this.getCookie(selfHeadersRenew));
 
     const expiresRenew = await this.getCookieExpires(selfHeadersRenew);

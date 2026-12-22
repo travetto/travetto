@@ -13,18 +13,18 @@ class PathTests {
   verifyRelative() {
     const pwd = path.resolve().replace(/[a-z\- ]+/gi, '..');
     assert(pwd.includes('../../..'));
-    assert(path.resolve(`${pwd}/test`) === '/test');
+    assert.strictEqual(path.resolve(`${pwd}/test`), '/test');
   }
 
   @Test()
   verifyPathExt() {
     for (const file of ['C:\\user\\home\\sample.2.docx', 'C:/user/home/sample.2.docx', '/user/home/sample.2.docx']) {
-      assert(path.basename(file) === 'sample.2.docx');
-      assert(path.extname(file) === '.docx');
-      assert(path.basename(file, path.extname(file)) === 'sample.2');
-      assert(path.basename(file) === path2.basename(file));
-      assert(path.extname(file) === path2.extname(file));
-      assert(path.basename(file, path.extname(file)) === path2.basename(file, path2.extname(file)));
+      assert.strictEqual(path.basename(file), 'sample.2.docx');
+      assert.strictEqual(path.extname(file), '.docx');
+      assert.strictEqual(path.basename(file, path.extname(file)), 'sample.2');
+      assert.strictEqual(path.basename(file), path2.basename(file));
+      assert.strictEqual(path.extname(file), path2.extname(file));
+      assert.strictEqual(path.basename(file, path.extname(file)), path2.basename(file, path2.extname(file)));
     }
   }
 
@@ -34,13 +34,13 @@ class PathTests {
     const winJoin = (root: string, ...args: string[]): string =>
       path2.toPosix(winPath.join(path2.toPosix(root), ...args.map(path2.toPosix)));
 
-    assert(winResolve('C:\\Docs\\Bob', 'orange\\red.png') === 'C:/Docs/Bob/orange/red.png');
-    assert(winResolve('C:\\Docs\\Bob', 'orange/red.png') === 'C:/Docs/Bob/orange/red.png');
-    assert(winResolve('C:\\Docs\\Bob', '../red.png') === 'C:/Docs/red.png');
+    assert.strictEqual(winResolve('C:\\Docs\\Bob', 'orange\\red.png'), 'C:/Docs/Bob/orange/red.png');
+    assert.strictEqual(winResolve('C:\\Docs\\Bob', 'orange/red.png'), 'C:/Docs/Bob/orange/red.png');
+    assert.strictEqual(winResolve('C:\\Docs\\Bob', '../red.png'), 'C:/Docs/red.png');
 
-    assert(winJoin('C:\\Docs\\Bob', 'orange\\red.png') === 'C:/Docs/Bob/orange/red.png');
-    assert(winJoin('C:\\Docs\\Bob', 'orange/red.png') === 'C:/Docs/Bob/orange/red.png');
-    assert(winJoin('C:\\Docs\\Bob', '../red.png') === 'C:/Docs/red.png');
+    assert.strictEqual(winJoin('C:\\Docs\\Bob', 'orange\\red.png'), 'C:/Docs/Bob/orange/red.png');
+    assert.strictEqual(winJoin('C:\\Docs\\Bob', 'orange/red.png'), 'C:/Docs/Bob/orange/red.png');
+    assert.strictEqual(winJoin('C:\\Docs\\Bob', '../red.png'), 'C:/Docs/red.png');
   }
 
   @Test()

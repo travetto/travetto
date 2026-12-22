@@ -163,7 +163,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
     let total: number;
 
     total = await this.getSize(ExpiryUser);
-    assert(total === 0);
+    assert.strictEqual(total, 0);
 
     // Create
     await this.saveAll(
@@ -175,15 +175,15 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
     await this.wait(1);
 
     total = await this.getSize(ExpiryUser);
-    assert(total === 10);
+    assert.strictEqual(total, 10);
 
     // Let expire
     await this.wait(400);
 
     total = await this.getSize(ExpiryUser);
-    assert(total === 0);
+    assert.strictEqual(total, 0);
 
     total = await this.getSize(ExpiryUser);
-    assert(total === 0);
+    assert.strictEqual(total, 0);
   }
 }

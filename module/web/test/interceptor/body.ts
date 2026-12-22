@@ -83,7 +83,7 @@ class BodyInterceptorSuite {
     });
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
-    assert(responseBuffer.byteLength === 1000);
+    assert.strictEqual(responseBuffer.byteLength, 1000);
     assert(!BinaryUtil.binaryArrayToBuffer(responseBuffer).some(x => x !== 65));
   }
 
@@ -105,7 +105,7 @@ class BodyInterceptorSuite {
     });
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
-    assert(responseBuffer.byteLength === koreanOutput.byteLength);
+    assert.strictEqual(responseBuffer.byteLength, koreanOutput.byteLength);
   }
 
   @Test()
@@ -125,7 +125,7 @@ class BodyInterceptorSuite {
     });
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
-    assert(responseBuffer.byteLength === koreanInput.byteLength);
+    assert.strictEqual(responseBuffer.byteLength, koreanInput.byteLength);
   }
 
   @Test()
@@ -149,7 +149,7 @@ class BodyInterceptorSuite {
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
     const textDecoder = new TextDecoder('utf8');
-    assert(responseBuffer.byteLength === CodecUtil.fromUTF8String(textDecoder.decode(koreanInput)).byteLength);
+    assert.strictEqual(responseBuffer.byteLength, CodecUtil.fromUTF8String(textDecoder.decode(koreanInput)).byteLength);
   }
 
   @Test()

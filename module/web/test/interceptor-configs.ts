@@ -111,27 +111,27 @@ class TestInterceptorConfigSuite {
 
   @Test()
   async verifyBasic() {
-    assert((await this.name(TestController, '/')) === 'bob');
-    assert((await this.name(AltTestController, '/')) === undefined);
-    assert((await this.name(TestController, '/opt-in')) === 'bob');
-    assert((await this.name(AltTestController, '/opt-in')) === 'greg');
+    assert.strictEqual(await this.name(TestController, '/'), 'bob');
+    assert.strictEqual(await this.name(AltTestController, '/'), undefined);
+    assert.strictEqual(await this.name(TestController, '/opt-in'), 'bob');
+    assert.strictEqual(await this.name(AltTestController, '/opt-in'), 'greg');
   }
 
   @Test()
   async verifyOptIn() {
-    assert((await this.name(TestController, '/opt-in/for-real')) === 'bob');
-    assert((await this.name(AltTestController, '/opt-in/for-real')) === 'sarah');
+    assert.strictEqual(await this.name(TestController, '/opt-in/for-real'), 'bob');
+    assert.strictEqual(await this.name(AltTestController, '/opt-in/for-real'), 'sarah');
   }
 
   @Test()
   async verifyOverride() {
-    assert((await this.name(TestController, '/override')) === 'jane');
-    assert((await this.name(AltTestController, '/override')) === 'Randy');
+    assert.strictEqual(await this.name(TestController, '/override'), 'jane');
+    assert.strictEqual(await this.name(AltTestController, '/override'), 'Randy');
   }
 
   @Test()
   async verifyBlacklist() {
-    assert((await this.name(TestController, '/blackListed')) === 'bob');
-    assert((await this.name(AltTestController, '/blackListed')) === 'greg');
+    assert.strictEqual(await this.name(TestController, '/blackListed'), 'bob');
+    assert.strictEqual(await this.name(AltTestController, '/blackListed'), 'greg');
   }
 }

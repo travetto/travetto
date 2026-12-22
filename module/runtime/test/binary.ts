@@ -77,18 +77,18 @@ export class BinaryUtilTest {
     const input = new Uint8Array([1, 2, 3]);
     const buf = BinaryUtil.binaryArrayToBuffer(input);
     assert(Buffer.isBuffer(buf));
-    assert(buf.length === 3);
-    assert(buf[0] === 1);
+    assert.strictEqual(buf.length, 3);
+    assert.strictEqual(buf[0], 1);
 
     const input32 = new Uint32Array([2 ** 31 - 1]);
     const buf32 = BinaryUtil.binaryArrayToBuffer(input32);
     assert(Buffer.isBuffer(buf32));
-    assert(buf32.length === input32.byteLength);
+    assert.strictEqual(buf32.length, input32.byteLength);
     assert(buf32.equals(Buffer.from(input32.buffer)));
 
     const buf2 = BinaryUtil.binaryArrayToBuffer(Buffer.from([4, 5]));
     assert(Buffer.isBuffer(buf2));
-    assert(buf2[0] === 4);
+    assert.strictEqual(buf2[0], 4);
 
     const ab = new ArrayBuffer(2);
     const view = new Uint8Array(ab);
@@ -96,7 +96,7 @@ export class BinaryUtilTest {
     view[1] = 7;
     const buf3 = BinaryUtil.binaryArrayToBuffer(ab);
     assert(Buffer.isBuffer(buf3));
-    assert(buf3[0] === 6);
+    assert.strictEqual(buf3[0], 6);
   }
 
   @Test()
@@ -104,20 +104,20 @@ export class BinaryUtilTest {
     // Array
     const arr = await BinaryUtil.toBinaryArray(new Uint8Array([1, 2]));
     assert(arr instanceof Uint8Array);
-    assert(arr[0] === 1);
+    assert.strictEqual(arr[0], 1);
 
     // Stream
     const stream = Readable.from(Buffer.from([3, 4]));
     const arr2 = await BinaryUtil.toBinaryArray(stream);
     assert(Buffer.isBuffer(arr2));
-    assert(arr2[0] === 3);
+    assert.strictEqual(arr2[0], 3);
 
     // Blob
     const blob = new Blob([new Uint8Array([5, 6])]);
     const arr3 = await BinaryUtil.toBinaryArray(blob);
     assert(arr3 instanceof ArrayBuffer);
     const view = new Uint8Array(arr3);
-    assert(view[0] === 5);
+    assert.strictEqual(view[0], 5);
   }
 
   @Test()
@@ -125,7 +125,7 @@ export class BinaryUtilTest {
     const blob = new Blob(['hello']);
     const buf = await BinaryUtil.toBuffer(blob);
     assert(Buffer.isBuffer(buf));
-    assert(buf.toString() === 'hello');
+    assert.strictEqual(buf.toString(), 'hello');
   }
 
   @Test()
@@ -134,13 +134,13 @@ export class BinaryUtilTest {
     const buf = Buffer.from('hello');
     const r1 = BinaryUtil.toReadableStream(buf);
     assert(r1 instanceof ReadableStream);
-    assert((await buffer(r1)).toString() === 'hello');
+    assert.strictEqual((await buffer(r1)).toString(), 'hello');
 
     // Blob
     const blob = new Blob(['world']);
     const r2 = BinaryUtil.toReadableStream(blob);
     assert(r2 instanceof ReadableStream);
-    assert((await buffer(r2)).toString() === 'world');
+    assert.strictEqual((await buffer(r2)).toString(), 'world');
 
     // ReadableStream
     const rs = new ReadableStream({
@@ -151,7 +151,7 @@ export class BinaryUtilTest {
     });
     const r3 = BinaryUtil.toReadableStream(rs);
     assert(r3 instanceof ReadableStream);
-    assert((await buffer(r3)).toString() === 'A');
+    assert.strictEqual((await buffer(r3)).toString(), 'A');
   }
 
   @Test()
@@ -161,7 +161,7 @@ export class BinaryUtilTest {
     assert(stream instanceof ReadableStream);
 
     const stream2 = Readable.from('test2');
-    assert(BinaryUtil.toBinaryStream(stream2) === stream2);
+    assert.strictEqual(BinaryUtil.toBinaryStream(stream2), stream2);
   }
 
   @Test()
@@ -169,20 +169,20 @@ export class BinaryUtilTest {
     const b1 = Buffer.from('hel');
     const b2 = new Uint8Array([108, 111]); // 'lo'
     const combined = BinaryUtil.combineBinaryArrays([b1, b2]);
-    assert(combined.toString() === 'hello');
+    assert.strictEqual(combined.toString(), 'hello');
   }
 
   @Test()
   verifySliceByteArray() {
     const buf = Buffer.from('hello world');
-    assert(BinaryUtil.sliceByteArray(buf, 0, 5).toString() === 'hello');
+    assert.strictEqual(BinaryUtil.sliceByteArray(buf, 0, 5).toString(), 'hello');
 
     const u8 = new Uint8Array([1, 2, 3, 4, 5]);
     const sliced = BinaryUtil.sliceByteArray(u8, 1, 3);
-    assert(sliced.byteLength === 2);
+    assert.strictEqual(sliced.byteLength, 2);
     const resolved = BinaryUtil.binaryArrayToBuffer(sliced);
-    assert(resolved[0] === 2);
-    assert(resolved[1] === 3);
+    assert.strictEqual(resolved[0], 2);
+    assert.strictEqual(resolved[1], 3);
   }
 
   @Test()
@@ -194,15 +194,15 @@ export class BinaryUtilTest {
     const result = await buffer(output);
     await finished;
 
-    assert(result.toString() === 'pipeline test');
+    assert.strictEqual(result.toString(), 'pipeline test');
   }
 
   @Test()
   verifyMakeBinaryArray() {
     const arr = BinaryUtil.makeBinaryArray(5, 65);
     assert(Buffer.isBuffer(arr));
-    assert(arr.length === 5);
-    assert(arr.toString() === 'AAAAA');
+    assert.strictEqual(arr.length, 5);
+    assert.strictEqual(arr.toString(), 'AAAAA');
   }
 
   @Test()
@@ -218,6 +218,6 @@ export class BinaryUtilTest {
     // Function returning promise
     const v4 = BinaryUtil.toSynchronous(async () => Buffer.from('test4'));
     assert(v4 instanceof Readable);
-    assert((await buffer(v4)).toString() === 'test4');
+    assert.strictEqual((await buffer(v4)).toString(), 'test4');
   }
 }

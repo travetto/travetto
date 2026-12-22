@@ -88,7 +88,7 @@ export class CodecTest {
 
     const sig1: { kid: string } = JSONUtil.fromBase64(token1.split('.')[0]);
     const sig2: { kid: string } = JSONUtil.fromBase64(token2.split('.')[0]);
-    assert(sig1.kid !== sig2.kid);
-    assert(sig1.kid === 'orange');
+    assert.notStrictEqual(sig1.kid, sig2.kid);
+    assert.strictEqual(sig1.kid, 'orange');
   }
 }

@@ -46,7 +46,7 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
         tags: { $all: ['red', 'blue'] }
       }
     });
-    assert(allRedBlue.length === 1);
+    assert.strictEqual(allRedBlue.length, 1);
     assert(allRedBlue[0].names?.includes('alice'));
 
     // $in test
@@ -55,7 +55,7 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
         tags: { $in: ['yellow', 'blue'] }
       }
     });
-    assert(inYellowBlue.length === 3);
+    assert.strictEqual(inYellowBlue.length, 3);
 
     // $ne test
     const neRed = await service.query(WithNestedLists, {
@@ -63,7 +63,7 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
         tags: { $ne: 'red' }
       }
     });
-    assert(neRed.length === 2);
+    assert.strictEqual(neRed.length, 2);
 
     // $eq test (single element containment)
     const eqGreen = await service.query(WithNestedLists, {
@@ -71,7 +71,7 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
         tags: 'green'
       }
     });
-    assert(eqGreen.length === 1);
+    assert.strictEqual(eqGreen.length, 1);
 
     // $exists test
     const existsTags = await service.countByQuery(WithNestedLists, {
@@ -79,6 +79,6 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
         tags: { $exists: true }
       }
     });
-    assert(existsTags === 3);
+    assert.strictEqual(existsTags, 3);
   }
 }

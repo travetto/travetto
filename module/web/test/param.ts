@@ -201,7 +201,7 @@ export class EndpointParameterTest {
     const req = { context: { path: '/path' } };
     const items = await EndpointParameterTest.extract(ep, req);
 
-    assert(items.length === 0);
+    assert.strictEqual(items.length, 0);
   }
 
   @Test()
@@ -209,7 +209,7 @@ export class EndpointParameterTest {
     const ep = EndpointParameterTest.getParentEndpoint('/', 'GET');
 
     // userId lives in the controller base path /users/:userId - should auto-resolve as a path param
-    assert(ep.parameters[0].location === 'path');
+    assert.strictEqual(ep.parameters[0].location, 'path');
 
     assert.deepStrictEqual(
       await EndpointParameterTest.extract(ep, {
@@ -232,7 +232,7 @@ export class EndpointParameterTest {
   async testAliasing() {
     const ep = EndpointParameterTest.getEndpoint('/alias', 'POST');
     const { parameters: params } = SchemaRegistryIndex.get(ep.class).getMethod(ep.methodName);
-    assert(params[0].description === 'User name');
+    assert.strictEqual(params[0].description, 'User name');
     assert.deepStrictEqual(
       await EndpointParameterTest.extract(ep, {
         context: {
@@ -254,13 +254,13 @@ export class EndpointParameterTest {
 
     const ep2 = EndpointParameterTest.getEndpoint('/alias2', 'POST');
     const { parameters: params2 } = SchemaRegistryIndex.get(ep2.class).getMethod(ep2.methodName);
-    assert(params2[0].description === "User's name");
-    assert(params2[0].name === 'nm');
+    assert.strictEqual(params2[0].description, "User's name");
+    assert.strictEqual(params2[0].name, 'nm');
 
     const ep3 = EndpointParameterTest.getEndpoint('/alias3', 'POST');
     const { parameters: params3 } = SchemaRegistryIndex.get(ep3.class).getMethod(ep3.methodName);
-    assert(params3[0].description === "User's name");
-    assert(params3[0].name === 'nm');
+    assert.strictEqual(params3[0].description, "User's name");
+    assert.strictEqual(params3[0].name, 'nm');
   }
 
   @Test()
@@ -478,8 +478,8 @@ export class EndpointParameterTest {
     });
 
     // @ts-expect-error
-    assert(extracted[0]?.name === 'rob');
+    assert.strictEqual(extracted[0]?.name, 'rob');
     // @ts-expect-error
-    assert(extracted[1]?.name === 'bob');
+    assert.strictEqual(extracted[1]?.name, 'bob');
   }
 }

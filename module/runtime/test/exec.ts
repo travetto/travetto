@@ -21,7 +21,7 @@ export class ExecUtilTest {
     });
     const result = await ExecUtil.getResult(process);
     assert(result.stdout.includes('package.json'));
-    assert(result.code === 0);
+    assert.strictEqual(result.code, 0);
     assert(result.valid);
   }
 
@@ -42,7 +42,7 @@ export class ExecUtilTest {
     process.stdin?.write('Hello World');
     process.stdin?.end();
     const result = await ExecUtil.getResult(process);
-    assert(result.stdout === 'Hello World');
+    assert.strictEqual(result.stdout, 'Hello World');
   }
 
   @Test()

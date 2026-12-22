@@ -1,45 +1,12 @@
-import util from 'node:util';
-
-import { hasFunction, JSONUtil, RuntimeIndex, Util } from '@travetto/runtime';
+import { RuntimeIndex, Util } from '@travetto/runtime';
 
 import type { SuiteConfig } from '../model/suite.ts';
 import type { Assertion, TestConfig } from '../model/test.ts';
-
-const isCleanable = hasFunction<{ toClean(): unknown }>('toClean');
 
 /**
  * Assertion utilities
  */
 export class AssertUtil {
-  /**
-   * Clean a value for displaying in the output
-   */
-  static cleanValue(value: unknown): unknown {
-    switch (typeof value) {
-      case 'number':
-      case 'boolean':
-      case 'bigint':
-      case 'string':
-      case 'undefined':
-        return value;
-      case 'object': {
-        if (isCleanable(value)) {
-          return value.toClean();
-        } else if (value === null || value.constructor === Object || Array.isArray(value) || value instanceof Date) {
-          return JSONUtil.toUTF8(value);
-        }
-        break;
-      }
-      case 'function': {
-        if (value.Ⲑid || !value.constructor) {
-          return value.name;
-        }
-        break;
-      }
-    }
-    return util.inspect(value, false, 1).replace(/\n/g, ' ');
-  }
-
   /**
    * Determine file location for a given error and the stack trace
    */
