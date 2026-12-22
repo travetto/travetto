@@ -18,14 +18,15 @@ export class ListModuleCommand implements CliCommandShape {
   format: 'graph' | 'json' | 'list' = 'list';
 
   /** Start revision to check against */
-  fromHash?: string;
+  @CliFlag({ short: 's' })
+  startHash?: string;
 
   /** End revision to check against */
-  @CliFlag({ short: 't' })
-  toHash?: string;
+  @CliFlag({ short: 'e' })
+  endHash?: string;
 
   async main(): Promise<void> {
-    const modules = await CliModuleUtil.findModules(this.changed ? 'changed' : 'workspace', this.fromHash, this.toHash);
+    const modules = await CliModuleUtil.findModules(this.changed ? 'changed' : 'workspace', this.startHash, this.endHash);
     switch (this.format) {
       case 'list': {
         for (const folder of modules.map(module => module.sourceFolder).toSorted()) {

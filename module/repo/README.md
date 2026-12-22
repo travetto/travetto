@@ -111,8 +111,8 @@ Description:
 Options:
   -c, --changed                   Only show changed modules (default: false)
   -f, --format <graph|json|list>  Output format (default: "list")
-       --from-hash <string>       Start revision to check against
-       --to-hash <string>         End revision to check against
+  -s,  --start-hash <string>      Start revision to check against
+  -e,  --end-hash <string>        End revision to check against
   --help                          display help for command
 ```
 
