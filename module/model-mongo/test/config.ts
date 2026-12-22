@@ -17,11 +17,11 @@ class MongoConfigSuite {
     await config.finalizeConfig();
 
     assert(config.srvRecord);
-    assert(config.username === 'user');
-    assert(config.password === 'password');
-    assert.deepEqual(config.hosts, ['hostname.com']);
-    assert(config.port === 3000);
-    assert(config.namespace === 'namespace');
+    assert.strictEqual(config.username, 'user');
+    assert.strictEqual(config.password, 'password');
+    assert.deepStrictEqual(config.hosts, ['hostname.com']);
+    assert.strictEqual(config.port, 3000);
+    assert.strictEqual(config.namespace, 'namespace');
   }
 
   @Test()

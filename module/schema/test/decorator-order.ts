@@ -41,7 +41,7 @@ class DecoratorOrderSuite {
     await Registry.init();
     const fields = SchemaRegistryIndex.get(MyClass).getFields();
     assert.deepStrictEqual(fields.text2.specifiers?.toSorted(), ['text', 'weirder'].toSorted());
-    assert(fields.text2.name === 'text2');
-    assert(fields.text2.required?.active === true);
+    assert.strictEqual(fields.text2.name, 'text2');
+    assert.strictEqual(fields.text2.required?.active, true);
   }
 }

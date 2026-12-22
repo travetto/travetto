@@ -31,6 +31,6 @@ class DiConfigSuite {
 
     assert(inst);
 
-    assert(inst.empty.age === 10);
+    assert.strictEqual(inst.empty.age, 10);
   }
 }

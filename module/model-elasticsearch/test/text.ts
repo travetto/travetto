@@ -28,15 +28,15 @@ class TextTestSuite {
 
     assert(schema.properties);
     assert(schema.properties.bio);
-    assert(schema.properties.bio.type === 'keyword');
+    assert.strictEqual(schema.properties.bio.type, 'keyword');
     assert(schema.properties.bio.fields);
     assert(schema.properties.bio.fields.text);
-    assert(schema.properties.bio.fields.text.type === 'text');
+    assert.strictEqual(schema.properties.bio.fields.text.type, 'text');
 
     assert(schema.properties.messages);
-    assert(schema.properties.messages.type === 'keyword');
+    assert.strictEqual(schema.properties.messages.type, 'keyword');
     assert(schema.properties.messages.fields);
     assert(schema.properties.messages.fields.text);
-    assert(schema.properties.messages.fields.text.type === 'text');
+    assert.strictEqual(schema.properties.messages.fields.text.type, 'text');
   }
 }

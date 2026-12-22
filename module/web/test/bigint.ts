@@ -251,7 +251,7 @@ class BigIntWebTest extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert(/Validation errors/.test(response2.body?.message ?? ''));
+    assert.match(response2.body?.message ?? '', /Validation errors/);
 
     // Above maximum
     const response3 = await this.request<{ message: string }>(
@@ -263,7 +263,7 @@ class BigIntWebTest extends BaseWebSuite {
     );
 
     assert.strictEqual(response3.context.httpStatusCode, 400);
-    assert(/Validation errors/.test(response3.body?.message ?? ''));
+    assert.match(response3.body?.message ?? '', /Validation errors/);
   }
 
   @Test()
@@ -286,7 +286,7 @@ class BigIntWebTest extends BaseWebSuite {
 
     assert(response2.body);
     assert.strictEqual(response2.body.required, 100n);
-    assert(response2.body.optional === undefined);
+    assert.strictEqual(response2.body.optional, undefined);
 
     // Missing required
     const response3 = await this.request<{ message: string }>(
@@ -298,7 +298,7 @@ class BigIntWebTest extends BaseWebSuite {
     );
 
     assert.strictEqual(response3.context.httpStatusCode, 400);
-    assert(/Validation errors/.test(response3.body?.message ?? ''));
+    assert.match(response3.body?.message ?? '', /Validation errors/);
   }
 
   @Test()
@@ -332,7 +332,7 @@ class BigIntWebTest extends BaseWebSuite {
     );
 
     assert.strictEqual(response1.context.httpStatusCode, 400);
-    assert(/Validation errors/.test(response1.body?.message ?? ''));
+    assert.match(response1.body?.message ?? '', /Validation errors/);
 
     // Invalid bigint value (non-numeric)
     const response2 = await this.request<{ message: string }>(
@@ -344,7 +344,7 @@ class BigIntWebTest extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert(/Validation errors/.test(response2.body?.message ?? ''));
+    assert.match(response2.body?.message ?? '', /Validation errors/);
   }
 
   @Test()

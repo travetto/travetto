@@ -1,6 +1,6 @@
 import { ModuleNameSymbol, type NodeTransformer, type Transformer, type TransformerType, type TransformPhase } from './types/visitor.ts';
 
-const HandlersSymbol = Symbol();
+const HandlersSymbol = Symbol.for('@travetto/transformer:handlers');
 
 type TransformerWithHandlers = Transformer & { [HandlersSymbol]?: NodeTransformer[] };
 

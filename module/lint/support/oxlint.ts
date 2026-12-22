@@ -1,11 +1,17 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig, type OxlintConfig } from 'oxlint';
+
+const assertPluginPath = fileURLToPath(new URL('./oxlint-assert-plugin.js', import.meta.url));
 
 export const baseOxlintConfig: OxlintConfig = {
   plugins: ['typescript', 'unicorn', 'oxc'],
+  jsPlugins: [assertPluginPath],
   categories: {
     correctness: 'error'
   },
   rules: {
+    'travetto/prefer-explicit-assert': 'error',
     'no-var': 'error',
     'prefer-const': [
       'error',

@@ -33,14 +33,14 @@ class DataBinding {
       ]
     });
 
-    assert(person.age === 19);
+    assert.strictEqual(person.age, 19);
     assert(person.address instanceof Address);
     assert(person.dob instanceof Date);
-    assert(person.dob.toISOString() === '2018-01-01T00:00:00.000Z');
-    assert(person.address.street1 === '1234 Fun');
-    assert(person.counts.length === 2);
+    assert.strictEqual(person.dob.toISOString(), '2018-01-01T00:00:00.000Z');
+    assert.strictEqual(person.address.street1, '1234 Fun');
+    assert.strictEqual(person.counts.length, 2);
     assert(person.counts[0] instanceof Count);
-    assert(person.counts[0].value === 20.55555);
+    assert.strictEqual(person.counts[0].value, 20.55555);
   }
 
   @Test('Validate Object')
@@ -49,7 +49,7 @@ class DataBinding {
       questionId: '20',
       answer: ['a', 'd']
     });
-    assert(response.questionId === '20');
+    assert.strictEqual(response.questionId, '20');
     assert(!!response.answer);
     assert.deepStrictEqual(response.answer, ['a', 'd']);
   }
@@ -61,7 +61,7 @@ class DataBinding {
       street2: 'b',
       unit: '20'
     });
-    assert(address.unit === '20');
+    assert.strictEqual(address.unit, '20');
   }
 
   @Test('Should handle aliases')
@@ -102,9 +102,9 @@ class DataBinding {
     });
 
     assert(p.counts);
-    assert(p.counts.length === 3);
+    assert.strictEqual(p.counts.length, 3);
     assert(p.counts[0] instanceof Count);
-    assert(p.counts[1] === null);
+    assert.strictEqual(p.counts[1], null);
     assert(p.counts[2] instanceof Count);
   }
 
@@ -126,14 +126,14 @@ class DataBinding {
     ].map(v => BasePoly.from(v));
 
     assert(items);
-    assert(items.length === 2);
+    assert.strictEqual(items.length, 2);
     assert(items[0] instanceof Poly1);
-    assert(items[0].type === 'poly1');
+    assert.strictEqual(items[0].type, 'poly1');
     assert(!('names' in items[0]));
     assert(items[1] instanceof Poly2);
-    assert(items[1].type === 'poly2');
+    assert.strictEqual(items[1].type, 'poly2');
     assert(!('name' in items[1]));
-    assert(typeof items[1].age === 'string');
+    assert.strictEqual(typeof items[1].age, 'string');
   }
 
   @Test('Should handle invalid-polymorphic structure')
@@ -157,7 +157,7 @@ class DataBinding {
     const simple = BindUtil.bindSchema(RegexSimple, item);
 
     assert(simple.regex instanceof RegExp);
-    assert(simple.regex.source === 'helloWorld');
+    assert.strictEqual(simple.regex.source, 'helloWorld');
     assert(simple.regex.ignoreCase);
     assert(!simple.regex.global);
     assert(!simple.regex.dotAll);
@@ -169,7 +169,7 @@ class DataBinding {
     const simple2 = BindUtil.bindSchema(RegexSimple, item2);
 
     assert(simple2.regex instanceof RegExp);
-    assert(simple2.regex.source === 'helloWorld');
+    assert.strictEqual(simple2.regex.source, 'helloWorld');
     assert(!simple2.regex.ignoreCase);
     assert(!simple2.regex.global);
     assert(!simple2.regex.dotAll);
@@ -181,7 +181,7 @@ class DataBinding {
     const simple3 = BindUtil.bindSchema(RegexSimple, item3);
 
     assert(simple3.regex instanceof RegExp);
-    assert(simple3.regex.source === '\\/helloWorld');
+    assert.strictEqual(simple3.regex.source, '\\/helloWorld');
     assert(!simple3.regex.ignoreCase);
     assert(!simple3.regex.global);
     assert(!simple3.regex.dotAll);
@@ -193,13 +193,13 @@ class DataBinding {
       street1: undefined
     });
     assert('street1' in simple);
-    assert(simple.street1 === undefined);
+    assert.strictEqual(simple.street1, undefined);
 
     const simple2 = BindUtil.bindSchema(Address, {
       street1: null
     });
     assert('street1' in simple2);
-    assert(simple2.street1 === null);
+    assert.strictEqual(simple2.street1, null);
 
     const simple3 = Address.from({
       // @ts-expect-error
@@ -208,10 +208,10 @@ class DataBinding {
     });
 
     assert('street1' in simple3);
-    assert(simple3.street1 === null);
+    assert.strictEqual(simple3.street1, null);
 
     assert('street2' in simple3);
-    assert(simple3.street2 === undefined);
+    assert.strictEqual(simple3.street2, undefined);
   }
 
   @Test()
@@ -264,7 +264,7 @@ class DataBinding {
 
     assert(person.address instanceof Address);
 
-    await assert.rejects(() => SchemaValidator.validate(Person, person), 'Validation');
+    await assert.rejects(() => SchemaValidator.validate(Person, person), /Validation/);
   }
 
   @Test('Validate accessors')
@@ -274,8 +274,8 @@ class DataBinding {
       area: 'green'
     });
 
-    assert(acc.area === 'green');
-    assert(acc.age === 5);
+    assert.strictEqual(acc.area, 'green');
+    assert.strictEqual(acc.age, 5);
   }
 
   @Test('Validate serialize accessors')
@@ -286,7 +286,7 @@ class DataBinding {
     });
 
     const cloned = structuredClone(acc);
-    assert(cloned.age === 5);
-    assert(cloned.area === 'green');
+    assert.strictEqual(cloned.age, 5);
+    assert.strictEqual(cloned.area, 'green');
   }
 }

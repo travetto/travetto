@@ -46,7 +46,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     const todo1 = await svc.create(Todo, Todo.from({ text: 'bob' }));
 
     assert(todo1.id);
-    assert(todo1.version === 0);
+    assert.strictEqual(todo1.version, 0);
 
     const todo1v2 = await svc.updateByQuery(
       Todo,
@@ -58,7 +58,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       { where: { id: todo1.id, version: todo1.version } }
     );
 
-    assert(todo1v2.id === todo1.id);
+    assert.strictEqual(todo1v2.id, todo1.id);
     assert(todo1v2.version > todo1.version);
 
     await assert.rejects(
@@ -87,7 +87,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       { where: { id: todo2.id, text: 'bob2' } }
     );
 
-    assert(result.id === todo2.id);
+    assert.strictEqual(result.id, todo2.id);
   }
 
   @Test()
@@ -97,7 +97,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     const todo1 = await svc.create(Todo, Todo.from({ text: 'bob', version: 1 }));
 
     assert(todo1.id);
-    assert(todo1.version === 1);
+    assert.strictEqual(todo1.version, 1);
 
     const todo1v = ['a', 'b', 'c', 'd', 'e'].map(x => Todo.from({ ...todo1, text: `${todo1.text}-${x}`, version: todo1.version + 1 }));
 
@@ -110,13 +110,13 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     for (const el of rejected) {
       assert(el.reason instanceof NotFoundError);
     }
-    assert(fulfilled.length === 1);
-    assert(rejected.length === todo1v.length - 1);
+    assert.strictEqual(fulfilled.length, 1);
+    assert.strictEqual(rejected.length, todo1v.length - 1);
 
     const succeeded = fulfilled[0];
-    assert(succeeded.value.id === todo1.id);
-    assert(succeeded.value.version === todo1.version + 1);
-    assert(succeeded.value.text !== todo1.text);
+    assert.strictEqual(succeeded.value.id, todo1.id);
+    assert.strictEqual(succeeded.value.version, todo1.version + 1);
+    assert.notStrictEqual(succeeded.value.text, todo1.text);
 
     const todo2 = await svc.get(Todo, todo1.id);
     assert.deepStrictEqual(todo2, succeeded.value);
@@ -124,7 +124,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     const promises2 = ['a', 'b', 'c', 'd', 'e'].map(x => Todo.from({ ...todo2, text: `${todo2.text}-${x}`, version: todo2.version + 2 }));
     const results2 = await Promise.allSettled(promises2.map(x => svc.updateByQuery(Todo, x, { where: { version: todo2.version + 1 } })));
     for (const el of results2) {
-      assert(el.status === 'rejected');
+      assert.strictEqual(el.status, 'rejected');
       assert(el.reason instanceof NotFoundError);
     }
   }
@@ -148,19 +148,19 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       )
     );
 
-    assert(count === 5);
+    assert.strictEqual(count, 5);
 
     const c = await svc.deleteByQuery(Person, { where: { age: { $gt: 3 } } });
 
-    assert(c === 2);
+    assert.strictEqual(c, 2);
 
-    assert((await this.countByQuery(Person, {})) === 3);
+    assert.strictEqual(await this.countByQuery(Person, {}), 3);
 
     const c2 = await svc.deleteByQuery(Person, { where: { age: { $lte: 3 } } });
 
-    assert(c2 === 3);
+    assert.strictEqual(c2, 3);
 
-    assert((await this.countByQuery(Person, {})) === 0);
+    assert.strictEqual(await this.countByQuery(Person, {}), 0);
   }
 
   @Test()
@@ -182,24 +182,24 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       )
     );
 
-    assert(count === 5);
+    assert.strictEqual(count, 5);
 
-    assert((await this.countByQuery(Person, { gender: 'm' })) === 5);
+    assert.strictEqual(await this.countByQuery(Person, { gender: 'm' }), 5);
 
     const c = await svc.updatePartialByQuery(Person, { where: { age: { $gt: 3 } } }, { gender: 'f' });
 
-    assert((await svc.query(Person, {}))[0].address.street1 === 'street1');
+    assert.strictEqual((await svc.query(Person, {}))[0].address.street1, 'street1');
 
-    assert(c === 2);
+    assert.strictEqual(c, 2);
 
-    assert((await this.countByQuery(Person, { gender: 'm' })) === 3);
+    assert.strictEqual(await this.countByQuery(Person, { gender: 'm' }), 3);
 
     const c2 = await svc.updatePartialByQuery(Person, { where: { gender: 'm' } }, { gender: 'f' });
 
-    assert(c2 === 3);
+    assert.strictEqual(c2, 3);
 
-    assert((await this.countByQuery(Person, { gender: 'f' })) === 5);
-    assert((await this.countByQuery(Person, { gender: 'm' })) === 0);
+    assert.strictEqual(await this.countByQuery(Person, { gender: 'f' }), 5);
+    assert.strictEqual(await this.countByQuery(Person, { gender: 'm' }), 0);
   }
 
   @Test()
@@ -215,37 +215,37 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       BigIntModel.from({ largeNumber: 18014398509481982n })
     ]);
 
-    assert(count === 5);
+    assert.strictEqual(count, 5);
 
     // Test equality
     const exact = await svc.query(BigIntModel, { where: { largeNumber: 200n } });
-    assert(exact.length === 1);
-    assert(exact[0].largeNumber === 200n);
-    assert(exact[0].optionalBigInt === 2000n);
+    assert.strictEqual(exact.length, 1);
+    assert.strictEqual(exact[0].largeNumber, 200n);
+    assert.strictEqual(exact[0].optionalBigInt, 2000n);
 
     // Test greater than
     const greaterThan = await svc.query(BigIntModel, { where: { largeNumber: { $gt: 200n } } });
-    assert(greaterThan.length === 3);
+    assert.strictEqual(greaterThan.length, 3);
     assert(greaterThan.every(x => x.largeNumber > 200n));
 
     // Test less than or equal
     const lessThanOrEqual = await svc.query(BigIntModel, { where: { largeNumber: { $lte: 300n } } });
-    assert(lessThanOrEqual.length === 3);
+    assert.strictEqual(lessThanOrEqual.length, 3);
     assert(lessThanOrEqual.every(x => x.largeNumber <= 300n));
 
     // Test range query
     const range = await svc.query(BigIntModel, { where: { largeNumber: { $gte: 100n, $lte: 300n } } });
-    assert(range.length === 3);
+    assert.strictEqual(range.length, 3);
     assert(range.every(x => x.largeNumber >= 100n && x.largeNumber <= 300n));
 
     // Test with optional field
     const withOptional = await svc.query(BigIntModel, { where: { optionalBigInt: { $exists: true } } });
-    assert(withOptional.length === 3);
+    assert.strictEqual(withOptional.length, 3);
     assert(withOptional.every(x => x.optionalBigInt !== undefined));
 
     // Test count with bigint condition
     const countResult = await this.countByQuery(BigIntModel, { largeNumber: { $gte: 1000n } });
-    assert(countResult === 2);
+    assert.strictEqual(countResult, 2);
   }
 
   @Test()
@@ -258,16 +258,16 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       BigIntModel.from({ largeNumber: 300n })
     ]);
 
-    assert(count === 3);
+    assert.strictEqual(count, 3);
 
     // Update records with bigint condition
     const updated = await svc.updatePartialByQuery(BigIntModel, { where: { largeNumber: { $lte: 200n } } }, { optionalBigInt: 5000n });
 
-    assert(updated === 2);
+    assert.strictEqual(updated, 2);
 
     // Verify updates
     const results = await svc.query(BigIntModel, { where: { optionalBigInt: 5000n } });
-    assert(results.length === 2);
+    assert.strictEqual(results.length, 2);
     assert(results.every(x => x.optionalBigInt === 5000n));
     assert(results.every(x => x.largeNumber <= 200n));
   }
@@ -284,16 +284,16 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
       BigIntModel.from({ largeNumber: 500n })
     ]);
 
-    assert(count === 5);
+    assert.strictEqual(count, 5);
 
     // Delete records with bigint condition
     const deleted = await svc.deleteByQuery(BigIntModel, { where: { largeNumber: { $gt: 300n } } });
 
-    assert(deleted === 2);
+    assert.strictEqual(deleted, 2);
 
     // Verify deletions
     const remaining = await this.countByQuery(BigIntModel, {});
-    assert(remaining === 3);
+    assert.strictEqual(remaining, 3);
 
     const all = await svc.query(BigIntModel, {});
     assert(all.every(x => x.largeNumber <= 300n));

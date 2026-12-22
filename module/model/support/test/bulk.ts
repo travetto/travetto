@@ -22,8 +22,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
       service.mutateBulk(User, [{ insert: User.from({}) }, { insert: User.from({}) }, { insert: User.from({}) }, { insert: User.from({}) }])
     );
 
-    assert(result.counts.insert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.insert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
   }
 
   @Test()
@@ -33,8 +33,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
       service.mutateBulk(User, [{ upsert: User.from({}) }, { upsert: User.from({}) }, { upsert: User.from({}) }, { upsert: User.from({}) }])
     );
 
-    assert(result.counts.upsert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.upsert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
   }
 
   @Test()
@@ -48,8 +48,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
         users.map(u => ({ insert: u }))
       )
     );
-    assert(result.counts.insert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.insert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
 
     const res2 = await ModelBulkUtil.collect(
       service.mutateBulk(
@@ -57,8 +57,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
         users.map(u => ({ update: u }))
       )
     );
-    assert(res2.counts.update === 4);
-    assert(res2.insertedIds.size === 0);
+    assert.strictEqual(res2.counts.update, 4);
+    assert.strictEqual(res2.insertedIds.size, 0);
   }
 
   @Test()
@@ -72,8 +72,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
         users.map(u => ({ insert: u }))
       )
     );
-    assert(result.counts.insert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.insert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
 
     const res2 = await ModelBulkUtil.collect(
       service.mutateBulk(
@@ -81,7 +81,7 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
         users.map(u => ({ delete: u }))
       )
     );
-    assert(res2.counts.delete === 4);
+    assert.strictEqual(res2.counts.delete, 4);
   }
 
   @Test()
@@ -106,8 +106,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
     }
 
     const result = await ModelBulkUtil.collect(service.mutateBulk(User, operations(), 2));
-    assert(result.counts.insert === 5);
-    assert(result.insertedIds.size === 5);
+    assert.strictEqual(result.counts.insert, 5);
+    assert.strictEqual(result.insertedIds.size, 5);
   }
 
   @Test()
@@ -120,8 +120,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
     }
 
     const result = await ModelBulkUtil.collect(service.mutateBulk(User, objects(), 2));
-    assert(result.counts.upsert === 5);
-    assert(result.insertedIds.size === 5);
+    assert.strictEqual(result.counts.upsert, 5);
+    assert.strictEqual(result.insertedIds.size, 5);
   }
 
   @Test()
@@ -129,8 +129,8 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
     const service = await this.service;
     const users = [0, 1, 2, 3].map(x => User.from({ name: `direct-${x}` }));
     const result = await ModelBulkUtil.collect(service.mutateBulk(User, users));
-    assert(result.counts.upsert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.upsert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
   }
 
   @Test()
@@ -142,7 +142,7 @@ export abstract class ModelBulkSuite extends BaseModelSuite<ModelBulkSupport> {
       }
     }
     const result = await ModelBulkUtil.collect(service.mutateBulk(User, users(), 2));
-    assert(result.counts.upsert === 4);
-    assert(result.insertedIds.size === 4);
+    assert.strictEqual(result.counts.upsert, 4);
+    assert.strictEqual(result.insertedIds.size, 4);
   }
 }

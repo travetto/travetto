@@ -52,7 +52,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     const [doc, fire, eng] = people;
 
     assert(doc instanceof Doctor);
-    assert(doc.updatedDate !== undefined);
+    assert.notStrictEqual(doc.updatedDate, undefined);
 
     await assert.rejects(() => service.get(Engineer, doc.id), NotFoundError);
 
@@ -66,25 +66,25 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     assert(fire2 instanceof Firefighter);
 
     const all = await this.listAll(Worker);
-    assert(all.length === 3);
+    assert.strictEqual(all.length, 3);
 
     const doc3 = all.find(x => x instanceof Doctor);
     assert(doc3 instanceof Doctor);
-    assert(doc3.specialty === 'feet');
-    assert(doc3.name === 'bob');
+    assert.strictEqual(doc3.specialty, 'feet');
+    assert.strictEqual(doc3.name, 'bob');
 
     const fire3 = all.find(x => x instanceof Firefighter);
     assert(fire3 instanceof Firefighter);
-    assert(fire3.firehouse === 20);
-    assert(fire3.name === 'rob');
+    assert.strictEqual(fire3.firehouse, 20);
+    assert.strictEqual(fire3.name, 'rob');
 
     const eng3 = all.find(x => x instanceof Engineer);
     assert(eng3 instanceof Engineer);
-    assert(eng3.major === 'oranges');
-    assert(eng3.name === 'cob');
+    assert.strictEqual(eng3.major, 'oranges');
+    assert.strictEqual(eng3.name, 'cob');
 
     const engineers = await this.listAll(Engineer);
-    assert(engineers.length === 1);
+    assert.strictEqual(engineers.length, 1);
 
     await service.create(
       Engineer,
@@ -95,10 +95,10 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     );
 
     const all2 = await this.listAll(Worker);
-    assert(all2.length === 4);
+    assert.strictEqual(all2.length, 4);
 
     const engineers2 = await this.listAll(Engineer);
-    assert(engineers2.length === 2);
+    assert.strictEqual(engineers2.length, 2);
   }
 
   @Test('Polymorphic upsert and delete')

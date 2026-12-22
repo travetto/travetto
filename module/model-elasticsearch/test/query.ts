@@ -74,7 +74,7 @@ export class QueryTest {
   @Test()
   async validateQuery() {
     let out = ElasticsearchQueryUtil.extractSimple({ a: { b: { c: 5 } } });
-    assert(out['a.b.c'] === 5);
+    assert.strictEqual(out['a.b.c'], 5);
 
     const qry: WhereClause<WhereType> = {
       $and: [
@@ -99,7 +99,7 @@ export class QueryTest {
 
       assert.ok(out.bool.must[0].nested);
 
-      assert(out.bool.must[0].nested.path === 'a');
+      assert.strictEqual(out.bool.must[0].nested.path, 'a');
 
       assert(out.bool.must[0].nested.query);
 
@@ -107,7 +107,7 @@ export class QueryTest {
 
       assert.ok(out.bool.must[0].nested.query.term['a.b.c']);
 
-      assert(out.bool.must[0].nested.query.term['a.b.c'] === 5);
+      assert.strictEqual(out.bool.must[0].nested.query.term['a.b.c'], 5);
     }
   }
 
@@ -135,8 +135,8 @@ export class QueryTest {
     assert(isRegexp(out));
 
     assert(isRegexp(out));
-    assert(out.regexp.name.value === 'google.$');
-    assert(out.regexp.name.case_insensitive === false);
+    assert.strictEqual(out.regexp.name.value, 'google.$');
+    assert.strictEqual(out.regexp.name.case_insensitive, false);
   }
 
   @Test()
@@ -150,7 +150,7 @@ export class QueryTest {
     assert(isRegexp(out));
 
     assert(isRegexp(out));
-    assert(out.regexp.name.value === 'google.$');
-    assert(out.regexp.name.case_insensitive === true);
+    assert.strictEqual(out.regexp.name.value, 'google.$');
+    assert.strictEqual(out.regexp.name.case_insensitive, true);
   }
 }

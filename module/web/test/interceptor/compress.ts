@@ -64,7 +64,7 @@ class CompressInterceptorSuite {
       requestHeaders: { 'Accept-Encoding': 'gzip ' }
     });
     assert(BinaryUtil.isBinaryArray(response.body));
-    assert(response.body.byteLength === 3000);
+    assert.strictEqual(response.body.byteLength, 3000);
   }
 
   @Test()
@@ -85,14 +85,14 @@ class CompressInterceptorSuite {
       responseHeaders: { 'Cache-Control': 'no-transform' }
     });
     assert(BinaryUtil.isBinaryArray(response.body));
-    assert(response.body.byteLength === 50000);
+    assert.strictEqual(response.body.byteLength, 50000);
 
     const response2 = await this.compress({
       size: 50000,
       requestHeaders: { 'Accept-Encoding': 'identity' }
     });
     assert(BinaryUtil.isBinaryArray(response2.body));
-    assert(response2.body.byteLength === 50000);
+    assert.strictEqual(response2.body.byteLength, 50000);
   }
 
   @Test()
@@ -121,7 +121,7 @@ class CompressInterceptorSuite {
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 
-    assert(brotliDecompressSync(body).byteLength === 50000);
+    assert.strictEqual(brotliDecompressSync(body).byteLength, 50000);
   }
 
   @Test()
@@ -138,7 +138,7 @@ class CompressInterceptorSuite {
 
     assert.doesNotThrow(() => gunzipSync(body));
 
-    assert(gunzipSync(body).byteLength === 50000);
+    assert.strictEqual(gunzipSync(body).byteLength, 50000);
   }
 
   @Test()
@@ -155,7 +155,7 @@ class CompressInterceptorSuite {
 
     assert.doesNotThrow(() => inflateSync(body));
 
-    assert(inflateSync(body).byteLength === 50000);
+    assert.strictEqual(inflateSync(body).byteLength, 50000);
   }
 
   @Test()
@@ -172,7 +172,7 @@ class CompressInterceptorSuite {
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 
-    assert(brotliDecompressSync(body).byteLength === 50000);
+    assert.strictEqual(brotliDecompressSync(body).byteLength, 50000);
   }
 
   @Test()
@@ -189,6 +189,6 @@ class CompressInterceptorSuite {
     const stream = createGunzip();
     BinaryUtil.pipeline(response.body, stream);
     const data = await BinaryUtil.toBinaryArray(stream);
-    assert(data.byteLength === 50000);
+    assert.strictEqual(data.byteLength, 50000);
   }
 }

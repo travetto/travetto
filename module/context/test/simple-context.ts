@@ -18,26 +18,26 @@ class VerifyContext {
   @Test()
   @WithAsyncContext()
   async loadContext() {
-    assert(this.context !== null);
+    assert.notStrictEqual(this.context, null);
     this.context.set('user', 'bob');
     await timers.setTimeout(1);
-    assert(this.context.get('user') === 'bob');
+    assert.strictEqual(this.context.get('user'), 'bob');
   }
 
   @Test()
   @WithAsyncContext()
   async loadContextProp() {
-    assert(this.context !== null);
+    assert.notStrictEqual(this.context, null);
     const prop = new AsyncContextValue(this);
     prop.set('bob');
     await timers.setTimeout(1);
-    assert(prop.get() === 'bob');
+    assert.strictEqual(prop.get(), 'bob');
   }
 
   @Test()
   @WithAsyncContext()
   async nextContext() {
-    assert(this.context.get('name') === undefined);
+    assert.strictEqual(this.context.get('name'), undefined);
   }
 
   @Test()
@@ -56,7 +56,7 @@ class VerifyContext {
         }
       });
 
-    assert(attempts.length === 10);
+    assert.strictEqual(attempts.length, 10);
 
     await Promise.all(attempts.map(x => this.context.run(x)));
   }

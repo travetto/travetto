@@ -31,8 +31,8 @@ export class ConfigureTest {
   @Test()
   async verifyMaxAge() {
     const endpoint = this.getEndpoint(TestController, 0);
-    assert(endpoint.responseContext?.cacheableAge === 1);
-    assert(endpoint.responseContext?.isPrivate !== true);
+    assert.strictEqual(endpoint.responseContext?.cacheableAge, 1);
+    assert.notStrictEqual(endpoint.responseContext?.isPrivate, true);
     assert(!endpoint.finalizedResponseHeaders?.has('Cache-Control'));
   }
 
@@ -40,7 +40,7 @@ export class ConfigureTest {
   async verifyBadMaxAge() {
     const endpoint = this.getEndpoint(TestController, 1);
     assert(!endpoint.finalizedResponseHeaders.has('Cache-Control'));
-    assert(endpoint.responseContext?.cacheableAge === 0);
+    assert.strictEqual(endpoint.responseContext?.cacheableAge, 0);
   }
 
   @Test()
@@ -48,6 +48,6 @@ export class ConfigureTest {
     const { finalizedResponseHeaders: headers } = this.getEndpoint(TestController, 1);
     assert(!headers.has('Cache-Control'));
     assert(headers.has('Content-Type'));
-    assert(headers?.get('Content-Type') === '20');
+    assert.strictEqual(headers?.get('Content-Type'), '20');
   }
 }

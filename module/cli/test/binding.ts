@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { CliCommand, CliCommandSchemaUtil, CliFlag, CliParseUtil, type ParsedState } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { AssertCheck, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 /**
  * My command
@@ -39,7 +39,6 @@ const unused = (state: ParsedState) => state.unknown;
 
 @Suite()
 class SchemaBindingSuite {
-  @AssertCheck()
   async checkArgs(args: string[], expected: unknown[], raw?: unknown[]) {
     const entity = new Entity();
     const parsed = await get(...args);
@@ -59,57 +58,57 @@ class SchemaBindingSuite {
   async testFlags() {
     const entity = new Entity();
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '30'));
-    assert(entity.age === 30);
+    assert.strictEqual(entity.age, 30);
 
     CliCommandSchemaUtil.bindInput(entity, await get('-g', '40'));
     // @ts-ignore
-    assert(entity.age === 40);
+    assert.strictEqual(entity.age, 40);
 
     const { all: parsed } = await get('--age=50');
-    assert(parsed[0].type === 'flag');
-    assert(parsed[0].fieldName === 'age');
-    assert(parsed[0].value === '50');
+    assert.strictEqual(parsed[0].type, 'flag');
+    assert.strictEqual(parsed[0].fieldName, 'age');
+    assert.strictEqual(parsed[0].value, '50');
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age=50'));
-    assert(entity.age === 50);
+    assert.strictEqual(entity.age, 50);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age'));
-    assert(entity.age === undefined);
+    assert.strictEqual(entity.age, undefined);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', '20'));
-    assert(entity.age === 20);
+    assert.strictEqual(entity.age, 20);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g'));
-    assert(entity.age === undefined);
+    assert.strictEqual(entity.age, undefined);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', 'red'));
     assert(Number.isNaN(entity.age));
 
     process.env.COLOR_EO = '100';
     CliCommandSchemaUtil.bindInput(entity, await get('--color'));
-    assert(entity.color === undefined);
+    assert.strictEqual(entity.color, undefined);
 
     CliCommandSchemaUtil.bindInput(entity, await get());
-    assert(entity.color === '100');
+    assert.strictEqual(entity.color, '100');
   }
 
   @Test()
   async testSchema() {
     const schema = SchemaRegistryIndex.getConfig(Entity);
-    assert(schema.description === 'My command');
+    assert.strictEqual(schema.description, 'My command');
     const color = schema.fields.color;
-    assert(color.description === 'My color');
-    assert(color.required?.active === false);
-    assert(color.type === String);
+    assert.strictEqual(color.description, 'My color');
+    assert.strictEqual(color.required?.active, false);
+    assert.strictEqual(color.type, String);
     assert(color.aliases?.includes('env.COLOR_EO'));
     assert(color.aliases?.includes('-l'));
     assert(color.aliases?.includes('--color'));
     assert.deepStrictEqual(color.enum?.values?.toSorted(), ['blue', 'green']);
 
     const age = schema.fields.age;
-    assert(age.description === 'My age');
-    assert(age.required?.active === false);
-    assert(age.type === Number);
+    assert.strictEqual(age.description, 'My age');
+    assert.strictEqual(age.required?.active, false);
+    assert.strictEqual(age.type, Number);
     assert(age.aliases?.includes('-g'));
     assert(age.aliases?.includes('--age'));
   }
@@ -155,16 +154,16 @@ class SchemaBindingSuite {
   @Test()
   async testEnv() {
     let state = await get('george');
-    assert(state.all.length === 1);
-    assert(state.all[0].type === 'arg');
+    assert.strictEqual(state.all.length, 1);
+    assert.strictEqual(state.all[0].type, 'arg');
 
     process.env.COLOR_EO = 'green';
 
     state = await get('george');
-    assert(state.all.length === 2);
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].input === 'env.COLOR_EO');
-    assert(state.all[1].type === 'arg');
+    assert.strictEqual(state.all.length, 2);
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].input, 'env.COLOR_EO');
+    assert.strictEqual(state.all[1].type, 'arg');
   }
 
   @Test()
@@ -181,62 +180,62 @@ class SchemaBindingSuite {
   @Test()
   async hOverlap() {
     const state = await get('-hp', '5');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.flags[0].type === 'flag');
-    assert(state.flags[0].fieldName === 'happy');
-    assert(state.flags[0].value === '5');
+    assert.strictEqual(state.flags[0].type, 'flag');
+    assert.strictEqual(state.flags[0].fieldName, 'happy');
+    assert.strictEqual(state.flags[0].value, '5');
   }
 
   @Test()
   async testBoolean() {
     let state = await get('--fun');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.all[0].type === 'flag');
+    assert.strictEqual(state.all[0].type, 'flag');
 
     state = await get('--fun=0');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].value === '0');
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, '0');
 
     state = await get('-f', '0');
-    assert(state.all.length === 2);
+    assert.strictEqual(state.all.length, 2);
 
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].value === true);
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, true);
 
-    assert(state.all[1].type === 'arg');
-    assert(state.all[1].input === '0');
+    assert.strictEqual(state.all[1].type, 'arg');
+    assert.strictEqual(state.all[1].input, '0');
 
     state = await get('--no-fun');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.all[0].type === 'flag');
+    assert.strictEqual(state.all[0].type, 'flag');
   }
 
   @Test()
   async testLongArgs() {
     let state = await get('--long=hello');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].value === 'hello');
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, 'hello');
 
     state = await get('--long=a=b=c=d', '--long', 'goodby');
-    assert(state.all.length === 2);
+    assert.strictEqual(state.all.length, 2);
 
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].value === 'a=b=c=d');
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, 'a=b=c=d');
 
-    assert(state.all[1].type === 'flag');
-    assert(state.all[1].value === 'goodby');
+    assert.strictEqual(state.all[1].type, 'flag');
+    assert.strictEqual(state.all[1].value, 'goodby');
 
     state = await get('--long=--hello,--gogo');
-    assert(state.all.length === 1);
+    assert.strictEqual(state.all.length, 1);
 
-    assert(state.all[0].type === 'flag');
-    assert(state.all[0].value === '--hello,--gogo');
+    assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, '--hello,--gogo');
   }
 }

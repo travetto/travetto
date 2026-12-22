@@ -7,14 +7,14 @@ import { Suite, Test } from '@travetto/test';
 export class UtilTest {
   @Test()
   verifyUUID() {
-    assert(Util.uuid().length === 32);
-    assert(/^[0-9a-f]{32}$/.test(Util.uuid()));
+    assert.strictEqual(Util.uuid().length, 32);
+    assert.match(Util.uuid(), /^[0-9a-f]{32}$/);
   }
 
   @Test()
   verifyRandomId() {
-    assert(Util.randomId(64).length === 64);
-    assert(/^[0-9a-f]{64}$/.test(Util.randomId(64)));
+    assert.strictEqual(Util.randomId(64).length, 64);
+    assert.match(Util.randomId(64), /^[0-9a-f]{64}$/);
   }
 
   @Test()
@@ -111,15 +111,15 @@ export class UtilTest {
     );
 
     // First call - should invoke compare
-    assert(check('admin') === true);
+    assert.strictEqual(check('admin'), true);
     const firstCallCount = compareCallCount;
 
     // Second call with same input - should use cache
-    assert(check('admin') === true);
-    assert(compareCallCount === firstCallCount, 'Should use cached result');
+    assert.strictEqual(check('admin'), true);
+    assert.strictEqual(compareCallCount, firstCallCount, 'Should use cached result');
 
     // Different input - should invoke compare again
-    assert(check('user') === true);
+    assert.strictEqual(check('user'), true);
     assert(compareCallCount > firstCallCount, 'Should compare for new input');
   }
 
@@ -132,10 +132,10 @@ export class UtilTest {
       (rule: string, action: string, level: number) => rule === action && level > 0
     );
 
-    assert(check('read', 1) === true);
-    assert(check('write', 5) === true);
-    assert(check('read', 0) === false);
-    assert(check('delete', 1) === false);
+    assert.strictEqual(check('read', 1), true);
+    assert.strictEqual(check('write', 5), true);
+    assert.strictEqual(check('read', 0), false);
+    assert.strictEqual(check('delete', 1), false);
   }
 
   @Test()
@@ -146,8 +146,8 @@ export class UtilTest {
       (rule: string) => rule,
       (rule: string, input: string) => rule === input
     );
-    assert(allowOnly('allowed') === true);
-    assert(allowOnly('other') === false);
+    assert.strictEqual(allowOnly('allowed'), true);
+    assert.strictEqual(allowOnly('other'), false);
 
     // When only negative rules exist, default should be allow
     const denyOnly = Util.allowDeny(
@@ -155,8 +155,8 @@ export class UtilTest {
       (rule: string) => rule,
       (rule: string, input: string) => rule === input
     );
-    assert(denyOnly('blocked') === false);
-    assert(denyOnly('other') === true);
+    assert.strictEqual(denyOnly('blocked'), false);
+    assert.strictEqual(denyOnly('other'), true);
   }
 
   @Test()
@@ -168,14 +168,14 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(check('anything') === true);
-    assert(check('everything') === true);
+    assert.strictEqual(check('anything'), true);
+    assert.strictEqual(check('everything'), true);
   }
 
   @Test()
   stackTraceToPartsEmpty() {
-    assert.deepEqual(Util.stackTraceToParts(), []);
-    assert.deepEqual(Util.stackTraceToParts(''), []);
+    assert.deepStrictEqual(Util.stackTraceToParts(), []);
+    assert.deepStrictEqual(Util.stackTraceToParts(''), []);
   }
 
   @Test()
@@ -187,17 +187,17 @@ export class UtilTest {
     ].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert(parts.length === 2);
+    assert.strictEqual(parts.length, 2);
 
-    assert(parts[0].message === 'at MyClass.myMethod');
-    assert(parts[0].filename === '/project/src/file.ts');
-    assert(parts[0].line === 10);
-    assert(parts[0].column === 5);
+    assert.strictEqual(parts[0].message, 'at MyClass.myMethod');
+    assert.strictEqual(parts[0].filename, '/project/src/file.ts');
+    assert.strictEqual(parts[0].line, 10);
+    assert.strictEqual(parts[0].column, 5);
 
-    assert(parts[1].message === 'at Object.<anonymous>');
-    assert(parts[1].filename === '/project/src/other.ts');
-    assert(parts[1].line === 20);
-    assert(parts[1].column === 3);
+    assert.strictEqual(parts[1].message, 'at Object.<anonymous>');
+    assert.strictEqual(parts[1].filename, '/project/src/other.ts');
+    assert.strictEqual(parts[1].line, 20);
+    assert.strictEqual(parts[1].column, 3);
   }
 
   @Test()
@@ -206,10 +206,10 @@ export class UtilTest {
     const stack = '    at doWork (C:\\home\\user\\project\\src\\app.ts:42:7)';
 
     const parts = Util.stackTraceToParts(stack);
-    assert(parts.length === 1);
-    assert(parts[0].filename === 'C:/home/user/project/src/app.ts');
-    assert(parts[0].line === 42);
-    assert(parts[0].column === 7);
+    assert.strictEqual(parts.length, 1);
+    assert.strictEqual(parts[0].filename, 'C:/home/user/project/src/app.ts');
+    assert.strictEqual(parts[0].line, 42);
+    assert.strictEqual(parts[0].column, 7);
   }
 
   @Test()
@@ -217,8 +217,8 @@ export class UtilTest {
     const stack = ['Error: oops', 'some plain text line', '    at realFrame (/src/index.ts:1:1)'].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert(parts.length === 1);
-    assert(parts[0].filename === '/src/index.ts');
+    assert.strictEqual(parts.length, 1);
+    assert.strictEqual(parts[0].filename, '/src/index.ts');
   }
 
   @Test()
@@ -227,10 +227,10 @@ export class UtilTest {
     const stack = '    at eval (eval at <anonymous> (/src/runner.ts:5:3))';
 
     const parts = Util.stackTraceToParts(stack);
-    assert(parts.length === 1);
+    assert.strictEqual(parts.length, 1);
     // The inner filename segment after the second '(' won't have a colon-separated line
     assert(parts[0].line === -1 || typeof parts[0].line === 'number');
-    assert(parts[0].message === 'at eval (eval at <anonymous>');
+    assert.strictEqual(parts[0].message, 'at eval (eval at <anonymous>');
   }
 
   @Test()
@@ -243,23 +243,23 @@ export class UtilTest {
 
     // Every frame must have a valid filename ending in a known extension
     for (const part of parts) {
-      assert(/[.]([cm]?[jt]s)$/.test(part.filename));
+      assert.match(part.filename, /[.]([cm]?[jt]s)$/);
       assert(part.line > 0);
       assert(part.column > 0);
     }
 
     // The first frame should point back to this file
     assert(parts[0].filename.endsWith('runtime/test/util.ts'));
-    assert(parts[0].line === 238);
-    assert(parts[0].column === 17);
+    assert.strictEqual(parts[0].line, 238);
+    assert.strictEqual(parts[0].column, 17);
   }
 
   @Test()
   verifyObject() {
     assert(isPlainRecord({}));
     assert(isPlainRecord(Object.create({})));
-    assert(isPlainRecord(Object.create(null)) !== true);
-    assert(isPlainRecord(Object.create(Function)) !== true);
-    assert(isPlainRecord(new (class {})()) !== true);
+    assert.notStrictEqual(isPlainRecord(Object.create(null)), true);
+    assert.notStrictEqual(isPlainRecord(Object.create(Function)), true);
+    assert.notStrictEqual(isPlainRecord(new (class {})()), true);
   }
 }

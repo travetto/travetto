@@ -7,18 +7,18 @@ import { Suite, Test } from '@travetto/test';
 class TimeSuite {
   @Test()
   verifyDuration() {
-    assert(TimeUtil.duration(1000).milliseconds === 1000);
-    assert(TimeUtil.duration('10s').seconds === 10);
-    assert(TimeUtil.duration('10m').minutes === 10);
-    assert(TimeUtil.duration('10h').hours === 10);
+    assert.strictEqual(TimeUtil.duration(1000).milliseconds, 1000);
+    assert.strictEqual(TimeUtil.duration('10s').seconds, 10);
+    assert.strictEqual(TimeUtil.duration('10m').minutes, 10);
+    assert.strictEqual(TimeUtil.duration('10h').hours, 10);
 
-    assert(TimeUtil.duration('10d').hours === 240);
-    assert(TimeUtil.duration('10w').hours === 240 * 7);
-    assert(TimeUtil.duration('10y').hours === 24 * 365 * 10);
+    assert.strictEqual(TimeUtil.duration('10d').hours, 240);
+    assert.strictEqual(TimeUtil.duration('10w').hours, 240 * 7);
+    assert.strictEqual(TimeUtil.duration('10y').hours, 24 * 365 * 10);
 
-    assert(TimeUtil.duration('10').milliseconds === 10);
+    assert.strictEqual(TimeUtil.duration('10').milliseconds, 10);
 
-    assert(TimeUtil.duration('-10s').seconds === -10);
+    assert.strictEqual(TimeUtil.duration('-10s').seconds, -10);
 
     assert.throws(() => TimeUtil.duration('abc'), /Unable to parse/);
   }
@@ -27,41 +27,41 @@ class TimeSuite {
   verifyDurationTypes() {
     // Full names
     for (const unit of ['hours', 'minutes', 'seconds', 'milliseconds'] as const) {
-      assert(TimeUtil.duration(`10${unit}`)[unit] === 10);
-      assert(TimeUtil.duration(`10${unit.replace(/s$/, '')}`)[unit] === 10);
+      assert.strictEqual(TimeUtil.duration(`10${unit}`)[unit], 10);
+      assert.strictEqual(TimeUtil.duration(`10${unit.replace(/s$/, '')}`)[unit], 10);
     }
 
-    assert(TimeUtil.duration('10d').days === 0);
-    assert(TimeUtil.duration('10d').hours === 240);
+    assert.strictEqual(TimeUtil.duration('10d').days, 0);
+    assert.strictEqual(TimeUtil.duration('10d').hours, 240);
 
-    assert(TimeUtil.duration('10months').months === 0);
-    assert(TimeUtil.duration('10M').hours === 10 * 24 * 30);
+    assert.strictEqual(TimeUtil.duration('10months').months, 0);
+    assert.strictEqual(TimeUtil.duration('10M').hours, 10 * 24 * 30);
 
-    assert(TimeUtil.duration('10weeks').weeks === 0);
-    assert(TimeUtil.duration('10week').hours === 10 * 24 * 7);
+    assert.strictEqual(TimeUtil.duration('10weeks').weeks, 0);
+    assert.strictEqual(TimeUtil.duration('10week').hours, 10 * 24 * 7);
 
-    assert(TimeUtil.duration('10y').years === 0);
-    assert(TimeUtil.duration('10y').hours === 10 * 24 * 365);
+    assert.strictEqual(TimeUtil.duration('10y').years, 0);
+    assert.strictEqual(TimeUtil.duration('10y').hours, 10 * 24 * 365);
 
     // Aliases
-    assert(TimeUtil.duration('10ms').milliseconds === 10);
+    assert.strictEqual(TimeUtil.duration('10ms').milliseconds, 10);
 
     // Negative numbers
-    assert(TimeUtil.duration(-1000).milliseconds === -1000);
-    assert(TimeUtil.duration('-1000').milliseconds === -1000);
+    assert.strictEqual(TimeUtil.duration(-1000).milliseconds, -1000);
+    assert.strictEqual(TimeUtil.duration('-1000').milliseconds, -1000);
   }
 
   @Test()
   verifyDurationConversion() {
-    assert(TimeUtil.duration('1m', 'ms') === 60000);
-    assert(TimeUtil.duration('1h', 'm') === 60);
-    assert(TimeUtil.duration('1d', 'h') === 24);
-    assert(TimeUtil.duration('60s', 'm') === 1);
-    assert(TimeUtil.duration('3000ms', 's') === 3);
+    assert.strictEqual(TimeUtil.duration('1m', 'ms'), 60000);
+    assert.strictEqual(TimeUtil.duration('1h', 'm'), 60);
+    assert.strictEqual(TimeUtil.duration('1d', 'h'), 24);
+    assert.strictEqual(TimeUtil.duration('60s', 'm'), 1);
+    assert.strictEqual(TimeUtil.duration('3000ms', 's'), 3);
 
-    assert(TimeUtil.duration(1000, 's') === 1);
+    assert.strictEqual(TimeUtil.duration(1000, 's'), 1);
 
-    assert(TimeUtil.duration('1m', 's') === 60);
+    assert.strictEqual(TimeUtil.duration('1m', 's'), 60);
   }
 
   @Test()
@@ -85,18 +85,18 @@ class TimeSuite {
 
   @Test()
   verifyPrettyDelta() {
-    assert(TimeUtil.asClock(1000) === '01s');
-    assert(TimeUtil.asClock(1000 * 10) === '10s');
+    assert.strictEqual(TimeUtil.asClock(1000), '01s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 10), '10s');
 
-    assert(TimeUtil.asClock(1000 * 10 + 300) === '10s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 10 + 300), '10s');
 
-    assert(TimeUtil.asClock(1000 * 60 * 10 + 300) === '10m 00s');
-    assert(TimeUtil.asClock(1000 * 60 * 10 + 3 * 1000) === '10m 03s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 10 + 300), '10m 00s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 10 + 3 * 1000), '10m 03s');
 
-    assert(TimeUtil.asClock(1000 * 60 * 60 * 10 + 3 * 1000) === '10h 00m');
-    assert(TimeUtil.asClock(1000 * 60 * 60 * 10 + 3 * 1000 * 60) === '10h 03m');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 60 * 10 + 3 * 1000), '10h 00m');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 60 * 10 + 3 * 1000 * 60), '10h 03m');
 
-    assert(TimeUtil.asClock(1000 * 60 * 1.5) === '01m 30s');
-    assert(TimeUtil.asClock(1000 * 60 * 1.2) === '01m 12s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 1.5), '01m 30s');
+    assert.strictEqual(TimeUtil.asClock(1000 * 60 * 1.2), '01m 12s');
   }
 }

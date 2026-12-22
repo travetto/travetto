@@ -33,7 +33,7 @@ class LlmSupportMcpTest {
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
     assert(result.capabilities?.tools);
-    assert(result.serverInfo?.name === '@travetto/llm-support');
+    assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
   }
 
   @Test()
@@ -85,7 +85,7 @@ class LlmSupportMcpTest {
     assert(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     assert(response.error);
-    assert(response.error?.code === -32601);
+    assert.strictEqual(response.error?.code, -32601);
   }
 
   @Test()
@@ -106,7 +106,7 @@ class LlmSupportMcpTest {
     assert(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     assert(response.error);
-    assert(response.error?.code === -32000);
+    assert.strictEqual(response.error?.code, -32000);
     assert((response.error?.message ?? '').length > 0);
   }
 }

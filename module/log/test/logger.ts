@@ -56,8 +56,8 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert(logger.values.length === 1);
-    assert(logger.values[0].message === 'Hello');
+    assert.strictEqual(logger.values.length, 1);
+    assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.args, [1, 2, 3]);
   }
@@ -66,7 +66,10 @@ class LoggerTest {
   async shouldFormat() {
     const formatter = new JsonLogFormatter({});
     const now = new Date();
-    assert(formatter.format(castTo({ level: 'error', timestamp: now })) === `{"level":"error","timestamp":"${now.toISOString()}"}`);
+    assert.strictEqual(
+      formatter.format(castTo({ level: 'error', timestamp: now })),
+      `{"level":"error","timestamp":"${now.toISOString()}"}`
+    );
   }
 
   @Test('Decorator')
@@ -78,8 +81,8 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert(logger.values.length === 1);
-    assert(logger.values[0].message === 'Hello');
+    assert.strictEqual(logger.values.length, 1);
+    assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.extra, { secret: true });
     assert.deepStrictEqual(context?.otherSecret, true);
@@ -94,8 +97,8 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert(logger.values.length === 1);
-    assert(logger.values[0].message === 'Hello');
+    assert.strictEqual(logger.values.length, 1);
+    assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.secret, true);
   }
@@ -111,14 +114,14 @@ class LoggerTest {
     console.error(logger);
     this.resetConsole();
 
-    assert(logger.values.length === 3);
-    assert(logger.values[0].message === 'Hello');
-    assert(logger.values[0].args[0] === 'Roger');
+    assert.strictEqual(logger.values.length, 3);
+    assert.strictEqual(logger.values[0].message, 'Hello');
+    assert.strictEqual(logger.values[0].args[0], 'Roger');
     const context = LogFormatUtil.getContext(logger.values[0]);
-    assert(context?.secret === true);
+    assert.strictEqual(context?.secret, true);
     const context2 = LogFormatUtil.getContext(logger.values[1]);
     assert.deepStrictEqual(Object.keys(context2 ?? {}), ['extra']);
-    assert(logger.values[1].message === undefined);
+    assert.strictEqual(logger.values[1].message, undefined);
     const context3 = LogFormatUtil.getContext(logger.values[2]);
     assert.deepStrictEqual(Object.keys(context3 ?? {}), ['extra']);
     assert.deepStrictEqual(context3?.extra, { secret: true });

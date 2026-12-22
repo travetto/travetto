@@ -12,7 +12,7 @@ class CycleTest {
     try {
       const A = await import('./cycle/a.ts');
       const B = await import('./cycle/b.ts');
-      assert(B !== undefined);
+      assert.notStrictEqual(B, undefined);
       await Registry.init();
 
       const { ABC } = await import('./cycle/a.ts');

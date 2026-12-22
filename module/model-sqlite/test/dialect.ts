@@ -47,17 +47,17 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
   async testSqliteDropTables() {
     const tableContext = getTableContext(ParentModel);
     const singleTableSQL = this.dialect.getDropTableSQL(tableContext);
-    assert(singleTableSQL === 'DROP TABLE IF EXISTS "parentmodel";');
+    assert.strictEqual(singleTableSQL, 'DROP TABLE IF EXISTS "parentmodel";');
 
     const otherTableContext = { ...tableContext, tableName: 'other_model' };
     const multipleTablesSQL = this.dialect.getDropTablesSQL([tableContext, otherTableContext]);
-    assert(multipleTablesSQL === '-- exec\nDROP TABLE IF EXISTS "parentmodel";\nDROP TABLE IF EXISTS "other_model";');
+    assert.strictEqual(multipleTablesSQL, '-- exec\nDROP TABLE IF EXISTS "parentmodel";\nDROP TABLE IF EXISTS "other_model";');
 
     const dedupedSQL = this.dialect.getDropTablesSQL([tableContext, tableContext, otherTableContext]);
-    assert(dedupedSQL === '-- exec\nDROP TABLE IF EXISTS "parentmodel";\nDROP TABLE IF EXISTS "other_model";');
+    assert.strictEqual(dedupedSQL, '-- exec\nDROP TABLE IF EXISTS "parentmodel";\nDROP TABLE IF EXISTS "other_model";');
 
     const emptySQL = this.dialect.getDropTablesSQL([]);
-    assert(emptySQL === '');
+    assert.strictEqual(emptySQL, '');
   }
 
   @Test('Verify SQLite UUID column generation')

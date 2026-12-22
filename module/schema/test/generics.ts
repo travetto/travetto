@@ -61,7 +61,7 @@ class GenericInstantiationSuite {
     const valueConfig = SchemaRegistryIndex.get(fields.value.type).getFields();
     assert(valueConfig.items);
     assert(valueConfig.items.array);
-    assert(valueConfig.items.type === GenericItem);
+    assert.strictEqual(valueConfig.items.type, GenericItem);
   }
 
   @Test()
@@ -69,7 +69,7 @@ class GenericInstantiationSuite {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getItems');
     assert(method.returnType);
     assert(method.returnType.array);
-    assert(method.returnType.type === GenericItem);
+    assert.strictEqual(method.returnType.type, GenericItem);
   }
 
   @Test()
@@ -77,9 +77,9 @@ class GenericInstantiationSuite {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getArray');
     assert(method.returnType);
     assert(isClass(method.returnType.type));
-    assert(method.returnType.type !== GenericArray);
-    assert(Object.getPrototypeOf(method.returnType.type) === GenericArray);
+    assert.notStrictEqual(method.returnType.type, GenericArray);
+    assert.strictEqual(Object.getPrototypeOf(method.returnType.type), GenericArray);
     const children = SchemaRegistryIndex.get(method.returnType.type);
-    assert(children.getField('items').type === GenericItem);
+    assert.strictEqual(children.getField('items').type, GenericItem);
   }
 }

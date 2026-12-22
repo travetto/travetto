@@ -57,8 +57,8 @@ class MappedTypeSuite {
     assert(pickedConfig.getFields().name);
     assert(pickedConfig.getFields().age);
     assert(!pickedConfig.getFields().id);
-    assert(pickedConfig.getFields().age.min?.limit === 1);
-    assert(pickedConfig.getFields().age.max?.limit === 110);
+    assert.strictEqual(pickedConfig.getFields().age.min?.limit, 1);
+    assert.strictEqual(pickedConfig.getFields().age.max?.limit, 110);
 
     const omitted = config.getFields().omitted;
     assert(isClass(omitted.type));

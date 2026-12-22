@@ -91,8 +91,8 @@ export class CliCommandRegistryIndex implements RegistryIndex {
       Registry.process(uninitialized);
     }
 
-    for (const cls of values) {
-      const config = this.store.get(cls);
+    for (const cls of filtered) {
+      const config = this.store.getOptional(cls);
       if (!config) {
         continue;
       }

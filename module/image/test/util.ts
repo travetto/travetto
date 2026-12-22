@@ -52,7 +52,7 @@ class ImageUtilSuite {
 
     assert(imgBuffer.byteLength >= optimized.byteLength);
 
-    assert((await ImageUtil.getMetadata(optimized)).format === 'avif');
+    assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'avif');
   }
 
   @Test('compress jpeg')
@@ -68,7 +68,7 @@ class ImageUtilSuite {
 
     assert(imgBuffer.byteLength >= optimized.byteLength);
 
-    assert((await ImageUtil.getMetadata(optimized)).format === 'jpeg');
+    assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'jpeg');
   }
 
   @Test('resizeToFile')
@@ -90,8 +90,8 @@ class ImageUtilSuite {
     );
 
     const dims = await ImageUtil.getMetadata(createReadStream(outFile));
-    assert(dims.height === 50);
-    assert(dims.width === 50);
+    assert.strictEqual(dims.height, 50);
+    assert.strictEqual(dims.width, 50);
 
     await fs.unlink(outFile);
     assert(
@@ -115,8 +115,8 @@ class ImageUtilSuite {
     );
 
     const dims = await ImageUtil.getMetadata(createReadStream(outFile));
-    assert(dims.width === 100);
-    assert(dims.height === 134);
+    assert.strictEqual(dims.width, 100);
+    assert.strictEqual(dims.height, 134);
 
     await fs.unlink(outFile);
     assert(
@@ -144,8 +144,8 @@ class ImageUtilSuite {
     );
 
     const dims = await ImageUtil.getMetadata(createReadStream(outFile));
-    assert(dims.width === 100);
-    assert(dims.height === 134);
+    assert.strictEqual(dims.width, 100);
+    assert.strictEqual(dims.height, 134);
 
     await fs.unlink(outFile);
     assert(
@@ -178,11 +178,11 @@ class ImageUtilSuite {
     );
 
     const meta = await ImageUtil.getMetadata(createReadStream(outFile));
-    assert(meta.width === 200);
-    assert(meta.height === 200);
+    assert.strictEqual(meta.width, 200);
+    assert.strictEqual(meta.height, 200);
 
     // Verify the format is avif
-    assert(meta.format === 'avif');
+    assert.strictEqual(meta.format, 'avif');
 
     await fs.unlink(outFile);
     assert(

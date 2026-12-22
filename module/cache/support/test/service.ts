@@ -100,13 +100,13 @@ export abstract class CacheServiceSuite {
     let res = await service.basic(10);
     let diff = Date.now() - start;
     assert(diff > 75);
-    assert(res === 20);
+    assert.strictEqual(res, 20);
 
     start = Date.now();
     res = await service.basic(10);
     diff = Date.now() - start;
     assert(diff < 100 + this.baseLatency);
-    assert(res === 20);
+    assert.strictEqual(res, 20);
   }
 
   @Test()
@@ -117,7 +117,7 @@ export abstract class CacheServiceSuite {
     let res = await service.agesQuickly(10);
     let diff = Date.now() - start;
     assert(diff > 75);
-    assert(res === 30);
+    assert.strictEqual(res, 30);
 
     await timers.setTimeout(510);
 
@@ -125,7 +125,7 @@ export abstract class CacheServiceSuite {
     res = await service.agesQuickly(10);
     diff = Date.now() - start;
     assert(diff > 75);
-    assert(res === 30);
+    assert.strictEqual(res, 30);
   }
 
   @Test()
@@ -136,7 +136,7 @@ export abstract class CacheServiceSuite {
     let res = await service.ageExtension(10);
     let diff = Date.now() - start;
     assert(diff > 75);
-    assert(res === 30);
+    assert.strictEqual(res, 30);
 
     for (let i = 0; i < 2; i += 1) {
       await timers.setTimeout(55);
@@ -145,7 +145,7 @@ export abstract class CacheServiceSuite {
       res = await service.ageExtension(10);
       diff = Date.now() - start;
       assert(diff < 100 + this.baseLatency);
-      assert(res === 30);
+      assert.strictEqual(res, 30);
     }
 
     await timers.setTimeout(210);
@@ -153,7 +153,7 @@ export abstract class CacheServiceSuite {
     res = await service.ageExtension(10);
     diff = Date.now() - start;
     assert(diff > 75);
-    assert(res === 30);
+    assert.strictEqual(res, 30);
   }
 
   @Test()
@@ -167,7 +167,7 @@ export abstract class CacheServiceSuite {
     const val3 = await service.complexInput({ a: /abc/ }, 20);
     const val4 = await service.complexInput({ a: /cde/ }, 20);
     const val5 = await service.complexInput({ a: /abc/ }, 20);
-    assert(val3 !== val4);
+    assert.notStrictEqual(val3, val4);
     assert.deepStrictEqual(val3, val5);
   }
 
@@ -177,7 +177,7 @@ export abstract class CacheServiceSuite {
 
     const val4 = await service.customKey({ a: 5, b: 20 }, 20);
     const val5 = await service.customKey({ b: 5, a: 20 }, 30);
-    assert(val4 !== val5);
+    assert.notStrictEqual(val4, val5);
 
     const val6 = await service.customKey({ a: 5, b: 100 }, 50);
     assert.deepStrictEqual(val4, val6);
@@ -191,7 +191,7 @@ export abstract class CacheServiceSuite {
     assert(user instanceof User);
     const user2 = await service.getUser('200');
     assert(user2 instanceof User);
-    assert(user !== user2);
+    assert.notStrictEqual(user, user2);
   }
 
   @Test()

@@ -47,8 +47,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { title: { $text: 'PostgreSQL' } },
       sort: [{ $score: -1 }]
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'PostgreSQL Relational Database Guide');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
   }
 
   @Test('Verify multi-field text search')
@@ -62,7 +62,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       },
       sort: [{ $score: -1 }]
     });
-    assert(results.length === 2);
+    assert.strictEqual(results.length, 2);
     const titles = new Set(results.map(article => article.title));
     assert(titles.has('PostgreSQL Relational Database Guide'));
     assert(titles.has('Modern Document Storage'));
@@ -77,8 +77,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { content: { $text: '"inverted index"' } },
       sort: [{ $score: -1 }]
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'Elasticsearch Search Engine Architecture');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'Elasticsearch Search Engine Architecture');
   }
 
   @Test('Verify text search with exclusion')
@@ -90,8 +90,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { title: { $text: 'database -PostgreSQL' } },
       sort: [{ $score: -1 }]
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'Database Benchmarking');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'Database Benchmarking');
   }
 
   @Test('Verify text search with additional where filter')
@@ -102,12 +102,12 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const allLucene = await service.query(Article, {
       where: { content: { $text: 'Lucene' } }
     });
-    assert(allLucene.length === 1);
+    assert.strictEqual(allLucene.length, 1);
 
     const publishedLucene = await service.query(Article, {
       where: { content: { $text: 'Lucene' }, status: 'published' }
     });
-    assert(publishedLucene.length === 0);
+    assert.strictEqual(publishedLucene.length, 0);
   }
 
   @Test('Verify count by text')
@@ -118,12 +118,12 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const count = await service.countByQuery(Article, {
       where: { title: { $text: 'PostgreSQL' } }
     });
-    assert(count === 1);
+    assert.strictEqual(count, 1);
 
     const filteredCount = await service.countByQuery(Article, {
       where: { title: { $text: 'PostgreSQL' }, status: 'draft' }
     });
-    assert(filteredCount === 0);
+    assert.strictEqual(filteredCount, 0);
   }
 
   @Test('Verify phrase negation')
@@ -134,8 +134,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const results = await service.query(Article, {
       where: { title: { $text: 'database -"Relational Database"' } }
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'Database Benchmarking');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'Database Benchmarking');
   }
 
   @Test('Verify multiple search terms')
@@ -146,8 +146,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const results = await service.query(Article, {
       where: { title: { $text: 'PostgreSQL Guide' } }
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'PostgreSQL Relational Database Guide');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
   }
 
   @Test('Verify multiple text clauses with $and')
@@ -160,15 +160,15 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
         $and: [{ title: { $text: 'PostgreSQL' } }, { content: { $text: 'optimization' } }]
       }
     });
-    assert(results.length === 1);
-    assert(results[0].title === 'PostgreSQL Relational Database Guide');
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
 
     const noResults = await service.query(Article, {
       where: {
         $and: [{ title: { $text: 'PostgreSQL' } }, { content: { $text: 'Lucene' } }]
       }
     });
-    assert(noResults.length === 0);
+    assert.strictEqual(noResults.length, 0);
   }
 
   @Test('Verify word stemming', { skip: (instance: unknown) => !castTo<ModelQueryTextSuite>(instance).supportsStemming })
@@ -179,12 +179,12 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const pluralResults = await service.query(Article, {
       where: { title: { $text: 'databases' } }
     });
-    assert(pluralResults.length === 2);
+    assert.strictEqual(pluralResults.length, 2);
 
     const stemmedResults = await service.query(Article, {
       where: { content: { $text: 'optimize' } }
     });
-    assert(stemmedResults.length === 1);
-    assert(stemmedResults[0].title === 'PostgreSQL Relational Database Guide');
+    assert.strictEqual(stemmedResults.length, 1);
+    assert.strictEqual(stemmedResults[0].title, 'PostgreSQL Relational Database Guide');
   }
 }

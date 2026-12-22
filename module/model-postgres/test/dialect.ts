@@ -49,17 +49,17 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
   async testPostgresDropTables() {
     const tableContext = getTableContext(ParentModel);
     const singleTableSQL = this.dialect.getDropTableSQL(tableContext);
-    assert(singleTableSQL === 'DROP TABLE IF EXISTS "parentmodel" CASCADE;');
+    assert.strictEqual(singleTableSQL, 'DROP TABLE IF EXISTS "parentmodel" CASCADE;');
 
     const otherTableContext = { ...tableContext, tableName: 'other_model' };
     const multipleTablesSQL = this.dialect.getDropTablesSQL([tableContext, otherTableContext]);
-    assert(multipleTablesSQL === 'DROP TABLE IF EXISTS "parentmodel", "other_model" CASCADE;');
+    assert.strictEqual(multipleTablesSQL, 'DROP TABLE IF EXISTS "parentmodel", "other_model" CASCADE;');
 
     const dedupedSQL = this.dialect.getDropTablesSQL([tableContext, tableContext, otherTableContext]);
-    assert(dedupedSQL === 'DROP TABLE IF EXISTS "parentmodel", "other_model" CASCADE;');
+    assert.strictEqual(dedupedSQL, 'DROP TABLE IF EXISTS "parentmodel", "other_model" CASCADE;');
 
     const emptySQL = this.dialect.getDropTablesSQL([]);
-    assert(emptySQL === '');
+    assert.strictEqual(emptySQL, '');
   }
 
   @Test('Verify Postgres UUID column generation')

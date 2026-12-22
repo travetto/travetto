@@ -62,7 +62,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
     });
 
     assert(response.headers.has('Cache-Control'));
-    assert(/no-store/.test(response.headers.get('Cache-Control')!));
+    assert.match(response.headers.get('Cache-Control')!, /no-store/);
   }
 
   @Test()
@@ -75,8 +75,8 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
     });
 
     assert(response.headers.has('Cache-Control'));
-    assert(/max-age/.test(response.headers.get('Cache-Control')!));
-    assert(/private/.test(response.headers.get('Cache-Control')!));
+    assert.match(response.headers.get('Cache-Control')!, /max-age/);
+    assert.match(response.headers.get('Cache-Control')!, /private/);
   }
 
   @Test()
@@ -101,7 +101,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
     });
 
     assert(response.headers.has('Cache-Control'));
-    assert('private,max-age=604800' === response.headers.get('Cache-Control'));
+    assert.strictEqual('private,max-age=604800', response.headers.get('Cache-Control'));
   }
 
   @Test()
@@ -114,7 +114,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
     });
 
     assert(response.headers.has('Cache-Control'));
-    assert('orange' === response.headers.get('Cache-Control'));
+    assert.strictEqual('orange', response.headers.get('Cache-Control'));
 
     const response2 = await this.request({
       context: {
@@ -124,6 +124,6 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
     });
 
     assert(response2.headers.has('Cache-Control'));
-    assert('blue' === response2.headers.get('Cache-Control'));
+    assert.strictEqual('blue', response2.headers.get('Cache-Control'));
   }
 }
