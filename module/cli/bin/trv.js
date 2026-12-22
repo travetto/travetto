@@ -10,6 +10,14 @@ const args = process.argv.slice(2);
 const IS_TRUE = /^(true|yes|on|1)$/i;
 const AUTO_BUILD_COMMANDS = /^(pack(:|$)|lint(:|$)|test$)/;
 
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if (!(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT')) {
+    throw error;
+  }
+}
+
 process.setSourceMapsEnabled(true);
 if (!process.env.NODE_OPTIONS?.includes('--enable-source-maps')) {
   process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --enable-source-maps`.trim();
