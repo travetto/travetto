@@ -21,9 +21,6 @@ export async function buildStandardTestManager(consumer: TestConsumerShape, run:
 
   const channel = new IpcChannel<TestEvent & { error?: Error }>(
     fork(RuntimeIndex.resolveFileImport('@travetto/cli/support/entry.trv.ts'), ['test:child'], {
-      env: {
-        ...process.env
-      },
       stdio: ['ignore', 'ignore', 2, 'ipc']
     })
   );
