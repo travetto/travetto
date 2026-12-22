@@ -64,18 +64,14 @@ class SchemaBindingSuite {
     // @ts-ignore
     assert.strictEqual(entity.age, 40);
 
-    const { all: parsed } = await get('--age=50');
-    assert.strictEqual(parsed[0].type, 'flag');
-    assert.strictEqual(parsed[0].fieldName, 'age');
-    assert.strictEqual(parsed[0].value, '50');
+    const { values: parsed } = await get('--age=50');
+    assert.strictEqual(parsed.age, '50');
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age=50'));
     assert.strictEqual(entity.age, 50);
 
-    const { all: emptyParsed } = await get('--age=');
-    assert.strictEqual(emptyParsed[0].type, 'flag');
-    assert.strictEqual(emptyParsed[0].fieldName, 'age');
-    assert.strictEqual(emptyParsed[0].value, '');
+    const { values: emptyParsed } = await get('--age=');
+    assert.strictEqual(emptyParsed.age, '');
 
     await assert.rejects(() => get('--age'), ValidationResultError);
 
@@ -145,7 +141,7 @@ class SchemaBindingSuite {
     assert.deepStrictEqual(args, ['george', undefined, undefined]);
 
     state = await get('-i', '-10', '--ids', '22', 'george', 'yes', '200');
-    assert(state.all.find(x => x.type === 'flag' && x.input === '-i' && x.value === '-10'));
+    assert.deepStrictEqual(state.values.ids, ['-10', '22']);
 
     CliCommandSchemaUtil.bindInput(entity, state);
     args = CliCommandSchemaUtil.bindInput(entity, state);
@@ -156,37 +152,30 @@ class SchemaBindingSuite {
   @Test()
   async testEnv() {
     let state = await get('george');
-    assert.strictEqual(state.all.length, 1);
-    assert.strictEqual(state.all[0].type, 'arg');
+    assert.deepStrictEqual(state.values, {});
+    assert.deepStrictEqual(state.positionals, ['george']);
 
     process.env.COLOR_EO = 'green';
 
     state = await get('george');
-    assert.strictEqual(state.all.length, 2);
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].input, 'env.COLOR_EO');
-    assert.strictEqual(state.all[1].type, 'arg');
+    assert.strictEqual(state.values.color, 'green');
+    assert.deepStrictEqual(state.positionals, ['george']);
   }
 
   @Test()
   async testNegative() {
     let state = await get('--age=-5');
-    const negativeAge = state.flags.find(f => f.fieldName === 'age' && f.value === '-5');
-    assert(negativeAge);
+    assert.strictEqual(state.values.age, '-5');
 
     state = await get('-g', '-5');
-    const negativeAge2 = state.flags.find(f => f.fieldName === 'age' && f.value === '-5');
-    assert(negativeAge2);
+    assert.strictEqual(state.values.age, '-5');
   }
 
   @Test()
   async hOverlap() {
     const state = await get('-h', '5');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.flags[0].type, 'flag');
-    assert.strictEqual(state.flags[0].fieldName, 'happy');
-    assert.strictEqual(state.flags[0].value, '5');
+    assert.strictEqual(state.values.happy, '5');
+    assert.deepStrictEqual(state.positionals, []);
   }
 
   @Test()
@@ -220,50 +209,29 @@ class SchemaBindingSuite {
   @Test()
   async testBoolean() {
     let state = await get('--fun');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, true);
+    assert.strictEqual(state.values.fun, true);
+    assert.deepStrictEqual(state.positionals, []);
 
     await assert.rejects(() => get('--fun=0'), ValidationResultError);
 
     state = await get('-f', '0');
-    assert.strictEqual(state.all.length, 2);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, true);
-
-    assert.strictEqual(state.all[1].type, 'arg');
-    assert.strictEqual(state.all[1].input, '0');
+    assert.strictEqual(state.values.fun, true);
+    assert.deepStrictEqual(state.positionals, ['0']);
 
     state = await get('--no-fun');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, false);
+    assert.strictEqual(state.values.fun, false);
+    assert.deepStrictEqual(state.positionals, []);
   }
 
   @Test()
   async testLongArgs() {
     let state = await get('--long=hello');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, 'hello');
+    assert.deepStrictEqual(state.values.long, ['hello']);
 
     state = await get('--long=a=b=c=d', '--long', 'goodby');
-    assert.strictEqual(state.all.length, 2);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, 'a=b=c=d');
-
-    assert.strictEqual(state.all[1].type, 'flag');
-    assert.strictEqual(state.all[1].value, 'goodby');
+    assert.deepStrictEqual(state.values.long, ['a=b=c=d', 'goodby']);
 
     state = await get('--long=--hello,--gogo');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, '--hello,--gogo');
+    assert.deepStrictEqual(state.values.long, ['--hello,--gogo']);
   }
 }

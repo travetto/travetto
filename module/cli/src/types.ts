@@ -1,17 +1,13 @@
-import type { Any, Class } from '@travetto/runtime';
+import type { Any, Class, UnknownRecord } from '@travetto/runtime';
 
 export const HELP_FLAG = '--help';
 
 type OrProm<T> = T | Promise<T>;
-type ParsedFlag = { type: 'flag'; input: string; array?: boolean; fieldName: string; value?: unknown };
-type ParsedArg = { type: 'arg'; input: string; array?: boolean; index: number };
-type ParsedUnknown = { type: 'unknown'; input: string };
-type ParsedInput = ParsedUnknown | ParsedFlag | ParsedArg;
 
 export type ParsedState = {
   inputs: string[];
-  all: ParsedInput[];
-  flags: ParsedFlag[];
+  values: UnknownRecord;
+  positionals: string[];
   unknown: string[];
 };
 

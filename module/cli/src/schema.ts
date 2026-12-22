@@ -1,4 +1,4 @@
-import { castTo, getConstructor, type UnknownRecord } from '@travetto/runtime';
+import { getConstructor } from '@travetto/runtime';
 import { BindUtil, SchemaRegistryIndex, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
 
 import type { CliCommandShape, ParsedState } from './types.ts';
@@ -35,35 +35,22 @@ export class CliCommandSchemaUtil {
    * Bind parsed inputs to command
    */
   static bindInput<T extends CliCommandShape>(command: T, state: ParsedState): unknown[] {
-    const template: UnknownRecord = {};
+    const cls = getConstructor(command);
+    const parameters = SchemaRegistryIndex.getConfig(cls).methods.main?.parameters ?? [];
     const bound: unknown[] = [];
 
-    for (const item of state.all) {
-      switch (item.type) {
-        case 'flag': {
-          const value = item.value!;
-          if (item.array) {
-            const list = (template[item.fieldName] ??= []);
-            if (Array.isArray(list)) {
-              list.push(value);
-            }
-          } else {
-            template[item.fieldName] = value;
-          }
-          break;
-        }
-        case 'arg': {
-          if (item.array) {
-            castTo<unknown[]>((bound[item.index] ??= [])).push(item.input);
-          } else {
-            bound[item.index] = item.input;
-          }
-        }
+    let argumentIndex = 0;
+    for (const positional of state.positionals) {
+      const parameter = parameters[argumentIndex];
+      if (parameter?.array) {
+        ((bound[argumentIndex] ??= []) as unknown[]).push(positional);
+      } else {
+        bound[argumentIndex] = positional;
+        argumentIndex += 1;
       }
     }
 
-    const cls = getConstructor(command);
-    BindUtil.bindSchemaToObject(cls, command, template);
+    BindUtil.bindSchemaToObject(cls, command, state.values);
     return BindUtil.coerceMethodParams(cls, 'main', bound);
   }
 

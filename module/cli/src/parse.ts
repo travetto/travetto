@@ -2,12 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs as parseNodeArgs, type ParseArgsOptionsConfig } from 'node:util';
 
-import { Runtime } from '@travetto/runtime';
+import { Runtime, type UnknownRecord } from '@travetto/runtime';
 import { type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
 
 import { HELP_FLAG, type ParsedState } from './types.ts';
-
-type ParsedInput = ParsedState['all'][number];
 
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
@@ -175,88 +173,54 @@ export class CliParseUtil {
       });
     }
 
-    const output: ParsedInput[] = [];
+    const values: UnknownRecord = {};
 
-    // Load env vars to front
+    // Load env vars first so CLI flags override them
     for (const field of Object.values(schema.fields)) {
       for (const envName of (field.aliases ?? []).filter(alias => alias.startsWith(ENV_PREFIX))) {
         const simple = envName.replace(ENV_PREFIX, '');
         if (simple in process.env) {
           const value: string = process.env[simple]!;
-          if (field.array) {
-            output.push(
-              ...value.split(/\s*,\s*/g).map(item => ({ type: 'flag', fieldName: field.name, input: envName, value: item }) as const)
-            );
-          } else {
-            output.push({ type: 'flag', fieldName: field.name, input: envName, value });
-          }
+          values[field.name] = field.array ? value.split(/\s*,\s*/g) : value;
         }
       }
     }
 
-    const { tokens } = parseNodeArgs({
-      args: inputs,
+    const separatorIndex = inputs.indexOf(RAW_SEPARATOR);
+    const parseInputs = separatorIndex >= 0 ? inputs.slice(0, separatorIndex) : inputs;
+    const rawArgs = separatorIndex >= 0 ? inputs.slice(separatorIndex + 1) : [];
+
+    const { values: parsedValues, positionals } = parseNodeArgs({
+      args: parseInputs,
       options,
       strict: false,
       allowPositionals: true,
-      allowNegative: true,
-      tokens: true
+      allowNegative: true
     });
 
-    let argumentIndex = 0;
-
-    for (const token of tokens) {
-      if (token.kind === 'option-terminator') {
-        output.push(...inputs.slice(token.index + 1).map(input => ({ type: 'unknown', input }) as const));
-        break;
-      } else if (token.kind === 'option') {
-        const field = optionToField.get(token.name);
-        if (!field) {
-          output.push({ type: 'unknown', input: token.inlineValue ? inputs[token.index] : token.rawName });
-        } else if (isBoolFlag(field)) {
-          if (token.inlineValue || token.value !== undefined) {
-            throw new ValidationResultError([
-              { source: 'flag', kind: 'type', path: field.name, message: `${token.rawName} is a boolean flag and does not accept a value` }
-            ]);
-          }
-          output.push({
-            type: 'flag',
-            fieldName: field.name,
-            input: token.rawName,
-            array: field.array,
-            value: !token.rawName.startsWith('--no-')
-          });
-        } else {
-          if (token.value === undefined) {
-            throw new ValidationResultError([
-              { source: 'flag', kind: 'missing', path: field.name, message: `${token.rawName} requires a value` }
-            ]);
-          }
-          output.push({
-            type: 'flag',
-            fieldName: field.name,
-            input: token.rawName,
-            array: field.array,
-            value: token.value
-          });
+    const unknown: string[] = [];
+    for (const [key, value] of Object.entries(parsedValues)) {
+      const field = optionToField.get(key);
+      if (!field) {
+        const prefix = key.length === 1 ? '-' : '--';
+        unknown.push(typeof value === 'string' ? `${prefix}${key}=${value}` : `${prefix}${key}`);
+      } else if (isBoolFlag(field)) {
+        if (typeof value !== 'boolean') {
+          throw new ValidationResultError([
+            { source: 'flag', kind: 'type', path: field.name, message: `--${key} is a boolean flag and does not accept a value` }
+          ]);
         }
-      } else if (token.kind === 'positional') {
-        const parameter = schema.methods.main?.parameters[argumentIndex];
-        output.push({ type: 'arg', array: parameter?.array ?? false, input: token.value, index: argumentIndex });
-        // Move argumentIndex along if not in a var arg situation
-        if (!parameter?.array) {
-          argumentIndex += 1;
-        }
+        values[field.name] = value;
+      } else if (value === true || (Array.isArray(value) && value.some(item => typeof item !== 'string'))) {
+        throw new ValidationResultError([{ source: 'flag', kind: 'missing', path: field.name, message: `--${key} requires a value` }]);
+      } else if (value !== undefined) {
+        values[field.name] = value;
       }
     }
 
-    // Store for later, if needed
-    return {
-      inputs,
-      all: output,
-      unknown: output.filter(input => input.type === 'unknown').map(input => input.input),
-      flags: output.filter(input => input.type === 'flag')
-    };
+    unknown.push(...rawArgs);
+
+    return { inputs, values, positionals, unknown };
   }
 
   /**
