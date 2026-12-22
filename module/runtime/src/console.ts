@@ -63,34 +63,26 @@ class $ConsoleManager implements ConsoleListener {
   /**
    * Minimum active log level
    */
-  #level: LogInput;
+  level: LogInput;
 
   constructor(listener: ConsoleListener) {
-    this.#level = parseLogLevel((process.env.TRV_LOG_LEVEL ?? 'info').toLowerCase());
+    this.level = parseLogLevel((process.env.TRV_LOG_LEVEL ?? 'info').toLowerCase());
     this.set(listener);
     this.enhanceDebug(true);
     util.inspect.defaultOptions.depth = Math.max(util.inspect.defaultOptions.depth ?? 0, 4);
-  }
-
-  get level(): LogInput {
-    return this.#level;
-  }
-
-  set level(value: LogInput) {
-    this.#level = value;
   }
 
   /**
    * Check whether a console event should be forwarded under the active level and debug module filter
    */
   #shouldLog(event: ConsoleEvent): boolean {
-    if (this.#level === 'none') {
+    if (this.level === 'none') {
       return false;
     }
     if (event.level === 'debug') {
-      return !!this.#debugModules?.has(event.module) || (!this.#debugModules && this.#level === 'debug');
+      return !!this.#debugModules?.has(event.module) || (!this.#debugModules && this.level === 'debug');
     }
-    return LOG_LEVEL_PRIORITY[event.level] >= LOG_LEVEL_PRIORITY[this.#level];
+    return LOG_LEVEL_PRIORITY[event.level] >= LOG_LEVEL_PRIORITY[this.level];
   }
 
   /**
