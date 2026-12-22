@@ -1,4 +1,4 @@
-import { CliCommand, type CliCommandShape, CliModuleUtil } from '@travetto/cli';
+import { CliCommand, type CliCommandShape, CliFlag, CliModuleUtil } from '@travetto/cli';
 import { JSONUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 const write = (line: string): Promise<void> => new Promise(resolve => process.stdout.write(`${line}\n`, () => resolve()));
@@ -21,6 +21,7 @@ export class ListModuleCommand implements CliCommandShape {
   fromHash?: string;
 
   /** End revision to check against */
+  @CliFlag({ short: 't' })
   toHash?: string;
 
   async main(): Promise<void> {

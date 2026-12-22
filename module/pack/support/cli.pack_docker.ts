@@ -31,7 +31,7 @@ export class PackDockerCommand extends BasePackCommand {
   @Required(false)
   dockerName: string;
   /**  Docker Runtime user */
-  @CliFlag({ full: 'runtime-user', envVars: ['PACK_DOCKER_RUNTIME_USER'] })
+  @CliFlag({ short: 'u', full: 'runtime-user', envVars: ['PACK_DOCKER_RUNTIME_USER'] })
   dockerRuntimeUser?: string;
   /**  Docker Runtime Packages */
   @CliFlag({ full: 'runtime-package', envVars: ['PACK_DOCKER_RUNTIME_PACKAGES'] })
@@ -47,7 +47,7 @@ export class PackDockerCommand extends BasePackCommand {
   @CliFlag({ envVars: ['PACK_DOCKER_STAGE'] })
   dockerStageOnly: boolean = false;
   /**  Docker Image Tag */
-  @CliFlag({ envVars: ['PACK_DOCKER_TAGS'] })
+  @CliFlag({ short: 't', envVars: ['PACK_DOCKER_TAGS'] })
   dockerTag: string[] = ['latest'];
   /**  Docker Push Tags */
   @CliFlag({ envVars: ['PACK_DOCKER_PUSH'] })

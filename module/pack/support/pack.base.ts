@@ -51,9 +51,11 @@ export abstract class BasePackCommand implements CliCommandShape {
   minify = true;
 
   /** Bundle source maps */
+  @CliFlag({ short: 's' })
   sourcemap = false;
 
   /** Include source with source maps */
+  @CliFlag({ short: 'i' })
   includeSources = false;
 
   /** Eject commands to file */
@@ -71,10 +73,11 @@ export abstract class BasePackCommand implements CliCommandShape {
   manifestFile = 'manifest.json';
 
   /** Include workspace resources */
+  @CliFlag({ short: 'w' })
   includeWorkspaceResources: boolean = false;
 
   /** External NPM Packages */
-  @CliFlag({ full: 'npm-package', envVars: ['PACK_EXTERNAL_PACKAGES'] })
+  @CliFlag({ short: 'p', full: 'npm-package', envVars: ['PACK_EXTERNAL_PACKAGES'] })
   externalDependencies: string[] = [];
 
   @CliModuleFlag({ short: 'm' })
@@ -90,7 +93,7 @@ export abstract class BasePackCommand implements CliCommandShape {
   /** Disable prototype */
   disablePrototype = true;
 
-  @CliFlag({ envVars: ['RUNTIME_NODE_FLAGS'] })
+  @CliFlag({ short: 'n', envVars: ['RUNTIME_NODE_FLAGS'] })
   nodeFlags: string[] = [];
 
   @Ignore()
