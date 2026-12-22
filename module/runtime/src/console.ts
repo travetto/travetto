@@ -4,8 +4,7 @@ import debug from 'debug';
 
 import { RuntimeIndex } from './manifest-index.ts';
 
-type LogLevel = 'info' | 'warn' | 'debug' | 'error';
-export type LogInput = LogLevel | 'none';
+export type LogLevel = 'info' | 'warn' | 'debug' | 'error' | 'none';
 
 /**
  * @concrete
@@ -37,8 +36,8 @@ export interface ConsoleListener {
 const DEBUG_HANDLE = { formatArgs: debug.formatArgs, log: debug.log };
 const LOG_LEVEL_PRIORITY = { debug: 1, info: 2, warn: 3, error: 4, none: 5 } as const;
 
-function parseLogLevel(value: string): LogInput {
-  return value in LOG_LEVEL_PRIORITY ? (value as LogInput) : 'info';
+function parseLogLevel(value: string): LogLevel {
+  return value in LOG_LEVEL_PRIORITY ? (value as LogLevel) : 'info';
 }
 
 /**
@@ -63,7 +62,7 @@ class $ConsoleManager implements ConsoleListener {
   /**
    * Minimum active log level
    */
-  #level: LogInput;
+  #level: LogLevel;
 
   constructor(listener: ConsoleListener) {
     this.#level = parseLogLevel((process.env.TRV_LOG_LEVEL ?? 'info').toLowerCase());
@@ -72,11 +71,11 @@ class $ConsoleManager implements ConsoleListener {
     util.inspect.defaultOptions.depth = Math.max(util.inspect.defaultOptions.depth ?? 0, 4);
   }
 
-  get level(): LogInput {
+  get level(): LogLevel {
     return this.#level;
   }
 
-  set level(value: LogInput) {
+  set level(value: LogLevel) {
     this.#level = value;
   }
 
@@ -163,6 +162,9 @@ class $ConsoleManager implements ConsoleListener {
 
 export const ConsoleManager = new $ConsoleManager({
   log(event): void {
+    if (event.level === 'none') {
+      return;
+    }
     console![event.level](...event.args);
   }
 });
