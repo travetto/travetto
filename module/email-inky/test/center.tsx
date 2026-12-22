@@ -22,7 +22,7 @@ export class CenterComponentTest {
       </center>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test("doesn't choke if center tags are nested")
@@ -39,7 +39,7 @@ export class CenterComponentTest {
       </center>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('applies the class float-center to <item> elements')
@@ -74,6 +74,6 @@ export class CenterComponentTest {
       </center>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

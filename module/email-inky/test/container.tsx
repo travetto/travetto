@@ -22,6 +22,6 @@ class ContainerTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

@@ -174,7 +174,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       assert(response.body);
       assert(isRecord(response.body));
       assert('json' in response.body);
-      assert(typeof response.body.json === 'string');
+      assert.strictEqual(typeof response.body.json, 'string');
       assert(response.body.json.startsWith('0123456789'));
     }
 

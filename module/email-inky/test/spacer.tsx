@@ -24,7 +24,7 @@ class SpacerComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a spacer with a default size or no size defined')
@@ -42,7 +42,7 @@ class SpacerComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a spacer element for small screens with correct size')
@@ -60,7 +60,7 @@ class SpacerComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a spacer element for large screens with correct size')
@@ -78,7 +78,7 @@ class SpacerComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a spacer element for small and large screens with correct sizes')
@@ -107,7 +107,7 @@ class SpacerComponentTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('copies classes to the final spacer HTML')
@@ -125,6 +125,6 @@ class SpacerComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

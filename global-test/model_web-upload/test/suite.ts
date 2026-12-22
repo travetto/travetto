@@ -103,7 +103,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
     const response = await this.request<BinaryMetadata>({ body: uploads, context: { httpMethod: 'POST', path: '/test/upload/all' } });
 
     const { hash } = await this.getFileMeta('/logo.png');
-    assert(response.body?.hash === hash);
+    assert.strictEqual(response.body?.hash, hash);
   }
 
   @Test()
@@ -116,7 +116,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
     });
 
     const { hash } = await this.getFileMeta('/logo.png');
-    assert(response.body?.meta.hash === hash);
+    assert.strictEqual(response.body?.meta.hash, hash);
   }
 
   @Test()
@@ -127,16 +127,16 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       context: { httpMethod: 'POST', path: '/test/upload' }
     });
     const { hash } = await this.getFileMeta('/logo.png');
-    assert(response.body?.meta.hash === hash);
+    assert.strictEqual(response.body?.meta.hash, hash);
   }
 
   @Test()
   async testCached() {
     const uploads = await this.getUploads({ name: 'file', resource: 'logo.png', type: 'image/png' });
     const response = await this.request({ body: uploads, context: { httpMethod: 'POST', path: '/test/upload/cached' } });
-    assert(response.context.httpStatusCode === 200);
-    assert(response.headers.get('Cache-Control') === 'max-age=3600');
-    assert(response.headers.get('Content-Language') === 'en-GB');
+    assert.strictEqual(response.context.httpStatusCode, 200);
+    assert.strictEqual(response.headers.get('Cache-Control'), 'max-age=3600');
+    assert.strictEqual(response.headers.get('Content-Language'), 'en-GB');
   }
 
   @Test()
@@ -150,8 +150,8 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       context: { httpMethod: 'POST', path: '/test/upload/all-named' }
     });
     const { hash } = await this.getFileMeta('/logo.png');
-    assert(response.body?.hash1 === hash);
-    assert(response.body?.hash2 === hash);
+    assert.strictEqual(response.body?.hash1, hash);
+    assert.strictEqual(response.body?.hash2, hash);
   }
 
   @Test()
@@ -171,7 +171,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(badResponse.context.httpStatusCode === 400);
+    assert.strictEqual(badResponse.context.httpStatusCode, 400);
 
     const uploads = await this.getUploads(
       { name: 'file1', resource: 'logo.gif', type: 'image/gif' },
@@ -187,13 +187,13 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
 
     const blob = await this.getFileMeta('/logo.gif');
-    assert(response.body?.hash1 === blob?.hash);
+    assert.strictEqual(response.body?.hash1, blob?.hash);
 
     const blob2 = await this.getFileMeta('/logo.png');
-    assert(response.body?.hash2 === blob2?.hash);
+    assert.strictEqual(response.body?.hash2, blob2?.hash);
   }
 
   @Test()
@@ -213,7 +213,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(badResponse.context.httpStatusCode === 400);
+    assert.strictEqual(badResponse.context.httpStatusCode, 400);
 
     const uploads = await this.getUploads(
       { name: 'file1', resource: 'asset.yml', type: 'text/plain' },
@@ -229,13 +229,13 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
 
     const blob = await this.getFileMeta('/asset.yml');
-    assert(response.body?.hash1 === blob?.hash);
+    assert.strictEqual(response.body?.hash1, blob?.hash);
 
     const blob2 = await this.getFileMeta('/logo.png');
-    assert(response.body?.hash2 === blob2?.hash);
+    assert.strictEqual(response.body?.hash2, blob2?.hash);
   }
 
   @Test()
@@ -244,14 +244,14 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
     const sent = castTo<Blob>(uploads.get('file')!);
     const response = await this.request<{ location: string }>({ context: { httpMethod: 'POST', path: '/test/upload' }, body: sent }, false);
 
-    assert(response.context.httpStatusCode === 200);
+    assert.strictEqual(response.context.httpStatusCode, 200);
 
     const loc = response.body?.location;
 
     const item = await this.request({ context: { httpMethod: 'GET', path: `/test/upload/${loc}` } });
     console.log(item);
-    assert(typeof item.body === 'string');
-    assert(item.body?.length === 26);
+    assert.strictEqual(typeof item.body, 'string');
+    assert.strictEqual(item.body?.length, 26);
 
     const itemRanged = await this.request({
       context: {
@@ -263,9 +263,9 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       }
     });
 
-    assert(typeof itemRanged.body === 'string');
-    assert(itemRanged.body === 'abcdefghij');
-    assert(itemRanged.body?.length === 10);
+    assert.strictEqual(typeof itemRanged.body, 'string');
+    assert.strictEqual(itemRanged.body, 'abcdefghij');
+    assert.strictEqual(itemRanged.body?.length, 10);
 
     const itemRanged2 = await this.request({
       context: {
@@ -277,9 +277,9 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       }
     });
 
-    assert(typeof itemRanged2.body === 'string');
-    assert(itemRanged2.body?.length === 3);
-    assert(itemRanged2.body === 'xyz');
+    assert.strictEqual(typeof itemRanged2.body, 'string');
+    assert.strictEqual(itemRanged2.body?.length, 3);
+    assert.strictEqual(itemRanged2.body, 'xyz');
 
     const itemRanged3 = await this.request<RuntimeError>(
       {
@@ -294,8 +294,8 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       false
     );
 
-    assert(itemRanged3.context.httpStatusCode === 400);
-    assert(typeof itemRanged3.body?.message === 'string');
+    assert.strictEqual(itemRanged3.context.httpStatusCode, 400);
+    assert.strictEqual(typeof itemRanged3.body?.message, 'string');
     assert(itemRanged3.body?.message.includes('out of range'));
   }
 }

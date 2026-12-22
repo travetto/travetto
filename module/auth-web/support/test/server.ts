@@ -297,7 +297,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert.strictEqual(lastStatus, 200);
-    assert(typeof body === 'string');
+    assert.strictEqual(typeof body, 'string');
 
     const codec = await DependencyRegistryIndex.getInstance(JWTPrincipalCodec, CommonPrincipalCodecSymbol);
     await assert.doesNotReject(() => codec.verify(body));
