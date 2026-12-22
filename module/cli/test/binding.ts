@@ -34,6 +34,23 @@ class Entity {
   main(file: string, force: boolean, args?: string[]) {}
 }
 
+class MultiCharShortCommand {
+  @CliFlag({ short: 'hp' })
+  happy?: number;
+
+  main() {}
+}
+
+class ConflictingAliasCommand {
+  @CliFlag({ short: 'x' })
+  first?: string;
+
+  @CliFlag({ short: 'y' })
+  second?: string;
+
+  main() {}
+}
+
 const get = async (...args: string[]) => CliParseUtil.parse(SchemaRegistryIndex.getConfig(Entity), args);
 const unused = (state: ParsedState) => state.unknown;
 
@@ -180,30 +197,20 @@ class SchemaBindingSuite {
 
   @Test()
   async testInvalidAliases() {
-    class MultiCharShortCommand {
-      @CliFlag({ short: 'hp' })
-      happy?: number;
-
-      main() {}
-    }
-
     const multiCharAdapter = new CliCommandRegistryAdapter(MultiCharShortCommand);
     multiCharAdapter.register({ name: 'test:multi' });
     assert.throws(() => multiCharAdapter.finalize(), /single character/);
 
-    class ConflictingAliasCommand {
-      @CliFlag({ short: 'x' })
-      first?: string;
-
-      @CliFlag({ short: 'x' })
-      second?: string;
-
-      main() {}
+    const conflictSchema = SchemaRegistryIndex.getConfig(ConflictingAliasCommand);
+    const originalAliases = conflictSchema.fields.second.aliases;
+    conflictSchema.fields.second.aliases = ['-x'];
+    try {
+      const conflictAdapter = new CliCommandRegistryAdapter(ConflictingAliasCommand);
+      conflictAdapter.register({ name: 'test:conflict' });
+      assert.throws(() => conflictAdapter.finalize(), /Conflicting CLI flag/);
+    } finally {
+      conflictSchema.fields.second.aliases = originalAliases;
     }
-
-    const conflictAdapter = new CliCommandRegistryAdapter(ConflictingAliasCommand);
-    conflictAdapter.register({ name: 'test:conflict' });
-    assert.throws(() => conflictAdapter.finalize(), /Conflicting CLI flag/);
   }
 
   @Test()
