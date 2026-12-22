@@ -1,6 +1,6 @@
 import { type ManifestModuleRole } from '@travetto/manifest';
 
-import { type LogLevel } from './console.ts';
+import { type LogInput } from './console.ts';
 import { type TimeSpan } from './time.ts';
 
 type Role = Exclude<ManifestModuleRole, 'compile'>;
@@ -44,10 +44,10 @@ declare module '@travetto/runtime' {
      */
     TRV_MANIFEST: string;
     /**
-     * Minimum log level across runtime console, @travetto/log, terminal progress output, and compiler diagnostics
+     * Minimum log level across runtime console, @travetto/log, and terminal progress output
      * @default info
      */
-    TRV_LOG_LEVEL: LogLevel;
+    TRV_LOG_LEVEL: LogInput;
     /**
      * Should break on first line of a method when using the @DebugBreak decorator
      * @default false

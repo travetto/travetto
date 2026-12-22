@@ -94,10 +94,6 @@ export class LineLogFormatter implements LogFormatter {
    * Format an event into a single line
    */
   format(event: LogEvent): string {
-    if (event.level === 'none') {
-      return '';
-    }
-
     const out = [];
 
     if (this.config.timestamp) {

@@ -91,7 +91,7 @@ The functionality we support for testing and retrieving environment information 
 
   <figure class="code">
     <figcaption class="code">Base Known Environment Flags
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/trv.d.ts#L7">Source</a></cite>
+<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/trv.d.ts#L9">Source</a></cite>
 
 </figcaption>
     <pre><code class="language-typescript"><span class="token keyword">interface</span> <span class="token class-name">EnvData</span> <span class="token punctuation">{{'{'}}</span>
@@ -132,9 +132,10 @@ The functionality we support for testing and retrieving environment information 
    */</span>
   <span class="token constant">TRV_MANIFEST</span><span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
   <span class="token comment">/**
-   * trvc log level
+   * Minimum log level across runtime console, &#64;travetto/log, and terminal progress output
+   * &#64;default info
    */</span>
-  <span class="token constant">TRV_BUILD</span><span class="token operator">:</span> <span class="token string">'none'</span> <span class="token operator">|</span> <span class="token string">'info'</span> <span class="token operator">|</span> <span class="token string">'debug'</span> <span class="token operator">|</span> <span class="token string">'error'</span> <span class="token operator">|</span> <span class="token string">'warn'</span><span class="token punctuation">;</span>
+  <span class="token constant">TRV_LOG_LEVEL</span><span class="token operator">:</span> LogInput<span class="token punctuation">;</span>
   <span class="token comment">/**
    * Should break on first line of a method when using the &#64;DebugBreak decorator
    * &#64;default false
@@ -216,7 +217,7 @@ The supported operations are:
 
 <h3 id="how-logging-is-instrumented">How Logging is Instrumented</h3>
 
-All of the logging instrumentation occurs at transpilation time. All <code class="item method">console.*</code> methods are replaced with a call to a globally defined variable that delegates to the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L44">ConsoleManager</a>. This module, hooks into the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L44">ConsoleManager</a> and receives all logging events from all files compiled by the <a target="_blank" class="external-link" href="https://travetto.dev">Travetto</a>. <br><br>
+All of the logging instrumentation occurs at transpilation time. All <code class="item method">console.*</code> methods are replaced with a call to a globally defined variable that delegates to the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52">ConsoleManager</a>. This module, hooks into the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52">ConsoleManager</a> and receives all logging events from all files compiled by the <a target="_blank" class="external-link" href="https://travetto.dev">Travetto</a>. <br><br>
 A sample of the instrumentation would be:
 
   <figure class="code">

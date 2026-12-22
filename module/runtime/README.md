@@ -119,9 +119,10 @@ interface EnvData {
      */
     TRV_MANIFEST: string;
     /**
-     * trvc log level
+     * Minimum log level across runtime console, @travetto/log, and terminal progress output
+     * @default info
      */
-    TRV_BUILD: 'none' | 'info' | 'debug' | 'error' | 'warn';
+    TRV_LOG_LEVEL: LogInput;
     /**
      * Should break on first line of a method when using the @DebugBreak decorator
      * @default false
@@ -196,7 +197,7 @@ The supported operations are:
 **Note**: All other console methods are excluded, specifically `trace`, `inspect`, `dir`, `time`/`timeEnd`
 
 ### How Logging is Instrumented
-All of the logging instrumentation occurs at transpilation time. All `console.*` methods are replaced with a call to a globally defined variable that delegates to the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L44). This module, hooks into the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L44) and receives all logging events from all files compiled by the [Travetto](https://travetto.dev). 
+All of the logging instrumentation occurs at transpilation time. All `console.*` methods are replaced with a call to a globally defined variable that delegates to the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52). This module, hooks into the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52) and receives all logging events from all files compiled by the [Travetto](https://travetto.dev). 
 
 A sample of the instrumentation would be:
 

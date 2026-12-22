@@ -56,7 +56,8 @@ export const text = (
       pattern play out in the {d.module('Compiler')} progress output, or in {d.module('Pack')}'s output. <br />
       In these scenarios, the dynamic behaviors are dependent on having an interactive TTY. When running without access to a proper stdin,
       the output will default to basic line printing. This dynamic behavior can also be disabled using the environment variable{' '}
-      {d.field('TRV_QUIET')}. When set to {d.input('1')} will provide a minimal text-based experience.
+      {d.field('TRV_LOG_LEVEL')}. When set to {d.input('warn')}, {d.input('error')}, or {d.input('none')}, output uses a minimal text-based
+      experience.
     </c.Section>
   </>
 );
