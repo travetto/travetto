@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs as parseNodeArgs, type ParseArgsOptionsConfig } from 'node:util';
 
 import { ExecUtil, Runtime, type UnknownRecord } from '@travetto/runtime';
-import { type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
+import { DataUtil, type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
 
 import { HELP_FLAG, type ParsedState } from './types.ts';
 
@@ -168,12 +168,7 @@ export class CliParseUtil {
         const prefix = key.length === 1 ? '-' : '--';
         unknown.push(typeof value === 'string' ? `${prefix}${key}=${value}` : `${prefix}${key}`);
       } else if (isBoolFlag(field)) {
-        if (typeof value !== 'boolean') {
-          throw new ValidationResultError([
-            { source: 'flag', kind: 'type', path: field.name, message: `--${key} is a boolean flag and does not accept a value` }
-          ]);
-        }
-        values[field.name] = value;
+        values[field.name] = DataUtil.coerceType(value, Boolean);
       } else if (value === true || (Array.isArray(value) && value.some(item => typeof item !== 'string'))) {
         throw new ValidationResultError([{ source: 'flag', kind: 'missing', path: field.name, message: `--${key} requires a value` }]);
       } else if (value !== undefined) {

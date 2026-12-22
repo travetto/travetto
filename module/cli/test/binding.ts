@@ -219,7 +219,8 @@ class SchemaBindingSuite {
     assert.strictEqual(state.values.fun, true);
     assert.deepStrictEqual(state.positionals, []);
 
-    await assert.rejects(() => get('--fun=0'), ValidationResultError);
+    state = await get('--fun=0');
+    assert.strictEqual(state.values.fun, false);
 
     state = await get('-f', '0');
     assert.strictEqual(state.values.fun, true);
