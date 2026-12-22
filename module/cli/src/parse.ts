@@ -64,15 +64,12 @@ export class CliParseUtil {
     );
 
     const file = path.resolve(relativePath);
-    let data: string;
-    try {
-      data = await fs.readFile(file, 'utf8');
-    } catch (error) {
-      if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
-        throw new Error(`Missing flag file: ${key}, unable to proceed`);
-      }
-      throw error;
+
+    if (!(await fs.stat(file, { throwIfNoEntry: false }))) {
+      throw new Error(`Missing flag file: ${key}, unable to proceed`);
     }
+
+    const data = await fs.readFile(file, 'utf8');
     return ExecUtil.splitArgs(data);
   }
 
