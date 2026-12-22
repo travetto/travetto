@@ -10,7 +10,8 @@ import { HELP_FLAG, type ParsedState } from './types.ts';
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
 const CONFIG_PREFIX = '+=';
-const WHITESPACE = new Set([32, 9, 13, 10]);
+const TOKEN_PATTERN = /(?:"(?:\\[\s\S]|[^"\\]){0,4096}"|'(?:\\[\s\S]|[^'\\]){0,4096}'|\\[\s\S]|[^\s"'\\]){1,4096}/g;
+const TOKEN_SEGMENT = /"((?:\\[\s\S]|[^"\\]){0,4096})"|'((?:\\[\s\S]|[^'\\]){0,4096})'|\\([\s\S])/g;
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
@@ -32,39 +33,16 @@ export class CliParseUtil {
    */
   static tokenize(text: string): string[] {
     const tokens: string[] = [];
-    let current = '';
-    let quote: number | undefined;
-    let escaped = false;
-    let hasToken = false;
-
-    for (let index = 0; index < text.length; index += 1) {
-      const code = text.charCodeAt(index);
-      if (escaped) {
-        current += text[index];
-        escaped = false;
-        hasToken = true;
-      } else if (code === 92 /* backslash */) {
-        escaped = true;
-        hasToken = true;
-      } else if (quote === code) {
-        quote = undefined;
-      } else if (quote === undefined && (code === 39 /* single quote */ || code === 34 /* double quote */)) {
-        quote = code;
-        hasToken = true;
-      } else if (quote === undefined && WHITESPACE.has(code)) {
-        if (hasToken) {
-          tokens.push(current);
-          current = '';
-          hasToken = false;
-        }
-      } else {
-        current += text[index];
-        hasToken = true;
-      }
-    }
-
-    if (hasToken) {
-      tokens.push(current);
+    for (const match of text.matchAll(TOKEN_PATTERN)) {
+      tokens.push(
+        match[0].replace(TOKEN_SEGMENT, (_, doubleQuoted?: string, singleQuoted?: string, escaped?: string) =>
+          doubleQuoted !== undefined
+            ? doubleQuoted.replace(/\\([\s\S])/g, '$1')
+            : singleQuoted !== undefined
+              ? singleQuoted.replace(/\\([\s\S])/g, '$1')
+              : (escaped ?? '')
+        )
+      );
     }
     return tokens;
   }
