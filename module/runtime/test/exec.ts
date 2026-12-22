@@ -67,4 +67,14 @@ export class ExecUtilTest {
     const failure = await ExecUtil.getResult(process, { catch: true });
     assert(!failure.valid);
   }
+
+  @Test()
+  testSplitArgs() {
+    assert.deepStrictEqual(ExecUtil.splitArgs('hello world'), ['hello', 'world']);
+    assert.deepStrictEqual(ExecUtil.splitArgs("'hello world'"), ['hello world']);
+    assert.deepStrictEqual(ExecUtil.splitArgs('hello\tworld\n"goodbye\'s moon"'), ['hello', 'world', "goodbye's moon"]);
+    assert.deepStrictEqual(ExecUtil.splitArgs('--flag="a b" hello\\ world'), ['--flag=a b', 'hello world']);
+    assert.deepStrictEqual(ExecUtil.splitArgs('  ""  \'\'  '), ['', '']);
+    assert.deepStrictEqual(ExecUtil.splitArgs('   \t\r\n  '), []);
+  }
 }

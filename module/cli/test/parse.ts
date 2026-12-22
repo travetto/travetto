@@ -49,14 +49,6 @@ class ParseSuite {
   }
 
   @Test()
-  async testTokens() {
-    assert.deepStrictEqual(CliParseUtil.tokenize('hello world'), ['hello', 'world']);
-    assert.deepStrictEqual(CliParseUtil.tokenize("'hello world'"), ['hello world']);
-    assert.deepStrictEqual(CliParseUtil.tokenize('hello\tworld\n"goodbye\'s moon"'), ['hello', 'world', "goodbye's moon"]);
-    assert.deepStrictEqual(CliParseUtil.tokenize('--flag="a b" hello\\ world'), ['--flag=a b', 'hello world']);
-  }
-
-  @Test()
   async testExpand() {
     assert.deepStrictEqual(await expand(['bob', 'hello world', '+=@travetto/cli#test/fixtures/random.flags']), [
       'hello world',

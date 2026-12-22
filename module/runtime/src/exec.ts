@@ -7,6 +7,7 @@ import { castTo } from './types.ts';
 
 const ResultSymbol = Symbol();
 const PACKAGE_COMMAND_MAP: Record<string, string> = { trv: '@travetto/cli', trvc: '@travetto/compiler' };
+const WHITESPACE = new Set([32, 9, 13, 10]);
 
 /**
  * Result of an execution
@@ -116,6 +117,48 @@ export class ExecUtil {
             }
           })
     );
+  }
+
+  /**
+   * Split a shell-style argument string into individual arguments
+   */
+  static splitArgs(text: string): string[] {
+    const args: string[] = [];
+    let current = '';
+    let quote: number | undefined;
+    let escaped = false;
+    let hasToken = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const code = text.charCodeAt(index);
+      if (escaped) {
+        current += text[index];
+        escaped = false;
+        hasToken = true;
+      } else if (code === 92 /* backslash */) {
+        escaped = true;
+        hasToken = true;
+      } else if (quote === code) {
+        quote = undefined;
+      } else if (quote === undefined && (code === 39 /* single quote */ || code === 34 /* double quote */)) {
+        quote = code;
+        hasToken = true;
+      } else if (quote === undefined && WHITESPACE.has(code)) {
+        if (hasToken) {
+          args.push(current);
+          current = '';
+          hasToken = false;
+        }
+      } else {
+        current += text[index];
+        hasToken = true;
+      }
+    }
+
+    if (hasToken) {
+      args.push(current);
+    }
+    return args;
   }
 
   /** Spawn a package command */

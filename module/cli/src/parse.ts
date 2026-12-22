@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs as parseNodeArgs, type ParseArgsOptionsConfig } from 'node:util';
 
-import { Runtime, type UnknownRecord } from '@travetto/runtime';
+import { ExecUtil, Runtime, type UnknownRecord } from '@travetto/runtime';
 import { type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
 
 import { HELP_FLAG, type ParsedState } from './types.ts';
@@ -10,8 +10,6 @@ import { HELP_FLAG, type ParsedState } from './types.ts';
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
 const CONFIG_PREFIX = '+=';
-const TOKEN_PATTERN = /(?:"(?:\\[\s\S]|[^"\\]){0,255}"|'(?:\\[\s\S]|[^'\\]){0,255}'|\\[\s\S]|[^\s"'\\]){1,255}/g;
-const TOKEN_SEGMENT = /"((?:\\[\s\S]|[^"\\]){0,255})"|'((?:\\[\s\S]|[^'\\]){0,255})'|\\([\s\S])/g;
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
@@ -26,25 +24,6 @@ const STATE_SYMBOL = Symbol();
 export class CliParseUtil {
   static toEnvField(key: string): string {
     return key.startsWith(ENV_PREFIX) ? key : `${ENV_PREFIX}${key}`;
-  }
-
-  /**
-   * Tokenize shell-style flag file content into individual arguments
-   */
-  static tokenize(text: string): string[] {
-    const tokens: string[] = [];
-    for (const match of text.matchAll(TOKEN_PATTERN)) {
-      tokens.push(
-        match[0].replace(TOKEN_SEGMENT, (_, doubleQuoted?: string, singleQuoted?: string, escaped?: string) =>
-          doubleQuoted !== undefined
-            ? doubleQuoted.replace(/\\([\s\S])/g, '$1')
-            : singleQuoted !== undefined
-              ? singleQuoted.replace(/\\([\s\S])/g, '$1')
-              : (escaped ?? '')
-        )
-      );
-    }
-    return tokens;
   }
 
   /**
@@ -94,7 +73,7 @@ export class CliParseUtil {
       }
       throw error;
     }
-    return this.tokenize(data);
+    return ExecUtil.splitArgs(data);
   }
 
   /**
