@@ -52,20 +52,31 @@ export class ConsoleManagerTest {
         ['error']
       );
 
-      // Module-scoped DEBUG=... works at 'info', respects level at 'warn'/'none', and allows all at 'debug'
+      // Module-scoped DEBUG=... adds debug output for matching modules unless level is 'none'
       logs.length = 0;
       ConsoleManager.debug('@travetto/runtime');
-      ConsoleManager.level = 'warn';
+      ConsoleManager.level = 'none';
       console.debug('d-blocked');
       assert.strictEqual(logs.length, 0);
 
+      ConsoleManager.level = 'error';
+      console.debug('d-allowed-at-error');
+      console.warn('w-blocked');
+      console.error('e-allowed');
+      assert.deepStrictEqual(
+        logs.map(entry => entry.level),
+        ['debug', 'error']
+      );
+
+      logs.length = 0;
       ConsoleManager.level = 'info';
-      console.debug('d-allowed');
+      console.debug('d-allowed-at-info');
       assert.deepStrictEqual(
         logs.map(entry => entry.level),
         ['debug']
       );
 
+      // With DEBUG unset, level 'debug' enables debug for all modules
       logs.length = 0;
       ConsoleManager.debug(false);
       ConsoleManager.level = 'debug';

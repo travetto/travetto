@@ -37,8 +37,8 @@ export interface ConsoleListener {
 const DEBUG_HANDLE = { formatArgs: debug.formatArgs, log: debug.log };
 const LOG_LEVEL_PRIORITY = { debug: 1, info: 2, warn: 3, error: 4, none: 5 } as const;
 
-function parseLogLevel(value: string): LogLevel {
-  return value in LOG_LEVEL_PRIORITY ? (value as LogLevel) : 'info';
+function parseLogLevel(value: string): LogInput {
+  return value in LOG_LEVEL_PRIORITY ? (value as LogInput) : 'info';
 }
 
 /**
@@ -63,7 +63,7 @@ class $ConsoleManager implements ConsoleListener {
   /**
    * Minimum active log level
    */
-  #level: LogLevel;
+  #level: LogInput;
 
   constructor(listener: ConsoleListener) {
     this.#level = parseLogLevel((process.env.TRV_LOG_LEVEL ?? 'info').toLowerCase());
@@ -72,11 +72,11 @@ class $ConsoleManager implements ConsoleListener {
     util.inspect.defaultOptions.depth = Math.max(util.inspect.defaultOptions.depth ?? 0, 4);
   }
 
-  get level(): LogLevel {
+  get level(): LogInput {
     return this.#level;
   }
 
-  set level(value: LogLevel) {
+  set level(value: LogInput) {
     this.#level = value;
   }
 
@@ -84,11 +84,11 @@ class $ConsoleManager implements ConsoleListener {
    * Check whether a console event should be forwarded under the active level and debug module filter
    */
   #shouldLog(event: ConsoleEvent): boolean {
+    if (this.#level === 'none') {
+      return false;
+    }
     if (event.level === 'debug') {
-      if (this.#level === 'debug') {
-        return !this.#debugModules || this.#debugModules.has(event.module);
-      }
-      return this.#level === 'info' && !!this.#debugModules?.has(event.module);
+      return !!this.#debugModules?.has(event.module) || (!this.#debugModules && this.#level === 'debug');
     }
     return LOG_LEVEL_PRIORITY[event.level] >= LOG_LEVEL_PRIORITY[this.#level];
   }
