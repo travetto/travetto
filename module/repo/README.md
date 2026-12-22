@@ -76,7 +76,7 @@ Description:
   Dry-run mode is enabled by default.
 
 Options:
-  --dry-run, --no-dry-run  Dry Run? (default: true)
+  --dryRun, --no-dryRun    Dry Run? (default: true)
   -o, --otp <string>       OTP Token
   --help                   display help for command
 ```
@@ -85,7 +85,7 @@ By default the tool will execute a dry run only, and requires passing a flag to 
 
 **Terminal: Publishing changes**
 ```bash
-npx trv repo:publish --no-dry-run
+npx trv repo:publish --no-dryRun
 ```
 
 If no modules are currently changed, then the command will indicate there is no work to do, and exit gracefully.
@@ -111,8 +111,8 @@ Description:
 Options:
   -c, --changed                   Only show changed modules (default: false)
   -f, --format <graph|json|list>  Output format (default: "list")
-  -s,  --start-hash <string>      Start revision to check against
-  -e,  --end-hash <string>        End revision to check against
+  -s,  --startHash <string>       Start revision to check against
+  -e,  --endHash <string>         End revision to check against
   --help                          display help for command
 ```
 
