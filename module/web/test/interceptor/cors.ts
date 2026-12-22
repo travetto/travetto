@@ -24,16 +24,16 @@ class CorsInterceptorSuite {
     });
 
     assert(response.headers.has('Access-Control-Allow-Origin'));
-    assert(response.headers.get('Access-Control-Allow-Origin') === '*');
+    assert.strictEqual(response.headers.get('Access-Control-Allow-Origin'), '*');
 
     assert(response.headers.has('Access-Control-Allow-Methods'));
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Methods'), Object.keys(HTTP_METHODS));
 
     assert(response.headers.has('Access-Control-Allow-Headers'));
-    assert(response.headers.get('Access-Control-Allow-Headers') === '*');
+    assert.strictEqual(response.headers.get('Access-Control-Allow-Headers'), '*');
 
     assert(response.headers.has('Access-Control-Allow-Credentials'));
-    assert(response.headers.get('Access-Control-Allow-Credentials') === 'false');
+    assert.strictEqual(response.headers.get('Access-Control-Allow-Credentials'), 'false');
 
     const res2 = await interceptor.filter({
       request: new WebRequest({
@@ -80,7 +80,7 @@ class CorsInterceptorSuite {
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Headers'), ['Content-Type', 'Accept']);
 
     assert(response.headers.has('Access-Control-Allow-Credentials'));
-    assert(response.headers.get('Access-Control-Allow-Credentials') === 'true');
+    assert.strictEqual(response.headers.get('Access-Control-Allow-Credentials'), 'true');
   }
 
   @Test()

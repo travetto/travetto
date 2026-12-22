@@ -35,7 +35,7 @@ class LlmSupportRecommendationTest {
 
     assert(output.operations.length > 0);
     for (const op of output.operations) {
-      assert(op.category === 'email');
+      assert.strictEqual(op.category, 'email');
     }
   }
 
@@ -97,7 +97,7 @@ class LlmSupportRecommendationTest {
 
       const moduleNames = [...op.requiredModules, ...op.optionalModules];
       const duplicateModules = moduleNames.filter((item, idx, arr) => arr.indexOf(item) !== idx);
-      assert(duplicateModules.length === 0, `Operation '${op.id}' has duplicate modules`);
+      assert.strictEqual(duplicateModules.length, 0, `Operation '${op.id}' has duplicate modules`);
       assert(
         op.requiredModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto required module`
@@ -114,7 +114,7 @@ class LlmSupportRecommendationTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert(missing.length === 0, `Missing executors for operations: ${missing.join(', ')}`);
+    assert.strictEqual(missing.length, 0, `Missing executors for operations: ${missing.join(', ')}`);
   }
 
   @Test()

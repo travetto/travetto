@@ -25,11 +25,11 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
     ]);
 
     const aggregate = await service.aggregateFieldByQuery(Aged, 'createdAt');
-    assert(aggregate.count === 3);
+    assert.strictEqual(aggregate.count, 3);
     assert(aggregate.min instanceof Date);
-    assert(aggregate.min.getTime() === firstDate.getTime());
+    assert.strictEqual(aggregate.min.getTime(), firstDate.getTime());
     assert(aggregate.max instanceof Date);
-    assert(aggregate.max.getTime() === thirdDate.getTime());
+    assert.strictEqual(aggregate.max.getTime(), thirdDate.getTime());
   }
 
   @Test('verify model with multiple field types aggregate')
@@ -43,14 +43,14 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
 
     const dateStats = await service.aggregateFieldByQuery(MultiFieldModel, 'createdAt');
     const dateCheck: DateFieldAggregateResult = dateStats;
-    assert(dateCheck.count === 2);
+    assert.strictEqual(dateCheck.count, 2);
     assert(dateCheck.min instanceof Date);
 
     const numberStats = await service.aggregateFieldByQuery(MultiFieldModel, 'score');
     const numberCheck: NumberFieldAggregateResult = numberStats;
-    assert(numberCheck.count === 2);
-    assert(numberCheck.min === 10);
-    assert(numberCheck.avg === 15);
+    assert.strictEqual(numberCheck.count, 2);
+    assert.strictEqual(numberCheck.min, 10);
+    assert.strictEqual(numberCheck.avg, 15);
   }
 
   @Test('verify field aggregate')
@@ -64,36 +64,36 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
 
     const service = await this.service;
     const saved = await this.saveAll(Person, people);
-    assert(saved === 4);
+    assert.strictEqual(saved, 4);
 
     const aggregate = await service.aggregateFieldByQuery(Person, 'age');
-    assert(aggregate.count === 4);
-    assert(aggregate.min === 20);
-    assert(aggregate.max === 50);
-    assert(aggregate.avg === 35);
-    assert(aggregate.sum === 140);
+    assert.strictEqual(aggregate.count, 4);
+    assert.strictEqual(aggregate.min, 20);
+    assert.strictEqual(aggregate.max, 50);
+    assert.strictEqual(aggregate.avg, 35);
+    assert.strictEqual(aggregate.sum, 140);
 
     const filteredAggregate = await service.aggregateFieldByQuery(Person, 'age', {
       where: {
         age: { $gte: 30 }
       }
     });
-    assert(filteredAggregate.count === 3);
-    assert(filteredAggregate.min === 30);
-    assert(filteredAggregate.max === 50);
-    assert(filteredAggregate.avg === 40);
-    assert(filteredAggregate.sum === 120);
+    assert.strictEqual(filteredAggregate.count, 3);
+    assert.strictEqual(filteredAggregate.min, 30);
+    assert.strictEqual(filteredAggregate.max, 50);
+    assert.strictEqual(filteredAggregate.avg, 40);
+    assert.strictEqual(filteredAggregate.sum, 120);
 
     const emptyAggregate = await service.aggregateFieldByQuery(Person, 'age', {
       where: {
         age: { $gt: 1000 }
       }
     });
-    assert(emptyAggregate.count === 0);
-    assert(emptyAggregate.min === undefined);
-    assert(emptyAggregate.max === undefined);
-    assert(emptyAggregate.avg === undefined);
-    assert(emptyAggregate.sum === undefined);
+    assert.strictEqual(emptyAggregate.count, 0);
+    assert.strictEqual(emptyAggregate.min, undefined);
+    assert.strictEqual(emptyAggregate.max, undefined);
+    assert.strictEqual(emptyAggregate.avg, undefined);
+    assert.strictEqual(emptyAggregate.sum, undefined);
   }
 
   @Test('verify bigint field aggregate')
@@ -107,10 +107,10 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
     ]);
 
     const aggregate = await service.aggregateFieldByQuery(BigIntModel, 'largeNumber');
-    assert(aggregate.count === 3);
-    assert(aggregate.min === 100n);
-    assert(aggregate.max === 300n);
-    assert(aggregate.avg === 200n);
-    assert(aggregate.sum === 600n);
+    assert.strictEqual(aggregate.count, 3);
+    assert.strictEqual(aggregate.min, 100n);
+    assert.strictEqual(aggregate.max, 300n);
+    assert.strictEqual(aggregate.avg, 200n);
+    assert.strictEqual(aggregate.sum, 600n);
   }
 }

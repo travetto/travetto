@@ -22,7 +22,7 @@ class SimpleComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates an email summary element')
@@ -34,7 +34,7 @@ class SimpleComponentTest {
       </span>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates an email title element')
@@ -42,7 +42,7 @@ class SimpleComponentTest {
     const input = <Title>Welcome Friends</Title>;
     const expected = <title>Welcome Friends</title>;
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a horizontal rule that you can attach classes to')
@@ -57,6 +57,6 @@ class SimpleComponentTest {
         </tbody>
       </table>
     );
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

@@ -18,47 +18,47 @@ export class BytesUtilTest {
   async detectFileType() {
     const png = await this.fixture.resolve('/logo.png');
     const fileType = await WebUploadUtil.getFileType(createReadStream(png));
-    assert(fileType.ext === 'png');
-    assert(fileType.mime === 'image/png');
+    assert.strictEqual(fileType.ext, 'png');
+    assert.strictEqual(fileType.mime, 'image/png');
 
     const gifStream = this.fixture.readBinaryStream('/logo.gif');
     const fileType2 = await WebUploadUtil.getFileType(gifStream);
-    assert(fileType2.ext === 'gif');
-    assert(fileType2.mime === 'image/gif');
+    assert.strictEqual(fileType2.ext, 'gif');
+    assert.strictEqual(fileType2.mime, 'image/gif');
 
     const unnamed = this.fixture.readBinaryStream('/logo');
     const fileType3 = await WebUploadUtil.getFileType(unnamed);
-    assert(fileType3.ext === 'png');
-    assert(fileType3.mime === 'image/png');
+    assert.strictEqual(fileType3.ext, 'png');
+    assert.strictEqual(fileType3.mime, 'image/png');
 
     const mp3Buff = this.fixture.readBinaryStream('/small-audio.mp3');
     const fileType4 = await WebUploadUtil.getFileType(mp3Buff);
-    assert(fileType4.ext === 'mp3');
-    assert(fileType4.mime === 'audio/mpeg');
+    assert.strictEqual(fileType4.ext, 'mp3');
+    assert.strictEqual(fileType4.mime, 'audio/mpeg');
 
     const mp3UnnamedBuff = this.fixture.readBinaryStream('/small-audio');
     const fileType5 = await WebUploadUtil.getFileType(mp3UnnamedBuff);
-    assert(fileType5.ext === 'mp3');
-    assert(fileType5.mime === 'audio/mpeg');
+    assert.strictEqual(fileType5.ext, 'mp3');
+    assert.strictEqual(fileType5.mime, 'audio/mpeg');
   }
 
   @Test()
   async resolveFileType() {
     const file = await this.fixture.resolve('/empty');
     const result = await WebUploadUtil.getFileType(createReadStream(file));
-    assert(result.mime === 'application/octet-stream');
+    assert.strictEqual(result.mime, 'application/octet-stream');
 
     const file2 = await this.fixture.resolve('/empty.m4a');
     const result2 = await WebUploadUtil.getFileType(createReadStream(file2), file2);
-    assert(result2.mime === 'audio/mp4');
+    assert.strictEqual(result2.mime, 'audio/mp4');
 
     const file3 = await this.fixture.resolve('/small-audio.mp3');
     const result3 = await WebUploadUtil.getFileType(createReadStream(file3));
-    assert(result3.mime === 'audio/mpeg');
+    assert.strictEqual(result3.mime, 'audio/mpeg');
 
     const file4 = await this.fixture.resolve('/small-audio');
     const result4 = await WebUploadUtil.getFileType(createReadStream(file4));
-    assert(result4.mime === 'audio/mpeg');
+    assert.strictEqual(result4.mime, 'audio/mpeg');
   }
 
   @Test()
@@ -67,7 +67,7 @@ export class BytesUtilTest {
     await fs.copyFile(file, file.replace(/[.]png$/, ''));
     const png = await this.fixture.resolve('/logo');
     const result = await WebUploadUtil.getFileType(createReadStream(png));
-    assert(result.mime === 'image/png');
+    assert.strictEqual(result.mime, 'image/png');
   }
 
   @Test({ shouldThrow: 'size' })

@@ -23,7 +23,7 @@ class CalloutComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('copies classes to the final HTML')
@@ -40,6 +40,6 @@ class CalloutComponentTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

@@ -41,10 +41,10 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
   async testMysqlPathResolution() {
     const tableContext = getTableContext(ParentModel);
     const mysqlAgeResolved = this.dialect.resolvePath(tableContext, ['child', 'age'], 'read');
-    assert(mysqlAgeResolved.sqlPath === "CAST(`child`->>'$.age' AS DECIMAL)");
+    assert.strictEqual(mysqlAgeResolved.sqlPath, "CAST(`child`->>'$.age' AS DECIMAL)");
 
     const mysqlNameResolved = this.dialect.resolvePath(tableContext, ['child', 'name'], 'read');
-    assert(mysqlNameResolved.sqlPath === "(CAST(`child`->>'$.name' AS CHAR(255)) COLLATE utf8mb4_bin)");
+    assert.strictEqual(mysqlNameResolved.sqlPath, "(CAST(`child`->>'$.name' AS CHAR(255)) COLLATE utf8mb4_bin)");
   }
 
   @Test()
@@ -71,7 +71,7 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
     ];
 
     const parsedIndexes = this.dialect.parseExistingIndexes(existingIndexRecords);
-    assert(parsedIndexes.size === 1);
+    assert.strictEqual(parsedIndexes.size, 1);
     assert(parsedIndexes.has('idx_parentmodel_child_age'));
 
     const indexDefinition = parsedIndexes.get('idx_parentmodel_child_age')!;
@@ -86,27 +86,27 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
   async testMysqlAlterColumnType() {
     const tableContext = getTableContext(ParentModel);
     const alterColumnSql = this.dialect.getAlterColumnTypeSQL(tableContext, 'title', 'VARCHAR(255)', 'INT');
-    assert(alterColumnSql === 'ALTER TABLE `parentmodel` MODIFY COLUMN `title` VARCHAR(255);');
+    assert.strictEqual(alterColumnSql, 'ALTER TABLE `parentmodel` MODIFY COLUMN `title` VARCHAR(255);');
 
     const noopAlterColumnSql = this.dialect.getAlterColumnTypeSQL(tableContext, 'title', 'VARCHAR(255)', 'VARCHAR(255)');
-    assert(noopAlterColumnSql === undefined);
+    assert.strictEqual(noopAlterColumnSql, undefined);
   }
 
   @Test()
   async testMysqlDropTables() {
     const tableContext = getTableContext(ParentModel);
     const singleTableSQL = this.dialect.getDropTablesSQL([tableContext]);
-    assert(singleTableSQL === 'DROP TABLE IF EXISTS `parentmodel`;');
+    assert.strictEqual(singleTableSQL, 'DROP TABLE IF EXISTS `parentmodel`;');
 
     const otherTableContext = { ...tableContext, tableName: 'other_model' };
     const multipleTablesSQL = this.dialect.getDropTablesSQL([tableContext, otherTableContext]);
-    assert(multipleTablesSQL === 'DROP TABLE IF EXISTS `parentmodel`, `other_model`;');
+    assert.strictEqual(multipleTablesSQL, 'DROP TABLE IF EXISTS `parentmodel`, `other_model`;');
 
     const dedupedSQL = this.dialect.getDropTablesSQL([tableContext, tableContext, otherTableContext]);
-    assert(dedupedSQL === 'DROP TABLE IF EXISTS `parentmodel`, `other_model`;');
+    assert.strictEqual(dedupedSQL, 'DROP TABLE IF EXISTS `parentmodel`, `other_model`;');
 
     const emptySQL = this.dialect.getDropTablesSQL([]);
-    assert(emptySQL === '');
+    assert.strictEqual(emptySQL, '');
   }
 
   @Test('Verify MySQL UUID column generation')

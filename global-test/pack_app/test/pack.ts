@@ -19,13 +19,13 @@ class PackAppSuite {
 
     const process2 = spawn('docker', ['run', '--rm', `${imageName}:${tag}`, '30']);
     const state2 = await ExecUtil.getResult(process2);
-    assert(state2.stderr === '');
-    assert(state2.code === 0);
+    assert.strictEqual(state2.stderr, '');
+    assert.strictEqual(state2.code, 0);
 
     const process3 = spawn('docker', ['image', 'rm', '--force', `${imageName}:${tag}`]);
     await ExecUtil.getResult(process3);
 
     assert(state2.stdout.includes('Result: 60'));
-    assert(/Result: 60/.test(state2.stdout));
+    assert.match(state2.stdout, /Result: 60/);
   }
 }

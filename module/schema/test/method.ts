@@ -61,8 +61,8 @@ class SchemaValidatorMethodSuite {
       async () => SchemaValidator.validateMethod(TestClass, 'value', ['bob bob bob bob']),
       e =>
         e instanceof ValidationResultError &&
-        e.details.errors.find(x => /too long/i.test(x.message)) &&
-        e.details.errors.find(x => /even/i.test(x.message))
+        e.details.errors.some(x => /too long/i.test(x.message)) &&
+        e.details.errors.some(x => /even/i.test(x.message))
     );
   }
 }

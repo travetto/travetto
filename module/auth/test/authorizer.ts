@@ -51,7 +51,7 @@ export class PrincipalTest {
       issuer: 'none'
     });
 
-    assert(p.issuer === 'none');
+    assert.strictEqual(p.issuer, 'none');
     assert.deepStrictEqual(p.permissions, ['1', '2', '3']);
   }
 }

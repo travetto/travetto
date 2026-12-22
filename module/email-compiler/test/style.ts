@@ -26,7 +26,7 @@ class StyleUtilTest {
 
     const output = await EmailCompileUtil.inlineCss(html, css);
 
-    assert(/<head>.*<style>.*@media \(max-width: 600px\).*<\/style>.*<\/head>/s.test(output));
+    assert.match(output, /<head>.*<style>.*@media \(max-width: 600px\).*<\/style>.*<\/head>/s);
     assert(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
   }
 
@@ -44,6 +44,6 @@ class StyleUtilTest {
     assert.strictEqual(compiled.text, 'Plain text content');
     assert(compiled.html.includes('style="color: green;"') || compiled.html.includes('style="color:green;"'));
     assert(compiled.html.includes('@media screen'));
-    assert(/<head>.*<style>.*@media screen.*<\/style>.*<\/head>/s.test(compiled.html));
+    assert.match(compiled.html, /<head>.*<style>.*@media screen.*<\/style>.*<\/head>/s);
   }
 }

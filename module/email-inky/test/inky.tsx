@@ -28,7 +28,7 @@ class InkyTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('does not choke on special characters')
@@ -50,7 +50,7 @@ class InkyTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('does not convert these characters into entities')
@@ -66,7 +66,7 @@ class InkyTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('does not decode entities if non default cheerio config is given')
@@ -82,6 +82,6 @@ class InkyTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

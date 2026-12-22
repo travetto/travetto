@@ -10,9 +10,9 @@ class CookieJarSuite {
     const jar = new CookieJar();
     await jar.importCookieHeader('age=  20, gonzo; height=30; auth=10000000xx; random!!!');
 
-    assert(jar.get('age') === '20, gonzo');
-    assert(jar.get('height') === '30');
-    assert(jar.get('auth') === '10000000xx');
+    assert.strictEqual(jar.get('age'), '20, gonzo');
+    assert.strictEqual(jar.get('height'), '30');
+    assert.strictEqual(jar.get('auth'), '10000000xx');
     assert(jar.has('random!!!'));
   }
 

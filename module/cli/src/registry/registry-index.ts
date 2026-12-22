@@ -73,8 +73,8 @@ export class CliCommandRegistryIndex implements RegistryIndex {
     }
 
     const found = this.#commandMapping.get(name)!;
-    const values = Object.values(await Runtime.importFrom<Record<string, Class>>(found));
-    const filtered = values.filter(isClass).reduce<Class[]>((classes, cls) => {
+    const exported = Object.values(await Runtime.importFrom<Record<string, Class>>(found)).filter(isClass);
+    const filtered = exported.reduce<Class[]>((classes, cls) => {
       const parent = getParentClass(cls);
       if (parent && !classes.includes(parent)) {
         classes.push(parent);
@@ -91,8 +91,8 @@ export class CliCommandRegistryIndex implements RegistryIndex {
       Registry.process(uninitialized);
     }
 
-    for (const cls of values) {
-      const config = this.store.get(cls);
+    for (const cls of exported) {
+      const config = this.store.getOptional(cls);
       if (!config) {
         continue;
       }

@@ -8,7 +8,7 @@ class SimpleTest {
   async errorTypes() {
     assert.throws(() => {
       throw new Error('Big Error');
-    }, 'Big Error');
+    }, /Big Error/);
 
     assert.throws(() => {
       throw new Error('Big Error');

@@ -17,17 +17,17 @@ class WithSuiteContextSuite {
   @Test()
   @WithAsyncContext()
   async basic() {
-    assert(this.context !== null);
+    assert.notStrictEqual(this.context, null);
     this.context.set('age', 20);
-    assert(this.context.get('age') === 20);
+    assert.strictEqual(this.context.get('age'), 20);
   }
 
   @Test()
   @WithAsyncContext()
   async basicProp() {
-    assert(this.context !== null);
+    assert.notStrictEqual(this.context, null);
     const prop = new AsyncContextValue(this);
     prop.set(20);
-    assert(prop.get() === 20);
+    assert.strictEqual(prop.get(), 20);
   }
 }

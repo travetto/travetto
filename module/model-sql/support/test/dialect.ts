@@ -116,10 +116,10 @@ export abstract class BaseSQLDialectSuite {
   @Test()
   async testFormatJsonPathEscaping() {
     const simpleJsonPath = this.dialect.formatJsonPath(['child', 'age']);
-    assert(simpleJsonPath === 'child.age');
+    assert.strictEqual(simpleJsonPath, 'child.age');
 
     const complexJsonPath = this.dialect.formatJsonPath(['child', 'first name']);
-    assert(complexJsonPath === 'child."first name"');
+    assert.strictEqual(complexJsonPath, 'child."first name"');
   }
 
   @Test()

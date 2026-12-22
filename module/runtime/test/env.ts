@@ -11,28 +11,28 @@ class EnvTest {
     process.env.NAME = 'BOB';
     process.env.nAmE = 'bOb';
 
-    assert(new EnvProp('name').value === 'bob');
-    assert(new EnvProp('NAME').value === 'BOB');
-    assert(new EnvProp('nAmE').value === 'bOb');
+    assert.strictEqual(new EnvProp('name').value, 'bob');
+    assert.strictEqual(new EnvProp('NAME').value, 'BOB');
+    assert.strictEqual(new EnvProp('nAmE').value, 'bOb');
 
-    assert(new EnvProp('NaMe').value === undefined);
+    assert.strictEqual(new EnvProp('NaMe').value, undefined);
 
-    assert(new EnvProp('Random').value === undefined);
+    assert.strictEqual(new EnvProp('Random').value, undefined);
   }
 
   @Test()
   verifyGetInt() {
     process.env.age = '20';
 
-    assert(new EnvProp('age').int === 20);
-    assert(new EnvProp('age2').int === undefined);
+    assert.strictEqual(new EnvProp('age').int, 20);
+    assert.strictEqual(new EnvProp('age2').int, undefined);
 
     process.env.age = '-a';
-    assert(new EnvProp('age').int === undefined);
+    assert.strictEqual(new EnvProp('age').int, undefined);
 
-    assert(new EnvProp('missing').int === undefined);
+    assert.strictEqual(new EnvProp('missing').int, undefined);
     process.env.missing = '';
-    assert(new EnvProp('missing').int === undefined);
+    assert.strictEqual(new EnvProp('missing').int, undefined);
   }
 
   @Test()
@@ -40,7 +40,7 @@ class EnvTest {
     process.env.age = 'name=20,height=30';
 
     assert.deepStrictEqual(new EnvProp('age').object, { name: '20', height: '30' });
-    assert(new EnvProp('age2').object === undefined);
+    assert.strictEqual(new EnvProp('age2').object, undefined);
 
     process.env.missing = '';
     assert.deepStrictEqual(new EnvProp('missing').object, undefined);
@@ -108,22 +108,22 @@ class EnvTest {
   @Test()
   verifyIsBoolean() {
     delete process.env.BOOL2;
-    assert(new EnvProp('BOOL2').bool === undefined);
+    assert.strictEqual(new EnvProp('BOOL2').bool, undefined);
 
     process.env.BOOL2 = '';
-    assert(new EnvProp('BOOL2').bool === undefined);
+    assert.strictEqual(new EnvProp('BOOL2').bool, undefined);
 
     process.env.BOOL2 = '*';
-    assert(new EnvProp('BOOL2').bool === false);
+    assert.strictEqual(new EnvProp('BOOL2').bool, false);
 
     for (const el of [0, 'FALSE', 'off', false]) {
       process.env.BOOL2 = `${el}`;
-      assert(new EnvProp('BOOL2').bool === false);
+      assert.strictEqual(new EnvProp('BOOL2').bool, false);
     }
 
     for (const el of [1, 'on', true, 'TRUE']) {
       process.env.BOOL2 = `${el}`;
-      assert(new EnvProp('BOOL2').bool === true);
+      assert.strictEqual(new EnvProp('BOOL2').bool, true);
     }
   }
 }

@@ -22,7 +22,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a single column with first and last classes')
@@ -45,7 +45,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a single column with first and last classes with no-expander')
@@ -67,7 +67,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a single column with first and last classes with no-expander="false"')
@@ -90,7 +90,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a single column with first and last classes with no-expander="true"')
@@ -112,7 +112,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates two columns, one first, one last')
@@ -150,7 +150,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates one columns, with offset')
@@ -174,7 +174,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates 3+ columns, first is first, last is last')
@@ -224,7 +224,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('transfers classes to the final HTML')
@@ -247,7 +247,7 @@ class GridTest {
       </th>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('automatically assigns large columns if no large attribute is assigned')
@@ -281,7 +281,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('automatically assigns small columns as full width if only large defined')
@@ -315,7 +315,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('supports nested grids')
@@ -353,7 +353,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('transfers attributes to the final HTML')
@@ -386,7 +386,7 @@ class GridTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('returns the correct block grid syntax')
@@ -400,7 +400,7 @@ class GridTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('copies classes to the final HTML output for block grid')
@@ -414,6 +414,6 @@ class GridTest {
       </table>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

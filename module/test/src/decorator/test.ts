@@ -6,19 +6,9 @@ import { SuiteRegistryIndex } from '../registry/registry-index.ts';
 type MethodDecorator = (instance: ClassInstance, property: string, descriptor: PropertyDescriptor) => PropertyDescriptor | void;
 
 /**
- * The `@AssertCheck` indicates that a function's assert calls should be transformed
- * @augments `@travetto/test:AssertCheck`
- * @kind decorator
- */
-export function AssertCheck(): MethodDecorator {
-  return (instance: ClassInstance, property: string, descriptor: PropertyDescriptor) => descriptor;
-}
-
-/**
  * The `@Test` decorator register a test to be run as part of the enclosing suite.
  * @param description The test description
  * @augments `@travetto/schema:Method`
- * @augments `@travetto/test:AssertCheck`
  * @augments `@travetto/runtime:DebugBreak`
  * @kind decorator
  */

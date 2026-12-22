@@ -21,7 +21,7 @@ class ConfiguredSuite {
   @Test()
   @Timeout(1000)
   async timedOperation() {
-    assert(1 === 1);
+    assert.strictEqual(1, 1);
   }
 
   @Test()

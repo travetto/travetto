@@ -23,7 +23,7 @@ export class EnvConfigTest {
   @Test()
   async verifyBasicWithEnv() {
     const conf = await DependencyRegistryIndex.getInstance(TestConfig);
-    assert(conf.name === 'Roger');
+    assert.strictEqual(conf.name, 'Roger');
   }
 
   @Test()
@@ -37,7 +37,7 @@ export class EnvConfigTest {
   @Test()
   async environmentOverrideFalse() {
     const conf = await DependencyRegistryIndex.getInstance(NameConfig);
-    assert(conf.active === false);
-    assert(conf.size === 23);
+    assert.strictEqual(conf.active, false);
+    assert.strictEqual(conf.size, 23);
   }
 }

@@ -11,15 +11,12 @@ class TransformSuite {
   @Test()
   async verify() {
     const res = new Service().getTree();
-    // @ts-expect-error
-    assert(res === 'GET' + 'TREE');
+    assert.strictEqual(res, 'GET' + 'TREE');
 
     const res2 = await new Service2().getTree();
-    // @ts-expect-error
-    assert(res2 === 'GET' + 'TREE');
+    assert.strictEqual(res2, 'GET' + 'TREE');
 
     const res3 = await new Service3().getTree();
-    // @ts-expect-error
-    assert(res3 === 'GET' + 'TREE');
+    assert.strictEqual(res3, 'GET' + 'TREE');
   }
 }

@@ -64,7 +64,7 @@ export class PrematureCloseTest {
       followUpRequest.on('error', reject);
     });
 
-    assert(healthyResponseStatusCode === 200);
+    assert.strictEqual(healthyResponseStatusCode, 200);
 
     await serverHandle.stop(true);
   }

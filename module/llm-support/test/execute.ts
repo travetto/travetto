@@ -96,9 +96,9 @@ class LlmSupportExecuteTest {
       devDependencies?: Record<string, string>;
     } = JSONUtil.fromUTF8(await loader.readUTF8('package.json'));
 
-    assert(pkgRaw.name === 'sample-bootstrap-app');
-    assert(pkgRaw.scripts?.start === 'trv web:http');
-    assert(pkgRaw.scripts?.test === 'trv test');
+    assert.strictEqual(pkgRaw.name, 'sample-bootstrap-app');
+    assert.strictEqual(pkgRaw.scripts?.start, 'trv web:http');
+    assert.strictEqual(pkgRaw.scripts?.test, 'trv test');
     assert(pkgRaw.dependencies?.['@travetto/web']);
     assert(pkgRaw.dependencies?.['@travetto/web-http']);
     assert(pkgRaw.dependencies?.['@travetto/di']);
@@ -149,12 +149,12 @@ class LlmSupportExecuteTest {
       devDependencies?: Record<string, string>;
     } = JSONUtil.fromUTF8(await loader.readUTF8('packages/app/package.json'));
 
-    assert(rootPkgRaw.name === 'sample-mono-app');
+    assert.strictEqual(rootPkgRaw.name, 'sample-mono-app');
     assert(rootPkgRaw.workspaces?.includes('packages/*'));
-    assert(rootPkgRaw.scripts?.start === 'npm run -w sample-mono-app-app start');
-    assert(rootPkgRaw.scripts?.test === 'npm run -w sample-mono-app-app test');
+    assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-app-app start');
+    assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-app-app test');
 
-    assert(appPkgRaw.name === 'sample-mono-app-app');
+    assert.strictEqual(appPkgRaw.name, 'sample-mono-app-app');
     assert(appPkgRaw.dependencies?.['@travetto/web']);
     assert(appPkgRaw.dependencies?.['@travetto/web-http']);
     assert(appPkgRaw.devDependencies?.['@travetto/cli']);
@@ -190,9 +190,9 @@ class LlmSupportExecuteTest {
       name?: string;
     } = JSONUtil.fromUTF8(await loader.readUTF8('packages/api/package.json'));
 
-    assert(rootPkgRaw.scripts?.start === 'npm run -w sample-mono-workspace start');
-    assert(rootPkgRaw.scripts?.test === 'npm run -w sample-mono-workspace test');
-    assert(appPkgRaw.name === 'sample-mono-workspace');
+    assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-workspace start');
+    assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-workspace test');
+    assert.strictEqual(appPkgRaw.name, 'sample-mono-workspace');
   }
 
   @Test()
@@ -222,8 +222,8 @@ class LlmSupportExecuteTest {
       controllerName: 'OrderController'
     });
 
-    assert((await loader.readUTF8('src/service/order.ts')) === expectedService);
-    assert((await loader.readUTF8('src/web/order.ts')) === expectedController);
+    assert.strictEqual(await loader.readUTF8('src/service/order.ts'), expectedService);
+    assert.strictEqual(await loader.readUTF8('src/web/order.ts'), expectedController);
   }
 
   @Test()
@@ -236,7 +236,7 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert(output.warnings.length === 1);
+    assert.strictEqual(output.warnings.length, 1);
     assert(output.warnings[0].includes('unknown-op'));
   }
 
@@ -271,7 +271,7 @@ class LlmSupportExecuteTest {
       'test/email/preview.ts',
       'test/email/fixtures/transactional.json'
     ]);
-    assert((await loader.readUTF8('test/email/fixtures/transactional.json')) === (await renderSnippet('email-fixture.json.tpl')));
+    assert.strictEqual(await loader.readUTF8('test/email/fixtures/transactional.json'), await renderSnippet('email-fixture.json.tpl'));
   }
 
   @Test()
@@ -393,7 +393,7 @@ class LlmSupportExecuteTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert(missing.length === 0);
+    assert.strictEqual(missing.length, 0);
   }
 
   @Test()
@@ -451,10 +451,10 @@ class LlmSupportExecuteTest {
     const merged = PackageJsonSchema.from(raw);
     await SchemaValidator.validate(PackageJsonSchema, merged);
 
-    assert(merged.scripts?.test === 'node --test');
-    assert(merged.scripts?.lint === 'eslint .');
-    assert(merged.scripts?.['lint:register'] === 'trv lint:register');
-    assert(merged.devDependencies?.typescript === '^5.0.0');
+    assert.strictEqual(merged.scripts?.test, 'node --test');
+    assert.strictEqual(merged.scripts?.lint, 'eslint .');
+    assert.strictEqual(merged.scripts?.['lint:register'], 'trv lint:register');
+    assert.strictEqual(merged.devDependencies?.typescript, '^5.0.0');
     assert(!!merged.devDependencies?.['@travetto/lint']);
   }
 }

@@ -22,18 +22,18 @@ export class WorkPoolTest {
         onComplete: ({ output, input, success, progress }) => {
           completedInputs.push(input);
           completeCount += 1;
-          assert.equal(output, input * 2);
-          assert.equal(success, true);
-          assert.equal(progress.completed, completeCount);
-          assert.equal(progress.total, 5);
-          assert.equal(progress.failed, 0);
+          assert.strictEqual(output, input * 2);
+          assert.strictEqual(success, true);
+          assert.strictEqual(progress.completed, completeCount);
+          assert.strictEqual(progress.total, 5);
+          assert.strictEqual(progress.failed, 0);
         }
       }
     );
 
-    assert.equal(completedInputs.length, 5);
+    assert.strictEqual(completedInputs.length, 5);
     completedInputs.sort((a, b) => a - b);
-    assert.deepEqual(completedInputs, [1, 2, 3, 4, 5]);
+    assert.deepStrictEqual(completedInputs, [1, 2, 3, 4, 5]);
   }
 
   @Test()
@@ -48,12 +48,12 @@ export class WorkPoolTest {
         if (!success) {
           failedCount += 1;
         }
-        assert.equal(success, output % 2 !== 0);
-        assert.equal(progress.failed, failedCount);
+        assert.strictEqual(success, output % 2 !== 0);
+        assert.strictEqual(progress.failed, failedCount);
       }
     });
 
-    assert.equal(failedCount, 2);
+    assert.strictEqual(failedCount, 2);
   }
 
   @Test()
@@ -77,9 +77,9 @@ export class WorkPoolTest {
       },
       err => {
         assert(err instanceof WorkPoolResultError);
-        assert.equal(err.details.errors.length, 2);
-        assert.equal(err.details.errors[0].message, 'Error 2');
-        assert.equal(err.details.errors[1].message, 'Error 3');
+        assert.strictEqual(err.details.errors.length, 2);
+        assert.strictEqual(err.details.errors[0].message, 'Error 2');
+        assert.strictEqual(err.details.errors[1].message, 'Error 3');
         return true;
       }
     );
@@ -94,12 +94,12 @@ export class WorkPoolTest {
 
     for await (const event of stream) {
       results.push(event.output);
-      assert.equal(event.success, true);
+      assert.strictEqual(event.success, true);
       assert(event.progress.completed >= 1 && event.progress.completed <= 3);
     }
 
-    assert.equal(results.length, 3);
+    assert.strictEqual(results.length, 3);
     results.sort((a, b) => a - b);
-    assert.deepEqual(results, [11, 21, 31]);
+    assert.deepStrictEqual(results, [11, 21, 31]);
   }
 }

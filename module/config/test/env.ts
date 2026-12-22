@@ -19,7 +19,7 @@ export class EnvConfigTest {
   async verifyBasic() {
     await this.init();
     const conf = await DependencyRegistryIndex.getInstance(TestConfig);
-    assert(conf.name === 'Oscar');
+    assert.strictEqual(conf.name, 'Oscar');
   }
 
   @Test()

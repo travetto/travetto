@@ -65,4 +65,55 @@ export class OxlintRulesSuite {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test('Verify prefer-explicit-assert preserves typeof type guards and rewrites strictEqual typeof checks')
+  async verifyTypeofAssertRule(): Promise<void> {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-assert-test-')))
+    );
+    const configPath = path.join(tempDirectory, 'oxlint.config.mjs');
+    const samplePath = path.join(tempDirectory, 'sample.ts');
+
+    const lines = [
+      "import assert from 'node:assert';",
+      'const value: unknown = "hello";',
+      "assert(typeof value === 'string');",
+      "assert(typeof value !== 'number');",
+      "assert('string' === typeof value);",
+      "assert.strictEqual(typeof value, 'string');",
+      "assert.notStrictEqual(typeof value, 'number');",
+      'assert(value === "hello");'
+    ];
+
+    try {
+      await fs.promises.writeFile(
+        configPath,
+        `export default ${JSON.stringify({
+          jsPlugins: baseOxlintConfig.jsPlugins,
+          rules: { 'travetto/prefer-explicit-assert': 'error' }
+        })};\n`,
+        'utf8'
+      );
+      await fs.promises.writeFile(samplePath, `${lines.join('\n')}\n`, 'utf8');
+
+      const oxlintCommand = RuntimeIndex.resolvePackageCommand('oxlint', 'oxlint', '@travetto/lint');
+      const result = await ExecUtil.getResult(spawn(process.argv0, [oxlintCommand, '--fix', '--format', 'json', '-c', configPath, samplePath]), {
+        catch: true
+      });
+
+      const parsed = JSON.parse(result.stdout) as { diagnostics?: OxlintDiagnostic[] };
+      const assertDiagnostics = (parsed.diagnostics ?? []).filter(diagnostic => diagnostic.code === 'travetto(prefer-explicit-assert)');
+      assert.strictEqual(assertDiagnostics.length, 0);
+
+      const updated = await fs.promises.readFile(samplePath, 'utf8');
+      assert(updated.includes("assert(typeof value === 'string');"));
+      assert(updated.includes("assert(typeof value !== 'number');"));
+      assert(updated.includes("assert('string' === typeof value);"));
+      assert(updated.includes("assert(typeof value === 'string');"));
+      assert(updated.includes("assert(typeof value !== 'number');"));
+      assert(updated.includes('assert.strictEqual(value, "hello");'));
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }

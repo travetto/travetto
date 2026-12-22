@@ -78,24 +78,24 @@ export class ManagerTest {
   @Test()
   async verifyBasic() {
     const conf = await this.config.bindTo(TestConfig, new TestConfig(), 'db.mysql', false);
-    assert(conf.name === 'Oscar');
+    assert.strictEqual(conf.name, 'Oscar');
   }
 
   @Test()
   async verifyTopLevelKeys() {
     const conf = await this.config.bindTo(Test2Config, new Test2Config(), 'test.beta', false);
-    assert(conf.values.length === 3);
+    assert.strictEqual(conf.values.length, 3);
 
     const conf2 = await this.config.bindTo(Test2Config, new Test2Config(), 'test.alpha', false);
-    assert(conf2.values.length === 3);
+    assert.strictEqual(conf2.values.length, 3);
   }
 
   @Test()
   async nestedBindTo() {
     const result = await this.config.bindTo(Nested, {}, 'nested', false);
     assert.ok(result.user);
-    assert(result.user.age === 52);
-    assert(result.user.height === undefined);
+    assert.strictEqual(result.user.age, 52);
+    assert.strictEqual(result.user.height, undefined);
 
     await assert.rejects(() => DependencyRegistryIndex.getInstance(Nested), ValidationResultError);
   }
@@ -103,20 +103,20 @@ export class ManagerTest {
   @Test()
   async genericBind() {
     const result = await this.config.bindTo(Generic, new Generic(), 'vague', false);
-    assert(result.name === 'bob');
+    assert.strictEqual(result.name, 'bob');
     assert.ok(result.props);
-    assert(result.props.person === 20);
-    assert(result.props.age === true);
+    assert.strictEqual(result.props.person, 20);
+    assert.strictEqual(result.props.age, true);
     assert.deepStrictEqual(result.props.child, { name: [1, 2, 3] });
     assert.deepStrictEqual(result.props.jsonColor, ['2', '3', '4']);
     assert.deepStrictEqual(result.props.propsColor, '2,3,4');
-    assert(result.props.superpower === 'green');
+    assert.strictEqual(result.props.superpower, 'green');
   }
 
   @Test()
   async propsMultiline() {
     const result = await this.config.bindTo(Properties, new Properties(), 'props', false);
     assert(result.multiline);
-    assert(result.multiline === 'hello my name is bob');
+    assert.strictEqual(result.multiline, 'hello my name is bob');
   }
 }

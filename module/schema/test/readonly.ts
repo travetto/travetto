@@ -21,7 +21,7 @@ class ReadonlySuite {
       }
     });
 
-    assert(person.name === undefined);
-    assert(person.profile === undefined);
+    assert.strictEqual(person.name, undefined);
+    assert.strictEqual(person.profile, undefined);
   }
 }

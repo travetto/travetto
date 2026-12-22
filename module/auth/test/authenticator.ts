@@ -33,6 +33,6 @@ export class AuthenticatorTest {
   @Test()
   async validateAuthenticator() {
     const ctx = await new SimpleAuthenticator().authenticate({ username: 'test', password: 'test' });
-    assert(ctx.id === 'test');
+    assert.strictEqual(ctx.id, 'test');
   }
 }

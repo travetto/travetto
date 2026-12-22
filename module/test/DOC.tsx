@@ -40,59 +40,12 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Assertions">
-      A common aspect of the tests themselves are the assertions that are made. {d.library('Node')} provides a built-in{' '}
-      {d.library('NodeAssert')} library. The framework uses AST transformations to modify the assertions to provide integration with the
-      test module, and to provide a much higher level of detail in the failed assertions. For example:
+      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library directly without AST transformations. Prefer explicit
+      methods such as {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, {d.method('assert.deepStrictEqual')},{' '}
+      {d.method('assert.notDeepStrictEqual')}, {d.method('assert.match')}, and {d.method('assert.ok')}.
       <c.Code title="Example assertion for deep comparison" src="@travetto-doc/test/src/assert-example.ts" />
-      would translate to:
-      <c.Code title="Transpiled test Code" src="@travetto-doc/test/dist/src/assert-example.js" language="javascript" />
-      This would ultimately produce the error like:
-      <c.Code
-        title="Sample Validation Error"
-        src={`
-AssertionError(
-  message="{size: 20, address: {state: 'VA' }} should deeply strictly equal {}"
-)
-`}
-      />
-      The equivalences for all of the {d.library('NodeAssert')} operations are:
-      <ul>
-        <li>
-          {d.method('assert(a == b)')} as {d.method('assert.equal(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a !== b)')} as {d.method('assert.notEqual(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a === b)')} as {d.method('assert.strictEqual(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a !== b)')} as {d.method('assert.notStrictEqual(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a >= b)')} as {d.method('assert.greaterThanEqual(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a > b)')} as {d.method('assert.greaterThan(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a <= b)')} as {d.method('assert.lessThanEqual(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a < b)')} as {d.method('assert.lessThan(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a instanceof b)')} as {d.method('assert.instanceOf(a, b)')}
-        </li>
-        <li>
-          {d.method('assert(a.includes(b))')} as {d.method('assert.ok(a.includes(b))')}
-        </li>
-        <li>
-          {d.method('assert(/a/.test(b))')} as {d.method('assert.ok(/a/.test(b))')}
-        </li>
-      </ul>
-      In addition to the standard operations, there is support for throwing/rejecting errors (or the inverse). This is useful for testing
-      error states or ensuring errors do not occur.
+      In addition to the standard equality and truthiness checks, {d.library('NodeAssert')} provides support for throwing/rejecting errors
+      (or the inverse). This is useful for testing error states or ensuring errors do not occur.
       <c.SubSection title="Throws">
         {d.method('throws')}/{d.method('doesNotThrow')} is for catching synchronous rejections
         <c.Code title="Throws vs Does Not Throw" src="doc/throws.ts" />
@@ -105,7 +58,7 @@ AssertionError(
         Additionally, the {d.method('throws')}/{d.method('rejects')} assertions take in a secondary parameter to allow for specification of
         the type of error expected. This can be:
         <ul>
-          <li>A regular expression or string to match against the error's message</li>
+          <li>A regular expression to match against the error's message</li>
           <li>A class to ensure the returned error is an instance of the class passed in</li>
           <li>A function to allow for whatever custom verification of the error is needed</li>
         </ul>

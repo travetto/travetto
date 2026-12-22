@@ -54,66 +54,66 @@ export class ModelIdSourceSuite {
   async testDefaultModel(): Promise<void> {
     await Registry.init();
     const source = ModelRegistryIndex.get(DefaultModel).idSource;
-    assert(source.field === 'id');
-    assert(source.idField.name === 'id');
-    assert(source.idField.class === DefaultModel);
+    assert.strictEqual(source.field, 'id');
+    assert.strictEqual(source.idField.name, 'id');
+    assert.strictEqual(source.idField.class, DefaultModel);
 
     const generatedId = source.generator();
     assert(typeof generatedId === 'string');
-    assert(generatedId.length === 32);
+    assert.strictEqual(generatedId.length, 32);
 
     const item: DefaultModel = { id: 'test-123', name: 'Sample' };
-    assert(source.get(item) === 'test-123');
-    assert(source.get(item, { optional: true }) === 'test-123');
+    assert.strictEqual(source.get(item), 'test-123');
+    assert.strictEqual(source.get(item, { optional: true }), 'test-123');
 
     const emptyItem: OptionalId<DefaultModel> = { name: 'No Id' };
-    assert(source.get(emptyItem, { optional: true }) === undefined);
+    assert.strictEqual(source.get(emptyItem, { optional: true }), undefined);
     assert.throws(() => source.get(emptyItem));
 
     source.set(emptyItem, 'assigned-id');
-    assert(emptyItem.id === 'assigned-id');
+    assert.strictEqual(emptyItem.id, 'assigned-id');
 
     source.clear(emptyItem);
-    assert(emptyItem.id === undefined);
+    assert.strictEqual(emptyItem.id, undefined);
   }
 
   @Test('Verify custom id field')
   async testCustomIdField(): Promise<void> {
     await Registry.init();
     const source = ModelRegistryIndex.get(CustomIdModel).idSource;
-    assert(source.field === 'customId');
+    assert.strictEqual(source.field, 'customId');
 
     const item: CustomIdModel = { customId: 'code-1', name: 'Item' };
-    assert(source.get(item) === 'code-1');
+    assert.strictEqual(source.get(item), 'code-1');
   }
 
   @Test('Verify custom generator')
   async testCustomGenerator(): Promise<void> {
     await Registry.init();
     const source = ModelRegistryIndex.get(CustomGeneratorModel).idSource;
-    assert(source.field === 'identifier');
-    assert(source.generator() === 'custom-id-value');
+    assert.strictEqual(source.field, 'identifier');
+    assert.strictEqual(source.generator(), 'custom-id-value');
   }
 
   @Test('Verify auto-discovered ModelId field')
   async testAutoDiscoveredId(): Promise<void> {
     await Registry.init();
     const source = ModelRegistryIndex.get(AutoDiscoveredIdModel).idSource;
-    assert(source.field === 'isbn');
+    assert.strictEqual(source.field, 'isbn');
     const generated = source.generator();
     assert(typeof generated === 'string');
-    assert(generated.length === 32);
+    assert.strictEqual(generated.length, 32);
   }
 
   @Test('Verify OptionalId and PartialWithId type behavior')
   async testOptionalIdTypes(): Promise<void> {
     const optionalItem: OptionalId<AutoDiscoveredIdModel> = { title: 'Dune' };
-    assert(optionalItem.title === 'Dune');
+    assert.strictEqual(optionalItem.title, 'Dune');
     const optionalWithIdItem: OptionalId<AutoDiscoveredIdModel> = { isbn: '978-0441013593', title: 'Dune' };
-    assert(optionalWithIdItem.isbn === '978-0441013593');
+    assert.strictEqual(optionalWithIdItem.isbn, '978-0441013593');
 
     const partialItem: PartialWithId<AutoDiscoveredIdModel> = { isbn: '978-0441013593' };
-    assert(partialItem.isbn === '978-0441013593');
+    assert.strictEqual(partialItem.isbn, '978-0441013593');
   }
 
   @Test('Verify error thrown when model has no id field')
@@ -129,12 +129,12 @@ export class ModelIdSourceSuite {
     adapter.register();
     adapter.finalize();
     const source = ModelRegistryIndex.get(PlainIdModel).idSource;
-    assert(source.field === 'id');
+    assert.strictEqual(source.field, 'id');
     assert(typeof source.generator === 'function');
-    assert(source.generator().length === 32);
+    assert.strictEqual(source.generator().length, 32);
 
     const emptyItem: OptionalId<PlainIdModel> = {};
-    assert(emptyItem.id === undefined);
+    assert.strictEqual(emptyItem.id, undefined);
   }
 
   @Test('Verify ModelId takes precedence over plain id')
@@ -143,7 +143,7 @@ export class ModelIdSourceSuite {
     adapter.register();
     adapter.finalize();
     const source = ModelRegistryIndex.get(BothIdsModel).idSource;
-    assert(source.field === 'customId');
+    assert.strictEqual(source.field, 'customId');
   }
 
   @Test('Verify schema validation with default uuid pattern and custom generator')
@@ -151,7 +151,7 @@ export class ModelIdSourceSuite {
     await Registry.init();
     const validUuid = '0123456789abcdef0123456789abcdef';
     const validDefault = await SchemaValidator.validate(DefaultModel, { id: validUuid, name: 'Alice' });
-    assert(validDefault.id === validUuid);
+    assert.strictEqual(validDefault.id, validUuid);
 
     // Direct validation without id rejects since id is required
     await assert.rejects(() => SchemaValidator.validate(DefaultModel, castTo({ name: 'Alice' })), ValidationResultError);
@@ -161,14 +161,14 @@ export class ModelIdSourceSuite {
     assert(created.id);
 
     const validCustom = await SchemaValidator.validate(CustomGeneratorModel, { identifier: 'custom-id-value', name: 'Bob' });
-    assert(validCustom.identifier === 'custom-id-value');
+    assert.strictEqual(validCustom.identifier, 'custom-id-value');
 
     const validSubclass = await SchemaValidator.validate(SubclassCustomModel, {
       identifier: 'subclass-custom-id',
       name: 'Charlie',
       extra: 'detail'
     });
-    assert(validSubclass.identifier === 'subclass-custom-id');
-    assert(ModelRegistryIndex.get(SubclassCustomModel).idSource.generator() === 'custom-id-value');
+    assert.strictEqual(validSubclass.identifier, 'subclass-custom-id');
+    assert.strictEqual(ModelRegistryIndex.get(SubclassCustomModel).idSource.generator(), 'custom-id-value');
   }
 }

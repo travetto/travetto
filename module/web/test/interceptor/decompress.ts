@@ -99,7 +99,7 @@ class DecompressInterceptorSuite {
     });
     assert(response);
     assert(BinaryUtil.isBinaryArray(response));
-    assert(response.byteLength === 10000);
+    assert.strictEqual(response.byteLength, 10000);
   }
 
   @Test()
@@ -110,7 +110,7 @@ class DecompressInterceptorSuite {
     });
     assert(response);
     assert(BinaryUtil.isBinaryArray(response));
-    assert(response.byteLength === 10000);
+    assert.strictEqual(response.byteLength, 10000);
   }
 
   @Test()
@@ -121,7 +121,7 @@ class DecompressInterceptorSuite {
     });
     assert(response);
     assert(BinaryUtil.isBinaryArray(response));
-    assert(response.byteLength === 10000);
+    assert.strictEqual(response.byteLength, 10000);
   }
 
   @Test()
@@ -132,7 +132,7 @@ class DecompressInterceptorSuite {
     });
     assert(response);
     assert(BinaryUtil.isBinaryArray(response));
-    assert(response.byteLength === 10000);
+    assert.strictEqual(response.byteLength, 10000);
   }
 
   @Test()
@@ -145,7 +145,7 @@ class DecompressInterceptorSuite {
     });
     assert(response);
     assert(BinaryUtil.isBinaryArray(response));
-    assert(response.byteLength === preCompressed.byteLength);
+    assert.strictEqual(response.byteLength, preCompressed.byteLength);
   }
 
   @Test()
@@ -159,7 +159,7 @@ class DecompressInterceptorSuite {
     assert(response);
     assert(BinaryUtil.isBinaryStream(response));
     const received = await BinaryUtil.toBinaryArray(response);
-    assert(received.byteLength === data.byteLength);
+    assert.strictEqual(received.byteLength, data.byteLength);
   }
 
   @Test()

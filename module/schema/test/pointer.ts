@@ -31,13 +31,13 @@ class PointerSuite {
 
   @Test()
   testBind() {
-    assert(Custom.from({ pointer: '5' }).pointer === '5');
-    assert(Custom.from({ pointer: 5 }).pointer === 5);
-    assert(Custom.from({ pointer: true }).pointer === true);
+    assert.strictEqual(Custom.from({ pointer: '5' }).pointer, '5');
+    assert.strictEqual(Custom.from({ pointer: 5 }).pointer, 5);
+    assert.strictEqual(Custom.from({ pointer: true }).pointer, true);
     // @ts-ignore
     assert(Custom.from({ pointer: new Date() }).pointer instanceof Date);
     // @ts-ignore
-    assert(Custom.from({ pointer: false }).pointer === false);
+    assert.strictEqual(Custom.from({ pointer: false }).pointer, false);
   }
 
   @Test()
@@ -48,7 +48,7 @@ class PointerSuite {
       assert.fail();
     } catch (err) {
       assert(err instanceof ValidationResultError);
-      assert(err.details.errors[0].kind === 'type');
+      assert.strictEqual(err.details.errors[0].kind, 'type');
     }
 
     try {
@@ -56,7 +56,7 @@ class PointerSuite {
       assert.fail();
     } catch (err) {
       assert(err instanceof ValidationResultError);
-      assert(err.details.errors[0].kind === 'maxlength');
+      assert.strictEqual(err.details.errors[0].kind, 'maxlength');
     }
 
     try {
@@ -64,7 +64,7 @@ class PointerSuite {
       assert.fail();
     } catch (err) {
       assert(err instanceof ValidationResultError);
-      assert(err.details.errors[0].kind === 'required');
+      assert.strictEqual(err.details.errors[0].kind, 'required');
     }
 
     await assert.doesNotReject(async () => {

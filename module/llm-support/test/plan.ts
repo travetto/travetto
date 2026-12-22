@@ -19,8 +19,8 @@ class LlmSupportPlanTest {
   async filtersPlanByOperationId() {
     const output = await buildPlans({ operations: ['create-web-route'] });
 
-    assert(output.plans.length === 1);
-    assert(output.plans[0].operationId === 'create-web-route');
+    assert.strictEqual(output.plans.length, 1);
+    assert.strictEqual(output.plans[0].operationId, 'create-web-route');
     assert(output.plans[0].changes.length >= 3);
     assert(output.plans[0].changes.some(item => item.stepId === 'validate-assumptions'));
     assert(output.plans[0].changes.some(item => item.stepId === 'generate-artifacts'));
@@ -38,7 +38,7 @@ class LlmSupportPlanTest {
   async includesScopedOperationsWhenRequested() {
     const output = await buildPlans({ includeExcluded: true, operations: ['excluded-lint-profile'] });
 
-    assert(output.plans.length === 1);
-    assert(output.plans[0].operationId === 'excluded-lint-profile');
+    assert.strictEqual(output.plans.length, 1);
+    assert.strictEqual(output.plans[0].operationId, 'excluded-lint-profile');
   }
 }

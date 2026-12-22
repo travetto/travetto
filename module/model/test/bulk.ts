@@ -61,12 +61,12 @@ export class ModelBulkUtilSuite {
       { insert: BulkItem.from({ name: 'second' }) }
     ]);
 
-    assert(result.insertedIds.size === 2);
+    assert.strictEqual(result.insertedIds.size, 2);
     assert(result.insertedIds.get(0));
     assert(result.insertedIds.get(1));
-    assert(result.operations[0].insert?.id === result.insertedIds.get(0));
-    assert(result.operations[1].insert?.id === result.insertedIds.get(1));
-    assert(result.insertedIds.get(0) !== result.insertedIds.get(1));
+    assert.strictEqual(result.operations[0].insert?.id, result.insertedIds.get(0));
+    assert.strictEqual(result.operations[1].insert?.id, result.insertedIds.get(1));
+    assert.notStrictEqual(result.insertedIds.get(0), result.insertedIds.get(1));
   }
 
   @Test('Verify insert preserves explicit id')
@@ -75,9 +75,9 @@ export class ModelBulkUtilSuite {
     const specificIdentifier = '0123456789abcdef0123456789abcdef';
     const result = await ModelBulkUtil.preStore(BulkItem, [{ insert: BulkItem.from({ id: specificIdentifier, name: 'explicit' }) }]);
 
-    assert(result.insertedIds.size === 1);
-    assert(result.insertedIds.get(0) === specificIdentifier);
-    assert(result.operations[0].insert?.id === specificIdentifier);
+    assert.strictEqual(result.insertedIds.size, 1);
+    assert.strictEqual(result.insertedIds.get(0), specificIdentifier);
+    assert.strictEqual(result.operations[0].insert?.id, specificIdentifier);
   }
 
   @Test('Verify update requires id and rejects when omitted')
@@ -88,8 +88,8 @@ export class ModelBulkUtilSuite {
       { update: BulkItem.from({ id: specificIdentifier, name: 'valid-update' }) }
     ]);
 
-    assert(validResult.updatedIds.size === 1);
-    assert(validResult.updatedIds.get(0) === specificIdentifier);
+    assert.strictEqual(validResult.updatedIds.size, 1);
+    assert.strictEqual(validResult.updatedIds.get(0), specificIdentifier);
 
     await assert.rejects(
       () => ModelBulkUtil.preStore(BulkItem, [{ update: BulkItem.from({ name: 'missing-id' }) }]),
@@ -106,13 +106,13 @@ export class ModelBulkUtilSuite {
       { upsert: BulkItem.from({ id: existingIdentifier, name: 'existing-item' }) }
     ]);
 
-    assert(result.upsertedIds.size === 1);
+    assert.strictEqual(result.upsertedIds.size, 1);
     assert(result.upsertedIds.has(0));
     assert(!result.upsertedIds.has(1));
 
-    assert(result.existingUpsertedIds.size === 1);
+    assert.strictEqual(result.existingUpsertedIds.size, 1);
     assert(!result.existingUpsertedIds.has(0));
-    assert(result.existingUpsertedIds.get(1) === existingIdentifier);
+    assert.strictEqual(result.existingUpsertedIds.get(1), existingIdentifier);
   }
 
   @Test('Verify delete requires id and populates deletedIds')
@@ -121,8 +121,8 @@ export class ModelBulkUtilSuite {
     const targetIdentifier = '0123456789abcdef0123456789abcdef';
     const result = await ModelBulkUtil.preStore(BulkItem, [{ delete: BulkItem.from({ id: targetIdentifier, name: 'to-delete' }) }]);
 
-    assert(result.deletedIds.size === 1);
-    assert(result.deletedIds.get(0) === targetIdentifier);
+    assert.strictEqual(result.deletedIds.size, 1);
+    assert.strictEqual(result.deletedIds.get(0), targetIdentifier);
 
     await assert.rejects(
       () => ModelBulkUtil.preStore(BulkItem, [{ delete: BulkItem.from({ name: 'no-id' }) }]),
@@ -146,10 +146,10 @@ export class ModelBulkUtilSuite {
     ]);
 
     assert(result.insertedIds.has(0));
-    assert(result.updatedIds.get(1) === updateIdentifier);
+    assert.strictEqual(result.updatedIds.get(1), updateIdentifier);
     assert(result.upsertedIds.has(2));
-    assert(result.existingUpsertedIds.get(3) === existingUpsertIdentifier);
-    assert(result.deletedIds.get(4) === deleteIdentifier);
+    assert.strictEqual(result.existingUpsertedIds.get(3), existingUpsertIdentifier);
+    assert.strictEqual(result.deletedIds.get(4), deleteIdentifier);
   }
 
   @Test('Verify ensureNotSubType rejects sub types across bulk operations')
@@ -208,21 +208,21 @@ export class ModelBulkUtilSuite {
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BulkItem, objects(), 2));
 
-    assert(batches.length === 2);
-    assert(batches[0].length === 2);
-    assert(batches[1].length === 1);
-    assert(batches[0][0].upsert?.name === 'Alice');
-    assert(batches[0][0].upsert?.age === 30);
-    assert(batches[0][1].upsert?.name === 'Bob');
-    assert(batches[0][1].upsert?.age === 25);
-    assert(batches[1][0].upsert?.name === 'Charlie');
-    assert(batches[1][0].upsert?.age === 40);
+    assert.strictEqual(batches.length, 2);
+    assert.strictEqual(batches[0].length, 2);
+    assert.strictEqual(batches[1].length, 1);
+    assert.strictEqual(batches[0][0].upsert?.name, 'Alice');
+    assert.strictEqual(batches[0][0].upsert?.age, 30);
+    assert.strictEqual(batches[0][1].upsert?.name, 'Bob');
+    assert.strictEqual(batches[0][1].upsert?.age, 25);
+    assert.strictEqual(batches[1][0].upsert?.name, 'Charlie');
+    assert.strictEqual(batches[1][0].upsert?.age, 40);
 
-    assert(response.counts.upsert === 3);
-    assert(response.insertedIds.size === 3);
-    assert(response.insertedIds.get(0) === 'id-0');
-    assert(response.insertedIds.get(1) === 'id-1');
-    assert(response.insertedIds.get(2) === 'id-0');
+    assert.strictEqual(response.counts.upsert, 3);
+    assert.strictEqual(response.insertedIds.size, 3);
+    assert.strictEqual(response.insertedIds.get(0), 'id-0');
+    assert.strictEqual(response.insertedIds.get(1), 'id-1');
+    assert.strictEqual(response.insertedIds.get(2), 'id-0');
   }
 
   @Test('Verify mutateBulk handles polymorphic types')
@@ -257,13 +257,13 @@ export class ModelBulkUtilSuite {
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BaseWorker, workers()));
 
-    assert(batches.length === 1);
-    assert(batches[0].length === 2);
+    assert.strictEqual(batches.length, 1);
+    assert.strictEqual(batches[0].length, 2);
     assert(batches[0][0].upsert instanceof SpecialistWorker);
-    assert((batches[0][0].upsert as SpecialistWorker).specialty === 'Cardiology');
+    assert.strictEqual((batches[0][0].upsert as SpecialistWorker).specialty, 'Cardiology');
     assert(batches[0][1].upsert instanceof SpecialistWorker);
-    assert((batches[0][1].upsert as SpecialistWorker).specialty === 'Neurology');
-    assert(response.counts.upsert === 2);
+    assert.strictEqual((batches[0][1].upsert as SpecialistWorker).specialty, 'Neurology');
+    assert.strictEqual(response.counts.upsert, 2);
   }
 
   @Test('Verify raw items are treated as upserts')
@@ -292,18 +292,18 @@ export class ModelBulkUtilSuite {
     ];
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BulkItem, items, 2));
-    assert(batches.length === 2);
-    assert(batches[0][0].upsert?.name === 'Alpha');
-    assert(batches[0][1].upsert?.name === 'Beta');
-    assert(batches[1][0].upsert?.name === 'Gamma');
-    assert(response.counts.upsert === 3);
+    assert.strictEqual(batches.length, 2);
+    assert.strictEqual(batches[0][0].upsert?.name, 'Alpha');
+    assert.strictEqual(batches[0][1].upsert?.name, 'Beta');
+    assert.strictEqual(batches[1][0].upsert?.name, 'Gamma');
+    assert.strictEqual(response.counts.upsert, 3);
 
     // Also verify preStore directly with raw items
     const prepped = await ModelBulkUtil.preStore(BulkItem, items);
-    assert(prepped.operations.length === 3);
-    assert(prepped.operations[0].upsert?.name === 'Alpha');
-    assert(prepped.operations[1].upsert?.name === 'Beta');
-    assert(prepped.operations[2].upsert?.name === 'Gamma');
+    assert.strictEqual(prepped.operations.length, 3);
+    assert.strictEqual(prepped.operations[0].upsert?.name, 'Alpha');
+    assert.strictEqual(prepped.operations[1].upsert?.name, 'Beta');
+    assert.strictEqual(prepped.operations[2].upsert?.name, 'Gamma');
   }
 
   @Test('Verify error indices are offset across batches in BulkResponse')

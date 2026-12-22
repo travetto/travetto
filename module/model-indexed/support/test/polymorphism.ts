@@ -85,15 +85,15 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
 
     await this.saveAll(IndexedWorker, [doc, fire, eng]);
 
-    assert((await this.getSize(IndexedWorker)) === 3);
+    assert.strictEqual(await this.getSize(IndexedWorker), 3);
 
     await service.deleteByIndex(IndexedWorker, workerNameIndex, {
       age: now,
       name: 'bob'
     });
 
-    assert((await this.getSize(IndexedWorker)) === 2);
-    assert((await this.getSize(IndexedDoctor)) === 0);
+    assert.strictEqual(await this.getSize(IndexedWorker), 2);
+    assert.strictEqual(await this.getSize(IndexedDoctor), 0);
 
     try {
       await service.deleteByIndex(IndexedFirefighter, workerNameIndex, {

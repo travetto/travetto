@@ -55,7 +55,7 @@ export class JSONUtilSuite {
   async encodeBase64JSONComplex() {
     const data = { items: [1, 2, 3], nested: { key: 'value' } };
     const encoded = JSONUtil.toBase64(data);
-    assert.strictEqual(typeof encoded, 'string');
+    assert(typeof encoded === 'string');
     // Verify it can be decoded back
     const decoded: typeof data = JSONUtil.fromBase64(encoded!);
     assert.deepStrictEqual(decoded, data);

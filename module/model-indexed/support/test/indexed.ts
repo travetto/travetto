@@ -62,13 +62,13 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       name: 'bob1'
     });
 
-    assert(found1.name === 'bob1');
+    assert.strictEqual(found1.name, 'bob1');
 
     const found2 = await service.getByIndex(User, userNameIndex, {
       name: 'bob2'
     });
 
-    assert(found2.name === 'bob2');
+    assert.strictEqual(found2.name, 'bob2');
   }
 
   @Test()
@@ -84,8 +84,8 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     );
 
     const found = await service.getByIndex(UniqueUser, userUniqueNameIndex, { name: 'sam' });
-    assert(found.id === created.id);
-    assert(found.name === 'sam');
+    assert.strictEqual(found.id, created.id);
+    assert.strictEqual(found.name, 'sam');
   }
 
   @Test()
@@ -100,7 +100,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       id: second.id
     });
 
-    assert(found.id === second.id);
+    assert.strictEqual(found.id, second.id);
 
     await assert.rejects(() => service.getByIndex(User, userNameIndex, { name: 'bob', id: first.id }), NotFoundError);
 
@@ -109,7 +109,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     await assert.rejects(() => service.get(User, first.id), NotFoundError);
 
     const remaining = await service.getByIndex(User, userNameIndex, { name: 'bob', id: second.id });
-    assert(remaining.id === second.id);
+    assert.strictEqual(remaining.id, second.id);
   }
 
   @Test()
@@ -133,7 +133,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const found = await service.getByIndex(User3, userAgeIndex, { name: 'bob', age: 30 });
 
-    assert(found.color === 'green');
+    assert.strictEqual(found.color, 'green');
 
     const found2 = await service.getByIndex(User3, userAgeIndex, { name: 'bob', age: 20 });
 
@@ -156,15 +156,15 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       id: second.id
     });
 
-    assert(found.id === second.id);
-    assert(found.color === 'green');
+    assert.strictEqual(found.id, second.id);
+    assert.strictEqual(found.color, 'green');
 
     await service.deleteByIndex(User3, userAgeIndex, { name: 'bob', age: 40, id: first.id });
 
     await assert.rejects(() => service.get(User3, first.id), NotFoundError);
 
     const remaining = await service.getByIndex(User3, userAgeIndex, { name: 'bob', age: 40, id: second.id });
-    assert(remaining.id === second.id);
+    assert.strictEqual(remaining.id, second.id);
   }
 
   @Test()
@@ -179,12 +179,12 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     console.error(arr);
 
-    assert(arr[0].color === 'red');
-    assert(arr[0].name === 'bob');
-    assert(arr[1].color === 'blue');
-    assert(arr[1].name === 'bob');
-    assert(arr[2].color === 'green');
-    assert(arr[2].name === 'bob');
+    assert.strictEqual(arr[0].color, 'red');
+    assert.strictEqual(arr[0].name, 'bob');
+    assert.strictEqual(arr[1].color, 'blue');
+    assert.strictEqual(arr[1].name, 'bob');
+    assert.strictEqual(arr[2].color, 'green');
+    assert.strictEqual(arr[2].name, 'bob');
 
     // @ts-expect-error
     await assert.rejects(() => service.pageByIndex(User3, userAgeIndex, {}), IndexedFieldError);
@@ -205,7 +205,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     assert(arr[2].name === 'bob' && arr[2].age === 50);
 
     const found = await service.getByIndex(User3, userAgeNoKeyIndex, { age: 40 });
-    assert(found.name === 'charlie');
+    assert.strictEqual(found.name, 'charlie');
 
     // @ts-expect-error
     await assert.rejects(() => service.getByIndex(User3, userAgeNoKeyIndex, {}), IndexedFieldError);
@@ -257,22 +257,22 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     const user3 = await service.upsertByIndex(User3, userAgeIndex, { name: 'bob', age: 40, color: 'red' });
 
     const { items: arr } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert(arr.length === 1);
+    assert.strictEqual(arr.length, 1);
 
-    assert(user1.id === user2.id);
-    assert(user2.id === user3.id);
-    assert(user1.color === 'blue');
-    assert(user3.color === 'red');
+    assert.strictEqual(user1.id, user2.id);
+    assert.strictEqual(user2.id, user3.id);
+    assert.strictEqual(user1.color, 'blue');
+    assert.strictEqual(user3.color, 'red');
 
     const user4 = await service.upsertByIndex(User3, userAgeIndex, { name: 'bob', age: 30, color: 'red' });
     const { items: arr2 } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert(arr2.length === 2);
+    assert.strictEqual(arr2.length, 2);
 
     await service.deleteByIndex(User3, userAgeIndex, user1);
 
     const { items: arr3 } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert(arr3.length === 1);
-    assert(arr3[0].id === user4.id);
+    assert.strictEqual(arr3.length, 1);
+    assert.strictEqual(arr3[0].id, user4.id);
   }
 
   @Test()
@@ -283,13 +283,13 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const updated = await service.updateByIndex(User3, userAgeIndex, { ...created, color: 'red' });
 
-    assert(updated.id === created.id);
-    assert(updated.name === 'alice');
-    assert(updated.age === 25);
-    assert(updated.color === 'red');
+    assert.strictEqual(updated.id, created.id);
+    assert.strictEqual(updated.name, 'alice');
+    assert.strictEqual(updated.age, 25);
+    assert.strictEqual(updated.color, 'red');
 
     const found = await service.getByIndex(User3, userAgeIndex, { name: 'alice', age: 25 });
-    assert(found.color === 'red');
+    assert.strictEqual(found.color, 'red');
   }
 
   @Test()
@@ -300,13 +300,13 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const updated = await service.updatePartialByIndex(User3, userAgeIndex, { name: 'carol', age: 35, color: 'yellow' });
 
-    assert(updated.id === created.id);
-    assert(updated.name === 'carol');
-    assert(updated.age === 35);
-    assert(updated.color === 'yellow');
+    assert.strictEqual(updated.id, created.id);
+    assert.strictEqual(updated.name, 'carol');
+    assert.strictEqual(updated.age, 35);
+    assert.strictEqual(updated.color, 'yellow');
 
     const found = await service.getByIndex(User3, userAgeIndex, { name: 'carol', age: 35 });
-    assert(found.color === 'yellow');
+    assert.strictEqual(found.color, 'yellow');
   }
 
   @Test()
@@ -331,8 +331,8 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       offset = page.nextOffset;
     } while (offset);
 
-    assert(items.length === allColors.length);
-    assert.deepEqual(items, allColors);
+    assert.strictEqual(items.length, allColors.length);
+    assert.deepStrictEqual(items, allColors);
   }
 
   @Test()
@@ -355,8 +355,8 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       offset = page.nextOffset;
     } while (offset);
 
-    assert(items.length === allColors.length);
-    assert.deepEqual(items, allColors.toReversed());
+    assert.strictEqual(items.length, allColors.length);
+    assert.deepStrictEqual(items, allColors.toReversed());
   }
 
   @Test()
@@ -380,7 +380,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     if (this.indexLimitSkew) {
       assert(found.length < this.indexLimitSkew && found.length > 0);
     } else {
-      assert(found.length === 1);
+      assert.strictEqual(found.length, 1);
     }
   }
 
@@ -392,7 +392,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'ap', { limit: 10 });
 
-    assert(results.length === 10);
+    assert.strictEqual(results.length, 10);
     assert(results.every(r => r.name.startsWith('ap')));
   }
 
@@ -404,7 +404,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'zzz');
 
-    assert(results.length === 0);
+    assert.strictEqual(results.length, 0);
   }
 
   @Test('suggestByIndex respects limit option')
@@ -415,8 +415,8 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'ba', { limit: 5 });
 
-    assert(results.length === 5);
-    assert(/^ba/.test(results[0].name));
+    assert.strictEqual(results.length, 5);
+    assert.match(results[0].name, /^ba/);
     assert(results.every(r => r.name.startsWith('ba')));
   }
 
@@ -431,15 +431,15 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       nameUppercase: 'BOB'
     });
 
-    assert(foundUser.name === 'bob');
-    assert(foundUser.nameUppercase === 'BOB');
+    assert.strictEqual(foundUser.name, 'bob');
+    assert.strictEqual(foundUser.nameUppercase, 'BOB');
 
     const anotherUser = await service.getByIndex(ComputedIndexedUser, computedNameIndex, {
       nameUppercase: 'ALICE'
     });
 
-    assert(anotherUser.name === 'alice');
-    assert(anotherUser.nameUppercase === 'ALICE');
+    assert.strictEqual(anotherUser.name, 'alice');
+    assert.strictEqual(anotherUser.nameUppercase, 'ALICE');
   }
 
   @Test('Verify transient fields are not searchable via indexes')

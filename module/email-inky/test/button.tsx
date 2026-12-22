@@ -47,7 +47,7 @@ class ButtonComponentTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a button with target="_blank" attribute')
@@ -82,7 +82,7 @@ class ButtonComponentTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a button with classes')
@@ -115,7 +115,7 @@ class ButtonComponentTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 
   @Test('creates a correct expanded button')
@@ -153,6 +153,6 @@ class ButtonComponentTest {
       </>
     );
 
-    assert((await renderJSX(input)) === (await renderJSX(expected)));
+    assert.strictEqual(await renderJSX(input), await renderJSX(expected));
   }
 }

@@ -102,7 +102,7 @@ class Validation {
     });
 
     const o = await SchemaValidator.validate(Nested, obj);
-    assert(o !== undefined);
+    assert.notStrictEqual(o, undefined);
   }
 
   @Test('Nested validations should be fine')
@@ -134,9 +134,9 @@ class Validation {
       assert(false);
     } catch (err) {
       assert(err instanceof ValidationResultError);
-      assert(err.details.errors[0].path === 'age1');
-      assert(err.details.errors[0].kind === 'custom');
-      assert(err.details.errors[0].message === 'age1 + age2 cannot be even');
+      assert.strictEqual(err.details.errors[0].path, 'age1');
+      assert.strictEqual(err.details.errors[0].kind, 'custom');
+      assert.strictEqual(err.details.errors[0].message, 'age1 + age2 cannot be even');
     }
   }
 
@@ -241,7 +241,7 @@ class Validation {
     });
 
     assert(item.all);
-    assert(item.all.length === 3);
+    assert.strictEqual(item.all.length, 3);
     assert(item.all[0] instanceof SubClassB);
     assert(item.all[1] instanceof SubClassC);
     assert(item.all[2] instanceof ParentClassA);
@@ -252,12 +252,12 @@ class Validation {
       await SchemaValidator.validate(AllAs, item);
     } catch (err) {
       assert(err instanceof ValidationResultError);
-      assert(err.details.errors[0].path === 'all[0].b');
-      assert(err.details.errors[0].message === 'all[0].b is required');
-      assert(err.details.errors[1].path === 'all[1].b');
-      assert(err.details.errors[1].message === 'all[1].b is required');
-      assert(err.details.errors[2].path === 'all[1].c');
-      assert(err.details.errors[2].message === 'all[1].c is required');
+      assert.strictEqual(err.details.errors[0].path, 'all[0].b');
+      assert.strictEqual(err.details.errors[0].message, 'all[0].b is required');
+      assert.strictEqual(err.details.errors[1].path, 'all[1].b');
+      assert.strictEqual(err.details.errors[1].message, 'all[1].b is required');
+      assert.strictEqual(err.details.errors[2].path, 'all[1].c');
+      assert.strictEqual(err.details.errors[2].message, 'all[1].c is required');
     }
   }
 
@@ -329,7 +329,7 @@ class Validation {
     );
 
     const validated = await SchemaValidator.validate(Opaque, child);
-    assert(validated.name === '5');
+    assert.strictEqual(validated.name, '5');
   }
 
   @Test()
@@ -355,12 +355,13 @@ class Validation {
       () => SchemaValidator.validate(AllAs, item),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors[0].path === 'all[0].b');
-        assert(err.details.errors[0].message === 'all[0].b is required');
-        assert(err.details.errors[1].path === 'all[1].b');
-        assert(err.details.errors[1].message === 'all[1].b is required');
-        assert(err.details.errors[2].path === 'all[1].c');
-        assert(err.details.errors[2].message === 'all[1].c is required');
+        assert.strictEqual(err.details.errors[0].path, 'all[0].b');
+        assert.strictEqual(err.details.errors[0].message, 'all[0].b is required');
+        assert.strictEqual(err.details.errors[1].path, 'all[1].b');
+        assert.strictEqual(err.details.errors[1].message, 'all[1].b is required');
+        assert.strictEqual(err.details.errors[2].path, 'all[1].c');
+        assert.strictEqual(err.details.errors[2].message, 'all[1].c is required');
+        return true;
       }
     );
   }
@@ -371,11 +372,12 @@ class Validation {
       () => SchemaValidator.validate(Accessors, asFull({})),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 2);
-        assert(err.details.errors[0].path === 'color');
-        assert(err.details.errors[0].message === 'color is required');
-        assert(err.details.errors[1].path === 'area');
-        assert(err.details.errors[1].message === 'area is required');
+        assert.strictEqual(err.details.errors.length, 2);
+        assert.strictEqual(err.details.errors[0].path, 'color');
+        assert.strictEqual(err.details.errors[0].message, 'color is required');
+        assert.strictEqual(err.details.errors[1].path, 'area');
+        assert.strictEqual(err.details.errors[1].message, 'area is required');
+        return true;
       }
     );
 
@@ -388,9 +390,10 @@ class Validation {
       () => SchemaValidator.validate(TemplateLit, asFull({})),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'age');
-        assert(err.details.errors[0].message === 'age is required');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'age');
+        assert.strictEqual(err.details.errors[0].message, 'age is required');
+        return true;
       }
     );
 
@@ -399,9 +402,10 @@ class Validation {
         () => SchemaValidator.validate(TemplateLit, castTo({ age })),
         err => {
           assert(err instanceof ValidationResultError);
-          assert(err.details.errors.length === 1);
-          assert(err.details.errors[0].path === 'age');
+          assert.strictEqual(err.details.errors.length, 1);
+          assert.strictEqual(err.details.errors[0].path, 'age');
           assert(err.details.errors[0].message.startsWith('age must match'));
+          return true;
         }
       );
     }
@@ -418,9 +422,10 @@ class Validation {
         () => SchemaValidator.validate(TemplateLit, castTo({ age: '19-ys', heights })),
         err => {
           assert(err instanceof ValidationResultError);
-          assert(err.details.errors.length === 1);
-          assert(err.details.errors[0].path === 'heights[0]');
+          assert.strictEqual(err.details.errors.length, 1);
+          assert.strictEqual(err.details.errors[0].path, 'heights[0]');
           assert(err.details.errors[0].message.startsWith('heights[0] must match'));
+          return true;
         }
       );
     }
@@ -438,9 +443,10 @@ class Validation {
       () => SchemaValidator.validate(RangeSchema, { value: 9 }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
         assert(err.details.errors[0].message.includes('is less than (10)'));
+        return true;
       }
     );
 
@@ -448,9 +454,10 @@ class Validation {
       () => SchemaValidator.validate(RangeSchema, { value: 101 }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
         assert(err.details.errors[0].message.includes('is greater than (100)'));
+        return true;
       }
     );
   }
@@ -469,9 +476,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: 42 })),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'type');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'type');
+        return true;
       }
     );
 
@@ -479,9 +487,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: '42' })),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'type');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'type');
+        return true;
       }
     );
 
@@ -490,9 +499,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({})),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'required');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'required');
+        return true;
       }
     );
   }
@@ -510,9 +520,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntOptionalSchema, castTo({ value: 42 })),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'type');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'type');
+        return true;
       }
     );
   }
@@ -531,10 +542,11 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9n }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
         assert(err.details.errors[0].message.includes('is less than'));
+        return true;
       }
     );
 
@@ -543,10 +555,11 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 101n }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'max');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'max');
         assert(err.details.errors[0].message.includes('is greater than'));
+        return true;
       }
     );
 
@@ -555,9 +568,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9007199254740991n }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'max');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'max');
+        return true;
       }
     );
 
@@ -565,9 +579,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: -10n }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'value');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'value');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
+        return true;
       }
     );
   }
@@ -584,10 +599,11 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [0, 5, -1] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values[2]');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values[2]');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
         assert(err.details.errors[0].message.includes('is less than'));
+        return true;
       }
     );
 
@@ -595,9 +611,10 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [-10, 5, 10] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values[0]');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values[0]');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
+        return true;
       }
     );
 
@@ -606,9 +623,10 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values');
-        assert(err.details.errors[0].kind === 'required');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values');
+        assert.strictEqual(err.details.errors[0].kind, 'required');
+        return true;
       }
     );
   }
@@ -625,10 +643,11 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [0n, 5n, -1n] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values[2]');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values[2]');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
         assert(err.details.errors[0].message.includes('is less than'));
+        return true;
       }
     );
 
@@ -636,9 +655,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [-10n, 5n, 10n] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values[0]');
-        assert(err.details.errors[0].kind === 'min');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values[0]');
+        assert.strictEqual(err.details.errors[0].kind, 'min');
+        return true;
       }
     );
 
@@ -650,9 +670,10 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [] }),
       err => {
         assert(err instanceof ValidationResultError);
-        assert(err.details.errors.length === 1);
-        assert(err.details.errors[0].path === 'values');
-        assert(err.details.errors[0].kind === 'required');
+        assert.strictEqual(err.details.errors.length, 1);
+        assert.strictEqual(err.details.errors[0].path, 'values');
+        assert.strictEqual(err.details.errors[0].kind, 'required');
+        return true;
       }
     );
   }

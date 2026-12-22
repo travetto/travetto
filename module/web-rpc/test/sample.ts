@@ -107,10 +107,10 @@ class WebRpcSuite extends BaseWebSuite {
       false
     );
 
-    assert(createdStatus === 200);
+    assert.strictEqual(createdStatus, 200);
     assert(created);
     assert(created.id);
-    assert(created.text === 'A new item');
+    assert.strictEqual(created.text, 'A new item');
 
     const { body: list } = await this.request<Todo[]>({
       context: {
@@ -124,10 +124,10 @@ class WebRpcSuite extends BaseWebSuite {
     });
 
     assert(Array.isArray(list));
-    assert(list.length === 1);
+    assert.strictEqual(list.length, 1);
     assert(list[0]);
     assert(list[0].id);
-    assert(list[0].text === 'A new item');
+    assert.strictEqual(list[0].text, 'A new item');
 
     const {
       context: { httpStatusCode: removedStatusCode },
@@ -143,9 +143,9 @@ class WebRpcSuite extends BaseWebSuite {
       body: JSONUtil.toUTF8([list[0].id])
     });
 
-    assert(removedStatusCode === 204);
+    assert.strictEqual(removedStatusCode, 204);
     assert(BinaryUtil.isBinaryArray(removed));
-    assert(removed.byteLength === 0);
+    assert.strictEqual(removed.byteLength, 0);
   }
 
   @Test()
@@ -165,8 +165,8 @@ class WebRpcSuite extends BaseWebSuite {
       body: CodecUtil.fromUTF8String('A'.repeat(100))
     });
 
-    assert(createdStatus === 200);
-    assert(created === 1100);
+    assert.strictEqual(createdStatus, 200);
+    assert.strictEqual(created, 1100);
   }
 
   @Test()
@@ -189,7 +189,7 @@ class WebRpcSuite extends BaseWebSuite {
     const complex: typeof payload = JSONUtil.cloneFromTransmit(plain);
 
     assert(complex.err instanceof RuntimeError);
-    assert(complex.err.stack === payload.err.stack);
+    assert.strictEqual(complex.err.stack, payload.err.stack);
     assert(typeof complex.count === 'bigint');
   }
 }

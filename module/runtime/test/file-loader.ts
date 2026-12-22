@@ -17,6 +17,6 @@ class FileLoaderSuite {
     assert(loc.startsWith(Runtime.mainSourcePath));
 
     const stat = await fs.stat(loc);
-    assert((await loader.readBinaryArray('logo.png')).byteLength === stat.size);
+    assert.strictEqual((await loader.readBinaryArray('logo.png')).byteLength, stat.size);
   }
 }

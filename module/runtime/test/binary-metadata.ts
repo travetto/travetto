@@ -21,8 +21,8 @@ export class BinaryMetadataUtilSuite {
     const blobBytes = await buffer(blob.stream());
     const allBytes = await this.fixture.readBinaryArray('/logo.png');
     assert(blob.size > 0);
-    assert(blob.size === blobBytes.length);
-    assert(blobBytes.byteLength === allBytes.byteLength);
+    assert.strictEqual(blob.size, blobBytes.length);
+    assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert(Buffer.isBuffer(blobBytes));
     assert(Buffer.isBuffer(allBytes));
     assert(blobBytes.equals(allBytes));
@@ -38,8 +38,8 @@ export class BinaryMetadataUtilSuite {
     await BinaryMetadataUtil.compute(blob);
     const blobBytes = await buffer(blob.stream());
     const allBytes = await buffer(blob.stream());
-    assert(blob.size === blobBytes.length);
-    assert(blobBytes.byteLength === allBytes.byteLength);
+    assert.strictEqual(blob.size, blobBytes.length);
+    assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert(BinaryUtil.isBinaryArray(blobBytes));
   }
 
@@ -49,15 +49,15 @@ export class BinaryMetadataUtilSuite {
     hash.update('roger');
     const key = hash.digest('hex');
 
-    assert(BinaryMetadataUtil.hash('roger', { length: 64 }) === key.substring(0, 64));
+    assert.strictEqual(BinaryMetadataUtil.hash('roger', { length: 64 }), key.substring(0, 64));
 
     const hash2 = crypto.createHash('sha512');
     hash2.update('');
     const unKey = hash2.digest('hex');
 
-    assert(BinaryMetadataUtil.hash('', { length: 20 }) === unKey.substring(0, 20));
+    assert.strictEqual(BinaryMetadataUtil.hash('', { length: 20 }), unKey.substring(0, 20));
 
-    assert(BinaryMetadataUtil.hash('', { length: 20 }) !== key.substring(0, 20));
+    assert.notStrictEqual(BinaryMetadataUtil.hash('', { length: 20 }), key.substring(0, 20));
   }
 
   @Test()

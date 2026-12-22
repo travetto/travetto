@@ -74,8 +74,8 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       }
     });
     const [cookie] = response.headers.getSetCookie();
-    assert(cookie !== undefined);
-    assert(/flavor.*oreo/.test(cookie));
+    assert.notStrictEqual(cookie, undefined);
+    assert.match(cookie, /flavor.*oreo/);
     assert.deepStrictEqual(response.body, { cookie: 'yummy' });
   }
 
@@ -89,7 +89,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   @Test()
   async testBuffer() {
     const response = await this.request({ context: { httpMethod: 'GET', path: '/test/buffer' } });
-    assert(response.body === 'hello');
+    assert.strictEqual(response.body, 'hello');
     assert(response.headers.has('ETag'));
   }
 
@@ -97,7 +97,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   async testStream() {
     try {
       const response = await this.request({ context: { httpMethod: 'GET', path: '/test/stream' } });
-      assert(response.body === 'hello');
+      assert.strictEqual(response.body, 'hello');
       assert(!response.headers.has('ETag'));
     } catch (err) {
       console.error(err);
@@ -108,7 +108,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   @Test()
   async testResponseString() {
     const response = await this.request({ context: { httpMethod: 'GET', path: '/test/responseString' } });
-    assert(response.body === 'hello');
+    assert.strictEqual(response.body, 'hello');
   }
 
   @Test()
@@ -142,7 +142,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       context: { httpMethod: 'GET', path: '/test/ip' },
       headers: { 'X-Forwarded-For': 'bob' }
     });
-    assert(ret2?.ip === 'bob');
+    assert.strictEqual(ret2?.ip, 'bob');
   }
 
   @Test()
@@ -150,7 +150,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
     const {
       context: { httpStatusCode: statusCode }
     } = await this.request<{ ip: string | undefined }>({ context: { httpMethod: 'POST', path: '/test/ip' } }, false);
-    assert(statusCode === 500);
+    assert.strictEqual(statusCode, 500);
   }
 
   @Test()
@@ -169,7 +169,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         headers: { 'Accept-Encoding': `${encoding};q=1` }
       });
       const value = response.headers.get('Content-Encoding');
-      assert(value === encoding);
+      assert.strictEqual(value, encoding);
 
       assert(response.body);
       assert(isRecord(response.body));
@@ -191,12 +191,12 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   @Test()
   async testWildcard() {
     const response = await this.request<{ path: string }>({ context: { httpMethod: 'GET', path: '/test/fun/1/2/3/4' } });
-    assert(response.body?.path === '1/2/3/4');
+    assert.strictEqual(response.body?.path, '1/2/3/4');
   }
 
   @Test()
   async testInheritedPathParam() {
     const response = await this.request<{ userId: string }>({ context: { httpMethod: 'GET', path: '/users/1234' } });
-    assert(response.body?.userId === '1234');
+    assert.strictEqual(response.body?.userId, '1234');
   }
 }

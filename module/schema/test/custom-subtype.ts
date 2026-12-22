@@ -34,22 +34,25 @@ class CustomSubtypeSuite {
 
     assert(true);
 
-    assert(
+    assert.strictEqual(
       Vanilla.from({
         beans: 20
-      }).flavor === 'vanilla'
+      }).flavor,
+      'vanilla'
     );
 
-    assert(
+    assert.strictEqual(
       Chocolate.from({
         beans: 20
-      }).flavor === 'chocolate'
+      }).flavor,
+      'chocolate'
     );
 
-    assert(
+    assert.strictEqual(
       ExtraChocolate.from({
         beans: 20
-      }).flavor === 'extra_chocolate'
+      }).flavor,
+      'extra_chocolate'
     );
 
     assert.throws(() => {

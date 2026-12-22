@@ -13,7 +13,7 @@ export class ConsoleManagerTest {
       log: ev => logs.push(ev)
     });
     console.log('a', 'b', 'c');
-    assert(logs.length === 1);
+    assert.strictEqual(logs.length, 1);
     assert.deepStrictEqual(logs[0].args, ['a', 'b', 'c']);
     ConsoleManager.set(og);
   }

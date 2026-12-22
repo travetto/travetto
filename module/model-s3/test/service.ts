@@ -75,9 +75,9 @@ class S3BlobSuite extends ModelBlobSuite {
     const blobBytes = await blob.bytes();
     assert(buffer.byteLength > 0);
     assert(blobBytes.byteLength > 0);
-    assert(buffer.byteLength === blobBytes.byteLength, 'Size mismatch');
+    assert.strictEqual(buffer.byteLength, blobBytes.byteLength, 'Size mismatch');
     assert(buffer.equals(blobBytes), 'Content mismatch');
-    assert(resolved === hash);
+    assert.strictEqual(resolved, hash);
   }
 
   @Test()
@@ -87,8 +87,8 @@ class S3BlobSuite extends ModelBlobSuite {
     config.bucket = 'my-bucket';
     config.endpoint = ''; // Prevent default localhost endpoint during test
     await config.finalizeConfig();
-    assert(config.publicBaseUrl === 'https://my-bucket.s3.amazonaws.com');
-    assert(config.config.forcePathStyle === false);
+    assert.strictEqual(config.publicBaseUrl, 'https://my-bucket.s3.amazonaws.com');
+    assert.strictEqual(config.config.forcePathStyle, false);
 
     // 2. Custom publicBaseUrl configuration
     const configCustom = new S3ModelConfig();
@@ -96,35 +96,35 @@ class S3BlobSuite extends ModelBlobSuite {
     configCustom.publicBaseUrl = 'https://cdn.example.com';
     configCustom.endpoint = 'https://cdn.example.com';
     await configCustom.finalizeConfig();
-    assert(configCustom.publicBaseUrl === 'https://cdn.example.com');
+    assert.strictEqual(configCustom.publicBaseUrl, 'https://cdn.example.com');
 
     // 3. publicBaseUrl derived from custom/local endpoint
     const configEndpoint = new S3ModelConfig();
     configEndpoint.bucket = 'my-bucket';
     configEndpoint.endpoint = 'http://localhost:4566';
     await configEndpoint.finalizeConfig();
-    assert(configEndpoint.config.forcePathStyle === true);
-    assert(configEndpoint.publicBaseUrl === 'http://localhost:4566/my-bucket');
+    assert.strictEqual(configEndpoint.config.forcePathStyle, true);
+    assert.strictEqual(configEndpoint.publicBaseUrl, 'http://localhost:4566/my-bucket');
 
     // 4. Google Cloud Storage endpoint
     const configGoogle = new S3ModelConfig();
     configGoogle.bucket = 'recipe-app-content';
     configGoogle.endpoint = 'https://storage.googleapis.com';
     await configGoogle.finalizeConfig();
-    assert(configGoogle.config.forcePathStyle === true);
-    assert(configGoogle.publicBaseUrl === 'https://storage.googleapis.com/recipe-app-content');
+    assert.strictEqual(configGoogle.config.forcePathStyle, true);
+    assert.strictEqual(configGoogle.publicBaseUrl, 'https://storage.googleapis.com/recipe-app-content');
 
     // 5. getBlobReadUrl with false (returns public URL)
     const customService = new S3ModelService(configCustom);
     customService.client = new S3(configCustom.config);
     const customUrl = await customService.getBlobReadUrl('test-path/file.txt', false);
-    assert(customUrl === 'https://cdn.example.com/test-path/file.txt');
+    assert.strictEqual(customUrl, 'https://cdn.example.com/test-path/file.txt');
 
     // 6. getBlobReadUrl with Google endpoint
     const googleService = new S3ModelService(configGoogle);
     googleService.client = new S3(configGoogle.config);
     const googleUrl = await googleService.getBlobReadUrl('test-path/file.txt', false);
-    assert(googleUrl === 'https://storage.googleapis.com/recipe-app-content/test-path/file.txt');
+    assert.strictEqual(googleUrl, 'https://storage.googleapis.com/recipe-app-content/test-path/file.txt');
 
     // 7. getBlobReadUrl with omitted/default (returns 1h signed URL)
     const readSignedUrl = await customService.getBlobReadUrl('test-path/file.txt');

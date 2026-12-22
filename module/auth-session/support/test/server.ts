@@ -39,19 +39,19 @@ export abstract class AuthSessionServerSuite<T> {
       sessionId: 'session-id'
     };
 
-    assert(this.sessionContext.get() === undefined);
-    assert((await this.session.load()) === undefined);
+    assert.strictEqual(this.sessionContext.get(), undefined);
+    assert.strictEqual(await this.session.load(), undefined);
 
     const session = this.sessionContext.get(true);
-    assert(session.id === this.auth.principal.sessionId);
+    assert.strictEqual(session.id, this.auth.principal.sessionId);
     session.data = { name: 'bob' };
     await this.session.persist();
 
     this.sessionContext.set(undefined); // Disconnect
 
-    assert((await this.session.load()) !== undefined);
+    assert.notStrictEqual(await this.session.load(), undefined);
     const session2 = this.sessionContext.get(true);
-    assert(session2.data?.name === 'bob');
+    assert.strictEqual(session2.data?.name, 'bob');
 
     this.auth.principal = {
       id: 'auth-id',
@@ -61,7 +61,7 @@ export abstract class AuthSessionServerSuite<T> {
 
     this.sessionContext.set(undefined); // Disconnect
 
-    assert((await this.session.load()) === undefined);
+    assert.strictEqual(await this.session.load(), undefined);
     const session3 = this.sessionContext.get(true);
     assert.deepStrictEqual(session3.data, {});
   }

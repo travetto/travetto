@@ -15,7 +15,7 @@ export class WorkSetTest {
       setTimeout(() => itr.add(items[i]), (i + 1) * 1000);
     }
     while (comp.length) {
-      assert((await itr.next()).value === comp.shift()!);
+      assert.strictEqual((await itr.next()).value, comp.shift()!);
     }
     itr.close();
   }
