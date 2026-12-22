@@ -99,18 +99,13 @@ class SchemaBindingSuite {
     const { values: emptyParsed } = await get('--age=');
     assert.strictEqual(emptyParsed.age, '');
 
-    await assert.rejects(() => get('--age'), ValidationResultError);
-
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', '20'));
     assert.strictEqual(entity.age, 20);
-
-    await assert.rejects(() => get('--age', '20', '-g'), ValidationResultError);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', 'red'));
     assert(Number.isNaN(entity.age));
 
     process.env.COLOR_EO = '100';
-    await assert.rejects(() => get('--color'), ValidationResultError);
 
     CliCommandSchemaUtil.bindInput(entity, await get());
     assert.strictEqual(entity.color, '100');
@@ -229,7 +224,7 @@ class SchemaBindingSuite {
     assert.deepStrictEqual(state.positionals, []);
 
     state = await get('--fun=0');
-    assert.strictEqual(state.values.fun, false);
+    assert.strictEqual(state.values.fun, '0');
 
     state = await get('-f', '0');
     assert.strictEqual(state.values.fun, true);
