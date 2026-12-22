@@ -1,8 +1,8 @@
 import assert from 'node:assert';
 
-import { CliCommand, CliCommandSchemaUtil, CliFlag, CliParseUtil, type ParsedState } from '@travetto/cli';
+import { CliCommand, CliCommandRegistryAdapter, CliCommandSchemaUtil, CliFlag, CliParseUtil, type ParsedState } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
-import { SchemaRegistryIndex } from '@travetto/schema';
+import { SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
 /**
@@ -28,7 +28,7 @@ class Entity {
   @CliFlag({ short: 'g' })
   age?: number;
 
-  @CliFlag({ short: 'hp' })
+  @CliFlag({ short: 'h' })
   happy?: number;
 
   main(file: string, force: boolean, args?: string[]) {}
@@ -72,21 +72,23 @@ class SchemaBindingSuite {
     CliCommandSchemaUtil.bindInput(entity, await get('--age=50'));
     assert.strictEqual(entity.age, 50);
 
-    CliCommandSchemaUtil.bindInput(entity, await get('--age'));
-    assert.strictEqual(entity.age, undefined);
+    const { all: emptyParsed } = await get('--age=');
+    assert.strictEqual(emptyParsed[0].type, 'flag');
+    assert.strictEqual(emptyParsed[0].fieldName, 'age');
+    assert.strictEqual(emptyParsed[0].value, '');
+
+    await assert.rejects(() => get('--age'), ValidationResultError);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', '20'));
     assert.strictEqual(entity.age, 20);
 
-    CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g'));
-    assert.strictEqual(entity.age, undefined);
+    await assert.rejects(() => get('--age', '20', '-g'), ValidationResultError);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', 'red'));
     assert(Number.isNaN(entity.age));
 
     process.env.COLOR_EO = '100';
-    CliCommandSchemaUtil.bindInput(entity, await get('--color'));
-    assert.strictEqual(entity.color, undefined);
+    await assert.rejects(() => get('--color'), ValidationResultError);
 
     CliCommandSchemaUtil.bindInput(entity, await get());
     assert.strictEqual(entity.color, '100');
@@ -179,7 +181,7 @@ class SchemaBindingSuite {
 
   @Test()
   async hOverlap() {
-    const state = await get('-hp', '5');
+    const state = await get('-h', '5');
     assert.strictEqual(state.all.length, 1);
 
     assert.strictEqual(state.flags[0].type, 'flag');
@@ -188,17 +190,42 @@ class SchemaBindingSuite {
   }
 
   @Test()
+  async testInvalidAliases() {
+    class MultiCharShortCommand {
+      @CliFlag({ short: 'hp' })
+      happy?: number;
+
+      main() {}
+    }
+
+    const multiCharAdapter = new CliCommandRegistryAdapter(MultiCharShortCommand);
+    multiCharAdapter.register({ name: 'test:multi' });
+    assert.throws(() => multiCharAdapter.finalize(), /single character/);
+
+    class ConflictingAliasCommand {
+      @CliFlag({ short: 'x' })
+      first?: string;
+
+      @CliFlag({ short: 'x' })
+      second?: string;
+
+      main() {}
+    }
+
+    const conflictAdapter = new CliCommandRegistryAdapter(ConflictingAliasCommand);
+    conflictAdapter.register({ name: 'test:conflict' });
+    assert.throws(() => conflictAdapter.finalize(), /Conflicting CLI flag/);
+  }
+
+  @Test()
   async testBoolean() {
     let state = await get('--fun');
     assert.strictEqual(state.all.length, 1);
 
     assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, true);
 
-    state = await get('--fun=0');
-    assert.strictEqual(state.all.length, 1);
-
-    assert.strictEqual(state.all[0].type, 'flag');
-    assert.strictEqual(state.all[0].value, '0');
+    await assert.rejects(() => get('--fun=0'), ValidationResultError);
 
     state = await get('-f', '0');
     assert.strictEqual(state.all.length, 2);
@@ -213,6 +240,7 @@ class SchemaBindingSuite {
     assert.strictEqual(state.all.length, 1);
 
     assert.strictEqual(state.all[0].type, 'flag');
+    assert.strictEqual(state.all[0].value, false);
   }
 
   @Test()

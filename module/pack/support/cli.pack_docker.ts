@@ -21,42 +21,42 @@ const asString = (input?: string): string | undefined => (input && asNumber(inpu
 @CliCommand()
 export class PackDockerCommand extends BasePackCommand {
   /**  Docker Factory source */
-  @CliFlag({ short: 'df', envVars: ['PACK_DOCKER_FACTORY'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_FACTORY'] })
   dockerFactory = '@travetto/pack/support/pack.dockerfile.ts';
   /**  Docker Image to extend */
-  @CliFlag({ short: 'di', envVars: ['PACK_DOCKER_IMAGE'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_IMAGE'] })
   dockerImage = `node:${NODE_MAJOR}-alpine`;
   /**  Docker Image Name */
-  @CliFlag({ short: 'dn', envVars: ['PACK_DOCKER_NAME'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_NAME'] })
   @Required(false)
   dockerName: string;
   /**  Docker Runtime user */
-  @CliFlag({ short: 'ru', full: 'runtime-user', envVars: ['PACK_DOCKER_RUNTIME_USER'] })
+  @CliFlag({ full: 'runtime-user', envVars: ['PACK_DOCKER_RUNTIME_USER'] })
   dockerRuntimeUser?: string;
   /**  Docker Runtime Packages */
-  @CliFlag({ short: 'rp', full: 'runtime-package', envVars: ['PACK_DOCKER_RUNTIME_PACKAGES'] })
+  @CliFlag({ full: 'runtime-package', envVars: ['PACK_DOCKER_RUNTIME_PACKAGES'] })
   dockerRuntimePackages: string[] = [];
   /**  Docker Image Port */
-  @CliFlag({ short: 'dp', envVars: ['PACK_DOCKER_PORT'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_PORT'] })
   @Min(1)
   @Max(65536)
   dockerPort: number[] = [];
 
   // Publish flags
   /**  Docker Stage Only */
-  @CliFlag({ short: 'ds', envVars: ['PACK_DOCKER_STAGE'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_STAGE'] })
   dockerStageOnly: boolean = false;
   /**  Docker Image Tag */
-  @CliFlag({ short: 'dt', envVars: ['PACK_DOCKER_TAGS'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_TAGS'] })
   dockerTag: string[] = ['latest'];
   /**  Docker Push Tags */
-  @CliFlag({ short: 'dx', envVars: ['PACK_DOCKER_PUSH'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_PUSH'] })
   dockerPush = false;
   /**  Docker Build Platform */
-  @CliFlag({ short: 'db', envVars: ['PACK_DOCKER_BUILD_PLATFORM'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_BUILD_PLATFORM'] })
   dockerBuildPlatform?: string;
   /**  Docker Registry */
-  @CliFlag({ short: 'dr', envVars: ['PACK_DOCKER_REGISTRY'] })
+  @CliFlag({ envVars: ['PACK_DOCKER_REGISTRY'] })
   dockerRegistry?: string;
 
   @Ignore()

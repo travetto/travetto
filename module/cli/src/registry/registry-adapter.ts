@@ -30,7 +30,6 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
     this.#cls = cls;
   }
 
-  // TODO: handle when aliases overlap/conflict
   finalize(parent?: CliCommandConfig): void {
     // Add help command
     const schema = SchemaRegistryIndex.getConfig(this.#cls);
@@ -40,29 +39,53 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
         .filter(alias => !alias.startsWith(ENV_PREFIX))
         .map(stripDashes)
     );
+    const assigned = new Map<string, string>();
+    const registerAlias = (aliases: string[], alias: string, fieldName: string): void => {
+      const existing = assigned.get(alias);
+      if (existing !== undefined && existing !== fieldName) {
+        throw new Error(
+          `Conflicting CLI flag '${alias}' on ${this.#config.name}: already assigned to '${existing}', cannot assign to '${fieldName}'`
+        );
+      }
+      assigned.set(alias, fieldName);
+      aliases.push(alias);
+    };
 
     for (const field of Object.values(schema.fields)) {
       const fieldName = field.name;
       const { long: longAliases, short: shortAliases, raw: rawAliases, env: envAliases } = CliParseUtil.parseAliases(field.aliases ?? []);
 
+      for (const rawShort of shortAliases) {
+        const candidate = stripDashes(rawShort);
+        if (candidate && candidate.length > 1) {
+          throw new Error(
+            `Invalid short flag '-${candidate}' on ${this.#config.name} (${fieldName}): short flags must be a single character`
+          );
+        }
+      }
+
       let short = stripDashes(shortAliases?.[0]) ?? rawAliases.find(alias => alias.length <= 2);
+      if (short !== undefined && short.length > 1) {
+        throw new Error(`Invalid short flag '-${short}' on ${this.#config.name} (${fieldName}): short flags must be a single character`);
+      }
+
       const long = stripDashes(longAliases?.[0]) ?? rawAliases.find(alias => alias.length >= 3) ?? toFlagName(fieldName);
       const aliases: string[] = (field.aliases = [...envAliases]);
 
       if (short === undefined) {
         short = fieldName.at(0);
-        if (!used.has(short)) {
-          aliases.push(`-${short}`);
+        if (short && !used.has(short)) {
+          registerAlias(aliases, `-${short}`, fieldName);
           used.add(short);
         }
       } else {
-        aliases.push(`-${short}`);
+        registerAlias(aliases, `-${short}`, fieldName);
       }
 
-      aliases.push(`--${long}`);
+      registerAlias(aliases, `--${long}`, fieldName);
 
       if (field.type === Boolean) {
-        aliases.push(`--no-${long}`);
+        registerAlias(aliases, `--no-${long}`, fieldName);
       }
     }
 

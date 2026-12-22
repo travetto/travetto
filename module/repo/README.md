@@ -111,8 +111,8 @@ Description:
 Options:
   -c, --changed                   Only show changed modules (default: false)
   -f, --format <graph|json|list>  Output format (default: "list")
-  -fh, --from-hash <string>       Start revision to check against
-  -th, --to-hash <string>         End revision to check against
+       --from-hash <string>       Start revision to check against
+       --to-hash <string>         End revision to check against
   --help                          display help for command
 ```
 
@@ -210,7 +210,7 @@ Options:
   -c, --changed                        Only changed modules (default: false)
   -w, --workers <number>               Number of concurrent workers (default: 9)
   --prefix-output, --no-prefix-output  Prefix output by folder (default: true)
-  -cf, --check-file <string>           Only run if the module as a specific file
+       --check-file <string>           Only run if the module as a specific file
   --show-stdout, --no-show-stdout      Show stdout (default: true)
   --help                               display help for command
 ```

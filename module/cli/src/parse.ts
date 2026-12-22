@@ -1,8 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { parseArgs as parseNodeArgs, type ParseArgsOptionsConfig } from 'node:util';
 
 import { Runtime } from '@travetto/runtime';
-import type { SchemaClassConfig, SchemaFieldConfig, SchemaInputConfig } from '@travetto/schema';
+import { type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
 
 import { HELP_FLAG, type ParsedState } from './types.ts';
 
@@ -10,7 +11,6 @@ type ParsedInput = ParsedState['all'][number];
 
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
-const LONG_FLAG_WITH_EQ = /^--[a-z][^= ]+=\S+/i;
 const CONFIG_PREFIX = '+=';
 const SPACE = new Set([32, 7, 13, 10]);
 
@@ -152,11 +152,30 @@ export class CliParseUtil {
    * Parse inputs to command
    */
   static async parse(schema: SchemaClassConfig, inputs: string[]): Promise<ParsedState> {
-    const flagMap = new Map<string, SchemaFieldConfig>(
-      Object.values(schema.fields).flatMap(field => (field.aliases ?? []).map(name => [name, field]))
-    );
+    const options: ParseArgsOptionsConfig = {};
+    const optionToField = new Map<string, SchemaFieldConfig>();
 
-    const out: ParsedInput[] = [];
+    for (const field of Object.values(schema.fields)) {
+      const { long: longAliases, short: shortAliases } = CliParseUtil.parseAliases(field.aliases ?? []);
+      const isBoolean = isBoolFlag(field);
+      const short = shortAliases.map(alias => alias.replace(/^-+/, '')).find(alias => alias.length === 1);
+      const longNames = longAliases.filter(alias => !(isBoolean && alias.startsWith('--no-'))).map(alias => alias.replace(/^--/, ''));
+
+      if (longNames.length === 0) {
+        longNames.push(field.name);
+      }
+
+      longNames.forEach((optionName, index) => {
+        options[optionName] = {
+          type: isBoolean ? 'boolean' : 'string',
+          ...(field.array ? { multiple: true } : {}),
+          ...(index === 0 && short ? { short } : {})
+        };
+        optionToField.set(optionName, field);
+      });
+    }
+
+    const output: ParsedInput[] = [];
 
     // Load env vars to front
     for (const field of Object.values(schema.fields)) {
@@ -165,58 +184,68 @@ export class CliParseUtil {
         if (simple in process.env) {
           const value: string = process.env[simple]!;
           if (field.array) {
-            out.push(
+            output.push(
               ...value.split(/\s*,\s*/g).map(item => ({ type: 'flag', fieldName: field.name, input: envName, value: item }) as const)
             );
           } else {
-            out.push({ type: 'flag', fieldName: field.name, input: envName, value });
+            output.push({ type: 'flag', fieldName: field.name, input: envName, value });
           }
         }
       }
     }
 
-    let argIdx = 0;
+    const { tokens } = parseNodeArgs({
+      args: inputs,
+      options,
+      strict: false,
+      allowPositionals: true,
+      allowNegative: true,
+      tokens: true
+    });
 
-    for (let i = 0; i < inputs.length; i += 1) {
-      const input = inputs[i];
+    let argumentIndex = 0;
 
-      if (input === RAW_SEPARATOR) {
-        // Raw separator
-        out.push(...inputs.slice(i + 1).map((arg, idx) => ({ type: 'unknown', input: arg, index: argIdx + idx }) as const));
+    for (const token of tokens) {
+      if (token.kind === 'option-terminator') {
+        output.push(...inputs.slice(token.index + 1).map(input => ({ type: 'unknown', input }) as const));
         break;
-      } else if (LONG_FLAG_WITH_EQ.test(input)) {
-        const [key, ...values] = input.split('=');
-        const field = flagMap.get(key);
-        if (field) {
-          out.push({ type: 'flag', fieldName: field.name, input: key, value: values.join('=') });
-        } else {
-          out.push({ type: 'unknown', input });
-        }
-      } else if (VALID_FLAG.test(input)) {
-        // Flag
-        const field = flagMap.get(input);
+      } else if (token.kind === 'option') {
+        const field = optionToField.get(token.name);
         if (!field) {
-          out.push({ type: 'unknown', input });
-        } else {
-          const next = inputs[i + 1];
-          const base = { type: 'flag', fieldName: field.name, input, array: field.array } as const;
-          if ((next && (VALID_FLAG.test(next) || next === RAW_SEPARATOR)) || isBoolFlag(field)) {
-            if (isBoolFlag(field)) {
-              out.push({ ...base, value: !input.startsWith('--no-') });
-            } else {
-              out.push(base);
-            }
-          } else {
-            out.push({ ...base, value: next });
-            i += 1;
+          output.push({ type: 'unknown', input: token.inlineValue ? inputs[token.index] : token.rawName });
+        } else if (isBoolFlag(field)) {
+          if (token.inlineValue || token.value !== undefined) {
+            throw new ValidationResultError([
+              { source: 'flag', kind: 'type', path: field.name, message: `${token.rawName} is a boolean flag and does not accept a value` }
+            ]);
           }
+          output.push({
+            type: 'flag',
+            fieldName: field.name,
+            input: token.rawName,
+            array: field.array,
+            value: !token.rawName.startsWith('--no-')
+          });
+        } else {
+          if (token.value === undefined) {
+            throw new ValidationResultError([
+              { source: 'flag', kind: 'missing', path: field.name, message: `${token.rawName} requires a value` }
+            ]);
+          }
+          output.push({
+            type: 'flag',
+            fieldName: field.name,
+            input: token.rawName,
+            array: field.array,
+            value: token.value
+          });
         }
-      } else {
-        const field = schema.methods.main?.parameters[argIdx];
-        out.push({ type: 'arg', array: field?.array ?? false, input, index: argIdx });
-        // Move argIdx along if not in a var arg situation
-        if (!field?.array) {
-          argIdx += 1;
+      } else if (token.kind === 'positional') {
+        const parameter = schema.methods.main?.parameters[argumentIndex];
+        output.push({ type: 'arg', array: parameter?.array ?? false, input: token.value, index: argumentIndex });
+        // Move argumentIndex along if not in a var arg situation
+        if (!parameter?.array) {
+          argumentIndex += 1;
         }
       }
     }
@@ -224,9 +253,9 @@ export class CliParseUtil {
     // Store for later, if needed
     return {
       inputs,
-      all: out,
-      unknown: out.filter(input => input.type === 'unknown').map(input => input.input),
-      flags: out.filter(input => input.type === 'flag')
+      all: output,
+      unknown: output.filter(input => input.type === 'unknown').map(input => input.input),
+      flags: output.filter(input => input.type === 'flag')
     };
   }
 

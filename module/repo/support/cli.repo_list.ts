@@ -17,16 +17,10 @@ export class ListModuleCommand implements CliCommandShape {
   /** Output format */
   format: 'graph' | 'json' | 'list' = 'list';
 
-  /**
-   * Start revision to check against
-   * @alias fh
-   */
+  /** Start revision to check against */
   fromHash?: string;
 
-  /**
-   * End revision to check against
-   * @alias th
-   */
+  /** End revision to check against */
   toHash?: string;
 
   async main(): Promise<void> {

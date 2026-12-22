@@ -40,17 +40,17 @@ Options:
   -f, --main-name <string>                     Main name for build artifact
   -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
   --minify, --no-minify                        Minify output (default: true)
-  -sm, --sourcemap                             Bundle source maps (default: false)
-  -is, --include-sources                       Include source with source maps (default: false)
+       --sourcemap                             Bundle source maps (default: false)
+       --include-sources                       Include source with source maps (default: false)
   -x, --eject-file <string>                    Eject commands to file
   -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
   --env-file <string>                          Env Flag File Name (default: ".env")
   --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-  -wr, --include-workspace-resources           Include workspace resources (default: false)
-  -np, --npm-package <string>                  External NPM Packages (default: [])
+       --include-workspace-resources           Include workspace resources (default: false)
+       --npm-package <string>                  External NPM Packages (default: [])
   -m, --module <module>                        Module to run for
   --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-  -nf, --node-flags <string>                    (default: [])
+       --node-flags <string>                    (default: [])
   --help                                       display help for command
 
 Examples:
@@ -115,17 +115,17 @@ Options:
   -f, --main-name <string>                     Main name for build artifact
   -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
   --minify, --no-minify                        Minify output (default: true)
-  -sm, --sourcemap                             Bundle source maps (default: false)
-  -is, --include-sources                       Include source with source maps (default: false)
+       --sourcemap                             Bundle source maps (default: false)
+       --include-sources                       Include source with source maps (default: false)
   -x, --eject-file <string>                    Eject commands to file
   -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
   --env-file <string>                          Env Flag File Name (default: ".env")
   --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-  -wr, --include-workspace-resources           Include workspace resources (default: false)
-  -np, --npm-package <string>                  External NPM Packages (default: [])
+       --include-workspace-resources           Include workspace resources (default: false)
+       --npm-package <string>                  External NPM Packages (default: [])
   -m, --module <module>                        Module to run for
   --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-  -nf, --node-flags <string>                    (default: [])
+       --node-flags <string>                    (default: [])
   --help                                       display help for command
 
 Examples:
@@ -154,28 +154,28 @@ Options:
   -f, --main-name <string>                     Main name for build artifact
   -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
   --minify, --no-minify                        Minify output (default: true)
-  -sm, --sourcemap                             Bundle source maps (default: false)
-  -is, --include-sources                       Include source with source maps (default: false)
+       --sourcemap                             Bundle source maps (default: false)
+       --include-sources                       Include source with source maps (default: false)
   -x, --eject-file <string>                    Eject commands to file
   -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
   --env-file <string>                          Env Flag File Name (default: ".env")
   --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-  -wr, --include-workspace-resources           Include workspace resources (default: false)
-  -np, --npm-package <string>                  External NPM Packages (default: [])
+       --include-workspace-resources           Include workspace resources (default: false)
+       --npm-package <string>                  External NPM Packages (default: [])
   -m, --module <module>                        Module to run for
   --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-  -nf, --node-flags <string>                    (default: [])
-  -df, --docker-factory <string>               Docker Factory source (default: "@travetto/pack/support/pack.dockerfile.ts")
-  -di, --docker-image <string>                 Docker Image to extend (default: "node:26-alpine")
-  -dn, --docker-name <string>                  Docker Image Name (default: "<module>")
-  -ru, --runtime-user <string>                 Docker Runtime user
-  -rp, --runtime-package <string>              Docker Runtime Packages (default: [])
-  -dp, --docker-port <number>                  Docker Image Port (default: [])
-  -ds, --docker-stage-only                     Docker Stage Only (default: false)
-  -dt, --docker-tag <string>                   Docker Image Tag (default: ["latest"])
-  -dx, --docker-push                           Docker Push Tags (default: false)
-  -db, --docker-build-platform <string>        Docker Build Platform
-  -dr, --docker-registry <string>              Docker Registry
+       --node-flags <string>                    (default: [])
+       --docker-factory <string>               Docker Factory source (default: "@travetto/pack/support/pack.dockerfile.ts")
+       --docker-image <string>                 Docker Image to extend (default: "node:26-alpine")
+       --docker-name <string>                  Docker Image Name (default: "<module>")
+       --runtime-user <string>                 Docker Runtime user
+       --runtime-package <string>              Docker Runtime Packages (default: [])
+       --docker-port <number>                  Docker Image Port (default: [])
+       --docker-stage-only                     Docker Stage Only (default: false)
+       --docker-tag <string>                   Docker Image Tag (default: ["latest"])
+       --docker-push                           Docker Push Tags (default: false)
+       --docker-build-platform <string>        Docker Build Platform
+       --docker-registry <string>              Docker Registry
   --help                                       display help for command
 
 Examples:

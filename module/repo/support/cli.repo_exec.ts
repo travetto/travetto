@@ -28,10 +28,7 @@ export class RepoExecCommand implements CliCommandShape {
   /** Prefix output by folder */
   prefixOutput = true;
 
-  /**
-   * Only run if the module as a specific file
-   * @alias cf
-   */
+  /** Only run if the module has a specific file */
   checkFile?: string;
 
   /** Show stdout */
