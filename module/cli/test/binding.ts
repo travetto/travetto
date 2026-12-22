@@ -1,6 +1,14 @@
 import assert from 'node:assert';
 
-import { CliCommand, CliCommandRegistryAdapter, CliCommandSchemaUtil, CliFlag, CliParseUtil, type ParsedState } from '@travetto/cli';
+import {
+  CliCommand,
+  CliCommandRegistryAdapter,
+  CliCommandRegistryIndex,
+  CliCommandSchemaUtil,
+  CliFlag,
+  CliParseUtil,
+  type ParsedState
+} from '@travetto/cli';
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
@@ -51,7 +59,8 @@ class ConflictingAliasCommand {
   main() {}
 }
 
-const get = async (...args: string[]) => CliParseUtil.parse(SchemaRegistryIndex.getConfig(Entity), args);
+const get = async (...args: string[]) =>
+  CliParseUtil.parse(SchemaRegistryIndex.getConfig(Entity), args, CliCommandRegistryIndex.get(Entity).parseConfig!);
 const unused = (state: ParsedState) => state.unknown;
 
 @Suite()

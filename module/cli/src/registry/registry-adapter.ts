@@ -1,8 +1,10 @@
+import type { ParseArgsOptionsConfig } from 'node:util';
+
 import type { RegistryAdapter } from '@travetto/registry';
 import { type Class, classConstruct, describeFunction } from '@travetto/runtime';
-import { SchemaRegistryIndex } from '@travetto/schema';
+import { type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
-import { CliParseUtil, ENV_PREFIX } from '../parse.ts';
+import { CliParseUtil, ENV_PREFIX, isBoolFlag } from '../parse.ts';
 import type { CliCommandConfig, CliCommandShape } from '../types.ts';
 
 const CLI_FILE_REGEX = /\/cli[.](?<name>.{0,100}?)([.][jt]sx?)?$/;
@@ -38,6 +40,8 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
         .map(stripDashes)
     );
     const assigned = new Map<string, string>();
+    const options: ParseArgsOptionsConfig = {};
+    const optionToField = new Map<string, SchemaFieldConfig>();
     const registerAlias = (aliases: string[], alias: string, fieldName: string): void => {
       const existing = assigned.get(alias);
       if (existing !== undefined && existing !== fieldName) {
@@ -85,7 +89,28 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
       if (field.type === Boolean) {
         registerAlias(aliases, `--no-${long}`, fieldName);
       }
+
+      const isBoolean = isBoolFlag(field);
+      const longNames = longAliases
+        .filter(alias => !(isBoolean && alias.startsWith('--no-')))
+        .map(alias => stripDashes(alias)!)
+        .filter(alias => !!alias);
+      if (!longNames.includes(long)) {
+        longNames.unshift(long);
+      }
+
+      const shortOption = short && short.length === 1 ? short : undefined;
+      longNames.forEach((optionName, index) => {
+        options[optionName] = {
+          type: isBoolean ? 'boolean' : 'string',
+          ...(field.array ? { multiple: true } : {}),
+          ...(index === 0 && shortOption ? { short: shortOption } : {})
+        };
+        optionToField.set(optionName, field);
+      });
     }
+
+    this.#config.parseConfig = { options, optionToField };
 
     if (parent) {
       this.#config.preMain = [...this.#config.preMain, ...(parent?.preMain ?? [])];

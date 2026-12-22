@@ -1,11 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseArgs as parseNodeArgs, type ParseArgsOptionsConfig } from 'node:util';
+import { parseArgs as parseNodeArgs } from 'node:util';
 
 import { ExecUtil, Runtime, type UnknownRecord } from '@travetto/runtime';
 import { DataUtil, type SchemaClassConfig, type SchemaFieldConfig, type SchemaInputConfig, ValidationResultError } from '@travetto/schema';
 
-import { HELP_FLAG, type ParsedState } from './types.ts';
+import { type CliParseConfig, HELP_FLAG, type ParsedState } from './types.ts';
 
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
@@ -98,43 +98,10 @@ export class CliParseUtil {
   }
 
   /**
-   * Build node:util parseArgs options and field lookup map from a command schema
-   */
-  static buildParseArgsConfig(schema: SchemaClassConfig): {
-    options: ParseArgsOptionsConfig;
-    optionToField: Map<string, SchemaFieldConfig>;
-  } {
-    const options: ParseArgsOptionsConfig = {};
-    const optionToField = new Map<string, SchemaFieldConfig>();
-
-    for (const field of Object.values(schema.fields)) {
-      const { long: longAliases, short: shortAliases } = CliParseUtil.parseAliases(field.aliases ?? []);
-      const isBoolean = isBoolFlag(field);
-      const short = shortAliases.map(alias => alias.replace(/^-+/, '')).find(alias => alias.length === 1);
-      const longNames = longAliases.filter(alias => !(isBoolean && alias.startsWith('--no-'))).map(alias => alias.replace(/^--/, ''));
-
-      if (longNames.length === 0) {
-        longNames.push(field.name);
-      }
-
-      longNames.forEach((optionName, index) => {
-        options[optionName] = {
-          type: isBoolean ? 'boolean' : 'string',
-          ...(field.array ? { multiple: true } : {}),
-          ...(index === 0 && short ? { short } : {})
-        };
-        optionToField.set(optionName, field);
-      });
-    }
-
-    return { options, optionToField };
-  }
-
-  /**
    * Parse inputs to command
    */
-  static async parse(schema: SchemaClassConfig, inputs: string[]): Promise<ParsedState> {
-    const { options, optionToField } = this.buildParseArgsConfig(schema);
+  static async parse(schema: SchemaClassConfig, inputs: string[], parseConfig: CliParseConfig): Promise<ParsedState> {
+    const { options, optionToField } = parseConfig;
 
     const values: UnknownRecord = {};
 

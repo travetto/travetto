@@ -34,11 +34,11 @@ export class ExecutionManager {
     }
 
     try {
-      const [{ instance, schema }] = await CliCommandRegistryIndex.load([cmd]);
+      const [{ instance, schema, config }] = await CliCommandRegistryIndex.load([cmd]);
       command = instance;
       const fullArgs = await CliParseUtil.expandArgs(schema, args);
 
-      const state = await CliParseUtil.parse(schema, fullArgs);
+      const state = await CliParseUtil.parse(schema, fullArgs, config.parseConfig!);
       CliParseUtil.setState(instance, state);
 
       const boundArgs = CliCommandSchemaUtil.bindInput(instance, state);

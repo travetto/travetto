@@ -1,4 +1,7 @@
+import type { ParseArgsOptionsConfig } from 'node:util';
+
 import type { Any, Class, UnknownRecord } from '@travetto/runtime';
+import type { SchemaFieldConfig } from '@travetto/schema';
 
 export const HELP_FLAG = '--help';
 
@@ -32,6 +35,11 @@ export interface CliCommandShape {
 
 export type PreMainHandler<T extends Any = Any> = { priority: number; handler: (cmd: T) => Any };
 
+export interface CliParseConfig {
+  options: ParseArgsOptionsConfig;
+  optionToField: Map<string, SchemaFieldConfig>;
+}
+
 /**
  * CLI Command schema shape
  */
@@ -40,4 +48,5 @@ export interface CliCommandConfig {
   name: string;
   runTarget?: boolean;
   preMain: PreMainHandler[];
+  parseConfig?: CliParseConfig;
 }
