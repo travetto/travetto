@@ -1,0 +1,61 @@
+{
+  "name": "@travetto/auth-web-oidc",
+  "version": "9.0.0-alpha.0",
+  "private": false,
+  "description": "OpenID Connect web authentication integration for the Travetto framework using openid-client v6",
+  "keywords": [
+    "authentication",
+    "oidc",
+    "openid-connect",
+    "pkce",
+    "travetto",
+    "typescript",
+    "web"
+  ],
+  "homepage": "https://travetto.io",
+  "license": "MIT",
+  "author": {
+    "name": "Travetto Framework",
+    "email": "travetto.framework@gmail.com"
+  },
+  "repository": {
+    "url": "git+https://github.com/travetto/travetto.git",
+    "directory": "module/auth-web-oidc"
+  },
+  "files": [
+    "dist/index.*",
+    "dist/src",
+    "!dist/**/*.d.ts.map"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.ts": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@travetto/auth": "workspace:^",
+    "@travetto/auth-web": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "openid-client": "^6.0.0"
+  },
+  "travetto": {
+    "displayName": "Web Auth OIDC"
+  }
+}

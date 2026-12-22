@@ -2,7 +2,7 @@
   "name": "@travetto/auth-web-passport",
   "version": "9.0.0-alpha.0",
   "private": false,
-  "description": "Web authentication integration support for the Travetto framework",
+  "description": "DEPRECATED (legacy): Passport web authentication integration for the Travetto framework. Use @travetto/auth-web-oidc instead.",
   "keywords": [
     "authentication",
     "decorators",

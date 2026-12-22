@@ -2,7 +2,7 @@
 <!-- Please modify https://github.com/travetto/travetto/tree/main/module/auth-web-passport/DOC.tsx and execute "pnpm trv doc" to rebuild -->
 # Web Auth Passport
 
-## Web authentication integration support for the Travetto framework
+## DEPRECATED (legacy): Passport web authentication integration for the Travetto framework. Use @travetto/auth-web-oidc instead.
 
 **Install: @travetto/auth-web-passport**
 ```bash
@@ -11,7 +11,9 @@ yarn add @travetto/auth-web-passport
 pnpm add @travetto/auth-web-passport
 ```
 
-This is a primary integration for the [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") module. 
+**Note**: **Deprecated (Legacy):** This module relies on [Web Connect Support](https://github.com/travetto/travetto/tree/main/module/web-connect#readme "Web integration for Connect-Like Resources") for Express/Connect compatibility and is maintained for legacy consumers only. For new applications, use `@travetto/auth-web-oidc`, which uses `openid-client` v6 and Web-standard `fetch` APIs.
+
+This is a legacy integration for the [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") module. 
 
 Within the node ecosystem, the most prevalent auth framework is [passport](http://passportjs.org). With countless integrations, the desire to leverage as much of it as possible, is extremely high. To that end, this module provides support for [passport](http://passportjs.org) baked in. Registering and configuring a [passport](http://passportjs.org) strategy is fairly straightforward.
 
