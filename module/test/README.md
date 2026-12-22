@@ -19,7 +19,7 @@ This module provides unit testing functionality that integrates with the framewo
 **Note**: All tests should be under the `**/*` folders. The pattern for tests is defined as as a standard glob using [Node](https://nodejs.org)'s built in globbing support.
 
 ## Definition
-A test suite is a collection of individual tests. All test suites are classes with the [@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) decorator. Tests are defined as methods on the suite class, using the [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L25) decorator. All tests intrinsically support `async`/`await`. 
+A test suite is a collection of individual tests. All test suites are classes with the [@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) decorator. Tests are defined as methods on the suite class, using the [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L15) decorator. All tests intrinsically support `async`/`await`. 
 
 A simple example would be:
 
@@ -39,13 +39,13 @@ class SimpleTest {
   @Test()
   async test1() {
     const value = await this.#complexService.doLongOperation();
-    assert(value === 5);
+    assert.strictEqual(value, 5);
   }
 
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert(/abc/.test(text));
+    assert.match(text, /abc/);
   }
 }
 ```
@@ -54,8 +54,8 @@ class SimpleTest {
 Test execution can be customized using additional decorators on individual test methods or suites:
    *  [@SkipIf](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L11) allows conditionally skipping tests or suites. It accepts a predicate function that receives the suite instance and returns a boolean (or a Promise resolving to a boolean).
    *  [@SkipUnless](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L27) allows conditionally skipping tests or suites unless a predicate function resolves to true.
-   *  [@Timeout](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L58) specifies a custom execution timeout in milliseconds for the test.
-   *  [@ShouldThrow](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L46) asserts that the test must throw an expected error, failing if no error is thrown.
+   *  [@Timeout](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L48) specifies a custom execution timeout in milliseconds for the test.
+   *  [@ShouldThrow](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L36) asserts that the test must throw an expected error, failing if no error is thrown.
 
 **Code: Configured Test Execution**
 ```typescript
@@ -82,7 +82,7 @@ class ConfiguredSuite {
   @Test()
   @Timeout(1000)
   async timedOperation() {
-    assert(1 === 1);
+    assert.strictEqual(1, 1);
   }
 
   @Test()
@@ -94,163 +94,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-A common aspect of the tests themselves are the assertions that are made. [Node](https://nodejs.org) provides a built-in [assert](https://nodejs.org/api/assert.html) library. The framework uses AST transformations to modify the assertions to provide integration with the test module, and to provide a much higher level of detail in the failed assertions. For example:
-
-**Code: Example assertion for deep comparison**
-```typescript
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
-
-@Suite()
-class SimpleTest {
-  @Test()
-  async test() {
-    assert.deepStrictEqual({ size: 20, address: { state: 'VA' } }, {});
-  }
-}
-```
-
-would translate to:
-
-**Code: Transpiled test Code**
-```javascript
-import { __decorate } from "tslib";
-import * as Δmethod from "@travetto/schema/src/decorator/method.js";
-import * as Δdebug from "@travetto/runtime/src/debug.js";
-import * as Δcheck from "@travetto/test/src/assert/check.js";
-import * as Δfunction from "@travetto/runtime/src/function.js";
-import * as Δschema from "@travetto/schema/src/decorator/schema.js";
-const Δm_1 = ["@travetto-doc/test", "src/assert-example.ts"];
-import assert from 'node:assert';
-import { Suite, Test } from '@travetto/test';
-let SimpleTest = class SimpleTest {
-    static { Δfunction.registerFunction(this, Δm_1, { hash: 539050626, lines: [5, 11] }, { test: { hash: 102834457, lines: [7, 10, 9] } }, false); }
-    async test() {
-        if (Δdebug.tryDebugger)
-            debugger;
-        Δcheck.AssertCheck.check({ module: Δm_1, line: 9, text: "{ size: 20, address: { state: 'VA' } }", operator: "deepStrictEqual" }, true, { size: 20, address: { state: 'VA' } }, {});
-    }
-};
-__decorate([
-    Test(),
-    Δmethod.Method({ returnType: {} })
-], SimpleTest.prototype, "test", null);
-SimpleTest = __decorate([
-    Suite(),
-    Δschema.Schema()
-], SimpleTest);
-```
-
-This would ultimately produce the error like:
-
-**Code: Sample Validation Error**
-```typescript
-AssertionError(
-  message="{size: 20, address: {state: 'VA' }} should deeply strictly equal {}"
-)
-```
-
-The equivalences for all of the [assert](https://nodejs.org/api/assert.html) operations are:
-   *  `assert(a == b)` as `assert.equal(a, b)`
-   *  `assert(a !== b)` as `assert.notEqual(a, b)`
-   *  `assert(a === b)` as `assert.strictEqual(a, b)`
-   *  `assert(a !== b)` as `assert.notStrictEqual(a, b)`
-   *  `assert(a >= b)` as `assert.greaterThanEqual(a, b)`
-   *  `assert(a > b)` as `assert.greaterThan(a, b)`
-   *  `assert(a <= b)` as `assert.lessThanEqual(a, b)`
-   *  `assert(a < b)` as `assert.lessThan(a, b)`
-   *  `assert(a instanceof b)` as `assert.instanceOf(a, b)`
-   *  `assert(a.includes(b))` as `assert.ok(a.includes(b))`
-   *  `assert(/a/.test(b))` as `assert.ok(/a/.test(b))`
-
-In addition to the standard operations, there is support for throwing/rejecting errors (or the inverse). This is useful for testing error states or ensuring errors do not occur.
-
-### Throws
-`throws`/`doesNotThrow` is for catching synchronous rejections
-
-**Code: Throws vs Does Not Throw**
-```typescript
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
-
-@Suite()
-class SimpleTest {
-  @Test()
-  async testThrows() {
-    assert.throws(() => {
-      throw new Error();
-    });
-
-    assert.doesNotThrow(() => {
-      // does nothing
-    });
-  }
-}
-```
-
-### Rejects
-`rejects`/`doesNotReject` is for catching asynchronous rejections
-
-**Code: Rejects vs Does Not Reject**
-```typescript
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
-
-@Suite()
-class SimpleTest {
-  @Test()
-  async testRejects() {
-    await assert.rejects(async () => {
-      throw new Error();
-    });
-
-    await assert.doesNotReject(async () => {
-      // does nothing
-    });
-  }
-}
-```
-
-### Error Matching
-Additionally, the `throws`/`rejects` assertions take in a secondary parameter to allow for specification of the type of error expected. This can be:
-   *  A regular expression or string to match against the error's message
-   *  A class to ensure the returned error is an instance of the class passed in
-   *  A function to allow for whatever custom verification of the error is needed
-
-**Code: Example of different Error matching paradigms**
-```typescript
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
-
-@Suite()
-class SimpleTest {
-  @Test()
-  async errorTypes() {
-    assert.throws(() => {
-      throw new Error('Big Error');
-    }, 'Big Error');
-
-    assert.throws(() => {
-      throw new Error('Big Error');
-    }, /B.*Error/);
-
-    await assert.rejects(() => {
-      throw new Error('Big Error');
-    }, Error);
-
-    await assert.rejects(
-      () => {
-        throw new Error('Big Error');
-      },
-      (error: Error) => error.message.startsWith('Big') && error.message.length > 4
-    );
-  }
-}
-```
+Tests use [Node](https://nodejs.org)'s built-in [assert](https://nodejs.org/api/assert.html) library for assertions. Refer to the [assert](https://nodejs.org/api/assert.html) documentation for equality, truthiness, `throws`, `rejects`, and error-matching APIs. When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods (such as `assert.strictEqual`, `assert.notStrictEqual`, and `assert.match`) over raw `assert()` / `assert.ok()` calls where an equivalent exists.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking
@@ -270,11 +114,11 @@ Description:
   configurable output consumers for local and CI workflows.
 
 Options:
-  -f, --format <string>          Output format for test results (default: "tap")
-  -c, --concurrency <number>     Number of tests to run concurrently (default: 9)
-  -t, --tags <string>            Tags to target or exclude when using globs
-  -o, --format-options <string>  Format options
-  --help                         display help for command
+  -f, --format <string>         Output format for test results (default: "tap")
+  -c, --concurrency <number>    Number of tests to run concurrently (default: 9)
+  -t, --tags <string>           Tags to target or exclude when using globs
+  -o, --formatOptions <string>  Format options
+  --help                        display help for command
 ```
 
 The regexes are the patterns of tests you want to run, and all tests must be found under the `test/` folder.

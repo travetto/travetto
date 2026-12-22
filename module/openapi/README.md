@@ -154,11 +154,11 @@ Description:
   into the configured output folder.
 
 Options:
-  -x, --extended-help                   Show expanded generator help for all available formats/options. (default: false)
+  -x, --extendedHelp                    Show expanded generator help for all available formats/options. (default: false)
   -a, --additional-properties <string>  Additional generator properties passed as comma-separated key/value pairs. (default: [])
   -i, --input <string>                  Input OpenAPI document path. (default: "./openapi.yml")
   -o, --output <string>                 Output directory for generated client sources. (default: "./api-client")
-  -d, --docker-image <string>           Docker image used to run OpenAPI Generator. (default: "openapitools/openapi-generator-cli:latest")
+  -d, --dockerImage <string>            Docker image used to run OpenAPI Generator. (default: "openapitools/openapi-generator-cli:latest")
   --help                                display help for command
 ```
 

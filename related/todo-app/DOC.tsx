@@ -19,8 +19,9 @@ const port = 12555;
 
 async function init() {
   const startupBuffer: BinaryArray[] = [];
+  let failure: Error | undefined;
 
-  DocRunUtil.run('trv', ['web:http', '--no-restart-on-change'], {
+  DocRunUtil.run('trv', ['web:http', '--no-restartOnChange'], {
     env: {
       ...process.env,
       WEB_HTTP_PORT: `${port}`,
@@ -39,11 +40,22 @@ async function init() {
           .map(CodecUtil.readChunk)
           .forEach(chunk => startupBuffer.push(chunk));
       }
+      subProcess.once('error', error => {
+        failure = error;
+      });
+      subProcess.once('exit', (code, signal) => {
+        if (startupBuffer.length === 0) {
+          failure = new Error(`todo-app server exited before startup (code=${code}, signal=${signal})`);
+        }
+      });
       return subProcess;
     }
   });
 
   while (startupBuffer.length === 0) {
+    if (failure) {
+      throw failure;
+    }
     await Util.blockingTimeout(100);
   }
 

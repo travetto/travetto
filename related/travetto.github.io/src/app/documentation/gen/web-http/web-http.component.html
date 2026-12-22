@@ -33,13 +33,13 @@ Description:
   flags, and can attempt to <span class="token function">clear</span> conflicting port owners <span class="token keyword">in</span> <span class="token builtin class-name">local</span> workflows.
 
 Options:
-  -p, <span class="token parameter variable">--port</span> <span class="token operator">&lt;</span>number<span class="token operator">></span>                          Port to run on
-  --kill-conflict, --no-kill-conflict          Kill conflicting port owner <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
-  -m, <span class="token parameter variable">--module</span> <span class="token operator">&lt;</span>module<span class="token operator">></span>                        Module to run <span class="token keyword">for</span>
-  <span class="token parameter variable">--profile</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>                           Application profiles
-  --restart-on-change, --no-restart-on-change  Should the invocation automatically restart on <span class="token builtin class-name">source</span> changes <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
-  -d, --debug-ipc                              Should the invocation support debugging via IPC <span class="token punctuation">(</span>e.g. from VSCode<span class="token punctuation">)</span>
-  <span class="token parameter variable">--help</span>                                       display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span>
+  -p, <span class="token parameter variable">--port</span> <span class="token operator">&lt;</span>number<span class="token operator">></span>                      Port to run on
+  --killConflict, --no-killConflict        Kill conflicting port owner <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
+  -m, <span class="token parameter variable">--module</span> <span class="token operator">&lt;</span>module<span class="token operator">></span>                    Module to run <span class="token keyword">for</span>
+  <span class="token parameter variable">--profile</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>                       Application profiles
+  --restartOnChange, --no-restartOnChange  Should the invocation automatically restart on <span class="token builtin class-name">source</span> changes <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
+  -d, <span class="token parameter variable">--debugIpc</span>                           Should the invocation support debugging via IPC <span class="token punctuation">(</span>e.g. from VSCode<span class="token punctuation">)</span>
+  <span class="token parameter variable">--help</span>                                   display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span>
 
 Examples:
   Starting a web server on port <span class="token number">8000</span>
@@ -415,7 +415,7 @@ Description:
   resources directory <span class="token keyword">for</span> <span class="token builtin class-name">local</span> HTTPS development.
 
 Options:
-  -k, --key-file <span class="token operator">&lt;</span>string<span class="token operator">></span>    <span class="token punctuation">(</span>default: <span class="token string">"resources/localhost-key.pem"</span><span class="token punctuation">)</span>
-  -c, --cert-file <span class="token operator">&lt;</span>string<span class="token operator">></span>   <span class="token punctuation">(</span>default: <span class="token string">"resources/localhost-cert.pem"</span><span class="token punctuation">)</span>
-  <span class="token parameter variable">--help</span>                    display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
+  -k, <span class="token parameter variable">--keyFile</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>    <span class="token punctuation">(</span>default: <span class="token string">"resources/localhost-key.pem"</span><span class="token punctuation">)</span>
+  -c, <span class="token parameter variable">--certFile</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>   <span class="token punctuation">(</span>default: <span class="token string">"resources/localhost-cert.pem"</span><span class="token punctuation">)</span>
+  <span class="token parameter variable">--help</span>                   display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>

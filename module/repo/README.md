@@ -76,9 +76,9 @@ Description:
   Dry-run mode is enabled by default.
 
 Options:
-  --dryRun, --no-dryRun    Dry Run? (default: true)
-  -o, --otp <string>       OTP Token
-  --help                   display help for command
+  --dryRun, --no-dryRun  Dry Run? (default: true)
+  -o, --otp <string>     OTP Token
+  --help                 display help for command
 ```
 
 By default the tool will execute a dry run only, and requires passing a flag to disable the dry run.
@@ -111,8 +111,8 @@ Description:
 Options:
   -c, --changed                   Only show changed modules (default: false)
   -f, --format <graph|json|list>  Output format (default: "list")
-  -s,  --startHash <string>       Start revision to check against
-  -e,  --endHash <string>         End revision to check against
+  -s, --startHash <string>        Start revision to check against
+  -e, --endHash <string>          End revision to check against
   --help                          display help for command
 ```
 
@@ -207,12 +207,12 @@ Description:
   concurrency and output prefixing controls.
 
 Options:
-  -c, --changed                        Only changed modules (default: false)
-  -w, --workers <number>               Number of concurrent workers (default: 9)
-  --prefix-output, --no-prefix-output  Prefix output by folder (default: true)
-       --check-file <string>           Only run if the module as a specific file
-  --show-stdout, --no-show-stdout      Show stdout (default: true)
-  --help                               display help for command
+  -c, --changed                      Only changed modules (default: false)
+  -w, --workers <number>             Number of concurrent workers (default: 9)
+  --prefixOutput, --no-prefixOutput  Prefix output by folder (default: true)
+  -x, --checkFile <string>           Only run if the module has a specific file
+  --showStdout, --no-showStdout      Show stdout (default: true)
+  --help                             display help for command
 ```
 
 The standard format includes prefixed output to help identify which module produced which output.

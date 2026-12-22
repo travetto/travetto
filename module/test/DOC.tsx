@@ -40,30 +40,11 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Assertions">
-      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library directly without AST transformations. Prefer explicit
-      methods such as {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, {d.method('assert.deepStrictEqual')},{' '}
-      {d.method('assert.notDeepStrictEqual')}, {d.method('assert.match')}, and {d.method('assert.ok')}.
-      <c.Code title="Example assertion for deep comparison" src="@travetto-doc/test/src/assert-example.ts" />
-      In addition to the standard equality and truthiness checks, {d.library('NodeAssert')} provides support for throwing/rejecting errors
-      (or the inverse). This is useful for testing error states or ensuring errors do not occur.
-      <c.SubSection title="Throws">
-        {d.method('throws')}/{d.method('doesNotThrow')} is for catching synchronous rejections
-        <c.Code title="Throws vs Does Not Throw" src="doc/throws.ts" />
-      </c.SubSection>
-      <c.SubSection title="Rejects">
-        {d.method('rejects')}/{d.method('doesNotReject')} is for catching asynchronous rejections
-        <c.Code title="Rejects vs Does Not Reject" src="doc/rejects.ts" />
-      </c.SubSection>
-      <c.SubSection title="Error Matching">
-        Additionally, the {d.method('throws')}/{d.method('rejects')} assertions take in a secondary parameter to allow for specification of
-        the type of error expected. This can be:
-        <ul>
-          <li>A regular expression to match against the error's message</li>
-          <li>A class to ensure the returned error is an instance of the class passed in</li>
-          <li>A function to allow for whatever custom verification of the error is needed</li>
-        </ul>
-        <c.Code title="Example of different Error matching paradigms" src="doc/error-types.ts" />
-      </c.SubSection>
+      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library for assertions. Refer to the{' '}
+      {d.library('NodeAssert')} documentation for equality, truthiness, {d.method('throws')}, {d.method('rejects')}, and error-matching
+      APIs. When using {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit methods (such as{' '}
+      {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, and {d.method('assert.match')}) over raw{' '}
+      {d.method('assert()')} / {d.method('assert.ok()')} calls where an equivalent exists. 
     </c.Section>
     <c.Section title="Running Tests">
       To run the tests you can either call the {d.module('Cli')} by invoking

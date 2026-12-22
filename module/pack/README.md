@@ -33,25 +33,25 @@ Description:
   common entry point for module packaging workflows.
 
 Options:
-  -b, --buildDir <string>                      Workspace for building (default: "/tmp/<temp-folder>")
-  --clean, --no-clean                          Clean workspace (default: true)
-  -o, --output <string>                        Output location
-  --main-scripts, --no-main-scripts            Create entry scripts (default: true)
-  -f, --main-name <string>                     Main name for build artifact
-  -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
-  --minify, --no-minify                        Minify output (default: true)
-       --sourcemap                             Bundle source maps (default: false)
-       --include-sources                       Include source with source maps (default: false)
-  -x, --eject-file <string>                    Eject commands to file
-  -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
-  --env-file <string>                          Env Flag File Name (default: ".env")
-  --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-       --include-workspace-resources           Include workspace resources (default: false)
-       --npm-package <string>                  External NPM Packages (default: [])
-  -m, --module <module>                        Module to run for
-  --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-       --node-flags <string>                    (default: [])
-  --help                                       display help for command
+  -b, --buildDir <string>                    Workspace for building (default: "/tmp/<temp-folder>")
+  --clean, --no-clean                        Clean workspace (default: true)
+  -o, --output <string>                      Output location
+  --mainScripts, --no-mainScripts            Create entry scripts (default: true)
+  -f, --mainName <string>                    Main name for build artifact
+  -e, --entryPoint <string>                  Entry point (default: "@travetto/cli/support/entry.trv.ts")
+  --minify, --no-minify                      Minify output (default: true)
+  -s, --sourcemap                            Bundle source maps (default: false)
+  -i, --includeSources                       Include source with source maps (default: false)
+  -x, --ejectFile <string>                   Eject commands to file
+  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  --envFile <string>                         Env Flag File Name (default: ".env")
+  --manifestFile <string>                    Manifest File Name (default: "manifest.json")
+  -w, --includeWorkspaceResources            Include workspace resources (default: false)
+  -p, --npm-package <string>                 External NPM Packages (default: [])
+  -m, --module <module>                      Module to run for
+  --disablePrototype, --no-disablePrototype  Disable prototype (default: true)
+  -n, --nodeFlags <string>                    (default: [])
+  --help                                     display help for command
 
 Examples:
 ```
@@ -108,25 +108,25 @@ Description:
   output into a single archive file.
 
 Options:
-  -b, --buildDir <string>                      Workspace for building (default: "/tmp/<temp-folder>")
-  --clean, --no-clean                          Clean workspace (default: true)
-  -o, --output <string>                        Output location (default: "<module>.zip")
-  --main-scripts, --no-main-scripts            Create entry scripts (default: true)
-  -f, --main-name <string>                     Main name for build artifact
-  -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
-  --minify, --no-minify                        Minify output (default: true)
-       --sourcemap                             Bundle source maps (default: false)
-       --include-sources                       Include source with source maps (default: false)
-  -x, --eject-file <string>                    Eject commands to file
-  -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
-  --env-file <string>                          Env Flag File Name (default: ".env")
-  --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-       --include-workspace-resources           Include workspace resources (default: false)
-       --npm-package <string>                  External NPM Packages (default: [])
-  -m, --module <module>                        Module to run for
-  --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-       --node-flags <string>                    (default: [])
-  --help                                       display help for command
+  -b, --buildDir <string>                    Workspace for building (default: "/tmp/<temp-folder>")
+  --clean, --no-clean                        Clean workspace (default: true)
+  -o, --output <string>                      Output location (default: "<module>.zip")
+  --mainScripts, --no-mainScripts            Create entry scripts (default: true)
+  -f, --mainName <string>                    Main name for build artifact
+  -e, --entryPoint <string>                  Entry point (default: "@travetto/cli/support/entry.trv.ts")
+  --minify, --no-minify                      Minify output (default: true)
+  -s, --sourcemap                            Bundle source maps (default: false)
+  -i, --includeSources                       Include source with source maps (default: false)
+  -x, --ejectFile <string>                   Eject commands to file
+  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  --envFile <string>                         Env Flag File Name (default: ".env")
+  --manifestFile <string>                    Manifest File Name (default: "manifest.json")
+  -w, --includeWorkspaceResources            Include workspace resources (default: false)
+  -p, --npm-package <string>                 External NPM Packages (default: [])
+  -m, --module <module>                      Module to run for
+  --disablePrototype, --no-disablePrototype  Disable prototype (default: true)
+  -n, --nodeFlags <string>                    (default: [])
+  --help                                     display help for command
 
 Examples:
 ```
@@ -147,36 +147,36 @@ Description:
   push operations, including runtime user and registry customization.
 
 Options:
-  -b, --buildDir <string>                      Workspace for building (default: "/tmp/<temp-folder>")
-  --clean, --no-clean                          Clean workspace (default: true)
-  -o, --output <string>                        Output location
-  --main-scripts, --no-main-scripts            Create entry scripts (default: true)
-  -f, --main-name <string>                     Main name for build artifact
-  -e, --entry-point <string>                   Entry point (default: "@travetto/cli/support/entry.trv.ts")
-  --minify, --no-minify                        Minify output (default: true)
-       --sourcemap                             Bundle source maps (default: false)
-       --include-sources                       Include source with source maps (default: false)
-  -x, --eject-file <string>                    Eject commands to file
-  -r, --rollup-configuration <string>          Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
-  --env-file <string>                          Env Flag File Name (default: ".env")
-  --manifest-file <string>                     Manifest File Name (default: "manifest.json")
-       --include-workspace-resources           Include workspace resources (default: false)
-       --npm-package <string>                  External NPM Packages (default: [])
-  -m, --module <module>                        Module to run for
-  --disable-prototype, --no-disable-prototype  Disable prototype (default: true)
-       --node-flags <string>                    (default: [])
-       --docker-factory <string>               Docker Factory source (default: "@travetto/pack/support/pack.dockerfile.ts")
-       --docker-image <string>                 Docker Image to extend (default: "node:26-alpine")
-       --docker-name <string>                  Docker Image Name (default: "<module>")
-       --runtime-user <string>                 Docker Runtime user
-       --runtime-package <string>              Docker Runtime Packages (default: [])
-       --docker-port <number>                  Docker Image Port (default: [])
-       --docker-stage-only                     Docker Stage Only (default: false)
-       --docker-tag <string>                   Docker Image Tag (default: ["latest"])
-       --docker-push                           Docker Push Tags (default: false)
-       --docker-build-platform <string>        Docker Build Platform
-       --docker-registry <string>              Docker Registry
-  --help                                       display help for command
+  -b, --buildDir <string>                    Workspace for building (default: "/tmp/<temp-folder>")
+  --clean, --no-clean                        Clean workspace (default: true)
+  -o, --output <string>                      Output location
+  --mainScripts, --no-mainScripts            Create entry scripts (default: true)
+  -f, --mainName <string>                    Main name for build artifact
+  -e, --entryPoint <string>                  Entry point (default: "@travetto/cli/support/entry.trv.ts")
+  --minify, --no-minify                      Minify output (default: true)
+  -s, --sourcemap                            Bundle source maps (default: false)
+  -i, --includeSources                       Include source with source maps (default: false)
+  -x, --ejectFile <string>                   Eject commands to file
+  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  --envFile <string>                         Env Flag File Name (default: ".env")
+  --manifestFile <string>                    Manifest File Name (default: "manifest.json")
+  -w, --includeWorkspaceResources            Include workspace resources (default: false)
+  -p, --npm-package <string>                 External NPM Packages (default: [])
+  -m, --module <module>                      Module to run for
+  --disablePrototype, --no-disablePrototype  Disable prototype (default: true)
+  -n, --nodeFlags <string>                    (default: [])
+  --dockerFactory <string>                   Docker Factory source (default: "@travetto/pack/support/pack.dockerfile.ts")
+  --dockerImage <string>                     Docker Image to extend (default: "node:26-alpine")
+  --dockerName <string>                      Docker Image Name (default: "<module>")
+  -u, --runtime-user <string>                Docker Runtime user
+  --runtime-package <string>                 Docker Runtime Packages (default: [])
+  --dockerPort <number>                      Docker Image Port (default: [])
+  --dockerStageOnly                          Docker Stage Only (default: false)
+  -t, --dockerTag <string>                   Docker Image Tag (default: ["latest"])
+  --dockerPush                               Docker Push Tags (default: false)
+  --dockerBuildPlatform <string>             Docker Build Platform
+  --dockerRegistry <string>                  Docker Registry
+  --help                                     display help for command
 
 Examples:
 ```

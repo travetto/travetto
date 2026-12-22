@@ -11,7 +11,7 @@ The currently supported features are:
    *  Miscellaneous utilities
 
 ## Testing
-The test related functionality relies upon the [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") module being installed, and used to define tests ([@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) and [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L25)).
+The test related functionality relies upon the [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") module being installed, and used to define tests ([@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) and [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L15)).
 
 ### Real-time Test Evaluation
 The real-time test functionality will re-evaluate your test code on save. This means as you type and save, the test will run. The test will provide feedback inline, using green to indicate success, red to indicate failure, and gray to indicate unknown.![Real-time Testing](https://travetto.dev/assets/images/vscode-plugin/real-time-testing.gif)

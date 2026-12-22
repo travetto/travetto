@@ -23,7 +23,7 @@ This module provides unit testing functionality that integrates with the framewo
 
 <h2 id="definition">Definition</h2>
 
-A test suite is a collection of individual tests. All test suites are classes with the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13">@Suite</a> decorator. Tests are defined as methods on the suite class, using the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L25">@Test</a> decorator. All tests intrinsically support <code class="item input">async</code>/<code class="item input">await</code>. <br><br>
+A test suite is a collection of individual tests. All test suites are classes with the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13">@Suite</a> decorator. Tests are defined as methods on the suite class, using the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L15">@Test</a> decorator. All tests intrinsically support <code class="item input">async</code>/<code class="item input">await</code>. <br><br>
 A simple example would be:
 
   <figure class="code">
@@ -45,13 +45,13 @@ A simple example would be:
   <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
   <span class="token keyword">async</span> <span class="token function">test1</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
     <span class="token keyword">const</span> value <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#complexService<span class="token punctuation">.</span><span class="token function">doLongOperation</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token function">assert</span><span class="token punctuation">(</span>value <span class="token operator">===</span> <span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    assert<span class="token punctuation">.</span><span class="token function">strictEqual</span><span class="token punctuation">(</span>value<span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">{{'}'}}</span>
 
   <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
   <span class="token function">test2</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
     <span class="token keyword">const</span> text <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#complexService<span class="token punctuation">.</span><span class="token function">getText</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token function">assert</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">abc</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">.</span><span class="token function">test</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    assert<span class="token punctuation">.</span><span class="token function">match</span><span class="token punctuation">(</span>text<span class="token punctuation">,</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">abc</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">{{'}'}}</span>
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
@@ -61,8 +61,8 @@ A simple example would be:
 Test execution can be customized using additional decorators on individual test methods or suites:
 <ul> <li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L11">@SkipIf</a> allows conditionally skipping tests or suites. It accepts a predicate function that receives the suite instance and returns a boolean (or a Promise resolving to a boolean).</li>
 <li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L27">@SkipUnless</a> allows conditionally skipping tests or suites unless a predicate function resolves to true.</li>
-<li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L58">@Timeout</a> specifies a custom execution timeout in milliseconds for the test.</li>
-<li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L46">@ShouldThrow</a> asserts that the test must throw an expected error, failing if no error is thrown.</li>
+<li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L48">@Timeout</a> specifies a custom execution timeout in milliseconds for the test.</li>
+<li><a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L36">@ShouldThrow</a> asserts that the test must throw an expected error, failing if no error is thrown.</li>
 </ul>
 
   <figure class="code">
@@ -93,7 +93,7 @@ Test execution can be customized using additional decorators on individual test 
   <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
   <span class="token decorator"><span class="token at operator">@</span><span class="token function">Timeout</span></span><span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span>
   <span class="token keyword">async</span> <span class="token function">timedOperation</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token function">assert</span><span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    assert<span class="token punctuation">.</span><span class="token function">strictEqual</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">{{'}'}}</span>
 
   <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
@@ -106,183 +106,7 @@ Test execution can be customized using additional decorators on individual test 
 
 <h2 id="assertions">Assertions</h2>
 
-A common aspect of the tests themselves are the assertions that are made. <a target="_blank" class="external-link" href="https://nodejs.org">Node</a> provides a built-in <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> library. The framework uses AST transformations to modify the assertions to provide integration with the test module, and to provide a much higher level of detail in the failed assertions. For example:
-
-  <figure class="code">
-    <figcaption class="code">Example assertion for deep comparison
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/doc-exec/test/src/assert-example.ts">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'@travetto/test'</span><span class="token punctuation">;</span>
-
-<span class="token decorator"><span class="token at operator">@</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-  <span class="token keyword">async</span> <span class="token function">test</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    assert<span class="token punctuation">.</span><span class="token function">deepStrictEqual</span><span class="token punctuation">(</span><span class="token punctuation">{{'{'}}</span> size<span class="token operator">:</span> <span class="token number">20</span><span class="token punctuation">,</span> address<span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span> state<span class="token operator">:</span> <span class="token string">'VA'</span> <span class="token punctuation">{{'}'}}</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span><span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span></code></pre>
-  </figure>
-
-would translate to:
-
-  <figure class="code">
-    <figcaption class="code">Transpiled test Code
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/doc-exec/test/dist/src/assert-example.js">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> __decorate <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">"tslib"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Δmethod <span class="token keyword">from</span> <span class="token string">"@travetto/schema/src/decorator/method.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Δdebug <span class="token keyword">from</span> <span class="token string">"@travetto/runtime/src/debug.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Δcheck <span class="token keyword">from</span> <span class="token string">"@travetto/test/src/assert/check.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Δ<span class="token keyword">function</span> <span class="token keyword">from</span> <span class="token string">"@travetto/runtime/src/function.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Δschema <span class="token keyword">from</span> <span class="token string">"@travetto/schema/src/decorator/schema.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">const</span> Δm_1 <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"@travetto-doc/test"</span><span class="token punctuation">,</span> <span class="token string">"src/assert-example.ts"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert'</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'@travetto/test'</span><span class="token punctuation">;</span>
-<span class="token keyword">let</span> SimpleTest <span class="token operator">=</span> <span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">static</span> <span class="token punctuation">{{'{'}}</span> Δ<span class="token keyword">function</span><span class="token punctuation">.</span><span class="token function">registerFunction</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> Δm_1<span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">hash</span><span class="token operator">:</span> <span class="token number">539050626</span><span class="token punctuation">,</span> <span class="token literal-property property">lines</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">]</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">test</span><span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">hash</span><span class="token operator">:</span> <span class="token number">102834457</span><span class="token punctuation">,</span> <span class="token literal-property property">lines</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span> <span class="token punctuation">{{'}'}}</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token punctuation">{{'}'}}</span>
-    <span class="token keyword">async</span> <span class="token function">test</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-        <span class="token keyword">if</span> <span class="token punctuation">(</span>Δdebug<span class="token punctuation">.</span>tryDebugger<span class="token punctuation">)</span>
-            <span class="token keyword">debugger</span><span class="token punctuation">;</span>
-        Δcheck<span class="token punctuation">.</span>AssertCheck<span class="token punctuation">.</span><span class="token function">check</span><span class="token punctuation">(</span><span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">module</span><span class="token operator">:</span> Δm_1<span class="token punctuation">,</span> <span class="token literal-property property">line</span><span class="token operator">:</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token literal-property property">text</span><span class="token operator">:</span> <span class="token string">"{{'{'}} size: 20, address: {{'{'}} state: 'VA' {{'}'}} {{'}'}}"</span><span class="token punctuation">,</span> <span class="token literal-property property">operator</span><span class="token operator">:</span> <span class="token string">"deepStrictEqual"</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">size</span><span class="token operator">:</span> <span class="token number">20</span><span class="token punctuation">,</span> <span class="token literal-property property">address</span><span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">state</span><span class="token operator">:</span> <span class="token string">'VA'</span> <span class="token punctuation">{{'}'}}</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span><span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span><span class="token punctuation">;</span>
-<span class="token function">__decorate</span><span class="token punctuation">(</span><span class="token punctuation">[</span>
-    <span class="token function">Test</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-    Δmethod<span class="token punctuation">.</span><span class="token function">Method</span><span class="token punctuation">(</span><span class="token punctuation">{{'{'}}</span> <span class="token literal-property property">returnType</span><span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span><span class="token punctuation">{{'}'}}</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span>
-<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token class-name">SimpleTest</span><span class="token punctuation">.</span>prototype<span class="token punctuation">,</span> <span class="token string">"test"</span><span class="token punctuation">,</span> <span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-SimpleTest <span class="token operator">=</span> <span class="token function">__decorate</span><span class="token punctuation">(</span><span class="token punctuation">[</span>
-    <span class="token function">Suite</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-    Δschema<span class="token punctuation">.</span><span class="token function">Schema</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">]</span><span class="token punctuation">,</span> SimpleTest<span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
-  </figure>
-
-This would ultimately produce the error like:
-
-  <figure class="code">
-    <figcaption class="code">Sample Validation Error
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token function">AssertionError</span><span class="token punctuation">(</span>
-  message<span class="token operator">=</span><span class="token string">"{{'{'}}size: 20, address: {{'{'}}state: 'VA' {{'}'}}{{'}'}} should deeply strictly equal {{'{'}}{{'}'}}"</span>
-<span class="token punctuation">)</span></code></pre>
-  </figure>
-
-The equivalences for all of the <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> operations are:
-<ul> <li><code class="item method">assert(a == b)</code> as <code class="item method">assert.equal(a, b)</code></li>
-<li><code class="item method">assert(a !== b)</code> as <code class="item method">assert.notEqual(a, b)</code></li>
-<li><code class="item method">assert(a === b)</code> as <code class="item method">assert.strictEqual(a, b)</code></li>
-<li><code class="item method">assert(a !== b)</code> as <code class="item method">assert.notStrictEqual(a, b)</code></li>
-<li><code class="item method">assert(a &gt;= b)</code> as <code class="item method">assert.greaterThanEqual(a, b)</code></li>
-<li><code class="item method">assert(a &gt; b)</code> as <code class="item method">assert.greaterThan(a, b)</code></li>
-<li><code class="item method">assert(a &lt;= b)</code> as <code class="item method">assert.lessThanEqual(a, b)</code></li>
-<li><code class="item method">assert(a &lt; b)</code> as <code class="item method">assert.lessThan(a, b)</code></li>
-<li><code class="item method">assert(a instanceof b)</code> as <code class="item method">assert.instanceOf(a, b)</code></li>
-<li><code class="item method">assert(a.includes(b))</code> as <code class="item method">assert.ok(a.includes(b))</code></li>
-<li><code class="item method">assert(/a/.test(b))</code> as <code class="item method">assert.ok(/a/.test(b))</code></li>
-</ul>
-In addition to the standard operations, there is support for throwing/rejecting errors (or the inverse). This is useful for testing error states or ensuring errors do not occur.
-<h3 id="throws">Throws</h3>
-
-<code class="item method">throws</code>/<code class="item method">doesNotThrow</code> is for catching synchronous rejections
-
-  <figure class="code">
-    <figcaption class="code">Throws vs Does Not Throw
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/test/doc/throws.ts">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'@travetto/test'</span><span class="token punctuation">;</span>
-
-<span class="token decorator"><span class="token at operator">@</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-  <span class="token keyword">async</span> <span class="token function">testThrows</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    assert<span class="token punctuation">.</span><span class="token function">throws</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    assert<span class="token punctuation">.</span><span class="token function">doesNotThrow</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token comment">// does nothing</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span></code></pre>
-  </figure>
-
-<h3 id="rejects">Rejects</h3>
-
-<code class="item method">rejects</code>/<code class="item method">doesNotReject</code> is for catching asynchronous rejections
-
-  <figure class="code">
-    <figcaption class="code">Rejects vs Does Not Reject
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/test/doc/rejects.ts">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'@travetto/test'</span><span class="token punctuation">;</span>
-
-<span class="token decorator"><span class="token at operator">@</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-  <span class="token keyword">async</span> <span class="token function">testRejects</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">await</span> assert<span class="token punctuation">.</span><span class="token function">rejects</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">await</span> assert<span class="token punctuation">.</span><span class="token function">doesNotReject</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token comment">// does nothing</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span></code></pre>
-  </figure>
-
-<h3 id="error-matching">Error Matching</h3>
-
-Additionally, the <code class="item method">throws</code>/<code class="item method">rejects</code> assertions take in a secondary parameter to allow for specification of the type of error expected. This can be:
-<ul> <li>A regular expression or string to match against the error's message</li>
-<li>A class to ensure the returned error is an instance of the class passed in</li>
-<li>A function to allow for whatever custom verification of the error is needed</li>
-</ul>
-
-  <figure class="code">
-    <figcaption class="code">Example of different Error matching paradigms
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/test/doc/error-types.ts">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'@travetto/test'</span><span class="token punctuation">;</span>
-
-<span class="token decorator"><span class="token at operator">@</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token decorator"><span class="token at operator">@</span><span class="token function">Test</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-  <span class="token keyword">async</span> <span class="token function">errorTypes</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    assert<span class="token punctuation">.</span><span class="token function">throws</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Big Error'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token string">'Big Error'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    assert<span class="token punctuation">.</span><span class="token function">throws</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Big Error'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">B.*Error</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">await</span> assert<span class="token punctuation">.</span><span class="token function">rejects</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-      <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Big Error'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span> Error<span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">await</span> assert<span class="token punctuation">.</span><span class="token function">rejects</span><span class="token punctuation">(</span>
-      <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{{'{'}}</span>
-        <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Big Error'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-      <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span>
-      <span class="token punctuation">(</span>error<span class="token operator">:</span> Error<span class="token punctuation">)</span> <span class="token operator">=></span> error<span class="token punctuation">.</span>message<span class="token punctuation">.</span><span class="token function">startsWith</span><span class="token punctuation">(</span><span class="token string">'Big'</span><span class="token punctuation">)</span> <span class="token operator">&amp;&amp;</span> error<span class="token punctuation">.</span>message<span class="token punctuation">.</span>length <span class="token operator">></span> <span class="token number">4</span>
-    <span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span></code></pre>
-  </figure>
+Tests use <a target="_blank" class="external-link" href="https://nodejs.org">Node</a>'s built-in <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> library for assertions. Refer to the <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> documentation for equality, truthiness, <code class="item method">throws</code>, <code class="item method">rejects</code>, and error-matching APIs. When using <a class="module-link" href="https://github.com/travetto/travetto/tree/main/module/lint" title="Lint Support">Lint Support</a>, the <code class="item input">travetto/prefer-explicit-assert</code> rule encourages explicit methods (such as <code class="item method">assert.strictEqual</code>, <code class="item method">assert.notStrictEqual</code>, and <code class="item method">assert.match</code>) over raw <code class="item method">assert()</code> / <code class="item method">assert.ok()</code> calls where an equivalent exists.
 
 <h2 id="running-tests">Running Tests</h2>
 
@@ -304,11 +128,11 @@ Description:
   configurable output consumers <span class="token keyword">for</span> <span class="token builtin class-name">local</span> and CI workflows.
 
 Options:
-  -f, <span class="token parameter variable">--format</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>          Output <span class="token function">format</span> <span class="token keyword">for</span> <span class="token builtin class-name">test</span> results <span class="token punctuation">(</span>default: <span class="token string">"tap"</span><span class="token punctuation">)</span>
-  -c, <span class="token parameter variable">--concurrency</span> <span class="token operator">&lt;</span>number<span class="token operator">></span>     Number of tests to run concurrently <span class="token punctuation">(</span>default: <span class="token number">9</span><span class="token punctuation">)</span>
-  -t, <span class="token parameter variable">--tags</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>            Tags to target or exclude when using globs
-  -o, --format-options <span class="token operator">&lt;</span>string<span class="token operator">></span>  Format options
-  <span class="token parameter variable">--help</span>                         display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
+  -f, <span class="token parameter variable">--format</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>         Output <span class="token function">format</span> <span class="token keyword">for</span> <span class="token builtin class-name">test</span> results <span class="token punctuation">(</span>default: <span class="token string">"tap"</span><span class="token punctuation">)</span>
+  -c, <span class="token parameter variable">--concurrency</span> <span class="token operator">&lt;</span>number<span class="token operator">></span>    Number of tests to run concurrently <span class="token punctuation">(</span>default: <span class="token number">9</span><span class="token punctuation">)</span>
+  -t, <span class="token parameter variable">--tags</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>           Tags to target or exclude when using globs
+  -o, <span class="token parameter variable">--formatOptions</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>  Format options
+  <span class="token parameter variable">--help</span>                        display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>
 
 The regexes are the patterns of tests you want to run, and all tests must be found under the <code class="item path">test/</code> folder.

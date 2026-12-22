@@ -29,13 +29,13 @@ Description:
   flags, and can attempt to clear conflicting port owners in local workflows.
 
 Options:
-  -p, --port <number>                          Port to run on
-  --kill-conflict, --no-kill-conflict          Kill conflicting port owner (default: true)
-  -m, --module <module>                        Module to run for
-  --profile <string>                           Application profiles
-  --restart-on-change, --no-restart-on-change  Should the invocation automatically restart on source changes (default: true)
-  -d, --debug-ipc                              Should the invocation support debugging via IPC (e.g. from VSCode)
-  --help                                       display help for command
+  -p, --port <number>                      Port to run on
+  --killConflict, --no-killConflict        Kill conflicting port owner (default: true)
+  -m, --module <module>                    Module to run for
+  --profile <string>                       Application profiles
+  --restartOnChange, --no-restartOnChange  Should the invocation automatically restart on source changes (default: true)
+  -d, --debugIpc                           Should the invocation support debugging via IPC (e.g. from VSCode)
+  --help                                   display help for command
 
 Examples:
   Starting a web server on port 8000
@@ -385,7 +385,7 @@ Description:
   resources directory for local HTTPS development.
 
 Options:
-  -k, --key-file <string>    (default: "resources/localhost-key.pem")
-  -c, --cert-file <string>   (default: "resources/localhost-cert.pem")
-  --help                    display help for command
+  -k, --keyFile <string>    (default: "resources/localhost-key.pem")
+  -c, --certFile <string>   (default: "resources/localhost-cert.pem")
+  --help                   display help for command
 ```

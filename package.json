@@ -1,15 +1,23 @@
 {
   "name": "@travetto/mono-repo",
-  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
   "author": {
-    "email": "travetto.framework@gmail.com",
-    "name": "Travetto Framework"
+    "name": "Travetto Framework",
+    "email": "travetto.framework@gmail.com"
   },
+  "workspaces": [
+    "module/*",
+    "global-test/*",
+    "doc-exec/*",
+    "related/todo-app",
+    "related/vscode-plugin"
+  ],
+  "type": "module",
   "publishConfig": {
     "access": "restricted"
   },
-  "private": true,
-  "license": "MIT",
   "scripts": {
     "postinstall": "npm run sync-tsconfig",
     "pretest": "TRV_AUTO_BUILD=true trv service start -q",
@@ -21,8 +29,21 @@
     "format": "trv lint:format",
     "vscode:package": "cd related/vscode-plugin; npm run package",
     "version": "trv repo:version",
-    "docs": "trv repo:exec -cf DOC.tsx trv doc",
+    "docs": "trv repo:exec -x DOC.tsx trv doc",
     "preversion": "npm run docs"
+  },
+  "devDependencies": {
+    "@travetto/repo": "workspace:^"
+  },
+  "overrides": {
+    "debug": "4.4.3",
+    "minimatch": "^10.2.2"
+  },
+  "allowScripts": {
+    "@travetto/monorepo": true,
+    "@parcel/watcher": true,
+    "protobufjs": true,
+    "fsevents@2.3.3": true
   },
   "travetto": {
     "doc": {
@@ -35,26 +56,5 @@
         "@travetto/mono-repo/support/doc.angular.ts"
       ]
     }
-  },
-  "workspaces": [
-    "module/*",
-    "global-test/*",
-    "doc-exec/*",
-    "related/todo-app",
-    "related/vscode-plugin"
-  ],
-  "overrides": {
-    "debug": "4.4.3",
-    "minimatch": "^10.2.2"
-  },
-  "devDependencies": {
-    "@travetto/repo": "workspace:^"
-  },
-  "version": "0.0.0",
-  "allowScripts": {
-    "@travetto/monorepo": true,
-    "@parcel/watcher": true,
-    "protobufjs": true,
-    "fsevents@2.3.3": true
   }
 }

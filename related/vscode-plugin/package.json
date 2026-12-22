@@ -37,7 +37,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "vscode:prepublish": "trv pack -sm -e travetto-plugin/support/entry.launch -b bundle",
+    "vscode:prepublish": "trv pack -s -e travetto-plugin/support/entry.launch -b bundle",
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {

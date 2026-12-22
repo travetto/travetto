@@ -181,10 +181,10 @@ export class TodoTest {
     assert.ok(saved.id);
 
     let updated = await this.service.complete(saved.id);
-    assert(updated.completed === true);
+    assert.strictEqual(updated.completed, true);
 
     updated = await this.service.complete(saved.id, false);
-    assert(updated.completed === false);
+    assert.strictEqual(updated.completed, false);
   }
 
   @Test('Delete todo')
@@ -195,7 +195,7 @@ export class TodoTest {
 
     const saved = await this.service.add(test);
     assert.ok(saved.id);
-    assert(test.text === 'Sample Task');
+    assert.strictEqual(test.text, 'Sample Task');
 
     await this.service.remove(saved.id);
 
