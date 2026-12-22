@@ -1,11 +1,38 @@
 {
-  "extends": "../../module/transformer/tsconfig.trv-package.json",
+  "extends": "../../module/transformer/tsconfig.trv-leaf.json",
   "references": [
+    {
+      "path": "../../module/cli"
+    },
+    {
+      "path": "../../module/doc"
+    },
+    {
+      "path": "../../module/email"
+    },
+    {
+      "path": "../../module/email-compiler"
+    },
+    {
+      "path": "../../module/lint"
+    },
+    {
+      "path": "../../module/log"
+    },
+    {
+      "path": "../../module/manifest"
+    },
+    {
+      "path": "../../module/pack"
+    },
     {
       "path": "../../module/registry"
     },
     {
       "path": "../../module/runtime"
+    },
+    {
+      "path": "../../module/test"
     }
   ]
 }

@@ -54,7 +54,8 @@
     "@travetto/manifest": "workspace:^",
     "@travetto/transformer": "workspace:^",
     "@travetto/watch": "workspace:^",
-    "chalk": "^6.0.1",
+    "@types/debug": "^4.1.13",
+    "debug": "^4.4.3",
     "typescript": "^7.1.2"
   },
   "travetto": {

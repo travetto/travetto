@@ -96,8 +96,8 @@ export class LlmSupportInlineCommand implements CliCommandShape {
     const mod = RuntimeIndex.getModule('@travetto/llm-support')!;
     const sourceDir = path.resolve(mod.sourcePath, 'resources', 'snippets');
 
-    if (!this.verbose) {
-      ConsoleManager.filter('info', () => false);
+    if (!this.verbose && (ConsoleManager.level === 'debug' || ConsoleManager.level === 'info')) {
+      ConsoleManager.level = 'warn';
     }
 
     console.log(`Compiling snippets in ${sourceDir}`);

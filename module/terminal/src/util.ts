@@ -1,4 +1,5 @@
 import rl from 'node:readline/promises';
+import { type WriteStream } from 'node:tty';
 import { stripVTControlCharacters } from 'node:util';
 
 import chalk from 'chalk';
@@ -71,8 +72,8 @@ export class TerminalUtil {
   /**
    * Determine if the terminal session is interactive
    */
-  static isInteractive(): boolean {
-    return process.stdout.isTTY && process.stdin.isTTY && !Env.TRV_QUIET.isTrue;
+  static isInteractive(stream: WriteStream = process.stdout): boolean {
+    return stream.isTTY && !/none|error|warn/i.test(Env.TRV_LOG_LEVEL.value ?? '');
   }
 
   /**

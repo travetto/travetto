@@ -3,7 +3,6 @@ import { getManifestContext } from '@travetto/manifest';
 
 import { CommonUtil } from '../src/common.ts';
 import { Compiler } from '../src/compiler.ts';
-import { Log } from '../src/log.ts';
 import { CompilerProgram } from '../src/program.ts';
 import { CompilerUtil } from '../src/util.ts';
 import { formatHelp, formatVersion, parseArgs } from './flags.ts';
@@ -25,10 +24,9 @@ export async function invoke(...input: string[]): Promise<unknown> {
   }
 
   const context = getManifestContext();
-  Log.workspace = context.workspace.path;
 
   for (const warning of options.warnings) {
-    Log.warn(warning);
+    console.warn(warning);
   }
 
   switch (options.mode) {

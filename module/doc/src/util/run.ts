@@ -121,7 +121,7 @@ export class DocRunUtil {
           ...Env.DEBUG.export(false),
           ...Env.TRV_CLI_IPC.export(undefined),
           ...Env.TRV_MANIFEST.export(''),
-          ...Env.TRV_BUILD.export('none'),
+          ...Env.TRV_LOG_LEVEL.export('none'),
           ...Env.TRV_ROLE.export(undefined),
           ...Env.TRV_MODULE.export(config.module ?? ''),
           ...config.env

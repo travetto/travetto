@@ -2,6 +2,7 @@ import type tty from 'node:tty';
 
 import { AsyncIterableHelper, Env, Util } from '@travetto/runtime';
 
+import { TerminalUtil } from './util.ts';
 import { TerminalWriter } from './writer.ts';
 
 type TerminalStreamingConfig = { minDelay?: number; outputStreamToMain?: boolean };
@@ -38,7 +39,7 @@ export class Terminal {
 
   constructor(output?: tty.WriteStream, config?: { width?: number; height?: number }) {
     this.#output = output ?? process.stdout;
-    this.#interactive = this.#output.isTTY && !Env.TRV_QUIET.isTrue;
+    this.#interactive = TerminalUtil.isInteractive(this.#output);
     this.#width = config?.width ?? (this.#output.isTTY ? this.#output.columns : DEFAULT_TERMINAL_SIZE);
     this.#height = config?.height ?? (this.#output.isTTY ? this.#output.rows : DEFAULT_TERMINAL_SIZE);
     this.#writer = new TerminalWriter(this);

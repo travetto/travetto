@@ -23,7 +23,7 @@ export async function buildStandardTestManager(consumer: TestConsumerShape, run:
     fork(RuntimeIndex.resolveFileImport('@travetto/cli/support/entry.trv.ts'), ['test:child'], {
       env: {
         ...process.env,
-        ...Env.TRV_QUIET.export(true)
+        ...Env.TRV_LOG_LEVEL.export('error')
       },
       stdio: ['ignore', 'ignore', 2, 'ipc']
     })

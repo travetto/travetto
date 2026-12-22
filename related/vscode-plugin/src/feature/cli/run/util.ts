@@ -98,7 +98,7 @@ export class CliRunUtil {
     const subProcess = Workspace.spawnPackageCommand('trv', [command, ...args], {
       stdio: [0, 'pipe', 'pipe', 'ignore'],
       cwd: Workspace.path,
-      env: { ...process.env, ...RunUtil.buildEnv(), ...Env.TRV_QUIET.export(true) }
+      env: { ...process.env, ...RunUtil.buildEnv(), ...Env.TRV_LOG_LEVEL.export('error') }
     });
     const data = await ExecUtil.getResult(subProcess, { catch: true });
     if (!data.valid) {

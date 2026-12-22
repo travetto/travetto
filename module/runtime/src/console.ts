@@ -4,6 +4,9 @@ import debug from 'debug';
 
 import { RuntimeIndex } from './manifest-index.ts';
 
+export type LogLevel = 'info' | 'warn' | 'debug' | 'error';
+export type LogInput = LogLevel | 'none';
+
 /**
  * @concrete
  */
@@ -11,7 +14,7 @@ export interface ConsoleEvent {
   /** Time of event */
   timestamp: Date;
   /** The level of the console event */
-  level: 'info' | 'warn' | 'debug' | 'error';
+  level: LogLevel;
   /** The line number the console event was triggered from */
   line: number;
   /** The module name for the source file */
@@ -32,6 +35,11 @@ export interface ConsoleListener {
 }
 
 const DEBUG_HANDLE = { formatArgs: debug.formatArgs, log: debug.log };
+const LOG_LEVEL_PRIORITY = { debug: 1, info: 2, warn: 3, error: 4, none: 5 } as const;
+
+function parseLogLevel(value: string): LogInput {
+  return value in LOG_LEVEL_PRIORITY ? (value as LogInput) : 'info';
+}
 
 /**
  * Provides a general abstraction against the console.* methods to allow for easier capture and redirection.
@@ -48,31 +56,41 @@ class $ConsoleManager implements ConsoleListener {
   #listener: ConsoleListener;
 
   /**
-   * List of logging filters
+   * Allowed debug modules when DEBUG=... is set
    */
-  #filters: Partial<Record<ConsoleEvent['level'], (event: ConsoleEvent) => boolean>> = {};
+  #debugModules?: Set<string>;
+
+  /**
+   * Minimum active log level
+   */
+  #level: LogInput;
 
   constructor(listener: ConsoleListener) {
+    this.#level = parseLogLevel((process.env.TRV_LOG_LEVEL ?? 'info').toLowerCase());
     this.set(listener);
     this.enhanceDebug(true);
-    this.debug(false);
     util.inspect.defaultOptions.depth = Math.max(util.inspect.defaultOptions.depth ?? 0, 4);
   }
 
+  get level(): LogInput {
+    return this.#level;
+  }
+
+  set level(value: LogInput) {
+    this.#level = value;
+  }
+
   /**
-   * Add exclusion
-   * @private
+   * Check whether a console event should be forwarded under the active level and debug module filter
    */
-  filter(level: ConsoleEvent['level'], filter?: boolean | ((ctx: ConsoleEvent) => boolean)): void {
-    if (filter !== undefined) {
-      if (typeof filter === 'boolean') {
-        const filterValue = filter;
-        filter = (): boolean => filterValue;
+  #shouldLog(event: ConsoleEvent): boolean {
+    if (event.level === 'debug') {
+      if (this.#level === 'debug') {
+        return !this.#debugModules || this.#debugModules.has(event.module);
       }
-      this.#filters[level] = filter;
-    } else {
-      delete this.#filters[level];
+      return this.#level === 'info' && !!this.#debugModules?.has(event.module);
     }
+    return LOG_LEVEL_PRIORITY[event.level] >= LOG_LEVEL_PRIORITY[this.#level];
   }
 
   /**
@@ -106,9 +124,9 @@ class $ConsoleManager implements ConsoleListener {
     if (value !== false) {
       const active = RuntimeIndex.getModuleList('workspace', value);
       active.add('@npm:debug');
-      this.filter('debug', ctx => active.has(ctx.module));
+      this.#debugModules = active;
     } else {
-      this.filter('debug', () => false);
+      this.#debugModules = undefined;
     }
   }
 
@@ -123,8 +141,7 @@ class $ConsoleManager implements ConsoleListener {
       modulePath: event.modulePath ?? event.import?.[1]
     };
 
-    const filter = this.#filters[result.level];
-    if (!filter || filter(result)) {
+    if (this.#shouldLog(result)) {
       this.#listener.log(result);
     }
   }
