@@ -10,8 +10,8 @@ import { HELP_FLAG, type ParsedState } from './types.ts';
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
 const CONFIG_PREFIX = '+=';
-const TOKEN_PATTERN = /(?:"(?:\\[\s\S]|[^"\\]){0,4096}"|'(?:\\[\s\S]|[^'\\]){0,4096}'|\\[\s\S]|[^\s"'\\]){1,4096}/g;
-const TOKEN_SEGMENT = /"((?:\\[\s\S]|[^"\\]){0,4096})"|'((?:\\[\s\S]|[^'\\]){0,4096})'|\\([\s\S])/g;
+const TOKEN_PATTERN = /(?:"(?:\\[\s\S]|[^"\\]){0,255}"|'(?:\\[\s\S]|[^'\\]){0,255}'|\\[\s\S]|[^\s"'\\]){1,255}/g;
+const TOKEN_SEGMENT = /"((?:\\[\s\S]|[^"\\]){0,255})"|'((?:\\[\s\S]|[^'\\]){0,255})'|\\([\s\S])/g;
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
