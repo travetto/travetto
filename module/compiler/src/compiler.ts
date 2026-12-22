@@ -5,7 +5,7 @@ import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
-import { Log as log } from './log.ts';
+import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
 import { CompilerState } from './state.ts';
 import {
@@ -65,7 +65,6 @@ export class Compiler {
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
     const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
-    log.workspace = baseContext.workspace.path;
 
     let cachedConfig: ReturnType<typeof CompilerProgram.readWorkspaceConfig> | undefined;
     const loadWorkspaceConfig = (): { context: ManifestContext; watchOptions: CompilerWatchOptions } => {
@@ -116,18 +115,18 @@ export class Compiler {
       } catch (error) {
         if (error instanceof CompilerReset && watch) {
           if (Compiler.isDroppedEventsError(error.cause) && !Compiler.recordWatcherReset(watcherResetTimestamps)) {
-            log.error('Too many file watcher resets in a short window; shutting down', error.message, { phase: 'error' });
+            console.error('Too many file watcher resets in a short window; shutting down', error.message);
             process.exitCode = 1;
             return false;
           }
-          log.warn(`Restarting compiler: ${error.message}`);
+          console.warn(`Restarting compiler: ${error.message}`);
           continue;
         }
         const message = error instanceof Error ? error.message : `${error}`;
         if (message.startsWith('error TS5057:')) {
           console.error(message);
         } else {
-          log.error('Fatal initialization error in compiler', error, { phase: 'error' });
+          console.error('Fatal initialization error in compiler', error);
         }
         process.exitCode = 1;
         return false;
@@ -207,7 +206,7 @@ export class Compiler {
       case 'error': {
         process.exitCode = exitCode ?? 1;
         if (errorMessage) {
-          log.error('Shutting down due to failure', errorMessage, { phase: 'error' });
+          console.error('Shutting down due to failure', errorMessage);
         }
         break;
       }
@@ -234,7 +233,7 @@ export class Compiler {
       .slice(0, 5)
       .map(event => ({ file: event.file, duration: event.duration }));
 
-    log.debug('Compilation Statistics', {
+    debug('Compilation Statistics', {
       files: metrics.length,
       totalTime: total,
       averageTime: Math.round(average),
@@ -248,8 +247,6 @@ export class Compiler {
    */
   async *emit(files: string[]): AsyncIterable<CompileEmitEvent> {
     let index = 0;
-    let lastSent = Date.now();
-    let failures = 0;
 
     for await (const result of this.#state.compileAffectedFiles(files)) {
       const nodeModuleSeparator = 'node_modules/';
@@ -258,31 +255,17 @@ export class Compiler {
         nodeModuleIndex >= 0 ? result.sourceFile.substring(nodeModuleIndex + nodeModuleSeparator.length) : result.sourceFile;
 
       if (result.diagnostics.length) {
-        failures += result.diagnostics.length;
         this.#writeDiagnostics(result.diagnostics);
       }
 
       yield { file: importName, sourceFile: result.sourceFile, i: (index += 1), total: files.length, duration: result.duration };
-      if (Date.now() - lastSent > 50) {
-        lastSent = Date.now();
-        await log.onProgressEvent({ total: files.length, idx: index, failures, message: importName, operation: 'compile' });
-      }
       if (this.#shutdownSignal.aborted) {
         break;
       }
     }
 
-    await log.onProgressEvent({
-      total: files.length,
-      idx: files.length,
-      failures,
-      message: 'Complete',
-      operation: 'compile',
-      complete: true
-    });
-
     await CommonUtil.queueMacroTask();
-    log.debug(`Compiled ${index} files`);
+    debug(`Compiled ${index} files`);
   }
 
   #resolveWatchEvents(events: WorkspaceChangeEvent[]): CompilerWatchEvent[] {
@@ -347,7 +330,7 @@ export class Compiler {
     for (const deleteEvent of deleteEvents) {
       this.#state.getImporters(deleteEvent.entry.sourceFile).forEach(importer => affected.add(importer));
       if (this.#state.removeSource(deleteEvent.entry.sourceFile)) {
-        log.debug(`Removed ${deleteEvent.entry.sourceFile}, ${deleteEvent.entry.outputFile}`);
+        debug(`Removed ${deleteEvent.entry.sourceFile}, ${deleteEvent.entry.outputFile}`);
       }
     }
     deleteEvents.forEach(deleteEvent => affected.delete(deleteEvent.entry.sourceFile));
@@ -366,8 +349,8 @@ export class Compiler {
    * Run the compiler
    */
   async run(): Promise<boolean> {
-    log.debug('Compilation started');
-    log.debug(`Compiler loaded: ${this.#deltaEvents.length} files changed`);
+    debug('Compilation started');
+    debug(`Compiler loaded: ${this.#deltaEvents.length} files changed`);
 
     if (this.#watch) {
       console.log(`[${formatWatchTime()}] Starting compilation in watch mode...`);
@@ -387,7 +370,7 @@ export class Compiler {
       if (deleteEvents.length) {
         for (const deleteEvent of deleteEvents) {
           if (this.#state.removeSource(deleteEvent.sourceFile, deleteEvent.outputFile)) {
-            log.debug(`Purging deleted output ${deleteEvent.sourceFile}`);
+            debug(`Purging deleted output ${deleteEvent.sourceFile}`);
           }
         }
       }
@@ -401,11 +384,11 @@ export class Compiler {
           metrics.push(event);
         }
         if (this.#shutdownSignal.aborted) {
-          log.debug('Compilation aborted');
+          debug('Compilation aborted');
         } else if (this.#state.hasErrors()) {
-          log.debug('Compilation failed');
+          debug('Compilation failed');
         } else {
-          log.debug('Compilation succeeded');
+          debug('Compilation succeeded');
         }
       }
 
@@ -413,7 +396,7 @@ export class Compiler {
         await this.#state.rebuildManifests(!!this.#watch && !this.#state.hasErrors());
       }
 
-      if (process.env.TRV_BUILD === 'debug' && metrics.length) {
+      if (metrics.length) {
         this.logStatistics(metrics);
       }
     }
@@ -454,7 +437,7 @@ export class Compiler {
       return false;
     }
 
-    log.debug('Compiler process shutdown');
+    debug('Compiler process shutdown');
     this.#shutdown('complete');
     return !hasErrors;
   }

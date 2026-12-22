@@ -51,7 +51,7 @@ export class DocCommand implements CliCommandShape {
     const runRender = async (): Promise<void> => {
       const subProcess = ExecUtil.spawnPackageCommand('trv', [first, ...args], {
         cwd: Runtime.mainSourcePath,
-        env: { ...process.env, ...Env.TRV_QUIET.export(true) },
+        env: { ...process.env, ...Env.TRV_LOG_LEVEL.export('error') },
         stdio: 'inherit'
       });
       await ExecUtil.getResult(subProcess, { catch: true });

@@ -66,17 +66,16 @@ export const text = async () => {
         {d.path('tsconfig.json')}. With incremental caching, rebuilds carry minimal overhead while keeping all outputs synchronized. <br />
         The compiler cli supports the following options:
         <ul>{output}</ul>
-        In addition to standard output, the compiler supports the environment variable {d.input('TRV_BUILD')} with values {d.input('debug')}
-        , {d.input('info')}, {d.input('warn')}, or {d.input('none')} to control diagnostic logging verbosity during builds. Watch boundary
-        lines and formatted {d.library('Typescript')} diagnostics are written directly to stdout to match {d.method('tsc')}.
+        In addition to standard output, the compiler emits debug diagnostics via {d.input('DEBUG=@travetto/compiler')}. Watch boundary lines
+        and formatted {d.library('Typescript')} diagnostics are written directly to stdout to match {d.method('tsc')}.
         <c.Execution
           title="Sample trvc output with debug logging"
           cmd="trvc"
           args={['-b']}
           config={{
-            env: { TRV_BUILD: 'debug' },
+            env: { DEBUG: '@travetto/compiler' },
             workingDirectory,
-            formatCommand: (cmd, args) => `TRV_BUILD=debug ${cmd} ${args.join(' ')}`
+            formatCommand: (cmd, args) => `DEBUG=@travetto/compiler ${cmd} ${args.join(' ')}`
           }}
         />
         <c.Execution

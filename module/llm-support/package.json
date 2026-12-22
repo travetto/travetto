@@ -47,7 +47,7 @@
     "access": "public"
   },
   "scripts": {
-    "prepack": "trv llm:support:inline"
+    "prepack": "TRV_LOG_LEVEL=none trv llm:support:inline"
   },
   "dependencies": {
     "@travetto/cli": "workspace:^",

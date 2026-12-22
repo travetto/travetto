@@ -15,7 +15,7 @@ import {
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
-import { IpcLog as log } from './log.ts';
+import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent, CompilerWatchOptions } from './types.ts';
 import { CompilerUtil } from './util.ts';
@@ -593,7 +593,7 @@ export class CompilerState {
     for (const [moduleName, events] of eventsByModule.entries()) {
       const moduleManifest = await this.#manifestIndex.resolveDependentManifest(moduleName);
       this.#applyManifestUpdates(moduleManifest, events);
-      log.debug('Updating manifest', [{ module: moduleName, events: events.length }]);
+      debug('Updating manifest', [{ module: moduleName, events: events.length }]);
       await ManifestUtil.writeManifest(moduleManifest);
     }
   }

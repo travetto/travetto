@@ -30,15 +30,15 @@ The compiler cli supports the following options:
    *  `-h, --help` - Print this message
    *  `-v, --version` - Print compiler and TypeScript versions
 
-In addition to standard output, the compiler supports the environment variable `TRV_BUILD` with values `debug`, `info`, `warn`, or `none` to control diagnostic logging verbosity during builds. Watch boundary lines and formatted [Typescript](https://typescriptlang.org) diagnostics are written directly to stdout to match `tsc`.
+In addition to standard output, the compiler emits debug diagnostics via `DEBUG=@travetto/compiler`. Watch boundary lines and formatted [Typescript](https://typescriptlang.org) diagnostics are written directly to stdout to match `tsc`.
 
 **Terminal: Sample trvc output with debug logging**
 ```bash
-$ TRV_BUILD=debug trvc -b
+$ DEBUG=@travetto/compiler trvc -b
 
-2029-03-14T04:00:00.618Z debug Compilation started
-2029-03-14T04:00:00.837Z debug Compiler loaded: 0 files changed
-2029-03-14T04:00:01.510Z debug Compiler process shutdown
+2029-03-14T04:00:00.618Z @travetto/compiler Compilation started
+2029-03-14T04:00:00.837Z @travetto/compiler Compiler loaded: 0 files changed
+2029-03-14T04:00:01.510Z @travetto/compiler Compiler process shutdown
 ```
 
 **Terminal: Sample trvc output with default log level**

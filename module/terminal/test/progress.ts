@@ -34,7 +34,7 @@ class TerminalProgressTests {
       }
     } as unknown as tty.WriteStream;
 
-    process.env.TRV_QUIET = '';
+    process.env.TRV_LOG_LEVEL = 'info';
 
     const terminal = new Terminal(output, { width: 20, height: 24 });
     async function* events() {

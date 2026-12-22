@@ -24,9 +24,5 @@ declare module '@travetto/runtime' {
      * Determines terminal color level
      */
     COLORTERM: string;
-    /**
-     * Terminal operation mode, false means simple output
-     */
-    TRV_QUIET: boolean;
   }
 }

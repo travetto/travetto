@@ -4,7 +4,6 @@ import {
   type ManifestContext,
   type ManifestIndex,
   type ManifestModuleFileType,
-  type ManifestModuleFolderType,
   ManifestModuleUtil,
   ManifestUtil,
   PackageUtil,
@@ -13,7 +12,6 @@ import {
 
 import type { StartupDeltaEvent } from './types.ts';
 
-const VALID_STARTUP_FOLDERS = new Set<ManifestModuleFolderType>(['bin', 'src', 'support', 'doc', 'test', '$transformer', '$index']);
 const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
 const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number => Math.max(stat.mtimeMs, stat.ctimeMs);
 
@@ -89,7 +87,7 @@ export class CompilerUtil {
     const expectedByModule = new Map<string, Set<string>>();
 
     for (const entry of index.find({
-      folder: folder => VALID_STARTUP_FOLDERS.has(folder),
+      folder: folder => ManifestModuleUtil.EMITTED_OUTPUT_FOLDERS.has(folder),
       file: file => ManifestModuleUtil.isSourceType(file.type),
       sourceOnly: false
     })) {

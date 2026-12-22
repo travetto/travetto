@@ -1,6 +1,4 @@
-import { createWriteStream } from 'node:fs';
-
-import { ConsoleManager, Env, JSONUtil, Runtime } from '@travetto/runtime';
+import { ConsoleManager, JSONUtil } from '@travetto/runtime';
 import { IpcChannel } from '@travetto/worker';
 
 import { RunUtil } from '../execute/run.ts';
@@ -31,14 +29,7 @@ export class TestChildWorker extends IpcChannel<TestRun> {
    * Start the worker
    */
   async activate(): Promise<void> {
-    if (/\b@travetto[/]test\b/.test(Env.DEBUG.value ?? '')) {
-      const file = Runtime.toolPath(`test-worker.${process.pid}.log`);
-      const stdout = createWriteStream(file, { flags: 'a' });
-      const cons = new console.Console({ stdout, inspectOptions: { depth: 4, colors: false } });
-      ConsoleManager.set({ log: event => cons[event.level](process.pid, ...event.args) });
-    } else {
-      ConsoleManager.set({ log: () => {} });
-    }
+    ConsoleManager.set({ log: () => {} });
 
     // Listen for inbound requests
     this.on('*', event => this.onCommand(event));

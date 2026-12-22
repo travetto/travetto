@@ -31,17 +31,17 @@ The compiler cli supports the following options:
 <li><code class="item method">-h, --help</code> - Print this message</li>
 <li><code class="item method">-v, --version</code> - Print compiler and TypeScript versions</li>
 </ul>
-In addition to standard output, the compiler supports the environment variable <code class="item input">TRV_BUILD</code> with values <code class="item input">debug</code>, <code class="item input">info</code>, <code class="item input">warn</code>, or <code class="item input">none</code> to control diagnostic logging verbosity during builds. Watch boundary lines and formatted <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a> diagnostics are written directly to stdout to match <code class="item method">tsc</code>.
+In addition to standard output, the compiler emits debug diagnostics via <code class="item input">DEBUG=&#64;travetto/compiler</code>. Watch boundary lines and formatted <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a> diagnostics are written directly to stdout to match <code class="item method">tsc</code>.
 
   <figure class="terminal">
     <figcaption class="terminal">Sample trvc output with debug logging
 
 </figcaption>
-    <pre><code class="language-bash">$ <span class="token assign-left variable">TRV_BUILD</span><span class="token operator">=</span>debug trvc <span class="token parameter variable">-b</span>
+    <pre><code class="language-bash">$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>&#64;travetto/compiler trvc <span class="token parameter variable">-b</span>
 
-<span class="token number">2029</span>-03-14T04:00:00.618Z debug Compilation started
-<span class="token number">2029</span>-03-14T04:00:00.837Z debug Compiler loaded: <span class="token number">0</span> files changed
-<span class="token number">2029</span>-03-14T04:00:01.510Z debug Compiler process <span class="token function">shutdown</span></code></pre>
+<span class="token number">2029</span>-03-14T04:00:00.618Z &#64;travetto/compiler Compilation started
+<span class="token number">2029</span>-03-14T04:00:00.837Z &#64;travetto/compiler Compiler loaded: <span class="token number">0</span> files changed
+<span class="token number">2029</span>-03-14T04:00:01.510Z &#64;travetto/compiler Compiler process <span class="token function">shutdown</span></code></pre>
   </figure>
 
   <figure class="terminal">
