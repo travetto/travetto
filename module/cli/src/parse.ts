@@ -35,19 +35,24 @@ export class CliParseUtil {
       return undefined;
     }
     const envKey = input.aliases?.find(alias => alias.startsWith(ENV_PREFIX))?.slice(ENV_PREFIX.length) ?? '';
-    const { long: longAliases, short: shortAliases } = this.parseAliases(input.aliases ?? []);
-    const short = shortAliases.map(alias => alias.replace(/^-+/, '')).find(alias => alias.length === 1);
-    const longName = longAliases[0]?.replace(/^--/, '') ?? input.name;
+    const flags = new Set((input.aliases ?? []).filter(alias => !alias.startsWith(ENV_PREFIX)));
     const separatorIndex = args.indexOf(RAW_SEPARATOR);
-    const parseInputs = separatorIndex >= 0 ? args.slice(0, separatorIndex) : args;
-    const { values } = parseNodeArgs({
-      args: parseInputs,
-      options: { [longName]: { type: 'string', ...(short ? { short } : {}) } },
-      strict: false,
-      allowPositionals: true
-    });
-    const value = values[longName];
-    return typeof value === 'string' ? value : process.env[envKey];
+    const limit = separatorIndex >= 0 ? separatorIndex : args.length;
+
+    let found = process.env[envKey];
+    for (let index = 0; index < limit; index += 1) {
+      const arg = args[index];
+      if (flags.has(arg)) {
+        found = args[index + 1];
+        index += 1;
+      } else if (arg.includes('=')) {
+        const [key, value] = arg.split('=');
+        if (flags.has(key)) {
+          found = value;
+        }
+      }
+    }
+    return found;
   }
 
   /**
