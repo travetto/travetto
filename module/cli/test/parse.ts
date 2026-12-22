@@ -50,9 +50,10 @@ class ParseSuite {
 
   @Test()
   async testTokens() {
-    assert.deepStrictEqual(CliParseUtil.readToken('hello world'), { value: 'hello', next: 6 });
-    assert.deepStrictEqual(CliParseUtil.readToken('hello world', 4), { value: 'o', next: 6 });
-    assert.deepStrictEqual(CliParseUtil.readToken("'hello world'", 0), { value: 'hello world', next: 13 });
+    assert.deepStrictEqual(CliParseUtil.tokenize('hello world'), ['hello', 'world']);
+    assert.deepStrictEqual(CliParseUtil.tokenize("'hello world'"), ['hello world']);
+    assert.deepStrictEqual(CliParseUtil.tokenize('hello\tworld\n"goodbye\'s moon"'), ['hello', 'world', "goodbye's moon"]);
+    assert.deepStrictEqual(CliParseUtil.tokenize('--flag="a b" hello\\ world'), ['--flag=a b', 'hello world']);
   }
 
   @Test()

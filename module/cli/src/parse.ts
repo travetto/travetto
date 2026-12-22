@@ -10,7 +10,8 @@ import { HELP_FLAG, type ParsedState } from './types.ts';
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
 const CONFIG_PREFIX = '+=';
-const SPACE = new Set([32, 7, 13, 10]);
+const TOKEN_PATTERN = /(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[^\s"'\\])+/g;
+const TOKEN_SEGMENT = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|\\(.)/g;
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
@@ -27,59 +28,47 @@ export class CliParseUtil {
     return key.startsWith(ENV_PREFIX) ? key : `${ENV_PREFIX}${key}`;
   }
 
-  static readToken(text: string, start = 0): { next: number; value?: string } {
-    const collected: number[] = [];
-    let i = start;
-    let done = false;
-    let quote: number | undefined;
-    let escaped = false;
-    for (; i < text.length; i += 1) {
-      const ch = text.charCodeAt(i);
-      const space = SPACE.has(ch);
-      if (escaped) {
-        escaped = false;
-        collected.push(ch);
-      } else if (done && !space) {
-        break;
-      } else if (!quote && space) {
-        done = true;
-      } else {
-        switch (ch) {
-          case 92:
-            /* Backslash */ escaped = true;
-            break;
-          case 39: /* Single quote */
-          case 34 /* Double quote */:
-            if (quote === ch) {
-              // End quote
-              quote = undefined;
-            } else if (!quote) {
-              quote = ch;
-            } else {
-              collected.push(ch);
-            }
-            break;
-          default:
-            collected.push(ch);
-        }
-      }
+  /**
+   * Tokenize shell-style flag file content into individual arguments
+   */
+  static tokenize(text: string): string[] {
+    const tokens: string[] = [];
+    for (const match of text.matchAll(TOKEN_PATTERN)) {
+      tokens.push(
+        match[0].replace(TOKEN_SEGMENT, (_, doubleQuoted?: string, singleQuoted?: string, escaped?: string) =>
+          doubleQuoted !== undefined
+            ? doubleQuoted.replace(/\\(.)/g, '$1')
+            : singleQuoted !== undefined
+              ? singleQuoted.replace(/\\(.)/g, '$1')
+              : (escaped ?? '')
+        )
+      );
     }
-    return { next: i, value: collected.length ? String.fromCharCode(...collected) : undefined };
+    return tokens;
   }
 
   /**
    * Get a user-specified module if present
    */
   static getSpecifiedModule(schema: SchemaClassConfig, args: string[]): string | undefined {
-    const separatorIndex = args.includes(RAW_SEPARATOR) ? args.indexOf(RAW_SEPARATOR) : args.length;
     const input = Object.values(schema.fields).find(config => config.specifiers?.includes('module'));
-    const envKey = input?.aliases?.filter(alias => alias.startsWith(ENV_PREFIX)).map(alias => alias.replace(ENV_PREFIX, ''))[0] ?? '';
-    const flags = new Set(input?.aliases ?? []);
-    const check = (key?: string, value?: string): string | undefined => (flags.has(key!) ? value : undefined);
-    return args.reduce(
-      (name, value, i, values) => (i < separatorIndex ? (check(values[i - 1], value) ?? check(...value.split('='))) : undefined) ?? name,
-      process.env[envKey]
-    );
+    if (!input) {
+      return undefined;
+    }
+    const envKey = input.aliases?.find(alias => alias.startsWith(ENV_PREFIX))?.slice(ENV_PREFIX.length) ?? '';
+    const { long: longAliases, short: shortAliases } = this.parseAliases(input.aliases ?? []);
+    const short = shortAliases.map(alias => alias.replace(/^-+/, '')).find(alias => alias.length === 1);
+    const longName = longAliases[0]?.replace(/^--/, '') ?? input.name;
+    const separatorIndex = args.indexOf(RAW_SEPARATOR);
+    const parseInputs = separatorIndex >= 0 ? args.slice(0, separatorIndex) : args;
+    const { values } = parseNodeArgs({
+      args: parseInputs,
+      options: { [longName]: { type: 'string', ...(short ? { short } : {}) } },
+      strict: false,
+      allowPositionals: true
+    });
+    const value = values[longName];
+    return typeof value === 'string' ? value : process.env[envKey];
   }
 
   /**
@@ -96,21 +85,16 @@ export class CliParseUtil {
     );
 
     const file = path.resolve(relativePath);
-
-    if (!(await fs.stat(file, { throwIfNoEntry: false }))) {
-      throw new Error(`Missing flag file: ${key}, unable to proceed`);
-    }
-
-    const data = await fs.readFile(file, 'utf8');
-    const args: string[] = [];
-    let token: { next: number; value?: string } = { next: 0 };
-    while (token.next < data.length) {
-      token = this.readToken(data, token.next);
-      if (token.value !== undefined) {
-        args.push(token.value);
+    let data: string;
+    try {
+      data = await fs.readFile(file, 'utf8');
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+        throw new Error(`Missing flag file: ${key}, unable to proceed`);
       }
+      throw error;
     }
-    return args;
+    return this.tokenize(data);
   }
 
   /**
@@ -139,10 +123,7 @@ export class CliParseUtil {
     const separatorIndex = args.includes(RAW_SEPARATOR) ? args.indexOf(RAW_SEPARATOR) : args.length;
     const module = this.getSpecifiedModule(schema, args);
     return Promise.all(
-      args.map(
-        async (arg, i) =>
-          await (arg.startsWith(CONFIG_PREFIX) && (i < separatorIndex || separatorIndex < 0) ? this.readFlagFile(arg, module) : arg)
-      )
+      args.map(async (arg, i) => (arg.startsWith(CONFIG_PREFIX) && i < separatorIndex ? this.readFlagFile(arg, module) : arg))
     ).then(expanded => expanded.flat());
   }
 
