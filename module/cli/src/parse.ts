@@ -104,7 +104,10 @@ export class CliParseUtil {
     const separatorIndex = args.includes(RAW_SEPARATOR) ? args.indexOf(RAW_SEPARATOR) : args.length;
     const module = this.getSpecifiedModule(schema, args);
     return Promise.all(
-      args.map(async (arg, i) => (arg.startsWith(CONFIG_PREFIX) && i < separatorIndex ? this.readFlagFile(arg, module) : arg))
+      args.map(
+        async (arg, i) =>
+          await (arg.startsWith(CONFIG_PREFIX) && (i < separatorIndex || separatorIndex < 0) ? this.readFlagFile(arg, module) : arg)
+      )
     ).then(expanded => expanded.flat());
   }
 
