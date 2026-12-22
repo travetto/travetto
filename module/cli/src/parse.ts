@@ -10,8 +10,7 @@ import { HELP_FLAG, type ParsedState } from './types.ts';
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
 const CONFIG_PREFIX = '+=';
-const TOKEN_PATTERN = /(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[^\s"'\\])+/g;
-const TOKEN_SEGMENT = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|\\(.)/g;
+const WHITESPACE = new Set([32, 9, 13, 10]);
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
@@ -33,16 +32,39 @@ export class CliParseUtil {
    */
   static tokenize(text: string): string[] {
     const tokens: string[] = [];
-    for (const match of text.matchAll(TOKEN_PATTERN)) {
-      tokens.push(
-        match[0].replace(TOKEN_SEGMENT, (_, doubleQuoted?: string, singleQuoted?: string, escaped?: string) =>
-          doubleQuoted !== undefined
-            ? doubleQuoted.replace(/\\(.)/g, '$1')
-            : singleQuoted !== undefined
-              ? singleQuoted.replace(/\\(.)/g, '$1')
-              : (escaped ?? '')
-        )
-      );
+    let current = '';
+    let quote: number | undefined;
+    let escaped = false;
+    let hasToken = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const code = text.charCodeAt(index);
+      if (escaped) {
+        current += text[index];
+        escaped = false;
+        hasToken = true;
+      } else if (code === 92 /* backslash */) {
+        escaped = true;
+        hasToken = true;
+      } else if (quote === code) {
+        quote = undefined;
+      } else if (quote === undefined && (code === 39 /* single quote */ || code === 34 /* double quote */)) {
+        quote = code;
+        hasToken = true;
+      } else if (quote === undefined && WHITESPACE.has(code)) {
+        if (hasToken) {
+          tokens.push(current);
+          current = '';
+          hasToken = false;
+        }
+      } else {
+        current += text[index];
+        hasToken = true;
+      }
+    }
+
+    if (hasToken) {
+      tokens.push(current);
     }
     return tokens;
   }
