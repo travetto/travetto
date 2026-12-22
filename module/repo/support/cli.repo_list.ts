@@ -1,4 +1,4 @@
-import { CliCommand, type CliCommandShape, CliModuleUtil } from '@travetto/cli';
+import { CliCommand, type CliCommandShape, CliFlag, CliModuleUtil } from '@travetto/cli';
 import { JSONUtil, Runtime, RuntimeIndex } from '@travetto/runtime';
 
 const write = (line: string): Promise<void> => new Promise(resolve => process.stdout.write(`${line}\n`, () => resolve()));
@@ -17,20 +17,16 @@ export class ListModuleCommand implements CliCommandShape {
   /** Output format */
   format: 'graph' | 'json' | 'list' = 'list';
 
-  /**
-   * Start revision to check against
-   * @alias fh
-   */
-  fromHash?: string;
+  /** Start revision to check against */
+  @CliFlag({ short: 's' })
+  startHash?: string;
 
-  /**
-   * End revision to check against
-   * @alias th
-   */
-  toHash?: string;
+  /** End revision to check against */
+  @CliFlag({ short: 'e' })
+  endHash?: string;
 
   async main(): Promise<void> {
-    const modules = await CliModuleUtil.findModules(this.changed ? 'changed' : 'workspace', this.fromHash, this.toHash);
+    const modules = await CliModuleUtil.findModules(this.changed ? 'changed' : 'workspace', this.startHash, this.endHash);
     switch (this.format) {
       case 'list': {
         for (const folder of modules.map(module => module.sourceFolder).toSorted()) {

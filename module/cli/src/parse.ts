@@ -1,18 +1,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { parseArgs as parseNodeArgs } from 'node:util';
 
-import { Runtime } from '@travetto/runtime';
+import { ExecUtil, Runtime, type UnknownRecord } from '@travetto/runtime';
 import type { SchemaClassConfig, SchemaFieldConfig, SchemaInputConfig } from '@travetto/schema';
 
-import { HELP_FLAG, type ParsedState } from './types.ts';
-
-type ParsedInput = ParsedState['all'][number];
+import { type CliParseConfig, HELP_FLAG, type ParsedState } from './types.ts';
 
 const RAW_SEPARATOR = '--';
 const VALID_FLAG = /^-{1,2}[a-z]/i;
-const LONG_FLAG_WITH_EQ = /^--[a-z][^= ]+=\S+/i;
 const CONFIG_PREFIX = '+=';
-const SPACE = new Set([32, 7, 13, 10]);
 
 export const ENV_PREFIX = 'env.';
 export const isBoolFlag = (value?: SchemaInputConfig): boolean => value?.type === Boolean && !value.array;
@@ -27,46 +24,6 @@ const STATE_SYMBOL = Symbol();
 export class CliParseUtil {
   static toEnvField(key: string): string {
     return key.startsWith(ENV_PREFIX) ? key : `${ENV_PREFIX}${key}`;
-  }
-
-  static readToken(text: string, start = 0): { next: number; value?: string } {
-    const collected: number[] = [];
-    let i = start;
-    let done = false;
-    let quote: number | undefined;
-    let escaped = false;
-    for (; i < text.length; i += 1) {
-      const ch = text.charCodeAt(i);
-      const space = SPACE.has(ch);
-      if (escaped) {
-        escaped = false;
-        collected.push(ch);
-      } else if (done && !space) {
-        break;
-      } else if (!quote && space) {
-        done = true;
-      } else {
-        switch (ch) {
-          case 92:
-            /* Backslash */ escaped = true;
-            break;
-          case 39: /* Single quote */
-          case 34 /* Double quote */:
-            if (quote === ch) {
-              // End quote
-              quote = undefined;
-            } else if (!quote) {
-              quote = ch;
-            } else {
-              collected.push(ch);
-            }
-            break;
-          default:
-            collected.push(ch);
-        }
-      }
-    }
-    return { next: i, value: collected.length ? String.fromCharCode(...collected) : undefined };
   }
 
   /**
@@ -104,15 +61,7 @@ export class CliParseUtil {
     }
 
     const data = await fs.readFile(file, 'utf8');
-    const args: string[] = [];
-    let token: { next: number; value?: string } = { next: 0 };
-    while (token.next < data.length) {
-      token = this.readToken(data, token.next);
-      if (token.value !== undefined) {
-        args.push(token.value);
-      }
-    }
-    return args;
+    return ExecUtil.splitArgs(data);
   }
 
   /**
@@ -151,83 +100,50 @@ export class CliParseUtil {
   /**
    * Parse inputs to command
    */
-  static async parse(schema: SchemaClassConfig, inputs: string[]): Promise<ParsedState> {
-    const flagMap = new Map<string, SchemaFieldConfig>(
-      Object.values(schema.fields).flatMap(field => (field.aliases ?? []).map(name => [name, field]))
-    );
+  static async parse(schema: SchemaClassConfig, inputs: string[], parseConfig: CliParseConfig): Promise<ParsedState> {
+    const { options, optionToField } = parseConfig;
 
-    const out: ParsedInput[] = [];
+    const values: UnknownRecord = {};
 
-    // Load env vars to front
+    // Load env vars first so CLI flags override them
     for (const field of Object.values(schema.fields)) {
       for (const envName of (field.aliases ?? []).filter(alias => alias.startsWith(ENV_PREFIX))) {
         const simple = envName.replace(ENV_PREFIX, '');
         if (simple in process.env) {
           const value: string = process.env[simple]!;
-          if (field.array) {
-            out.push(
-              ...value.split(/\s*,\s*/g).map(item => ({ type: 'flag', fieldName: field.name, input: envName, value: item }) as const)
-            );
-          } else {
-            out.push({ type: 'flag', fieldName: field.name, input: envName, value });
-          }
+          values[field.name] = field.array ? value.split(/\s*,\s*/g) : value;
         }
       }
     }
 
-    let argIdx = 0;
+    const separatorIndex = inputs.indexOf(RAW_SEPARATOR);
+    const parseInputs = separatorIndex >= 0 ? inputs.slice(0, separatorIndex) : inputs;
+    const rawArgs = separatorIndex >= 0 ? inputs.slice(separatorIndex + 1) : [];
 
-    for (let i = 0; i < inputs.length; i += 1) {
-      const input = inputs[i];
+    const { values: parsedValues, positionals } = parseNodeArgs({
+      args: parseInputs,
+      options,
+      strict: false,
+      allowPositionals: true,
+      allowNegative: true
+    });
 
-      if (input === RAW_SEPARATOR) {
-        // Raw separator
-        out.push(...inputs.slice(i + 1).map((arg, idx) => ({ type: 'unknown', input: arg, index: argIdx + idx }) as const));
-        break;
-      } else if (LONG_FLAG_WITH_EQ.test(input)) {
-        const [key, ...values] = input.split('=');
-        const field = flagMap.get(key);
-        if (field) {
-          out.push({ type: 'flag', fieldName: field.name, input: key, value: values.join('=') });
-        } else {
-          out.push({ type: 'unknown', input });
-        }
-      } else if (VALID_FLAG.test(input)) {
-        // Flag
-        const field = flagMap.get(input);
-        if (!field) {
-          out.push({ type: 'unknown', input });
-        } else {
-          const next = inputs[i + 1];
-          const base = { type: 'flag', fieldName: field.name, input, array: field.array } as const;
-          if ((next && (VALID_FLAG.test(next) || next === RAW_SEPARATOR)) || isBoolFlag(field)) {
-            if (isBoolFlag(field)) {
-              out.push({ ...base, value: !input.startsWith('--no-') });
-            } else {
-              out.push(base);
-            }
-          } else {
-            out.push({ ...base, value: next });
-            i += 1;
-          }
-        }
-      } else {
-        const field = schema.methods.main?.parameters[argIdx];
-        out.push({ type: 'arg', array: field?.array ?? false, input, index: argIdx });
-        // Move argIdx along if not in a var arg situation
-        if (!field?.array) {
-          argIdx += 1;
-        }
+    const unknown: string[] = [];
+    for (const [key, value] of Object.entries(parsedValues)) {
+      const field = optionToField.get(key);
+      if (!field) {
+        const prefix = key.length === 1 ? '-' : '--';
+        unknown.push(typeof value === 'string' ? `${prefix}${key}=${value}` : `${prefix}${key}`);
+      } else if (isBoolFlag(field)) {
+        values[field.name] = value ?? true;
+      } else if (value !== undefined) {
+        values[field.name] = value;
       }
     }
 
-    // Store for later, if needed
-    return {
-      inputs,
-      all: out,
-      unknown: out.filter(input => input.type === 'unknown').map(input => input.input),
-      flags: out.filter(input => input.type === 'flag')
-    };
+    unknown.push(...rawArgs);
+
+    return { inputs, values, positionals, unknown };
   }
 
   /**

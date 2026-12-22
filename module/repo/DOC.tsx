@@ -49,7 +49,7 @@ Date:   Thu Feb 23 17:51:37 2023 -0500
       version against what is available in the npm registry. If the local version is newer, it is a candidate for publishing.
       <c.CliHelpExecution commandClass={RepoPublishCommand} />
       By default the tool will execute a dry run only, and requires passing a flag to disable the dry run.
-      <c.Terminal title="Publishing changes" src={`${d.trv} repo:publish --no-dry-run`} />
+      <c.Terminal title="Publishing changes" src={`${d.trv} repo:publish --no-dryRun`} />
       If no modules are currently changed, then the command will indicate there is no work to do, and exit gracefully.
     </c.CliHelpSection>
     <c.CliHelpSection commandClass={ListModuleCommand}>

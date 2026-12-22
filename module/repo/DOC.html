@@ -89,7 +89,7 @@ Description:
   Dry-run mode is enabled by default.
 
 Options:
-  --dry-run, --no-dry-run  Dry Run? <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
+  --dryRun, --no-dryRun    Dry Run? <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
   -o, <span class="token parameter variable">--otp</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>       OTP Token
   <span class="token parameter variable">--help</span>                   display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>
@@ -100,7 +100,7 @@ By default the tool will execute a dry run only, and requires passing a flag to 
     <figcaption class="terminal">Publishing changes
 
 </figcaption>
-    <pre><code class="language-bash">npx trv repo:publish --no-dry-run</code></pre>
+    <pre><code class="language-bash">npx trv repo:publish --no-dryRun</code></pre>
   </figure>
 
 If no modules are currently changed, then the command will indicate there is no work to do, and exit gracefully.
@@ -129,8 +129,8 @@ Description:
 Options:
   -c, <span class="token parameter variable">--changed</span>                   Only show changed modules <span class="token punctuation">(</span>default: <span class="token boolean">false</span><span class="token punctuation">)</span>
   -f, <span class="token parameter variable">--format</span> <span class="token operator">&lt;</span>graph<span class="token operator">|</span>json<span class="token operator">|</span>list<span class="token operator">></span>  Output <span class="token function">format</span> <span class="token punctuation">(</span>default: <span class="token string">"list"</span><span class="token punctuation">)</span>
-  -fh, --from-hash <span class="token operator">&lt;</span>string<span class="token operator">></span>       Start revision to check against
-  -th, --to-hash <span class="token operator">&lt;</span>string<span class="token operator">></span>         End revision to check against
+  -s,  --startHash <span class="token operator">&lt;</span>string<span class="token operator">></span>       Start revision to check against
+  -e,  --endHash <span class="token operator">&lt;</span>string<span class="token operator">></span>         End revision to check against
   <span class="token parameter variable">--help</span>                          display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>
 
@@ -232,7 +232,7 @@ Options:
   -c, <span class="token parameter variable">--changed</span>                        Only changed modules <span class="token punctuation">(</span>default: <span class="token boolean">false</span><span class="token punctuation">)</span>
   -w, <span class="token parameter variable">--workers</span> <span class="token operator">&lt;</span>number<span class="token operator">></span>               Number of concurrent workers <span class="token punctuation">(</span>default: <span class="token number">9</span><span class="token punctuation">)</span>
   --prefix-output, --no-prefix-output  Prefix output by folder <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
-  -cf, --check-file <span class="token operator">&lt;</span>string<span class="token operator">></span>           Only run <span class="token keyword">if</span> the module as a specific <span class="token function">file</span>
+       --check-file <span class="token operator">&lt;</span>string<span class="token operator">></span>           Only run <span class="token keyword">if</span> the module as a specific <span class="token function">file</span>
   --show-stdout, --no-show-stdout      Show stdout <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
   <span class="token parameter variable">--help</span>                               display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>

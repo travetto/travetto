@@ -15,10 +15,10 @@ import { OpenApiClientHelp } from './bin/help.ts';
 @CliCommand()
 export class OpenApiClientCommand implements CliCommandShape {
   /** Show expanded generator help for all available formats/options. */
-  @CliFlag({ short: '-x' })
+  @CliFlag({ short: 'x' })
   extendedHelp: boolean = false;
   /** Additional generator properties passed as comma-separated key/value pairs. */
-  @CliFlag({ short: '-a', full: '--additional-properties' })
+  @CliFlag({ short: 'a', full: 'additional-properties' })
   properties: string[] = [];
   /** Input OpenAPI document path. */
   input = './openapi.yml';

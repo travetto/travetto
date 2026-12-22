@@ -49,13 +49,6 @@ class ParseSuite {
   }
 
   @Test()
-  async testTokens() {
-    assert.deepStrictEqual(CliParseUtil.readToken('hello world'), { value: 'hello', next: 6 });
-    assert.deepStrictEqual(CliParseUtil.readToken('hello world', 4), { value: 'o', next: 6 });
-    assert.deepStrictEqual(CliParseUtil.readToken("'hello world'", 0), { value: 'hello world', next: 13 });
-  }
-
-  @Test()
   async testExpand() {
     assert.deepStrictEqual(await expand(['bob', 'hello world', '+=@travetto/cli#test/fixtures/random.flags']), [
       'hello world',
