@@ -29,7 +29,7 @@ export class RepoExecCommand implements CliCommandShape {
   prefixOutput = true;
 
   /** Only run if the module has a specific file */
-  @CliFlag({ short: 'f' })
+  @CliFlag({ short: 'x' })
   checkFile?: string;
 
   /** Show stdout */
