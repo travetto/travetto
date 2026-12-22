@@ -30,29 +30,15 @@ export class CliParseUtil {
    * Get a user-specified module if present
    */
   static getSpecifiedModule(schema: SchemaClassConfig, args: string[]): string | undefined {
+    const separatorIndex = args.includes(RAW_SEPARATOR) ? args.indexOf(RAW_SEPARATOR) : args.length;
     const input = Object.values(schema.fields).find(config => config.specifiers?.includes('module'));
-    if (!input) {
-      return undefined;
-    }
-    const envKey = input.aliases?.find(alias => alias.startsWith(ENV_PREFIX))?.slice(ENV_PREFIX.length) ?? '';
-    const flags = new Set((input.aliases ?? []).filter(alias => !alias.startsWith(ENV_PREFIX)));
-    const separatorIndex = args.indexOf(RAW_SEPARATOR);
-    const limit = separatorIndex >= 0 ? separatorIndex : args.length;
-
-    let found = process.env[envKey];
-    for (let index = 0; index < limit; index += 1) {
-      const arg = args[index];
-      if (flags.has(arg)) {
-        found = args[index + 1];
-        index += 1;
-      } else if (arg.includes('=')) {
-        const [key, value] = arg.split('=');
-        if (flags.has(key)) {
-          found = value;
-        }
-      }
-    }
-    return found;
+    const envKey = input?.aliases?.filter(alias => alias.startsWith(ENV_PREFIX)).map(alias => alias.replace(ENV_PREFIX, ''))[0] ?? '';
+    const flags = new Set(input?.aliases ?? []);
+    const check = (key?: string, value?: string): string | undefined => (flags.has(key!) ? value : undefined);
+    return args.reduce(
+      (name, value, i, values) => (i < separatorIndex ? (check(values[i - 1], value) ?? check(...value.split('='))) : undefined) ?? name,
+      process.env[envKey]
+    );
   }
 
   /**
