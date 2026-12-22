@@ -147,9 +147,12 @@ export class CliParseUtil {
   }
 
   /**
-   * Parse inputs to command
+   * Build node:util parseArgs options and field lookup map from a command schema
    */
-  static async parse(schema: SchemaClassConfig, inputs: string[]): Promise<ParsedState> {
+  static buildParseArgsConfig(schema: SchemaClassConfig): {
+    options: ParseArgsOptionsConfig;
+    optionToField: Map<string, SchemaFieldConfig>;
+  } {
     const options: ParseArgsOptionsConfig = {};
     const optionToField = new Map<string, SchemaFieldConfig>();
 
@@ -172,6 +175,15 @@ export class CliParseUtil {
         optionToField.set(optionName, field);
       });
     }
+
+    return { options, optionToField };
+  }
+
+  /**
+   * Parse inputs to command
+   */
+  static async parse(schema: SchemaClassConfig, inputs: string[]): Promise<ParsedState> {
+    const { options, optionToField } = this.buildParseArgsConfig(schema);
 
     const values: UnknownRecord = {};
 
