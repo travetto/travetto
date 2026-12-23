@@ -1,13 +1,9 @@
-import { JSONUtil } from '@travetto/runtime';
+import { CodecUtil, JSONUtil } from '@travetto/runtime';
 import { WebHeaderUtil, type WebRequest } from '@travetto/web';
 
 import type { OidcTransaction } from './types.ts';
 
 const encoder = new TextEncoder();
-
-function toBase64Url(bytes: Uint8Array): string {
-  return Buffer.from(bytes).toString('base64url');
-}
 
 function timingSafeEqualString(left: string, right: string): boolean {
   if (left.length !== right.length) {
@@ -43,7 +39,7 @@ export class OidcStateCodec {
   async #sign(payload: string): Promise<string> {
     const key = await crypto.subtle.importKey('raw', encoder.encode(this.#secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
-    return toBase64Url(new Uint8Array(signature));
+    return CodecUtil.toBase64String(signature, { alphabet: 'base64url', omitPadding: true });
   }
 
   /**

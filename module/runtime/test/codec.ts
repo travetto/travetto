@@ -48,6 +48,11 @@ export class CodecUtilTest {
 
     const b64Back = CodecUtil.toBase64String(Buffer.from(original));
     assert.strictEqual(b64Back, b64);
+
+    const urlBytes = Buffer.from([0xfb, 0xff, 0xfe, 0x01]);
+    const b64Url = CodecUtil.toBase64String(urlBytes, { alphabet: 'base64url', omitPadding: true });
+    assert.strictEqual(b64Url, urlBytes.toString('base64url'));
+    assert.deepStrictEqual(Buffer.from(CodecUtil.fromBase64String(b64Url, { alphabet: 'base64url' })), urlBytes);
   }
 
   @Test()
