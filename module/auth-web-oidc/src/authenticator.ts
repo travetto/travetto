@@ -179,23 +179,35 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
 
     const configuration = await this.#getConfiguration();
     const callbackUrl = this.#buildCallbackUrl(context);
-    const tokenResponse = await client.authorizationCodeGrant(configuration, callbackUrl, {
-      pkceCodeVerifier: transaction.codeVerifier,
-      expectedState: transaction.state,
-      expectedNonce: transaction.nonce,
-      idTokenExpected: true
-    });
+    try {
+      const tokenResponse = await client.authorizationCodeGrant(configuration, callbackUrl, {
+        pkceCodeVerifier: transaction.codeVerifier,
+        expectedState: transaction.state,
+        expectedNonce: transaction.nonce,
+        idTokenExpected: true
+      });
 
-    const claims = tokenResponse.claims();
-    if (!claims?.sub) {
-      throw new AuthenticationError('OIDC ID token is missing required sub claim');
+      const claims = tokenResponse.claims();
+      if (!claims?.sub) {
+        throw new AuthenticationError('OIDC ID token is missing required sub claim');
+      }
+
+      let userInfo: OidcUserInfo | undefined;
+      if (this.#options.fetchUserInfo && tokenResponse.access_token) {
+        userInfo = await client.fetchUserInfo(configuration, tokenResponse.access_token, claims.sub);
+      }
+
+      return this.#toPrincipal(claims, userInfo, this.#options.name);
+    } catch (error) {
+      if (
+        error instanceof client.AuthorizationResponseError ||
+        error instanceof client.ResponseBodyError ||
+        error instanceof client.WWWAuthenticateChallengeError ||
+        error instanceof client.ClientError
+      ) {
+        throw new AuthenticationError(error.message, { cause: error });
+      }
+      throw error;
     }
-
-    let userInfo: OidcUserInfo | undefined;
-    if (this.#options.fetchUserInfo && tokenResponse.access_token) {
-      userInfo = await client.fetchUserInfo(configuration, tokenResponse.access_token, claims.sub);
-    }
-
-    return this.#toPrincipal(claims, userInfo, this.#options.name);
   }
 }

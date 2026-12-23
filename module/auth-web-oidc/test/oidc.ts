@@ -1,5 +1,8 @@
 import assert from 'node:assert';
 
+import * as client from 'openid-client';
+
+import { AuthenticationError } from '@travetto/auth';
 import { OidcAuthenticator, type OidcAuthenticatorOptions } from '@travetto/auth-web-oidc';
 import { Suite, Test } from '@travetto/test';
 import { type WebFilterContext, WebRequest, WebResponse } from '@travetto/web';
@@ -159,6 +162,34 @@ class OidcAuthenticatorSuite {
       assert.strictEqual(await authenticator.getState(createContext({}, cookieHeader)), undefined);
     } finally {
       Date.now = originalNow;
+      restoreFetch();
+    }
+  }
+
+  @Test()
+  async verifyOidcGrantErrorsAreRethrownAsAuthenticationError() {
+    const restoreFetch = mockDiscoveryFetch();
+    try {
+      const authenticator = createAuthenticator();
+      const response = await captureRedirectResponse(authenticator, createContext());
+      const setCookie = response.headers.get('Set-Cookie');
+      assert(setCookie);
+      const cookieHeader = setCookie
+        .split(/,\s*(?=[^;]+=)/)
+        .map(header => header.split(';')[0])
+        .join('; ');
+
+      const callbackContext = createContext({ code: 'auth-code', state: 'wrong-state' }, cookieHeader);
+      await assert.rejects(
+        () => authenticator.authenticate({}, callbackContext),
+        error => {
+          assert(error instanceof AuthenticationError);
+          assert.strictEqual(error.category, 'authentication');
+          assert(error.cause instanceof client.ClientError);
+          return true;
+        }
+      );
+    } finally {
       restoreFetch();
     }
   }
