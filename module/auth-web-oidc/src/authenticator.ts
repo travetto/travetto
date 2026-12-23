@@ -107,12 +107,12 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   buildCallbackUrl(context: WebFilterContext): URL {
     const callbackUrl = new URL(this.#options.redirectUri);
     for (const [key, value] of Object.entries(context.request.context.httpQuery)) {
-      if (typeof value === 'string') {
-        callbackUrl.searchParams.set(key, value);
-      } else if (Array.isArray(value)) {
+      if (Array.isArray(value)) {
         for (const item of value) {
           callbackUrl.searchParams.append(key, `${item}`);
         }
+      } else {
+        callbackUrl.searchParams.set(key, `${value}`);
       }
     }
     return callbackUrl;
