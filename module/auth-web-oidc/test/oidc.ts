@@ -193,4 +193,34 @@ class OidcAuthenticatorSuite {
       restoreFetch();
     }
   }
+
+  @Test()
+  async verifyFailedDiscoveryIsRetried() {
+    const originalFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls += 1;
+      if (calls === 1) {
+        return new Response('unavailable', { status: 503 });
+      }
+      return new Response(
+        JSON.stringify({
+          issuer: 'https://issuer.example.com',
+          authorization_endpoint: 'https://issuer.example.com/authorize',
+          token_endpoint: 'https://issuer.example.com/token',
+          jwks_uri: 'https://issuer.example.com/jwks'
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+    try {
+      const authenticator = createAuthenticator();
+      await assert.rejects(() => authenticator.authenticate({}, createContext()));
+      const response = await captureRedirectResponse(authenticator, createContext());
+      assert.strictEqual(response.context.httpStatusCode, 302);
+      assert.strictEqual(calls, 2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  }
 }

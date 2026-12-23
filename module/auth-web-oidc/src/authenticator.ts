@@ -89,8 +89,14 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   }
 
   async #getConfiguration(): Promise<client.Configuration> {
-    const issuerUrl = typeof this.#options.issuerUrl === 'string' ? new URL(this.#options.issuerUrl) : this.#options.issuerUrl;
-    return (this.#configurationPromise ??= client.discovery(issuerUrl, this.#options.clientId, this.#options.clientSecret));
+    if (!this.#configurationPromise) {
+      const issuerUrl = typeof this.#options.issuerUrl === 'string' ? new URL(this.#options.issuerUrl) : this.#options.issuerUrl;
+      this.#configurationPromise = client.discovery(issuerUrl, this.#options.clientId, this.#options.clientSecret).catch(error => {
+        this.#configurationPromise = undefined;
+        throw error;
+      });
+    }
+    return this.#configurationPromise;
   }
 
   #buildCallbackUrl(context: WebFilterContext): URL {
