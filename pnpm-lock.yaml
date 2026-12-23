@@ -350,6 +350,24 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1
 
+  module/auth-web-oidc:
+    dependencies:
+      '@travetto/auth':
+        specifier: workspace:^
+        version: link:../auth
+      '@travetto/auth-web':
+        specifier: workspace:^
+        version: link:../auth-web
+      '@travetto/runtime':
+        specifier: workspace:^
+        version: link:../runtime
+      '@travetto/web':
+        specifier: workspace:^
+        version: link:../web
+      openid-client:
+        specifier: ^6.0.0
+        version: 6.9.1
+
   module/auth-web-passport:
     dependencies:
       '@travetto/auth':
@@ -3169,6 +3187,9 @@ packages:
     resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
     engines: {node: '>=20.0.0'}
 
+  oauth4webapi@3.8.9:
+    resolution: {integrity: sha512-gyn4jpaxyYFm1epl3mwqc1sFShLjT9eq/63JW+Nvk286Lz6FC72pVv/SyhJHxo+sQiHEcjIHs4TtFKX/+Md07A==}
+
   oauth@0.10.2:
     resolution: {integrity: sha512-JtFnB+8nxDEXgNyniwz573xxbKSOu3R8D40xQKqcjwJ2CDkYqUDI53o6IuzDJBx60Z8VKCm271+t8iFjakrl8Q==}
 
@@ -3184,6 +3205,9 @@ packages:
 
   openapi3-ts@4.6.3:
     resolution: {integrity: sha512-3KUUWpzGY/SAZ3zejYxP/0wz3gR14MW6m4jDTrNup9/AjnpcQ2MLwa9pcfNx/LXrkZBJYDqVF7reSxmuPfsjKw==}
+
+  openid-client@6.9.1:
+    resolution: {integrity: sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA==}
 
   oxfmt@0.83.0:
     resolution: {integrity: sha512-adO1lpcbDm74FxJyBCbVUmYGP7I2mNYk+7nph3lcKVgmRklELS3x2dXVB0Os/tVN3DxY/13bWqGaXxRcKismSA==}
@@ -4843,6 +4867,8 @@ snapshots:
 
   nodemailer@10.6.8: {}
 
+  oauth4webapi@3.8.9: {}
+
   oauth@0.10.2: {}
 
   object-hash@3.0.0: {}
@@ -4856,6 +4882,11 @@ snapshots:
   openapi3-ts@4.6.3:
     dependencies:
       yaml: 2.9.1
+
+  openid-client@6.9.1:
+    dependencies:
+      jose: 6.3.1
+      oauth4webapi: 3.8.9
 
   oxfmt@0.83.0:
     dependencies:

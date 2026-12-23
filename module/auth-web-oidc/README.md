@@ -11,12 +11,12 @@ yarn add @travetto/auth-web-oidc
 pnpm add @travetto/auth-web-oidc
 ```
 
-This module provides Web-standard OpenID Connect (OIDC) authentication for [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") using `openid-client` v6 and native `fetch`, without requiring [Web Connect Support](https://github.com/travetto/travetto/tree/main/module/web-connect#readme "Web integration for Connect-Like Resources").
+This module provides Web-standard OpenID Connect (OIDC) authentication for [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") using [openid-client](https://github.com/panva/openid-client) v6 and native [fetch](https://nodejs.org/api/globals.html#fetch), without requiring [Web Connect Support](https://github.com/travetto/travetto/tree/main/module/web-connect#readme "Web integration for Connect-Like Resources").
 
-`OidcAuthenticator` supports:
+[OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L35) supports:
    *  Automatic OpenID Provider discovery (with optional static configuration).
    *  Authorization Code flow with PKCE (`S256`), `state`, and `nonce` validation.
-   *  Tamper-evident HMAC-SHA256 transaction cookies via `OidcStateCodec`.
+   *  Tamper-evident HMAC-SHA256 transaction cookies via [OidcStateCodec](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/state.ts#L26).
    *  Optional UserInfo endpoint fetching and configurable principal mapping.
 
-**Note**: On the initial login request (when neither `code` nor `error` is present in the query string), `OidcAuthenticator` throws a `WebResponse.redirect(...)` containing the signed transaction cookie so Travetto redirects the user agent cleanly.
+**Note**: On the initial login request (when neither `code` nor `error` is present in the query string), [OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L35) throws a `WebResponse.redirect(...)` containing the signed transaction cookie so Travetto redirects the user agent cleanly.

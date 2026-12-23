@@ -136,6 +136,7 @@ module/auth
 module/auth-model
 module/auth-session
 module/auth-web
+module/auth-web-oidc
 module/auth-web-passport
 module/auth-web-session
 module/cache
@@ -237,6 +238,7 @@ global-test/model_auth-session <workspace-root>/global-test/model_auth-session
              module/auth-model <workspace-root>/module/auth-model
            module/auth-session <workspace-root>/module/auth-session
                module/auth-web <workspace-root>/module/auth-web
+          module/auth-web-oidc <workspace-root>/module/auth-web-oidc
       module/auth-web-passport <workspace-root>/module/auth-web-passport
        module/auth-web-session <workspace-root>/module/auth-web-session
                   module/cache <workspace-root>/module/cache

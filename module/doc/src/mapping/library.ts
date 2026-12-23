@@ -110,6 +110,7 @@ export const LIBRARIES = {
   // Web
   Connect: { title: 'connect', href: 'https://github.com/senchalabs/connect' },
   Express: { title: 'express', href: 'https://expressjs.com' },
+  OpenIdClient: { title: 'openid-client', href: 'https://github.com/panva/openid-client' },
   Passport: { title: 'passport', href: 'http://passportjs.org' },
   Busboy: { title: '@fastify/busboy', href: 'https://github.com/fastify/busboy' },
   Cookies: { title: 'cookies', href: 'https://www.npmjs.com/package/cookies' },
