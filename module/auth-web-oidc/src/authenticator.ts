@@ -1,9 +1,9 @@
 import * as client from 'openid-client';
 
 import { type Authenticator, AuthenticationError, type AuthenticatorState, type Principal } from '@travetto/auth';
-import { type WebFilterContext, WebResponse } from '@travetto/web';
+import { CodecUtil, JSONUtil } from '@travetto/runtime';
+import { CookieJar, type WebFilterContext, type WebRequest, WebResponse } from '@travetto/web';
 
-import { OidcStateCodec } from './state.ts';
 import type { OidcAuthenticatorOptions, OidcClaims, OidcTransaction, OidcUserInfo, SimplePrincipal } from './types.ts';
 
 const DEFAULT_SCOPES = 'openid profile email';
@@ -27,84 +27,73 @@ function defaultToPrincipal(claims: OidcClaims, userInfo: OidcUserInfo | undefin
 export class OidcAuthenticator implements Authenticator<object, WebFilterContext> {
   #options: OidcAuthenticatorOptions;
   #configurationPromise?: Promise<client.Configuration>;
-  #stateCodec: OidcStateCodec;
   #toPrincipal: (claims: OidcClaims, userInfo: OidcUserInfo | undefined, issuer: string) => SimplePrincipal;
   #scopes: string;
+  #cookieName: string;
+  #cookieSecure: boolean;
+  #maxAgeSeconds: number;
 
   constructor(options: OidcAuthenticatorOptions) {
     this.#options = options;
     this.#scopes = [options.scopes ?? DEFAULT_SCOPES].flat().join(' ');
     this.#toPrincipal = options.toPrincipal ?? defaultToPrincipal;
-    const cookieSecure = options.cookieSecure ?? new URL(options.redirectUri).protocol === 'https:';
-    this.#stateCodec = new OidcStateCodec({
-      secret: options.stateSecret,
-      cookieName: options.cookieName ?? DEFAULT_COOKIE_NAME,
-      cookieSecure,
-      maxAgeSeconds: options.stateMaxAgeSeconds ?? DEFAULT_STATE_MAX_AGE_SECONDS
-    });
+    this.#cookieName = options.cookieName ?? DEFAULT_COOKIE_NAME;
+    this.#cookieSecure = options.cookieSecure ?? new URL(options.redirectUri).protocol === 'https:';
+    this.#maxAgeSeconds = options.stateMaxAgeSeconds ?? DEFAULT_STATE_MAX_AGE_SECONDS;
     if (options.configuration) {
       this.#configurationPromise = Promise.resolve(options.configuration);
     }
   }
 
-  /**
-   * Expose the underlying state codec for transaction cookie management
-   */
-  get stateCodec(): OidcStateCodec {
-    return this.#stateCodec;
+  #createCookieJar(): CookieJar {
+    return new CookieJar({ path: '/', httponly: true, sameSite: 'lax', secure: this.#cookieSecure }, [this.#options.stateSecret]);
   }
 
-  /**
-   * Lazily discover and cache the OpenID Connect provider configuration
-   */
-  async getConfiguration(): Promise<client.Configuration> {
+  #encodeTransaction(transaction: OidcTransaction): string {
+    return CodecUtil.toBase64String(JSONUtil.toBinaryArray(transaction), {
+      alphabet: 'base64url',
+      omitPadding: true
+    });
+  }
+
+  #decodeTransaction(value: string | undefined): OidcTransaction | undefined {
+    if (!value) {
+      return undefined;
+    }
+    try {
+      const jsonBytes = CodecUtil.fromBase64String(value, { alphabet: 'base64url' });
+      const transaction: OidcTransaction = JSONUtil.fromBinaryArray(jsonBytes);
+      if (Date.now() - transaction.createdAt > this.#maxAgeSeconds * 1000) {
+        return undefined;
+      }
+      return transaction;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async #readTransaction(request: WebRequest): Promise<OidcTransaction | undefined> {
+    const jar = this.#createCookieJar();
+    await jar.importCookieHeader(request.headers.get('Cookie'));
+    return this.#decodeTransaction(jar.get(this.#cookieName));
+  }
+
+  async #buildSetCookieHeaders(transaction: OidcTransaction): Promise<string[]> {
+    const jar = this.#createCookieJar();
+    jar.set({
+      name: this.#cookieName,
+      value: this.#encodeTransaction(transaction),
+      maxAge: this.#maxAgeSeconds * 1000
+    });
+    return await jar.exportSetCookieHeader();
+  }
+
+  async #getConfiguration(): Promise<client.Configuration> {
     const issuerUrl = typeof this.#options.issuerUrl === 'string' ? new URL(this.#options.issuerUrl) : this.#options.issuerUrl;
     return (this.#configurationPromise ??= client.discovery(issuerUrl, this.#options.clientId, this.#options.clientSecret));
   }
 
-  /**
-   * Generate a new OIDC authorization transaction containing PKCE verifier, state, and nonce
-   */
-  async createTransaction(context?: WebFilterContext): Promise<OidcTransaction> {
-    const returnTo = context ? this.#options.getReturnTo?.(context) : undefined;
-    return {
-      state: client.randomState(),
-      nonce: client.randomNonce(),
-      codeVerifier: client.randomPKCECodeVerifier(),
-      createdAt: Date.now(),
-      ...(returnTo ? { returnTo } : {})
-    };
-  }
-
-  /**
-   * Build the authorization endpoint redirect response with a signed transaction cookie
-   */
-  async buildAuthorizationResponse(transaction: OidcTransaction, context?: WebFilterContext): Promise<WebResponse> {
-    const configuration = await this.getConfiguration();
-    const codeChallenge = await client.calculatePKCECodeChallenge(transaction.codeVerifier);
-    const extraParameters = context ? (this.#options.authorizationParameters?.(context) ?? {}) : {};
-    const authorizationUrl = client.buildAuthorizationUrl(configuration, {
-      redirect_uri: this.#options.redirectUri,
-      scope: this.#scopes,
-      code_challenge: codeChallenge,
-      code_challenge_method: 'S256',
-      state: transaction.state,
-      nonce: transaction.nonce,
-      ...extraParameters
-    });
-
-    const setCookieHeaders = await this.#stateCodec.buildSetCookieHeaders(transaction);
-    const response = WebResponse.redirect(authorizationUrl);
-    for (const header of setCookieHeaders) {
-      response.headers.append('Set-Cookie', header);
-    }
-    return response;
-  }
-
-  /**
-   * Build the callback URL from the configured redirect URI and incoming request query parameters
-   */
-  buildCallbackUrl(context: WebFilterContext): URL {
+  #buildCallbackUrl(context: WebFilterContext): URL {
     const callbackUrl = new URL(this.#options.redirectUri);
     for (const [key, value] of Object.entries(context.request.context.httpQuery)) {
       if (Array.isArray(value)) {
@@ -118,6 +107,35 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     return callbackUrl;
   }
 
+  async #buildAuthorizationResponse(context: WebFilterContext): Promise<WebResponse> {
+    const returnTo = this.#options.getReturnTo?.(context);
+    const transaction: OidcTransaction = {
+      state: client.randomState(),
+      nonce: client.randomNonce(),
+      codeVerifier: client.randomPKCECodeVerifier(),
+      createdAt: Date.now(),
+      ...(returnTo ? { returnTo } : {})
+    };
+    const configuration = await this.#getConfiguration();
+    const codeChallenge = await client.calculatePKCECodeChallenge(transaction.codeVerifier);
+    const extraParameters = this.#options.authorizationParameters?.(context) ?? {};
+    const authorizationUrl = client.buildAuthorizationUrl(configuration, {
+      redirect_uri: this.#options.redirectUri,
+      scope: this.#scopes,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
+      state: transaction.state,
+      nonce: transaction.nonce,
+      ...extraParameters
+    });
+
+    const response = WebResponse.redirect(authorizationUrl);
+    for (const header of await this.#buildSetCookieHeaders(transaction)) {
+      response.headers.append('Set-Cookie', header);
+    }
+    return response;
+  }
+
   /**
    * Expose authenticator state decoded from the transient transaction cookie
    */
@@ -125,7 +143,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     if (!context) {
       return undefined;
     }
-    const transaction = await this.#stateCodec.readTransaction(context.request);
+    const transaction = await this.#readTransaction(context.request);
     if (!transaction) {
       return undefined;
     }
@@ -151,18 +169,16 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     }
 
     if (typeof query.code !== 'string') {
-      const transaction = await this.createTransaction(context);
-      const redirectResponse = await this.buildAuthorizationResponse(transaction, context);
-      throw redirectResponse;
+      throw await this.#buildAuthorizationResponse(context);
     }
 
-    const transaction = await this.#stateCodec.readTransaction(context.request);
+    const transaction = await this.#readTransaction(context.request);
     if (!transaction) {
       throw new AuthenticationError('Missing or invalid OIDC transaction state');
     }
 
-    const configuration = await this.getConfiguration();
-    const callbackUrl = this.buildCallbackUrl(context);
+    const configuration = await this.#getConfiguration();
+    const callbackUrl = this.#buildCallbackUrl(context);
     const tokenResponse = await client.authorizationCodeGrant(configuration, callbackUrl, {
       pkceCodeVerifier: transaction.codeVerifier,
       expectedState: transaction.state,

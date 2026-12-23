@@ -2,7 +2,6 @@
 import { c, d } from '@travetto/doc';
 
 import { OidcAuthenticator } from './src/authenticator.ts';
-import { OidcStateCodec } from './src/state.ts';
 
 export const text = (
   <>
@@ -16,7 +15,7 @@ export const text = (
       <li>
         Authorization Code flow with PKCE ({d.input('S256')}), {d.field('state')}, and {d.field('nonce')} validation.
       </li>
-      <li>Tamper-evident HMAC-SHA256 transaction cookies via {OidcStateCodec}.</li>
+      <li>Tamper-evident HMAC-SHA256 transaction cookies backed by {d.library('CookieJar')}.</li>
       <li>Optional UserInfo endpoint fetching and configurable principal mapping.</li>
     </ul>
     <c.Note>
