@@ -63,13 +63,11 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     try {
       const jsonBytes = CodecUtil.fromBase64String(value, { alphabet: 'base64url' });
       const transaction: OidcTransaction = JSONUtil.fromBinaryArray(jsonBytes);
-      if (Date.now() - transaction.createdAt > this.#maxAgeSeconds * 1000) {
-        return undefined;
+      if (Date.now() - transaction.createdAt <= this.#maxAgeSeconds * 1000) {
+        return transaction;
       }
-      return transaction;
-    } catch {
-      return undefined;
-    }
+    } catch {}
+    return undefined;
   }
 
   async #readTransaction(request: WebRequest): Promise<OidcTransaction | undefined> {
@@ -103,6 +101,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     const callbackUrl = new URL(this.#options.redirectUri);
     for (const [key, value] of Object.entries(context.request.context.httpQuery)) {
       if (Array.isArray(value)) {
+        callbackUrl.searchParams.delete(key);
         for (const item of value) {
           callbackUrl.searchParams.append(key, `${item}`);
         }
