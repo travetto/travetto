@@ -2,8 +2,6 @@ import { timingSafeEqual } from 'node:crypto';
 
 import { type BinaryArray, BinaryUtil, CodecUtil } from '@travetto/runtime';
 
-const CHAR_MAPPING: Record<string, string> = { '/': '_', '+': '-', '=': '' };
-
 export class KeyGrip {
   static async getRandomHmacKey(): Promise<CryptoKey> {
     const keyBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -36,7 +34,7 @@ export class KeyGrip {
   async sign(data: string, key?: string): Promise<string> {
     const cryptoKey = await this.getCryptoKey(key ?? this.#keys[0]);
     const signature = await KeyGrip.hmac(data, cryptoKey);
-    return CodecUtil.toBase64String(signature).replace(/[/+=]/g, ch => CHAR_MAPPING[ch]);
+    return CodecUtil.toBase64String(signature, { alphabet: 'base64url', omitPadding: true });
   }
 
   verify(data: string, digest: string): Promise<boolean> {
