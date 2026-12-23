@@ -1,7 +1,6 @@
-import type { Configuration, IDToken } from 'openid-client';
+import type { Configuration, IDToken, UserInfoResponse } from 'openid-client';
 
 import type { Principal } from '@travetto/auth';
-import type { UnknownRecord } from '@travetto/runtime';
 import type { WebFilterContext } from '@travetto/web';
 
 /**
@@ -12,7 +11,12 @@ export type SimplePrincipal = Omit<Principal, 'issuedAt' | 'expiresAt'>;
 /**
  * Claims payload passed to the principal mapper
  */
-export type OidcClaims = IDToken & UnknownRecord;
+export type OidcClaims = IDToken;
+
+/**
+ * Oidc User Information
+ */
+export type OidcUserInfo = UserInfoResponse;
 
 /**
  * Transaction state stored between the authorization redirect and callback
@@ -76,7 +80,7 @@ export interface OidcAuthenticatorOptions {
   /**
    * Optional mapper from verified OIDC claims (and optional userInfo) to a Travetto Principal
    */
-  toPrincipal?: (claims: OidcClaims, userInfo: UnknownRecord | undefined, issuer: string) => SimplePrincipal;
+  toPrincipal?: (claims: IDToken, userInfo: OidcUserInfo | undefined, issuer: string) => SimplePrincipal;
   /**
    * Optional pre-built openid-client Configuration (useful for testing or static metadata)
    */

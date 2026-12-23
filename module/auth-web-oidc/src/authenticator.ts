@@ -1,17 +1,16 @@
 import * as client from 'openid-client';
 
 import { type Authenticator, AuthenticationError, type AuthenticatorState, type Principal } from '@travetto/auth';
-import type { UnknownRecord } from '@travetto/runtime';
 import { type WebFilterContext, WebResponse } from '@travetto/web';
 
 import { OidcStateCodec } from './state.ts';
-import type { OidcAuthenticatorOptions, OidcClaims, OidcTransaction, SimplePrincipal } from './types.ts';
+import type { OidcAuthenticatorOptions, OidcClaims, OidcTransaction, OidcUserInfo, SimplePrincipal } from './types.ts';
 
 const DEFAULT_SCOPES = 'openid profile email';
 const DEFAULT_COOKIE_NAME = 'trv_oidc_state';
 const DEFAULT_STATE_MAX_AGE_SECONDS = 600;
 
-function defaultToPrincipal(claims: OidcClaims, userInfo: UnknownRecord | undefined, issuer: string): SimplePrincipal {
+function defaultToPrincipal(claims: OidcClaims, userInfo: OidcUserInfo | undefined, issuer: string): SimplePrincipal {
   return {
     id: claims.sub,
     issuer,
@@ -22,13 +21,6 @@ function defaultToPrincipal(claims: OidcClaims, userInfo: UnknownRecord | undefi
   };
 }
 
-function normalizeScopes(scopes?: string | string[]): string {
-  if (!scopes) {
-    return DEFAULT_SCOPES;
-  }
-  return Array.isArray(scopes) ? scopes.join(' ') : scopes;
-}
-
 /**
  * Web-standard OpenID Connect authenticator backed by openid-client v6
  */
@@ -36,12 +28,12 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   #options: OidcAuthenticatorOptions;
   #configurationPromise?: Promise<client.Configuration>;
   #stateCodec: OidcStateCodec;
-  #toPrincipal: (claims: OidcClaims, userInfo: UnknownRecord | undefined, issuer: string) => SimplePrincipal;
+  #toPrincipal: (claims: OidcClaims, userInfo: OidcUserInfo | undefined, issuer: string) => SimplePrincipal;
   #scopes: string;
 
   constructor(options: OidcAuthenticatorOptions) {
     this.#options = options;
-    this.#scopes = normalizeScopes(options.scopes);
+    this.#scopes = [options.scopes ?? DEFAULT_SCOPES].flat().join(' ');
     this.#toPrincipal = options.toPrincipal ?? defaultToPrincipal;
     const cookieSecure = options.cookieSecure ?? options.redirectUri.startsWith('https://');
     this.#stateCodec = new OidcStateCodec({
@@ -66,11 +58,8 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
    * Lazily discover and cache the OpenID Connect provider configuration
    */
   async getConfiguration(): Promise<client.Configuration> {
-    if (!this.#configurationPromise) {
-      const issuerUrl = typeof this.#options.issuerUrl === 'string' ? new URL(this.#options.issuerUrl) : this.#options.issuerUrl;
-      this.#configurationPromise = client.discovery(issuerUrl, this.#options.clientId, this.#options.clientSecret);
-    }
-    return await this.#configurationPromise;
+    const issuerUrl = typeof this.#options.issuerUrl === 'string' ? new URL(this.#options.issuerUrl) : this.#options.issuerUrl;
+    return (this.#configurationPromise ??= client.discovery(issuerUrl, this.#options.clientId, this.#options.clientSecret));
   }
 
   /**
@@ -90,7 +79,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   /**
    * Build the authorization endpoint redirect response with a signed transaction cookie
    */
-  async buildAuthorizationResponse(transaction: OidcTransaction, context?: WebFilterContext): Promise<WebResponse<undefined>> {
+  async buildAuthorizationResponse(transaction: OidcTransaction, context?: WebFilterContext): Promise<WebResponse> {
     const configuration = await this.getConfiguration();
     const codeChallenge = await client.calculatePKCECodeChallenge(transaction.codeVerifier);
     const extraParameters = context ? (this.#options.authorizationParameters?.(context) ?? {}) : {};
@@ -181,14 +170,14 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
       idTokenExpected: true
     });
 
-    const claims = tokenResponse.claims() as OidcClaims | undefined;
+    const claims = tokenResponse.claims();
     if (!claims?.sub) {
       throw new AuthenticationError('OIDC ID token is missing required sub claim');
     }
 
-    let userInfo: UnknownRecord | undefined;
+    let userInfo: OidcUserInfo | undefined;
     if (this.#options.fetchUserInfo && tokenResponse.access_token) {
-      userInfo = (await client.fetchUserInfo(configuration, tokenResponse.access_token, claims.sub)) as UnknownRecord;
+      userInfo = await client.fetchUserInfo(configuration, tokenResponse.access_token, claims.sub);
     }
 
     return this.#toPrincipal(claims, userInfo, this.#options.name);
