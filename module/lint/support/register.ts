@@ -5,11 +5,9 @@ import { JSONUtil } from '@travetto/runtime';
 
 const VSCODE_OXFMT_EXTENSION = 'oxc.oxc-vscode';
 const VSCODE_SETTINGS_DEFAULTS: Record<string, unknown> = {
+  'editor.defaultFormatter': VSCODE_OXFMT_EXTENSION,
   'editor.formatOnSave': true,
-  'files.insertFinalNewline': true,
-  '[json]': { 'editor.defaultFormatter': VSCODE_OXFMT_EXTENSION },
-  '[jsonc]': { 'editor.defaultFormatter': VSCODE_OXFMT_EXTENSION },
-  '[markdown]': { 'editor.defaultFormatter': VSCODE_OXFMT_EXTENSION }
+  'files.insertFinalNewline': true
 };
 const OXLINT_CONFIG_CONTENT = `
 const { oxlintConfig } = await import('@travetto/lint/support/oxlint.ts');
