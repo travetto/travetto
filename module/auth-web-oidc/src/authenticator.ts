@@ -35,7 +35,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     this.#options = options;
     this.#scopes = [options.scopes ?? DEFAULT_SCOPES].flat().join(' ');
     this.#toPrincipal = options.toPrincipal ?? defaultToPrincipal;
-    const cookieSecure = options.cookieSecure ?? options.redirectUri.startsWith('https://');
+    const cookieSecure = options.cookieSecure ?? new URL(options.redirectUri).protocol === 'https:';
     this.#stateCodec = new OidcStateCodec({
       secret: options.stateSecret,
       cookieName: options.cookieName ?? DEFAULT_COOKIE_NAME,
@@ -93,9 +93,11 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
       ...extraParameters
     });
 
-    const signedTransaction = await this.#stateCodec.encode(transaction);
+    const setCookieHeaders = await this.#stateCodec.buildSetCookieHeaders(transaction);
     const response = WebResponse.redirect(authorizationUrl);
-    response.headers.append('Set-Cookie', this.#stateCodec.buildSetCookieHeader(signedTransaction));
+    for (const header of setCookieHeaders) {
+      response.headers.append('Set-Cookie', header);
+    }
     return response;
   }
 
@@ -123,8 +125,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     if (!context) {
       return undefined;
     }
-    const rawCookie = this.#stateCodec.readCookie(context.request);
-    const transaction = await this.#stateCodec.decode(rawCookie);
+    const transaction = await this.#stateCodec.readTransaction(context.request);
     if (!transaction) {
       return undefined;
     }
@@ -155,8 +156,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
       throw redirectResponse;
     }
 
-    const rawCookie = this.#stateCodec.readCookie(context.request);
-    const transaction = await this.#stateCodec.decode(rawCookie);
+    const transaction = await this.#stateCodec.readTransaction(context.request);
     if (!transaction) {
       throw new AuthenticationError('Missing or invalid OIDC transaction state');
     }

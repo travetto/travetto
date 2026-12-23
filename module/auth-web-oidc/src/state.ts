@@ -1,23 +1,10 @@
 import { CodecUtil, JSONUtil } from '@travetto/runtime';
-import { WebHeaderUtil, type WebRequest } from '@travetto/web';
+import { CookieJar, type WebRequest } from '@travetto/web';
 
 import type { OidcTransaction } from './types.ts';
 
-const encoder = new TextEncoder();
-
-function timingSafeEqualString(left: string, right: string): boolean {
-  if (left.length !== right.length) {
-    return false;
-  }
-  let mismatch = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  }
-  return mismatch === 0;
-}
-
 /**
- * Signed stateless codec for transient OIDC authorization transactions
+ * Signed stateless codec for transient OIDC authorization transactions backed by CookieJar
  */
 export class OidcStateCodec {
   #secret: string;
@@ -36,40 +23,30 @@ export class OidcStateCodec {
     return this.#cookieName;
   }
 
-  async #sign(payload: string): Promise<string> {
-    const key = await crypto.subtle.importKey('raw', encoder.encode(this.#secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
-    return CodecUtil.toBase64String(signature, { alphabet: 'base64url', omitPadding: true });
+  #createCookieJar(): CookieJar {
+    return new CookieJar({ path: '/', httponly: true, sameSite: 'lax', secure: this.#cookieSecure }, [this.#secret]);
   }
 
   /**
-   * Encode and HMAC-sign an OIDC transaction payload
+   * Encode an OIDC transaction payload as unpadded base64url (safe for cookie values)
    */
-  async encode(transaction: OidcTransaction): Promise<string> {
-    const payload = JSONUtil.toBase64(transaction);
-    const signature = await this.#sign(payload);
-    return `${payload}.${signature}`;
+  encode(transaction: OidcTransaction): string {
+    return CodecUtil.toBase64String(JSONUtil.toBinaryArray(transaction), {
+      alphabet: 'base64url',
+      omitPadding: true
+    });
   }
 
   /**
-   * Verify and decode a signed OIDC transaction payload
+   * Decode and validate expiration of an OIDC transaction payload
    */
-  async decode(value: string | undefined): Promise<OidcTransaction | undefined> {
+  decode(value: string | undefined): OidcTransaction | undefined {
     if (!value) {
       return undefined;
     }
-    const separatorIndex = value.lastIndexOf('.');
-    if (separatorIndex <= 0) {
-      return undefined;
-    }
-    const payload = value.slice(0, separatorIndex);
-    const signature = value.slice(separatorIndex + 1);
-    const expectedSignature = await this.#sign(payload);
-    if (!timingSafeEqualString(signature, expectedSignature)) {
-      return undefined;
-    }
     try {
-      const transaction = JSONUtil.fromBase64<OidcTransaction>(payload);
+      const jsonBytes = CodecUtil.fromBase64String(value, { alphabet: 'base64url' });
+      const transaction: OidcTransaction = JSONUtil.fromBinaryArray(jsonBytes);
       if (Date.now() - transaction.createdAt > this.#maxAgeSeconds * 1000) {
         return undefined;
       }
@@ -80,32 +57,37 @@ export class OidcStateCodec {
   }
 
   /**
-   * Read the raw transaction cookie value from an incoming WebRequest
+   * Read and verify the signed transaction cookie from an incoming WebRequest
    */
-  readCookie(request: WebRequest): string | undefined {
-    const cookies = WebHeaderUtil.parseCookieHeader(request.headers.get('Cookie') ?? '');
-    return cookies.find(cookie => cookie.name === this.#cookieName)?.value;
+  async readTransaction(request: WebRequest): Promise<OidcTransaction | undefined> {
+    const jar = this.#createCookieJar();
+    await jar.importCookieHeader(request.headers.get('Cookie'));
+    return this.decode(jar.get(this.#cookieName));
   }
 
   /**
-   * Build the Set-Cookie header value storing the signed transaction state
+   * Build the signed Set-Cookie headers storing the transaction state
    */
-  buildSetCookieHeader(signedValue: string): string {
-    const attributes = [`${this.#cookieName}=${signedValue}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${this.#maxAgeSeconds}`];
-    if (this.#cookieSecure) {
-      attributes.push('Secure');
-    }
-    return attributes.join('; ');
+  async buildSetCookieHeaders(transaction: OidcTransaction): Promise<string[]> {
+    const jar = this.#createCookieJar();
+    jar.set({
+      name: this.#cookieName,
+      value: this.encode(transaction),
+      maxAge: this.#maxAgeSeconds * 1000
+    });
+    return await jar.exportSetCookieHeader();
   }
 
   /**
-   * Build the Set-Cookie header value clearing the transaction cookie
+   * Build the Set-Cookie headers clearing the transaction cookie
    */
-  buildClearCookieHeader(): string {
-    const attributes = [`${this.#cookieName}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
-    if (this.#cookieSecure) {
-      attributes.push('Secure');
-    }
-    return attributes.join('; ');
+  async buildClearCookieHeaders(): Promise<string[]> {
+    const jar = this.#createCookieJar();
+    jar.set({
+      name: this.#cookieName,
+      value: '',
+      expires: new Date(0)
+    });
+    return await jar.exportSetCookieHeader();
   }
 }

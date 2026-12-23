@@ -41,8 +41,8 @@ class OidcStateCodecSuite {
       returnTo: '/dashboard'
     };
 
-    const encoded = await codec.encode(transaction);
-    const decoded = await codec.decode(encoded);
+    const encoded = codec.encode(transaction);
+    const decoded = codec.decode(encoded);
     assert.deepStrictEqual(decoded, transaction);
   }
 
@@ -62,11 +62,16 @@ class OidcStateCodecSuite {
       createdAt: Date.now()
     };
 
-    const encoded = await codec.encode(transaction);
-    assert.strictEqual(await codec.decode(`${encoded}tampered`), undefined);
+    const setCookies = await codec.buildSetCookieHeaders(transaction);
+    const cookieHeader = setCookies.map(header => header.split(';')[0]).join('; ');
+    const validContext = createContext({}, cookieHeader);
+    assert.deepStrictEqual(await codec.readTransaction(validContext.request), transaction);
 
-    const expired = await codec.encode({ ...transaction, createdAt: Date.now() - 120_000 });
-    assert.strictEqual(await codec.decode(expired), undefined);
+    const tamperedContext = createContext({}, `${cookieHeader}tampered`);
+    assert.strictEqual(await codec.readTransaction(tamperedContext.request), undefined);
+
+    const expired = codec.encode({ ...transaction, createdAt: Date.now() - 120_000 });
+    assert.strictEqual(codec.decode(expired), undefined);
   }
 
   @Test()
@@ -78,18 +83,29 @@ class OidcStateCodecSuite {
       maxAgeSeconds: 300
     });
 
-    const setHeader = codec.buildSetCookieHeader('payload.signature');
-    assert(setHeader.includes('trv_oidc_state=payload.signature'));
-    assert(setHeader.includes('HttpOnly'));
-    assert(setHeader.includes('SameSite=Lax'));
-    assert(setHeader.includes('Secure'));
-    assert(setHeader.includes('Max-Age=300'));
+    const transaction: OidcTransaction = {
+      state: 'state-value',
+      nonce: 'nonce-value',
+      codeVerifier: 'verifier-value',
+      createdAt: Date.now()
+    };
 
-    const clearHeader = codec.buildClearCookieHeader();
-    assert(clearHeader.includes('Max-Age=0'));
+    const setHeaders = await codec.buildSetCookieHeaders(transaction);
+    assert.strictEqual(setHeaders.length, 2);
+    assert(setHeaders[0].includes('trv_oidc_state='));
+    assert(setHeaders[0].includes('httponly'));
+    assert(setHeaders[0].includes('samesite=lax'));
+    assert(setHeaders[0].includes('secure'));
+    assert(setHeaders[0].includes('expires='));
+    assert(setHeaders[1].includes('trv_oidc_state.sig='));
 
-    const context = createContext({}, 'other=1; trv_oidc_state=payload.signature');
-    assert.strictEqual(codec.readCookie(context.request), 'payload.signature');
+    const clearHeaders = await codec.buildClearCookieHeaders();
+    assert.strictEqual(clearHeaders.length, 2);
+    assert(clearHeaders[0].includes('expires=Thu, 01 Jan 1970 00:00:00 GMT'));
+
+    const cookieHeader = `other=1; ${setHeaders.map(header => header.split(';')[0]).join('; ')}`;
+    const context = createContext({}, cookieHeader);
+    assert.deepStrictEqual(await codec.readTransaction(context.request), transaction);
   }
 }
 
