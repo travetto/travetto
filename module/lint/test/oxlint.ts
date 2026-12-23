@@ -97,9 +97,12 @@ export class OxlintRulesSuite {
       await fs.promises.writeFile(samplePath, `${lines.join('\n')}\n`, 'utf8');
 
       const oxlintCommand = RuntimeIndex.resolvePackageCommand('oxlint', 'oxlint', '@travetto/lint');
-      const result = await ExecUtil.getResult(spawn(process.argv0, [oxlintCommand, '--fix', '--format', 'json', '-c', configPath, samplePath]), {
-        catch: true
-      });
+      const result = await ExecUtil.getResult(
+        spawn(process.argv0, [oxlintCommand, '--fix', '--format', 'json', '-c', configPath, samplePath]),
+        {
+          catch: true
+        }
+      );
 
       const parsed = JSON.parse(result.stdout) as { diagnostics?: OxlintDiagnostic[] };
       const assertDiagnostics = (parsed.diagnostics ?? []).filter(diagnostic => diagnostic.code === 'travetto(prefer-explicit-assert)');

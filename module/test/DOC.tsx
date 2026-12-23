@@ -40,11 +40,11 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Assertions">
-      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library for assertions. Refer to the{' '}
-      {d.library('NodeAssert')} documentation for equality, truthiness, {d.method('throws')}, {d.method('rejects')}, and error-matching
-      APIs. When using {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit methods (such as{' '}
-      {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, and {d.method('assert.match')}) over raw{' '}
-      {d.method('assert()')} / {d.method('assert.ok()')} calls where an equivalent exists. 
+      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library for assertions. Refer to the {d.library('NodeAssert')}{' '}
+      documentation for equality, truthiness, {d.method('throws')}, {d.method('rejects')}, and error-matching APIs. When using{' '}
+      {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit methods (such as{' '}
+      {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, and {d.method('assert.match')}) over raw {d.method('assert()')}{' '}
+      / {d.method('assert.ok()')} calls where an equivalent exists.
     </c.Section>
     <c.Section title="Running Tests">
       To run the tests you can either call the {d.module('Cli')} by invoking

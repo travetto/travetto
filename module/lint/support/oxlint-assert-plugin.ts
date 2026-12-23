@@ -58,10 +58,7 @@ function isTypeofComparison(left: AstNode | undefined, right: AstNode | undefine
   return isTypeofExpression(left) || isTypeofExpression(right);
 }
 
-function getAssertComparisonMethod(
-  node: AstNode,
-  assertIdentifiers: Set<string>
-): { assertName: string; method: string } | undefined {
+function getAssertComparisonMethod(node: AstNode, assertIdentifiers: Set<string>): { assertName: string; method: string } | undefined {
   const callee = node.callee as AstNode | undefined;
   if (
     callee?.type === 'MemberExpression' &&
@@ -83,7 +80,8 @@ const preferExplicitAssertRule = {
     type: 'suggestion',
     fixable: 'code',
     docs: {
-      description: 'Prefer explicit node:assert methods over raw assert()/assert.ok() for equality and regex checks, except typeof type guards'
+      description:
+        'Prefer explicit node:assert methods over raw assert()/assert.ok() for equality and regex checks, except typeof type guards'
     },
     schema: []
   },

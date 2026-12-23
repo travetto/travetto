@@ -7,9 +7,9 @@ export const text = (
   <>
     <c.StdHeader />
     <c.Note>
-      <strong>Deprecated (Legacy):</strong> This module relies on {d.module('WebConnect')} for Express/Connect compatibility and is maintained
-      for legacy consumers only. For new applications, use {d.module('AuthWebOidc')}, which uses {d.library('OpenIdClient')} v6 and
-      Web-standard {d.library('Fetch')} APIs.
+      <strong>Deprecated (Legacy):</strong> This module relies on {d.module('WebConnect')} for Express/Connect compatibility and is
+      maintained for legacy consumers only. For new applications, use {d.module('AuthWebOidc')}, which uses {d.library('OpenIdClient')} v6
+      and Web-standard {d.library('Fetch')} APIs.
     </c.Note>
     This is a legacy integration for the {d.module('AuthWeb')} module. <br />
     Within the node ecosystem, the most prevalent auth framework is {d.library('Passport')}. With countless integrations, the desire to
