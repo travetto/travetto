@@ -1,6 +1,6 @@
 import type { ServiceDescriptor } from '@travetto/cli';
 
-const version = process.env.REDIS_VERSION || '8.10';
+const version = process.env.REDIS_VERSION || '8.12';
 
 export const service: ServiceDescriptor = {
   name: 'redis',

@@ -1,6 +1,6 @@
 import type { ServiceDescriptor } from '@travetto/cli';
 
-const version = process.env.MYSQL_VERSION || '26.7';
+const version = process.env.MYSQL_VERSION || '26.10';
 
 /* cspell:words innodb binlog */
 
