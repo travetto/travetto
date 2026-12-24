@@ -114,16 +114,21 @@ export class PackageManager {
    * Setting the version
    */
   static version(modules: IndexedModule[], level: SemverLevel, preid?: string): ChildProcess {
-    const moduleArgs = modules.flatMap(module => ['-w', module.sourceFolder]);
     let args: string[];
     switch (Runtime.workspace.manager) {
       case 'npm':
-      case 'yarn':
-      case 'pnpm':
-        args = ['version', '--no-workspaces-update', level, ...(preid ? ['--preid', preid] : [])];
+      case 'yarn': {
+        const moduleArgs = modules.flatMap(module => ['-w', module.sourceFolder]);
+        args = ['version', '--no-workspaces-update', level, ...(preid ? ['--preid', preid] : []), ...moduleArgs];
         break;
+      }
+      case 'pnpm': {
+        const moduleArgs = modules.flatMap(module => ['--filter', module.name]);
+        args = ['version', '-r', '--no-git-tag-version', '--no-git-checks', level, ...(preid ? ['--preid', preid] : []), ...moduleArgs];
+        break;
+      }
     }
-    return spawn(Runtime.workspace.manager, [...args, ...moduleArgs], { cwd: Runtime.workspace.path, stdio: 'inherit' });
+    return spawn(Runtime.workspace.manager, args, { cwd: Runtime.workspace.path, stdio: 'inherit' });
   }
 
   /**
