@@ -7,8 +7,12 @@ import { OidcAuthenticator, type OidcAuthenticatorOptions } from '@travetto/auth
 import { Suite, Test } from '@travetto/test';
 import { type WebFilterContext, WebRequest, WebResponse } from '@travetto/web';
 
-function createContext(httpQuery: Record<string, string> = {}, cookieHeader?: string): WebFilterContext {
-  const headers: Record<string, string> = {};
+function createContext(
+  httpQuery: Record<string, string> = {},
+  cookieHeader?: string,
+  extraHeaders: Record<string, string> = {}
+): WebFilterContext {
+  const headers: Record<string, string> = { ...extraHeaders };
   if (cookieHeader) {
     headers.Cookie = cookieHeader;
   }
@@ -123,6 +127,41 @@ class OidcAuthenticatorSuite {
       const tamperedState = await authenticator.getState(createContext({}, `${cookieHeader}tampered`));
       assert.strictEqual(tamperedState, undefined);
       assert.strictEqual(await authenticator.getState(), undefined);
+    } finally {
+      restoreFetch();
+    }
+  }
+
+  @Test()
+  async verifyDefaultReturnToUsesRefererHeader() {
+    const restoreFetch = mockDiscoveryFetch();
+    try {
+      const authenticator = createAuthenticator();
+      const response = await captureRedirectResponse(
+        authenticator,
+        createContext({}, undefined, { Referer: 'https://app.example.com/recipes' })
+      );
+      const setCookie = response.headers.get('Set-Cookie');
+      assert(setCookie);
+      const cookieHeader = setCookie
+        .split(/,\s*(?=[^;]+=)/)
+        .map(header => header.split(';')[0])
+        .join('; ');
+      const state = await authenticator.getState(createContext({}, cookieHeader));
+      assert.strictEqual(state?.returnTo, 'https://app.example.com/recipes');
+
+      const optedOut = createAuthenticator({ getReturnTo: () => undefined });
+      const optOutResponse = await captureRedirectResponse(
+        optedOut,
+        createContext({}, undefined, { Referer: 'https://app.example.com/recipes' })
+      );
+      const optOutCookie = optOutResponse.headers.get('Set-Cookie')!;
+      const optOutHeader = optOutCookie
+        .split(/,\s*(?=[^;]+=)/)
+        .map(header => header.split(';')[0])
+        .join('; ');
+      const optOutState = await optedOut.getState(createContext({}, optOutHeader));
+      assert.strictEqual(optOutState?.returnTo, undefined);
     } finally {
       restoreFetch();
     }

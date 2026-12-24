@@ -21,6 +21,10 @@ function defaultToPrincipal(claims: OidcClaims, userInfo: OidcUserInfo | undefin
   };
 }
 
+function defaultGetReturnTo(context: WebFilterContext): string | undefined {
+  return context.request.headers.get('Referer') ?? undefined;
+}
+
 /**
  * Web-standard OpenID Connect authenticator backed by openid-client v6
  */
@@ -28,6 +32,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   #options: OidcAuthenticatorOptions;
   #configurationPromise?: Promise<client.Configuration>;
   #toPrincipal: (claims: OidcClaims, userInfo: OidcUserInfo | undefined, issuer: string) => SimplePrincipal;
+  #getReturnTo: (context: WebFilterContext) => string | undefined;
   #scopes: string;
   #cookieName: string;
   #cookieSecure: boolean;
@@ -37,6 +42,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
     this.#options = options;
     this.#scopes = [options.scopes ?? DEFAULT_SCOPES].flat().join(' ');
     this.#toPrincipal = options.toPrincipal ?? defaultToPrincipal;
+    this.#getReturnTo = options.getReturnTo ?? defaultGetReturnTo;
     this.#cookieName = options.cookieName ?? DEFAULT_COOKIE_NAME;
     this.#cookieSecure = options.cookieSecure ?? new URL(options.redirectUri).protocol === 'https:';
     this.#maxAgeSeconds = options.stateMaxAgeSeconds ?? DEFAULT_STATE_MAX_AGE_SECONDS;
@@ -113,7 +119,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
   }
 
   async #buildAuthorizationResponse(context: WebFilterContext): Promise<WebResponse> {
-    const returnTo = this.#options.getReturnTo?.(context);
+    const returnTo = this.#getReturnTo(context);
     const transaction: OidcTransaction = {
       state: client.randomState(),
       nonce: client.randomNonce(),
