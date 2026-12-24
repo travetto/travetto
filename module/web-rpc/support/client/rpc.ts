@@ -96,8 +96,8 @@ function registerTimeout<T>(
   stop: (value: T) => void
 ): void {
   const timer = start(() => controller.abort(), timeout);
-  if (isRecord(timer) && 'unref' in timer && typeof timer.unref === 'function') {
-    timer.unref();
+  if (isRecord(timer) && 'unref' in timer && typeof timer['unref'] === 'function') {
+    timer['unref']();
   }
   controller.signal.onabort = (): void => {
     timer && stop(timer);
