@@ -23,7 +23,7 @@
     "pretest": "TRV_AUTO_BUILD=true trv service start -q",
     "start": "trvc -w",
     "restart": "pnpm install --frozen-lockfile && trvc --clean && trvc -w",
-    "sync-tsconfig": "node module/repo/bin/sync-tsconfig.ts",
+    "sync-tsconfig": "node module/repo/support/bin/sync-tsconfig.ts",
     "test": "trv test -f tap-summary",
     "lint": "trv lint:check",
     "format": "trv lint:format",
