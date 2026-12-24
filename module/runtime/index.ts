@@ -1,5 +1,5 @@
-import type {} from './src/global.d.ts';
-import type {} from './src/trv.d.ts';
+export type {} from './src/global.d.ts';
+export type {} from './src/trv.d.ts';
 
 export * from './src/async-iterable.ts';
 export * from './src/binary.ts';

@@ -1,4 +1,4 @@
-import type {} from './src/trv.d.ts';
+export type {} from './src/trv.d.ts';
 
 export * from './src/color.ts';
 export * from './src/execute.ts';
