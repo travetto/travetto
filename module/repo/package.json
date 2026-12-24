@@ -18,7 +18,7 @@
     "directory": "module/repo"
   },
   "bin": {
-    "trv-sync-tsconfig": "./dist/bin/sync-tsconfig.js"
+    "trv-sync-tsconfig": "./bin/sync-tsconfig.js"
   },
   "files": [
     "dist/index.*",
