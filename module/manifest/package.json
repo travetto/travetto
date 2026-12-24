@@ -1,6 +1,6 @@
 {
   "name": "@travetto/manifest",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "Support for project indexing, manifesting, along with file watching",
   "keywords": [
     "manifest",

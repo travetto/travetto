@@ -1,6 +1,6 @@
 {
   "name": "@travetto/schema",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "Data type registry for runtime validation, reflection and binding.",
   "keywords": [
     "ast-transformations",

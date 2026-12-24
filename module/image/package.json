@@ -1,6 +1,6 @@
 {
   "name": "@travetto/image",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "Image support, resizing, and optimization",
   "keywords": [
     "images",

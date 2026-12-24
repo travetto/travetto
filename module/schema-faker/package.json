@@ -1,6 +1,6 @@
 {
   "name": "@travetto/schema-faker",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "Data generation for schema-registered objects.",
   "keywords": [
     "decorators",

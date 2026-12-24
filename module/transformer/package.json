@@ -1,6 +1,6 @@
 {
   "name": "@travetto/transformer",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "Functionality for AST transformations, with transformer registration, and general utils",
   "keywords": [
     "ast-transformations",

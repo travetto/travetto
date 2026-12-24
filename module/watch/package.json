@@ -1,6 +1,6 @@
 {
   "name": "@travetto/watch",
-  "version": "9.0.0-alpha.0",
+  "version": "9.0.0-alpha.1",
   "description": "File system watching for Travetto workspaces and compiled outputs",
   "keywords": [
     "manifest",
