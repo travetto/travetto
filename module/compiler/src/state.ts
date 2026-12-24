@@ -54,7 +54,7 @@ export class CompilerState {
   #writeFile(location: string, text: string): void {
     fs.mkdirSync(path.dirname(location), { recursive: true });
     fs.writeFileSync(location, text, 'utf8');
-    if (location.endsWith('.js') && text.startsWith('#!')) {
+    if (/[\\/]dist[\\/]bin[\\/][^\\/]+\.js$/.test(location)) {
       fs.chmodSync(location, 0o755);
     }
   }
