@@ -63,6 +63,16 @@ const get = async (...args: string[]) =>
   CliParseUtil.parse(SchemaRegistryIndex.getConfig(Entity), args, CliCommandRegistryIndex.get(Entity).parseConfig!);
 const unused = (state: ParsedState) => state.unknown;
 
+@CliCommand()
+class ShortFlagCollisionCommand {
+  mainScripts = true;
+
+  @CliFlag({ short: 'm' })
+  module?: string;
+
+  main() {}
+}
+
 @Suite()
 class SchemaBindingSuite {
   async checkArgs(args: string[], expected: unknown[], raw?: unknown[]) {
@@ -245,5 +255,18 @@ class SchemaBindingSuite {
 
     state = await get('--long=--hello,--gogo');
     assert.deepStrictEqual(state.values.long, ['--hello,--gogo']);
+  }
+
+  @Test()
+  async testAutoShortFlagCollision() {
+    const config = CliCommandRegistryIndex.get(ShortFlagCollisionCommand).parseConfig!;
+    assert.strictEqual(config.options.mainScripts.short, undefined);
+    assert.strictEqual(config.options.module.short, 'm');
+
+    const command = new ShortFlagCollisionCommand();
+    const state = await CliParseUtil.parse(SchemaRegistryIndex.getConfig(ShortFlagCollisionCommand), ['-m', '@recipes/api'], config);
+    CliCommandSchemaUtil.bindInput(command, state);
+    assert.strictEqual(command.module, '@recipes/api');
+    assert.deepStrictEqual(state.positionals, []);
   }
 }

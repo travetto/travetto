@@ -75,8 +75,9 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
       const aliases: string[] = (field.aliases = [...envAliases]);
 
       if (short === undefined) {
-        short = fieldName.at(0);
-        if (short && !used.has(short)) {
+        const candidate = fieldName.at(0);
+        if (candidate && !used.has(candidate)) {
+          short = candidate;
           registerAlias(aliases, `-${short}`, fieldName);
           used.add(short);
         }
