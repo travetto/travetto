@@ -1,6 +1,7 @@
 import { setMaxListeners } from 'node:events';
+import { existsSync, watch as watchFs } from 'node:fs';
 
-import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CommonUtil } from './common.ts';
@@ -406,6 +407,16 @@ export class Compiler {
       this.#logWatchSummary();
       if (!this.#noEmit) {
         void this.#state.ensureDependencies(this.#shutdownSignal, true);
+      }
+
+      const manifestFile = ManifestUtil.getManifestLocation(this.#context);
+      if (!this.#noEmit && existsSync(manifestFile)) {
+        const check = (_event?: string, filename?: string | Buffer | null): void => {
+          if ((!filename || filename === path.basename(manifestFile)) && !this.#shuttingDown && !existsSync(manifestFile)) {
+            this.#watcher?.fail(new CompilerReset('Manifest removed; restarting compiler', { soft: true }));
+          }
+        };
+        watchFs(path.dirname(manifestFile), { signal: this.#shutdownSignal }, check).on('error', () => check());
       }
 
       try {

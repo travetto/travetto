@@ -70,8 +70,8 @@ export class CompilerUtil {
         foldersToRemove.push(path.resolve(root, context.build.outputFolder));
       }
 
+      await Promise.all(foldersToRemove.map(folder => removeTree(path.resolve(context.workspace.path, folder))));
       await Promise.all([
-        ...foldersToRemove.map(folder => removeTree(path.resolve(context.workspace.path, folder))),
         fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),
         fs.rm(path.resolve(context.workspace.path, '.trv/manifests'), { recursive: true, force: true }),
         fs.rm(path.resolve(context.workspace.path, '.trv/workspaces.json'), { force: true })
