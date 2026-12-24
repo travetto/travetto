@@ -1,4 +1,4 @@
-import type {} from './src/global.d.ts';
+export type {} from './src/global.d.ts';
 
 export * from './src/bind-util.ts';
 export * from './src/data.ts';

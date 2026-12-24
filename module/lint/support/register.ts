@@ -10,13 +10,13 @@ const VSCODE_SETTINGS_DEFAULTS: Record<string, unknown> = {
   'files.insertFinalNewline': true
 };
 const OXLINT_CONFIG_CONTENT = `
-const { oxlintConfig } = await import('@travetto/lint/support/oxlint.ts');
+import { oxlintConfig } from '@travetto/lint/support/oxlint.js';
 export default oxlintConfig({
   // Override here
 });
 `.trimStart();
 const OXFMT_CONFIG_CONTENT = `
-const { oxfmtConfig } = await import('@travetto/lint/support/oxfmt.ts');
+import { oxfmtConfig } from '@travetto/lint/support/oxfmt.js';
 export default oxfmtConfig({
   // Override here
 });

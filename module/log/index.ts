@@ -1,4 +1,4 @@
-import type {} from './src/trv.d.ts';
+export type {} from './src/trv.d.ts';
 
 export * from './src/appender/console.ts';
 export * from './src/appender/file.ts';

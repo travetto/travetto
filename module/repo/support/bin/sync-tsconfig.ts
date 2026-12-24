@@ -87,7 +87,7 @@ async function loadManifest(): Promise<typeof ManifestModule> {
   try {
     return await import('@travetto/manifest');
   } catch {
-    const localIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../manifest/index.ts');
+    const localIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../manifest/index.ts');
     return await import(pathToFileURL(localIndex).href);
   }
 }

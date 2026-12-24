@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Suite, Test } from '@travetto/test';
 
-import { syncTsconfigs } from '../bin/sync-tsconfig.ts';
+import { syncTsconfigs } from '../support/bin/sync-tsconfig.ts';
 
 async function writeJson(filePath: string, payload: Record<string, unknown>): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });

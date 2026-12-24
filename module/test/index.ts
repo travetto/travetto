@@ -1,4 +1,4 @@
-import type {} from './src/trv.d.ts';
+export type {} from './src/trv.d.ts';
 
 export * from './src/consumer/registry-index.ts';
 export * from './src/consumer/types.ts';
