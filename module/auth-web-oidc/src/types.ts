@@ -91,6 +91,7 @@ export interface OidcAuthenticatorOptions {
   authorizationParameters?: (context: WebFilterContext) => Record<string, string>;
   /**
    * Optional hook to determine post-login return location stored in transaction state
+   * (defaults to the request `Referer` header)
    */
   getReturnTo?: (context: WebFilterContext) => string | undefined;
 }
