@@ -1,7 +1,14 @@
-import type { IndexedModule } from '@travetto/manifest';
+import path from 'node:path';
+
+import { type IndexedModule, PACKAGE_MANAGERS } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import { CliScmUtil } from './scm.ts';
+
+const IGNORED_PACKAGE_FILES = new Set([
+  'package.json',
+  ...PACKAGE_MANAGERS.flatMap(manager => [manager.lock, ...(manager.workspaceFile ? [manager.workspaceFile] : [])])
+]);
 
 type ModuleGraphEntry = { children: Set<string>; name: string; active: Set<string>; parents?: string[] };
 
@@ -106,7 +113,7 @@ export class CliModuleUtil {
     if (config.since) {
       try {
         const files = await CliScmUtil.findChangedFiles(config.since, 'HEAD');
-        return files.filter(file => !file.endsWith('package.json') && !file.endsWith('package-lock.json'));
+        return files.filter(file => !IGNORED_PACKAGE_FILES.has(path.basename(file)));
       } catch (error) {
         if (config.logError && error instanceof Error) {
           console.error(error.message);
