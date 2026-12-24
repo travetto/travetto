@@ -1,17 +1,7 @@
 {
-  "import": [
-    "@travetto/lint/resources/cspell.json"
-  ],
+  "import": ["@travetto/lint/resources/cspell.json"],
   "dictionaries": ["lorem-ipsum"],
-  "ignorePaths": [
-    "archived/**",
-    "**/gen/**/*.html",
-    "**/DOC.html",
-    "**/README.md",
-    "**/*.generated.*",
-    "**/*.tpl",
-    "**/*.svg"
-  ],
+  "ignorePaths": ["archived/**", "**/gen/**/*.html", "**/DOC.html", "**/README.md", "**/*.generated.*", "**/*.tpl", "**/*.svg"],
   "words": [
     "ABCDEFGHJIJKLMNOPQRSTUVWXYZ",
     "addgroup",
@@ -27,7 +17,8 @@
     "GraphViz",
     "olivegreen",
     "pgcrypto",
-    "PRIMARYKEY", 
+    "PKCE",
+    "PRIMARYKEY",
     "SAVEPOINT",
     "tinyint",
     "transpilable",

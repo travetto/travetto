@@ -23,6 +23,12 @@ export const MODULES = {
     displayName: 'Web Auth',
     description: 'Web authentication integration support for the Travetto framework'
   },
+  AuthWebOidc: {
+    name: '@travetto/auth-web-oidc',
+    folder: '@travetto/auth-web-oidc',
+    displayName: 'Web Auth OIDC',
+    description: 'Web-standard OpenID Connect authentication integration for the Travetto framework'
+  },
   AuthWebPassport: {
     name: '@travetto/auth-web-passport',
     folder: '@travetto/auth-web-passport',

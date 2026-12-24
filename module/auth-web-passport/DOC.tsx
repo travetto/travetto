@@ -6,7 +6,12 @@ import { PassportAuthenticator } from './src/authenticator.ts';
 export const text = (
   <>
     <c.StdHeader />
-    This is a primary integration for the {d.module('AuthWeb')} module. <br />
+    <c.Note>
+      <strong>Deprecated (Legacy):</strong> This module relies on {d.module('WebConnect')} for Express/Connect compatibility and is
+      maintained for legacy consumers only. For new applications, use {d.module('AuthWebOidc')}, which uses {d.library('OpenIdClient')} v6
+      and Web-standard {d.library('Fetch')} APIs.
+    </c.Note>
+    This is a legacy integration for the {d.module('AuthWeb')} module. <br />
     Within the node ecosystem, the most prevalent auth framework is {d.library('Passport')}. With countless integrations, the desire to
     leverage as much of it as possible, is extremely high. To that end, this module provides support for {d.library('Passport')} baked in.
     Registering and configuring a {d.library('Passport')} strategy is fairly straightforward.

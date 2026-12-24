@@ -34,9 +34,12 @@ export class CodecUtil {
   }
 
   /** Return buffer from base64 string  */
-  static fromBase64String(value: string): BinaryArray {
+  static fromBase64String(
+    value: string,
+    options?: { alphabet?: 'base64' | 'base64url'; lastChunkHandling?: 'loose' | 'strict' | 'stop-before-partial' }
+  ): BinaryArray {
     try {
-      return Uint8Array.fromBase64(value);
+      return Uint8Array.fromBase64(value, options);
     } catch (err) {
       if (err instanceof SyntaxError) {
         throw new RuntimeError('Invalid base64 string', { cause: err });
@@ -46,8 +49,8 @@ export class CodecUtil {
   }
 
   /** Convert value to base64 string  */
-  static toBase64String(value: BinaryArray): string {
-    return BinaryUtil.binaryArrayToUint8Array(value).toBase64();
+  static toBase64String(value: BinaryArray, options?: { alphabet?: 'base64' | 'base64url'; omitPadding?: boolean }): string {
+    return BinaryUtil.binaryArrayToUint8Array(value).toBase64(options);
   }
 
   /** Return buffer from utf8 string  */

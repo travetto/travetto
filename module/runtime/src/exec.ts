@@ -140,7 +140,7 @@ export class ExecUtil {
         hasToken = true;
       } else if (quote === code) {
         quote = undefined;
-      } else if (quote === undefined && (code === 39 /* single quote */ || code === 34 /* double quote */)) {
+      } else if (quote === undefined && (code === 39 /* single quote */ || code === 34) /* double quote */) {
         quote = code;
         hasToken = true;
       } else if (quote === undefined && WHITESPACE.has(code)) {

@@ -20,11 +20,12 @@ class LintRegisterSuite {
       const extensionsFile = path.join(workspaceDirectory, '.vscode', 'extensions.json');
 
       const createdSettings = JSON.parse(await fs.readFile(settingsFile, 'utf8'));
+      assert.strictEqual(createdSettings['editor.defaultFormatter'], 'oxc.oxc-vscode');
       assert.strictEqual(createdSettings['editor.formatOnSave'], true);
       assert.strictEqual(createdSettings['files.insertFinalNewline'], true);
-      assert.deepStrictEqual(createdSettings['[json]'], { 'editor.defaultFormatter': 'oxc.oxc-vscode' });
-      assert.deepStrictEqual(createdSettings['[jsonc]'], { 'editor.defaultFormatter': 'oxc.oxc-vscode' });
-      assert.deepStrictEqual(createdSettings['[markdown]'], { 'editor.defaultFormatter': 'oxc.oxc-vscode' });
+      assert.strictEqual(createdSettings['[json]'], undefined);
+      assert.strictEqual(createdSettings['[jsonc]'], undefined);
+      assert.strictEqual(createdSettings['[markdown]'], undefined);
 
       const createdExtensions = JSON.parse(await fs.readFile(extensionsFile, 'utf8'));
       assert.deepStrictEqual(createdExtensions.recommendations, ['oxc.oxc-vscode']);
@@ -43,9 +44,10 @@ class LintRegisterSuite {
       await LintRegisterUtil.registerVscodeExtensions(workspaceDirectory);
 
       const mergedSettings = JSON.parse(await fs.readFile(settingsFile, 'utf8'));
+      assert.strictEqual(mergedSettings['editor.defaultFormatter'], 'oxc.oxc-vscode');
       assert.strictEqual(mergedSettings['editor.formatOnSave'], false);
       assert.strictEqual(mergedSettings['files.insertFinalNewline'], true);
-      assert.deepStrictEqual(mergedSettings['[json]'], { 'editor.tabSize': 4, 'editor.defaultFormatter': 'oxc.oxc-vscode' });
+      assert.deepStrictEqual(mergedSettings['[json]'], { 'editor.tabSize': 4 });
 
       const mergedExtensions = JSON.parse(await fs.readFile(extensionsFile, 'utf8'));
       assert.deepStrictEqual(mergedExtensions.recommendations, ['esbenp.prettier-vscode', 'oxc.oxc-vscode']);
