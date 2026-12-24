@@ -132,7 +132,11 @@ export class SimpleResolver implements TransformResolver {
    * Is the file/import known to the index, helpful for determine ownership
    */
   isKnownFile(fileOrImport: string): boolean {
-    return this.#manifestIndex.getFromSource(fileOrImport) !== undefined || this.#manifestIndex.getFromImport(fileOrImport) !== undefined;
+    return (
+      this.#manifestIndex.getFromSource(fileOrImport) !== undefined ||
+      this.#manifestIndex.getFromImport(fileOrImport) !== undefined ||
+      this.getFileImport(fileOrImport) !== undefined
+    );
   }
 
   /**
