@@ -261,7 +261,7 @@ export class PackageManager {
     for (const { pkg } of packages) {
       for (const group of [pkg.dependencies ?? {}, pkg.devDependencies ?? {}, pkg.optionalDependencies ?? {}, pkg.peerDependencies ?? {}]) {
         for (const [module, ver] of Object.entries(versions)) {
-          if (module in group && !/^[*]|(file:.*)$/.test(group[module])) {
+          if (module in group && /^[\^~]?\d/.test(group[module])) {
             group[module] = ver;
           }
         }
