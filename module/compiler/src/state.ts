@@ -17,7 +17,7 @@ import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
 import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
-import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent, CompilerWatchOptions } from './types.ts';
+import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
 export class CompilerState {
@@ -37,7 +37,6 @@ export class CompilerState {
 
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
-  #modules: ManifestModule[];
   #tsProgram: CompilerProgram;
   #watch = false;
   #noEmit = false;
@@ -66,9 +65,7 @@ export class CompilerState {
     this.#manifest = idx.manifest;
     this.#tsProgram = new CompilerProgram(this.#manifestIndex, { noEmit });
 
-    this.#modules = Object.values(this.#manifest.modules);
-
-    for (const module of this.#modules) {
+    for (const module of Object.values(this.#manifest.modules)) {
       if (!module.workspace) {
         continue;
       }
@@ -112,18 +109,8 @@ export class CompilerState {
     return this.#manifestIndex;
   }
 
-  getArbitraryInputFile(): string {
-    const randomSource = this.#manifestIndex.getWorkspaceModules().filter(module => module.files.src?.length)[0].files.src[0].sourceFile;
-
-    return this.getBySource(randomSource)!.sourceFile;
-  }
-
   async getProgram(force = false): Promise<tss.Program> {
     return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
-  }
-
-  #resolveEmittedFilePath(entry: CompileStateEntry, emittedPath: string): { outputLocation: string } {
-    return CompilerUtil.resolveEmittedFilePath(entry.outputFile, emittedPath);
   }
 
   #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
@@ -231,7 +218,7 @@ export class CompilerState {
         }
         break;
       case 'typings': {
-        const { outputLocation } = this.#resolveEmittedFilePath(entry, output);
+        const { outputLocation } = CompilerUtil.resolveEmittedFilePath(entry.outputFile, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }
@@ -395,19 +382,8 @@ export class CompilerState {
     return this.#tsProgram.getNoEmitOnError();
   }
 
-  /**
-   * Return leaf watchOptions extracted from tsconfig.json
-   */
-  getWatchOptions(): CompilerWatchOptions {
-    return this.#tsProgram.getWatchOptions();
-  }
-
   hasErrors(sourceFile?: string): boolean {
     return sourceFile ? this.#failures.has(sourceFile) : this.#failures.size > 0;
-  }
-
-  getAllErrors(): [file: string, count: number][] {
-    return [...this.#failures.entries()];
   }
 
   /**
@@ -472,23 +448,6 @@ export class CompilerState {
     this.#sourceToEntry.set(sourceFile, entry);
 
     return entry;
-  }
-
-  checkIfSourceChanged(sourceFile: string): boolean {
-    const contents = this.#readFile(sourceFile);
-    if (contents === undefined) {
-      return false;
-    }
-    const previousContents = this.#sourceContents.get(sourceFile);
-    if (contents.length === 0 && (previousContents?.length ?? 0) > 0) {
-      return false;
-    }
-    const changed = previousContents !== contents;
-    if (changed) {
-      this.#sourceContents.set(sourceFile, contents);
-      this.#tsProgram.markChanged(sourceFile);
-    }
-    return changed;
   }
 
   resetSource(sourceFile: string): void {

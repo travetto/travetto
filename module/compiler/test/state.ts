@@ -707,7 +707,7 @@ class CompilerStateTests {
       }
       assert.deepStrictEqual(initialResults, [{ diagnostics: 0 }]);
 
-      // Modify on disk without calling resetSource or checkIfSourceChanged
+      // Modify on disk without calling resetSource
       await fs.promises.writeFile(alphaFile, "export const count: number = 'bad';\n", 'utf8');
       const refreshedResults: { diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {

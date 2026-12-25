@@ -97,7 +97,6 @@ export class CompilerProgram {
   #manifestIndex: ManifestIndex;
   #manifest: ManifestRoot;
   #noEmit: boolean;
-  #watchOptions: CompilerWatchOptions = {};
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
   #api?: tss.API;
@@ -139,13 +138,6 @@ export class CompilerProgram {
   }
 
   /**
-   * Get leaf watchOptions read from tsconfig.json (inherited watchOptions across extends are not merged)
-   */
-  getWatchOptions(): CompilerWatchOptions {
-    return this.#watchOptions;
-  }
-
-  /**
    * Return whether noEmitOnError is enabled in the resolved compiler options
    */
   getNoEmitOnError(): boolean {
@@ -173,7 +165,6 @@ export class CompilerProgram {
     }
 
     const parsed = this.#api!.parseConfigFile(tsconfigFile);
-    this.#watchOptions = CompilerProgram.extractWatchOptions(parsed.raw);
     const { options } = parsed;
     const workspacePaths: Record<string, string[]> = {};
     for (const module of this.#manifestIndex.getWorkspaceModules()) {

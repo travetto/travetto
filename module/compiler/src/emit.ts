@@ -10,7 +10,6 @@ import { CompilerUtil } from './util.ts';
 export interface EmitOutputEntry {
   outputLocation: string;
   text: string;
-  isDeclaration: boolean;
 }
 
 export interface EmitSourceOptions {
@@ -202,7 +201,7 @@ export class CompilerEmitUtil {
     const outputs: EmitOutputEntry[] = [];
     for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {
       const resolved = resolvePath(emittedPath);
-      outputs.push({ ...resolved, text: emittedFile.text, isDeclaration: true });
+      outputs.push({ ...resolved, text: emittedFile.text });
     }
 
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
@@ -220,12 +219,11 @@ export class CompilerEmitUtil {
       const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
       outputs.push({
         outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
-        text: patched.sourceMapText,
-        isDeclaration: false
+        text: patched.sourceMapText
       });
       outputText = this.attachSourceMappingUrl(outputText, mapFileName);
     }
-    outputs.push({ ...resolved, text: outputText, isDeclaration: false });
+    outputs.push({ ...resolved, text: outputText });
 
     return {
       outputs,

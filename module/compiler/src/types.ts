@@ -36,12 +36,4 @@ export type StartupDeltaEvent = {
 };
 export type CompilerWatchEvent = { action: ChangeEventType; file: string; entry: CompileStateEntry; moduleFile: string };
 
-export class CompilerReset extends Error {
-  files?: string[];
-  soft?: boolean;
-  constructor(message: string, extra?: ErrorOptions & { files?: string[]; soft?: boolean }) {
-    super(message, extra);
-    this.files = extra?.files;
-    this.soft = extra?.soft;
-  }
-}
+export class CompilerReset extends Error {}
