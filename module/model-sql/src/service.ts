@@ -485,7 +485,6 @@ export abstract class BaseSQLModelService<C = unknown>
           sql: string;
           values: unknown[];
           count: number;
-          identifier?: string;
         };
 
         const commands: SqlCommand[] = [];
@@ -531,7 +530,7 @@ export abstract class BaseSQLModelService<C = unknown>
               const result = await this.connection.execute(command.sql, command.values);
               if (command.type === 'update' && result.count === 0) {
                 counts.error += 1;
-                errors.push(new NotFoundError(modelClass, command.identifier!));
+                errors.push(new NotFoundError(modelClass, `Bulk update missed ${command.count} record(s)`));
               } else if (command.type === 'delete' && result.count < command.count) {
                 counts.delete += result.count;
                 const missingCount = command.count - result.count;
