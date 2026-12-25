@@ -8,21 +8,15 @@ import type { RegistrationMethods, RegistryAdapter, RegistrySimpleStore } from '
 export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<{}>> implements RegistrySimpleStore {
   // Core data
   #adapters = new Map<Class, A>();
-  #idToCls = new Map<string, Class>();
   #adapterCls: new (cls: Class) => A;
   #finalized = new Map<Class, boolean>();
 
   constructor(adapterCls: new (cls: Class) => A) {
     this.#adapterCls = adapterCls;
-    this.getClassById = this.getClassById.bind(this);
   }
 
   getClasses(): Class[] {
     return Array.from(this.#adapters.keys());
-  }
-
-  getClassById(id: string): Class {
-    return this.#idToCls.get(id)!;
   }
 
   finalize(cls: Class, parentConfig?: ReturnType<A['get']>): void {
@@ -42,7 +36,6 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     if (!this.#adapters.has(cls)!) {
       const adapter = new this.#adapterCls(cls);
       this.#adapters.set(cls, adapter);
-      this.#idToCls.set(cls.Ⲑid, cls);
     }
 
     return castTo(this.#adapters.get(cls));

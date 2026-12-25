@@ -3,7 +3,6 @@ import { type Class, castTo, Env, flushPendingFunctions, isClass, Runtime, Runti
 import type { RegistryIndex, RegistryIndexClass } from './types.ts';
 
 class $Registry {
-  #resolved = false;
   #initialized?: Promise<unknown>;
   #indexByClass = new Map<RegistryIndexClass, RegistryIndex>();
   #indexes: RegistryIndex[] = [];
@@ -66,43 +65,28 @@ class $Registry {
    * Run initialization
    */
   async #init(): Promise<void> {
-    try {
-      this.#resolved = false;
-
-      if (this.trace) {
-        console.debug('Initializing');
-      }
-
-      // Ensure everything is loaded
-      for (const entry of RuntimeIndex.find({
-        module: module => {
-          const role = Env.TRV_ROLE.value;
-          return (
-            role !== 'test' && // Skip all modules when in test
-            module.roles.includes('std') &&
-            (!Runtime.production || module.production || (role === 'doc' && module.roles.includes(role)))
-          );
-        },
-        folder: folder => folder === 'src' || folder === '$index'
-      })) {
-        await Runtime.importFrom(entry.import);
-      }
-
-      // Flush all load events
-      const added = flushPendingFunctions().filter(isClass);
-      this.process(added);
-    } finally {
-      this.#resolved = true;
+    if (this.trace) {
+      console.debug('Initializing');
     }
-  }
 
-  /**
-   * Verify initialized state
-   */
-  verifyInitialized(): void {
-    if (!this.#resolved) {
-      throw new RuntimeError('Registry not initialized, call init() first');
+    // Ensure everything is loaded
+    for (const entry of RuntimeIndex.find({
+      module: module => {
+        const role = Env.TRV_ROLE.value;
+        return (
+          role !== 'test' && // Skip all modules when in test
+          module.roles.includes('std') &&
+          (!Runtime.production || module.production || (role === 'doc' && module.roles.includes(role)))
+        );
+      },
+      folder: folder => folder === 'src' || folder === '$index'
+    })) {
+      await Runtime.importFrom(entry.import);
     }
+
+    // Flush all load events
+    const added = flushPendingFunctions().filter(isClass);
+    this.process(added);
   }
 
   /**
