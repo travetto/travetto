@@ -1,6 +1,6 @@
 import { errors, jwtVerify, SignJWT } from 'jose';
 
-import { type AuthContext, AuthenticationError, type AuthToken, type Principal } from '@travetto/auth';
+import { AuthenticationError, type AuthToken, type Principal } from '@travetto/auth';
 import { Inject, Injectable } from '@travetto/di';
 import { RuntimeError } from '@travetto/runtime';
 import { CookieJar, type WebAsyncContext, type WebRequest, type WebResponse } from '@travetto/web';
@@ -15,9 +15,6 @@ import { CommonPrincipalCodecSymbol, type PrincipalCodec } from './types.ts';
 export class JWTPrincipalCodec implements PrincipalCodec {
   @Inject()
   config: WebAuthConfig;
-
-  @Inject()
-  authContext: AuthContext;
 
   @Inject()
   webAsyncContext: WebAsyncContext;

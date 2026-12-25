@@ -11,7 +11,6 @@ export type WebAuthKeyEntry = {
 
 @Config('web.auth')
 export class WebAuthConfig {
-  applies: boolean = false;
   mode: 'cookie' | 'header' = 'cookie';
   header: string = 'Authorization';
   cookie: string = 'trv_auth';
