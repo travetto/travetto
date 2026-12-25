@@ -93,7 +93,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { id: '123n', value: '456789012345678901234567890n', name: 'test' }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     // BigInt values are serialized as strings with 'n' suffix in JSON responses
     assert.strictEqual(response1.body.id, 123n);
     assert.strictEqual(response1.body.value, 456789012345678901234567890n);
@@ -105,7 +105,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { id: '999', value: '123456789012345', name: 'test2' }
     });
 
-    assert.ok(response2.body);
+    assert.exists(response2.body);
     assert.strictEqual(response2.body.id, 999n);
     assert.strictEqual(response2.body.value, 123456789012345n);
     assert.strictEqual(response2.body.name, 'test2');
@@ -116,7 +116,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { id: 42, value: 9007199254740991, name: 'test3' }
     });
 
-    assert.ok(response3.body);
+    assert.exists(response3.body);
     assert.strictEqual(response3.body.id, 42n);
     assert.strictEqual(response3.body.value, 9007199254740991n);
     assert.strictEqual(response3.body.name, 'test3');
@@ -133,7 +133,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     assert.strictEqual(response1.body.value, 123456789n);
 
     // BigInt as numeric string
@@ -145,7 +145,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response2.body);
+    assert.exists(response2.body);
     assert.strictEqual(response2.body.value, 987654321n);
 
     // BigInt as number
@@ -157,7 +157,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response3.body);
+    assert.exists(response3.body);
     assert.strictEqual(response3.body.value, 999n);
   }
 
@@ -168,7 +168,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { values: ['1n', '2n', '3n'] }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     assert.hasSize(response1.body.values, 3);
     assert.strictEqual(response1.body.values[0], 1n);
     assert.strictEqual(response1.body.values[1], 2n);
@@ -179,7 +179,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { values: ['100', '200', '300'] }
     });
 
-    assert.ok(response2.body);
+    assert.exists(response2.body);
     assert.hasSize(response2.body.values, 3);
     assert.strictEqual(response2.body.values[0], 100n);
     assert.strictEqual(response2.body.values[1], 200n);
@@ -190,7 +190,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { values: [10, 20, 30] }
     });
 
-    assert.ok(response3.body);
+    assert.exists(response3.body);
     assert.hasSize(response3.body.values, 3);
     assert.strictEqual(response3.body.values[0], 10n);
     assert.strictEqual(response3.body.values[1], 20n);
@@ -207,7 +207,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     assert.hasSize(response1.body.values, 3);
     assert.strictEqual(response1.body.values[0], 1n);
     assert.strictEqual(response1.body.values[1], 2n);
@@ -221,7 +221,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response2.body);
+    assert.exists(response2.body);
     assert.hasSize(response2.body.values, 3);
     assert.strictEqual(response2.body.values[0], 100n);
     assert.strictEqual(response2.body.values[1], 200n);
@@ -236,7 +236,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { amount: '500n' }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     assert.strictEqual(response1.body.amount, 500n);
 
     // Below minimum
@@ -272,7 +272,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { required: '100n', optional: '200n' }
     });
 
-    assert.ok(response1.body);
+    assert.exists(response1.body);
     assert.strictEqual(response1.body.required, 100n);
     assert.strictEqual(response1.body.optional, 200n);
 
@@ -282,7 +282,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { required: '100n' }
     });
 
-    assert.ok(response2.body);
+    assert.exists(response2.body);
     assert.strictEqual(response2.body.required, 100n);
     assert.strictEqual(response2.body.optional, undefined);
 
@@ -311,7 +311,7 @@ class BigIntWebTest extends BaseWebSuite {
       }
     });
 
-    assert.ok(response.body);
+    assert.exists(response.body);
     assert.strictEqual(response.body.bigIntValue, 9007199254740991n);
     assert.strictEqual(response.body.numberValue, 42.5);
     assert.strictEqual(response.body.stringValue, 'hello');
@@ -355,7 +355,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { id: '1n', value: largeValue, name: 'large' }
     });
 
-    assert.ok(response.body);
+    assert.exists(response.body);
     // BigInt serialized back as string with 'n' suffix
     assert.strictEqual(response.body.value, 99999999999999999999999999999n);
     assert.strictEqual(response.body.name, 'large');
@@ -369,7 +369,7 @@ class BigIntWebTest extends BaseWebSuite {
       body: { id: '123n', value: '456n', name: 'test' }
     });
 
-    assert.ok(response.body);
+    assert.exists(response.body);
 
     // BigInt values are serialized as strings with 'n' suffix in JSON
     assert.typeOf(response.body.id, 'bigint');

@@ -214,9 +214,9 @@ class Validation {
   @Test()
   async verifyMultipleNested() {
     const fields = SchemaRegistryIndex.get(SubClassC).getFields();
-    assert.ok('c' in fields);
-    assert.ok('b' in fields);
-    assert.ok('a' in fields);
+    assert.hasProperty(fields, 'c');
+    assert.hasProperty(fields, 'b');
+    assert.hasProperty(fields, 'a');
   }
 
   @Test()

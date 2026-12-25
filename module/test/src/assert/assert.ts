@@ -20,9 +20,24 @@ type TypeOfMap = {
 
 export interface TravettoAssertExtensions {
   /**
+   * Assert that `value` is neither `null` nor `undefined`
+   */
+  exists<T>(value: T, message?: string): asserts value is NonNullable<T>;
+
+  /**
    * Assert that `value` is falsy
    */
   notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
+
+  /**
+   * Assert that `value` has `property` (using the `in` operator)
+   */
+  hasProperty<K extends PropertyKey>(value: unknown, property: K, message?: string): asserts value is Record<K, unknown>;
+
+  /**
+   * Assert that `value` does not have `property` (using the `in` operator)
+   */
+  doesNotHaveProperty(value: unknown, property: PropertyKey, message?: string): void;
 
   /**
    * Assert that `value` is an instance of `expectedConstructor`

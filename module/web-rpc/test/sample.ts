@@ -106,7 +106,7 @@ class WebRpcSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(createdStatus, 200);
-    assert.ok(created);
+    assert.exists(created);
     assert.ok(created.id);
     assert.strictEqual(created.text, 'A new item');
 
@@ -123,7 +123,7 @@ class WebRpcSuite extends BaseWebSuite {
 
     assert.ok(Array.isArray(list));
     assert.hasSize(list, 1);
-    assert.ok(list[0]);
+    assert.exists(list[0]);
     assert.ok(list[0].id);
     assert.strictEqual(list[0].text, 'A new item');
 
@@ -176,12 +176,12 @@ class WebRpcSuite extends BaseWebSuite {
 
     const plain = JSONUtil.cloneForTransmit(payload);
     assert.typeOf(plain, 'object');
-    assert.ok(plain);
-    assert.ok('err' in plain);
+    assert.exists(plain);
+    assert.hasProperty(plain, 'err');
     assert.typeOf(plain.err, 'object');
-    assert.ok(plain.err);
-    assert.ok('$trv' in plain.err);
-    assert.ok('stack' in plain.err);
+    assert.exists(plain.err);
+    assert.hasProperty(plain.err, '$trv');
+    assert.hasProperty(plain.err, 'stack');
     assert.typeOf(plain.err.stack, 'string');
 
     const complex: typeof payload = JSONUtil.cloneFromTransmit(plain);

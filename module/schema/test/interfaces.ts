@@ -36,7 +36,7 @@ class InterfacesTest {
 
   @Test()
   async testRegister() {
-    assert.ok(SchemaRegistryIndex.get(User).getFields().address.type);
+    assert.exists(SchemaRegistryIndex.get(User).getFields().address.type);
   }
 
   @Test('Url and message')

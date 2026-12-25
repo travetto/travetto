@@ -99,7 +99,7 @@ class DataBinding {
       ]
     });
 
-    assert.ok(p.counts);
+    assert.exists(p.counts);
     assert.hasSize(p.counts, 3);
     assert.instanceOf(p.counts[0], Count);
     assert.strictEqual(p.counts[1], null);
@@ -123,14 +123,14 @@ class DataBinding {
       }
     ].map(v => BasePoly.from(v));
 
-    assert.ok(items);
+    assert.exists(items);
     assert.hasSize(items, 2);
     assert.instanceOf(items[0], Poly1);
     assert.strictEqual(items[0].type, 'poly1');
-    assert.notOk('names' in items[0]);
+    assert.doesNotHaveProperty(items[0], 'names');
     assert.instanceOf(items[1], Poly2);
     assert.strictEqual(items[1].type, 'poly2');
-    assert.notOk('name' in items[1]);
+    assert.doesNotHaveProperty(items[1], 'name');
     assert.typeOf(items[1].age, 'string');
   }
 
@@ -190,13 +190,13 @@ class DataBinding {
     const simple = BindUtil.bindSchema(Address, {
       street1: undefined
     });
-    assert.ok('street1' in simple);
+    assert.hasProperty(simple, 'street1');
     assert.strictEqual(simple.street1, undefined);
 
     const simple2 = BindUtil.bindSchema(Address, {
       street1: null
     });
-    assert.ok('street1' in simple2);
+    assert.hasProperty(simple2, 'street1');
     assert.strictEqual(simple2.street1, null);
 
     const simple3 = Address.from({
@@ -205,10 +205,10 @@ class DataBinding {
       street2: undefined
     });
 
-    assert.ok('street1' in simple3);
+    assert.hasProperty(simple3, 'street1');
     assert.strictEqual(simple3.street1, null);
 
-    assert.ok('street2' in simple3);
+    assert.hasProperty(simple3, 'street2');
     assert.strictEqual(simple3.street2, undefined);
   }
 

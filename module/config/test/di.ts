@@ -27,7 +27,7 @@ class DiConfigSuite {
     await Registry.init();
     const inst = await DependencyRegistryIndex.getInstance(DbConfig, CustomEmptySymbol);
 
-    assert.ok(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.empty.age, 10);
   }

@@ -72,12 +72,12 @@ class ForeignTest {
   async testSetter() {
     await Registry.init();
     const inst = await DependencyRegistryIndex.getInstance(Child);
-    assert.ok(inst.db);
-    assert.ok(inst.stream);
-    assert.ok(inst.item);
-    assert.ok(inst.item.follow);
+    assert.exists(inst.db);
+    assert.exists(inst.stream);
+    assert.exists(inst.item);
+    assert.exists(inst.item.follow);
     assert.strictEqual(inst.item.follow, 5);
-    assert.ok(inst.ctx);
+    assert.exists(inst.ctx);
     assert.strictEqual(inst.stream.writable, false);
     assert.strictEqual(inst.stream2.writable, true);
   }

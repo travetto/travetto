@@ -210,7 +210,7 @@ export class TransformerResolverSuite {
 
       importManager.importFromResolved(resolvedType);
       const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
-      assert.ok(updatedSourceFile);
+      assert.exists(updatedSourceFile);
       const printed = api.printer.printFile(updatedSourceFile);
       assert.includes(printed, '@test/ext/src/token.js');
     } finally {

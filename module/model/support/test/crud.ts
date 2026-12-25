@@ -181,7 +181,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert.notOk('street2' in o3.address);
+    assert.doesNotHaveProperty(o3.address, 'street2');
   }
 
   @Test('Verify update partial on missing item fails')
@@ -266,7 +266,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const o3 = await service.get(User2, o.id);
 
-    assert.ok(o3.address);
+    assert.exists(o3.address);
     assert.strictEqual(o3.address.street1, 'blue');
     assert.strictEqual(o3.address.street2, undefined);
   }
@@ -421,7 +421,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       simples: [{ name: 'roger' }, { name: 'dodger' }]
     });
     assert.hasSize(o.names, 2);
-    assert.ok(o.simples);
+    assert.exists(o.simples);
     assert.hasSize(o.simples, 2);
 
     const o2 = await service.updatePartial(SimpleList, {
@@ -431,7 +431,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     });
 
     assert.hasSize(o2.names, 1);
-    assert.ok(o2.simples);
+    assert.exists(o2.simples);
     assert.hasSize(o2.simples, 1);
   }
 

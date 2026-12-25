@@ -61,7 +61,7 @@ class RuntimeSingletonTests {
   testRegisteredSingleton() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const registered = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert.ok(registered);
+    assert.exists(registered);
     assert.ok(registered.startsWith('file://'));
     assert.ok(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
   }
@@ -70,7 +70,7 @@ class RuntimeSingletonTests {
   async testDuplicateModuleImportThrows() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const previous = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert.ok(previous);
+    assert.exists(previous);
     const duplicateUrl = `${previous}?duplicate=1`;
 
     try {

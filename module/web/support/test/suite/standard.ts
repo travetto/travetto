@@ -169,9 +169,9 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       const value = response.headers.get('Content-Encoding');
       assert.strictEqual(value, encoding);
 
-      assert.ok(response.body);
+      assert.exists(response.body);
       assert.ok(isRecord(response.body));
-      assert.ok('json' in response.body);
+      assert.hasProperty(response.body, 'json');
       assert.typeOf(response.body.json, 'string');
       assert.ok(response.body.json.startsWith('0123456789'));
     }
@@ -181,7 +181,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         { context: { httpMethod: 'GET', path: '/test/json/large/50000' }, headers: { 'Accept-Encoding': 'orange' } },
         false
       );
-      assert.notOk('content-encoding' in headers);
+      assert.doesNotHaveProperty(headers, 'content-encoding');
       // assert(status === 406);
     }
   }

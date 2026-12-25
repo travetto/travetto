@@ -26,7 +26,7 @@ export class ConfigureTest {
   @Test()
   async verifyConfiguration() {
     const config = ControllerRegistryIndex.getConfig(TestController);
-    assert.ok(config);
+    assert.exists(config);
 
     assert.strictEqual(config.class, TestController);
     assert.strictEqual(config.basePath, '/test');

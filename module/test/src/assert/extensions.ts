@@ -31,6 +31,42 @@ function getSize(value: unknown, allowObjectKeys = false): number | undefined {
   return undefined;
 }
 
+function exists<T>(value: T, message?: string): asserts value is NonNullable<T> {
+  if (value === null || value === undefined) {
+    throw new AssertionError({
+      message: message ?? `Expected value to exist, received ${`${value}`}`,
+      actual: value,
+      expected: 'non-nullish value',
+      operator: 'exists',
+      stackStartFn: exists
+    });
+  }
+}
+
+function hasProperty<K extends PropertyKey>(value: unknown, property: K, message?: string): asserts value is Record<K, unknown> {
+  if (!value || (typeof value !== 'object' && typeof value !== 'function') || !(property in value)) {
+    throw new AssertionError({
+      message: message ?? `Expected object to have property ${`${property}`}`,
+      actual: value,
+      expected: property,
+      operator: 'hasProperty',
+      stackStartFn: hasProperty
+    });
+  }
+}
+
+function doesNotHaveProperty(value: unknown, property: PropertyKey, message?: string): void {
+  if (value && (typeof value === 'object' || typeof value === 'function') && property in value) {
+    throw new AssertionError({
+      message: message ?? `Expected object not to have property ${`${property}`}`,
+      actual: value,
+      expected: property,
+      operator: 'doesNotHaveProperty',
+      stackStartFn: doesNotHaveProperty
+    });
+  }
+}
+
 function notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
   if (value) {
     throw new AssertionError({
@@ -192,7 +228,10 @@ function typeOf(value: unknown, expectedType: string, message?: string): void {
 }
 
 export const CustomAssertions = new Map<string, Function>([
+  ['exists', exists],
   ['notOk', notOk],
+  ['hasProperty', hasProperty],
+  ['doesNotHaveProperty', doesNotHaveProperty],
   ['instanceOf', instanceOf],
   ['includes', includes],
   ['doesNotInclude', doesNotInclude],

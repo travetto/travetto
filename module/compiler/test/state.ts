@@ -47,7 +47,7 @@ class CompilerStateTests {
     try {
       const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
-      assert.ok(state.getBySource(alphaSource));
+      assert.exists(state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);
@@ -403,7 +403,7 @@ class CompilerStateTests {
 
       state = await CompilerState.get(new ManifestIndex(manifest));
       const entry = state.registerArbitraryFile(path.toPosix(betaFile));
-      assert.ok(entry);
+      assert.exists(entry);
       const batch = [{ action: 'create' as const, file: entry.sourceFile, entry, moduleFile: entry.moduleFile }];
       state.updateManifestInMemory(batch);
 

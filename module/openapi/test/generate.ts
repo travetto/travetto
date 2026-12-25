@@ -86,7 +86,7 @@ class GenerateSuite {
   @Test()
   async verifyGeneral() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert.ok(config);
+    assert.exists(config);
     assert.hasSize(Object.keys(config.paths), 9);
     assert.greaterThanOrEqual(Object.keys(config.components.schemas).length, 2);
   }
@@ -98,7 +98,7 @@ class GenerateSuite {
     assert.strictEqual(config.paths['/test/user'].get.parameters?.length, 1);
 
     const param = config.paths['/test/user'].get.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.name, 'name');
     assert.strictEqual(param.in, 'query');
@@ -121,7 +121,7 @@ class GenerateSuite {
     assert.strictEqual(config.paths['/test/users'].get.parameters?.length, 1);
 
     const param = config.paths['/test/users'].get.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.name, 'name');
     assert.strictEqual(param.in, 'query');
@@ -154,7 +154,7 @@ class GenerateSuite {
     });
 
     const param = config.paths['/test/names'].put.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.in, 'query');
     assert.strictEqual(param.name, 'names');
@@ -220,7 +220,7 @@ class GenerateSuite {
     assert.notOk(config.paths['/test/{id}'].delete.requestBody);
 
     const param = config.paths['/test/{id}'].delete.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
@@ -241,28 +241,28 @@ class GenerateSuite {
     assert.notOk(config.paths['/test/all/{id}'].delete.requestBody);
 
     const param = config.paths['/test/all/{id}'].delete.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
     assert.deepStrictEqual(param.schema, { type: 'string' });
 
     const param2 = config.paths['/test/all/{id}'].delete.parameters?.[1];
-    assert.ok('name' in param2);
+    assert.hasProperty(param2, 'name');
     assert.ok(param2.required);
     assert.strictEqual(param2.in, 'query');
     assert.strictEqual(param2.name, 'age');
     assert.deepStrictEqual(param2.schema, { type: 'number' });
 
     const param3 = config.paths['/test/all/{id}'].delete.parameters?.[2];
-    assert.ok('name' in param3);
+    assert.hasProperty(param3, 'name');
     assert.ok(param3.required);
     assert.strictEqual(param3.in, 'query');
     assert.strictEqual(param3.name, 'name');
     assert.deepStrictEqual(param3.schema, { type: 'string' });
 
     const param4 = config.paths['/test/all/{id}'].delete.parameters?.[3];
-    assert.ok('name' in param4);
+    assert.hasProperty(param4, 'name');
     assert.ok(param4.required);
     assert.strictEqual(param4.in, 'query');
     assert.strictEqual(param4.name, 'salary');
@@ -283,28 +283,28 @@ class GenerateSuite {
     assert.notOk(config.paths['/test/all/{id}'].head.requestBody);
 
     const param = config.paths['/test/all/{id}'].head.parameters?.[0];
-    assert.ok('name' in param);
+    assert.hasProperty(param, 'name');
     assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
     assert.deepStrictEqual(param.schema, { type: 'string' });
 
     const param2 = config.paths['/test/all/{id}'].head.parameters?.[1];
-    assert.ok('name' in param2);
+    assert.hasProperty(param2, 'name');
     assert.notOk(param2.required);
     assert.strictEqual(param2.in, 'query');
     assert.strictEqual(param2.name, 'age');
     assert.deepStrictEqual(param2.schema, { type: 'number' });
 
     const param3 = config.paths['/test/all/{id}'].head.parameters?.[2];
-    assert.ok('name' in param3);
+    assert.hasProperty(param3, 'name');
     assert.notOk(param3.required);
     assert.strictEqual(param3.in, 'query');
     assert.strictEqual(param3.name, 'name');
     assert.deepStrictEqual(param3.schema, { type: 'string' });
 
     const param4 = config.paths['/test/all/{id}'].head.parameters?.[3];
-    assert.ok('name' in param4);
+    assert.hasProperty(param4, 'name');
     assert.notOk(param4.required);
     assert.strictEqual(param4.in, 'query');
     assert.strictEqual(param4.name, 'salary');
@@ -324,8 +324,8 @@ class GenerateSuite {
     });
 
     const param = config.paths['/test/download'].get.parameters?.[0];
-    assert.ok(param);
-    assert.ok('name' in param);
+    assert.exists(param);
+    assert.hasProperty(param, 'name');
     assert.notOk(param.required);
     assert.strictEqual(param.in, 'query');
     assert.strictEqual(param.name, 'size');
@@ -346,11 +346,11 @@ class GenerateSuite {
     assert.ok(config.paths['/test/user-search'].get);
     assert.ok(config.paths['/test/user-search'].get.parameters);
     assert.hasSize(config.paths['/test/user-search'].get.parameters, 2);
-    assert.ok('in' in config.paths['/test/user-search'].get.parameters[0]);
+    assert.hasProperty(config.paths['/test/user-search'].get.parameters[0], 'in');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].name, 'name');
 
-    assert.ok('in' in config.paths['/test/user-search'].get.parameters[1]);
+    assert.hasProperty(config.paths['/test/user-search'].get.parameters[1], 'in');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[1].in, 'query');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[1].name, 'age');
   }
@@ -380,11 +380,11 @@ class GenerateSuite {
     assert.ok(config.paths['/test/user-search-prefix'].get);
     assert.ok(config.paths['/test/user-search-prefix'].get.parameters);
     assert.hasSize(config.paths['/test/user-search-prefix'].get.parameters, 2);
-    assert.ok('in' in config.paths['/test/user-search-prefix'].get.parameters[0]);
+    assert.hasProperty(config.paths['/test/user-search-prefix'].get.parameters[0], 'in');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].name, 'search.name');
 
-    assert.ok('in' in config.paths['/test/user-search-prefix'].get.parameters[1]);
+    assert.hasProperty(config.paths['/test/user-search-prefix'].get.parameters[1], 'in');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[1].in, 'query');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[1].name, 'search.age');
   }

@@ -90,7 +90,7 @@ export class ManagerTest {
   @Test()
   async nestedBindTo() {
     const result = await this.config.bindTo(Nested, {}, 'nested', false);
-    assert.ok(result.user);
+    assert.exists(result.user);
     assert.strictEqual(result.user.age, 52);
     assert.strictEqual(result.user.height, undefined);
 
@@ -101,7 +101,7 @@ export class ManagerTest {
   async genericBind() {
     const result = await this.config.bindTo(Generic, new Generic(), 'vague', false);
     assert.strictEqual(result.name, 'bob');
-    assert.ok(result.props);
+    assert.exists(result.props);
     assert.strictEqual(result.props.person, 20);
     assert.strictEqual(result.props.age, true);
     assert.deepStrictEqual(result.props.child, { name: [1, 2, 3] });
@@ -113,7 +113,7 @@ export class ManagerTest {
   @Test()
   async propsMultiline() {
     const result = await this.config.bindTo(Properties, new Properties(), 'props', false);
-    assert.ok(result.multiline);
+    assert.exists(result.multiline);
     assert.strictEqual(result.multiline, 'hello my name is bob');
   }
 }

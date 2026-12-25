@@ -148,9 +148,23 @@ class AssertProxySuite {
     assert.typeOf(true, 'boolean');
     assert.typeOf(1n, 'bigint');
 
+    assert.exists({});
+    assert.exists(0);
+    assert.exists('');
     assert.notOk(undefined);
     assert.notOk(false);
+
+    const recordValue: unknown = { name: 'sample' };
+    assert.hasProperty(recordValue, 'name');
+    assert.strictEqual(recordValue.name, 'sample');
+    assert.doesNotHaveProperty(recordValue, 'missing');
+
+    assert.throws(() => assert.exists(null), AssertionError);
+    assert.throws(() => assert.exists(undefined), AssertionError);
     assert.throws(() => assert.notOk('truthy'), AssertionError);
+    assert.throws(() => assert.hasProperty({ name: 'sample' }, 'missing'), AssertionError);
+    assert.throws(() => assert.hasProperty(null, 'missing'), AssertionError);
+    assert.throws(() => assert.doesNotHaveProperty({ name: 'sample' }, 'name'), AssertionError);
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
@@ -165,7 +179,10 @@ class AssertProxySuite {
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
+    assert.ok(captured.some(item => item.operator === 'exists'));
     assert.ok(captured.some(item => item.operator === 'notOk'));
+    assert.ok(captured.some(item => item.operator === 'hasProperty'));
+    assert.ok(captured.some(item => item.operator === 'doesNotHaveProperty'));
     assert.ok(captured.some(item => item.operator === 'instanceOf'));
     assert.ok(captured.some(item => item.operator === 'includes'));
     assert.ok(captured.some(item => item.operator === 'doesNotInclude'));

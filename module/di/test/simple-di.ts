@@ -38,12 +38,12 @@ class DiTest {
     await Registry.init();
     let inst = await DependencyRegistryIndex.getInstance(ServiceInherit);
     inst.doWork();
-    assert.ok(inst.db);
+    assert.exists(inst.db);
     assert.strictEqual(inst.age, 30);
 
     inst = await DependencyRegistryIndex.getInstance(ServiceInherit, ServiceInheritSymbol2);
     inst.doWork();
-    assert.ok(inst.db);
+    assert.exists(inst.db);
     assert.strictEqual(inst.age, 31);
 
     assert.strictEqual(inst.db.altConfig, undefined);
@@ -73,7 +73,7 @@ class DiTest2 {
     assert.strictEqual(30, 30);
 
     const inst = await DependencyRegistryIndex.getInstance(ServiceInherit);
-    assert.ok(inst.db);
+    assert.exists(inst.db);
 
     inst.doWork();
 
@@ -97,13 +97,13 @@ class DiTest2 {
     assert.ok(true);
     const inst = await DependencyRegistryIndex.getInstance(ServiceInherit, CustomServiceInheritSymbol);
 
-    assert.ok(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.age, 11);
 
     // assert(inst.db.dbConfig === undefined);
 
-    assert.ok(inst.db.dbConfig);
+    assert.exists(inst.db.dbConfig);
     assert.notOk(inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
@@ -115,11 +115,11 @@ class DiTest2 {
 
     const inst = await DependencyRegistryIndex.getInstance(Database, CustomDatabaseSymbol);
 
-    assert.ok(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
-    assert.ok(inst.dbConfig);
+    assert.exists(inst.dbConfig);
 
     assert.strictEqual(inst.dbConfig.temp, 'any');
 
@@ -132,11 +132,11 @@ class DiTest2 {
 
     const inst = await DependencyRegistryIndex.getInstance(Database);
 
-    assert.ok(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
-    assert.ok(inst.dbConfig);
+    assert.exists(inst.dbConfig);
   }
 
   @Test('factory with auto-wire after')
@@ -145,7 +145,7 @@ class DiTest2 {
 
     const inst = await DependencyRegistryIndex.getInstance(DbConfig, CustomEmptySymbol);
 
-    assert.ok(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.empty.age, 10);
   }

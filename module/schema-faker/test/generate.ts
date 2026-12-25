@@ -71,11 +71,11 @@ class DataGenerationSuite {
   verifyValueGen() {
     const user = SchemaFaker.generate(User);
 
-    assert.ok(user);
+    assert.exists(user);
 
     assert.instanceOf(user, User);
 
-    assert.ok(user.address);
+    assert.exists(user.address);
 
     assert.instanceOf(user.address, Address);
   }

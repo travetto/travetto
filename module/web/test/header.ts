@@ -106,13 +106,13 @@ class WebHeaderUtilSuite {
   testGetRange() {
     const headers = new WebHeaders({ Range: 'bytes=100-200' });
     const range = WebHeaderUtil.getRange(headers, 1024);
-    assert.ok(range);
+    assert.exists(range);
     assert.strictEqual(range.start, 100);
     assert.strictEqual(range.end, 200);
 
     const headers2 = new WebHeaders({ Range: 'bytes=100-' });
     const range2 = WebHeaderUtil.getRange(headers2, 50);
-    assert.ok(range2);
+    assert.exists(range2);
     assert.strictEqual(range2.start, 100);
     assert.strictEqual(range2.end, 150);
 

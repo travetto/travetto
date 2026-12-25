@@ -114,7 +114,7 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.ok(body);
+    assert.exists(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
     assert.lessThan(body.byteLength, 50000);
 
@@ -131,7 +131,7 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.ok(body);
+    assert.exists(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
     assert.lessThan(body.byteLength, 50000);
 
@@ -148,7 +148,7 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.ok(body);
+    assert.exists(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
     assert.lessThan(body.byteLength, 50000);
 
@@ -165,7 +165,7 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.ok(body);
+    assert.exists(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
     assert.lessThan(body.byteLength, 50000);
 
@@ -182,7 +182,7 @@ class CompressInterceptorSuite {
       requestHeaders: { 'Accept-Encoding': 'deflate;q=0.1,gzip;q=3,br;q=1' }
     });
 
-    assert.ok(response.body);
+    assert.exists(response.body);
     assert.ok(BinaryUtil.isBinaryStream(response.body));
 
     const stream = createGunzip();

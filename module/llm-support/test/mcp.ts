@@ -27,10 +27,10 @@ class LlmSupportMcpTest {
       method: 'initialize'
     });
 
-    assert.ok(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
-    assert.ok(result.capabilities?.tools);
+    assert.exists(result.capabilities?.tools);
     assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
     assert.ok(result.instructions?.includes('llm_support_recommend'));
     assert.ok(result.instructions?.includes('runLlmSupportFlow'));
@@ -44,7 +44,7 @@ class LlmSupportMcpTest {
       method: 'tools/list'
     });
 
-    assert.ok(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolsListResultSchema, response.result);
     const tools = result.tools;
@@ -66,7 +66,7 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert.ok(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
@@ -82,9 +82,9 @@ class LlmSupportMcpTest {
       method: 'unknown/method'
     });
 
-    assert.ok(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert.ok(response.error);
+    assert.exists(response.error);
     assert.strictEqual(response.error?.code, -32601);
   }
 
@@ -103,9 +103,9 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert.ok(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert.ok(response.error);
+    assert.exists(response.error);
     assert.strictEqual(response.error?.code, -32000);
     assert.greaterThan((response.error?.message ?? '').length, 0);
   }

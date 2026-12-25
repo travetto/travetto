@@ -162,7 +162,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
       contentType: 'image/jpeg'
     });
 
-    assert.ok(writable);
+    assert.exists(writable);
 
     const response = await fetch(writable, {
       method: 'PUT',
