@@ -119,7 +119,7 @@ export class TapEmitter implements TestConsumerShape {
       let status = `${this.#enhancer.testNumber((this.#count += 1))} `;
       switch (test.status) {
         case 'passed':
-          `${this.#enhancer.success('ok')} ${status}`;
+          status = `${this.#enhancer.success('ok')} ${status}`;
           break;
         case 'skipped':
           status += ' # SKIP';
