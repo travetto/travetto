@@ -62,13 +62,12 @@ const sortValue = (a: string | number, b: string | number): number =>
 @Config('model.memory')
 export class MemoryModelConfig {
   modifyStorage?: boolean = true;
-  namespace?: string;
   cullRate?: number | TimeSpan;
   readBeforeUpdate?: boolean = false;
 }
 
-function indexName<T extends ModelType>(cls: Class<T>, idx: AllIndexes<T>, suffix?: string): string {
-  return [cls.Ⲑid, idx.name, suffix].filter(part => !!part).join(':');
+function indexName<T extends ModelType>(cls: Class<T>, idx: AllIndexes<T>): string {
+  return `${cls.Ⲑid}:${idx.name}`;
 }
 
 function getFirstId(data: Map<string, unknown> | Set<string>, value?: string | number): string | undefined {
