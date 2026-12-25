@@ -34,7 +34,7 @@ export interface SuiteCore {
   /**
    * Hash of the suite/test source code
    */
-  sourceHash?: number;
+  sourceHash?: string;
 }
 
 /**

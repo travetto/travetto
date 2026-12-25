@@ -8,8 +8,8 @@ export type TestLog = Omit<ConsoleEvent, 'args' | 'scope'> & { message: string }
 export type TestDiffSource = Record<
   string,
   {
-    sourceHash: number;
-    methods: Record<string, number>;
+    sourceHash: string;
+    methods: Record<string, string>;
   }
 >;
 

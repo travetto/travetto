@@ -87,7 +87,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
   summary.onEvent({
     type: 'suite',
     phase: 'before',
-    suite: { import: importName, classId, class: class {}, tests: {}, phaseHandlers: [], lineStart: 1, lineEnd: 5, sourceHash: 42 }
+    suite: { import: importName, classId, class: class {}, tests: {}, phaseHandlers: [], lineStart: 1, lineEnd: 5, sourceHash: '42' }
   });
   summary.onEvent({
     type: 'test',
@@ -100,7 +100,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
       lineStart: 1,
       lineBodyStart: 1,
       lineEnd: 5,
-      sourceHash: 100
+      sourceHash: '100'
     }
   });
   summary.onEvent({
@@ -119,7 +119,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
       lineBodyStart: 1,
       lineEnd: 5,
       suiteLineStart: 1,
-      sourceHash: 100
+      sourceHash: '100'
     }
   });
   summary.onEvent({
@@ -140,7 +140,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
       unknown: 0,
       total: 1,
       tests: {},
-      sourceHash: 42
+      sourceHash: '42'
     }
   });
 }
