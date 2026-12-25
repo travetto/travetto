@@ -1,6 +1,6 @@
 import * as ts from 'typescript/ast';
 
-import { CoreUtil, type Import, SystemUtil, type TransformerState } from '@travetto/transformer';
+import { CoreUtil, type Import, type TransformerState } from '@travetto/transformer';
 
 import type { FunctionMetadataTag } from '../../src/function.ts';
 
@@ -22,8 +22,6 @@ export class MetadataRegistrationUtil {
   }
 
   static tag(state: TransformerState, node: ts.Node): FunctionMetadataTag {
-    const text = state.getText(node);
-    const hash = SystemUtil.naiveHash(text);
     try {
       const range = state.getRange(node) ?? [0, 0];
       if (ts.isMethodDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
@@ -32,9 +30,9 @@ export class MetadataRegistrationUtil {
           range.push(bodyStart);
         }
       }
-      return { hash, lines: range };
+      return { lines: range };
     } catch {
-      return { hash, lines: [0, 0] };
+      return { lines: [0, 0] };
     }
   }
 

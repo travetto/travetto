@@ -1,11 +1,33 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
-import { asFull, RuntimeIndex } from '@travetto/runtime';
+import { asFull, BinaryMetadataUtil, RuntimeIndex } from '@travetto/runtime';
 
 import type { ResultsSummary, SuiteConfig, SuiteResult } from './suite.ts';
 import type { TestConfig, TestResult, TestRun, TestStatus } from './test.ts';
 
 export class TestModelUtil {
+  /**
+   * Compute a source hash for a line range of an indexed import
+   */
+  static computeSourceHash(importName: string, lines?: [start: number, end: number, ...unknown[]]): string | undefined {
+    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    const [start, end] = lines ?? [];
+    if (!sourceFile || !start || !end || start < 1 || end < start) {
+      return;
+    }
+    try {
+      const text = fs
+        .readFileSync(sourceFile, 'utf8')
+        .split('\n')
+        .slice(start - 1, end)
+        .join('\n');
+      return BinaryMetadataUtil.hash(text, { hashAlgorithm: 'sha256', length: 16 });
+    } catch {
+      return;
+    }
+  }
+
   static computeTestStatus(summary: ResultsSummary): TestStatus {
     switch (true) {
       case summary.errored > 0:
