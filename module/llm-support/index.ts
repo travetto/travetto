@@ -1,3 +1,4 @@
+export * from './src/consumer-docs.ts';
 export * from './src/execute.ts';
 export * from './src/install-guidance.ts';
 export * from './src/mcp.ts';

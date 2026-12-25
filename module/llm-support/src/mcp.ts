@@ -1,6 +1,7 @@
 import { JSONUtil, type UnknownRecord } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 
+import { CONSUMER_LLM_DOCS } from './consumer-docs.ts';
 import { getLlmSupportToolDefinitions, type LlmSupportToolName, runLlmSupportTool } from './tooling.ts';
 
 @Schema()
@@ -48,6 +49,7 @@ export class McpInitializeResultSchema {
   protocolVersion?: string;
   capabilities?: McpInitializeCapabilitiesSchema;
   serverInfo?: McpInitializeServerInfoSchema;
+  instructions?: string;
 }
 
 @Schema()
@@ -120,7 +122,11 @@ export async function handleMcpRequest(input: JsonRpcRequest): Promise<JsonRpcRe
   const id = input.id ?? null;
 
   switch (input.method) {
-    case 'initialize':
+    case 'initialize': {
+      const instructions = [
+        ...CONSUMER_LLM_DOCS.compatibilityNotes.flatMap(entry => entry.notes),
+        ...CONSUMER_LLM_DOCS.helperFlows.map(flow => `${flow.helper}: ${flow.description}`)
+      ].join('\n');
       return toResult(id, {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: {
@@ -129,8 +135,10 @@ export async function handleMcpRequest(input: JsonRpcRequest): Promise<JsonRpcRe
         serverInfo: {
           name: '@travetto/llm-support',
           version: '1.0.0'
-        }
+        },
+        instructions
       });
+    }
 
     case 'notifications/initialized':
       return undefined;
