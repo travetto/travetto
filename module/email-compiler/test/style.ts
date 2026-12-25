@@ -1,8 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { EmailCompileUtil } from '@travetto/email-compiler';
-import { Suite, Test, TestFixtures } from '@travetto/test';
-
+import { assert, Suite, Test, TestFixtures } from '@travetto/test';
 @Suite()
 class StyleUtilTest {
   fixture = new TestFixtures();

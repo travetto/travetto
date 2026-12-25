@@ -1,7 +1,5 @@
-import assert, { AssertionError } from 'node:assert/strict';
 
-import { Suite, Test } from '@travetto/test';
-
+import { assert, AssertionError, Suite, Test } from '@travetto/test';
 import { AssertCapture } from '@travetto/test/src/assert/capture.ts';
 import { AssertCheck } from '@travetto/test/src/assert/check.ts';
 

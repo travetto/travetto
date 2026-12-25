@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { S3 } from '@aws-sdk/client-s3';
 
 import { S3ModelConfig, S3ModelService } from '@travetto/model-s3';
 import { BinaryMetadataUtil, BinaryUtil, castTo } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
 import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';

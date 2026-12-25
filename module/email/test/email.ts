@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Inject, InjectableFactory } from '@travetto/di';
 import { type MailService, type MailTransport, NullTransport } from '@travetto/email';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 

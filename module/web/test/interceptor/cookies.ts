@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { AsyncContext } from '@travetto/context';
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 import { type Cookie, CookieInterceptor, CookieJar, KeyGrip, WebAsyncContext, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()

@@ -1,6 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WorkPool, WorkPoolResultError } from '@travetto/worker';
 
 @Suite()

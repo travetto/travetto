@@ -1,11 +1,9 @@
-import assert from 'node:assert/strict';
-
 import { Model, type ModelType } from '@travetto/model';
 import type { TableContext } from '@travetto/model-sql';
 import { SQLModelSchemaUtil } from '@travetto/model-sql';
 import type { Class } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { BaseSQLDialectSuite, UuidModel } from '@travetto/model-sql/support/test/dialect.ts';
 

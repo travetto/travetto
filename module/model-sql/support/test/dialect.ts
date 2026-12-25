@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { Model, type ModelType, TransientField } from '@travetto/model';
 import { Registry } from '@travetto/registry';
 import type { Class } from '@travetto/runtime';
 import { DiscriminatorField, Required, Schema, Uuid } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import type { AbstractANSI99Dialect } from '../../src/dialect.ts';
 import { SQLModelSchemaUtil } from '../../src/schema.ts';

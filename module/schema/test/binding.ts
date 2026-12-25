@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
 import { castTo, RuntimeError } from '@travetto/runtime';
 import { BindUtil, SchemaValidator } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { Address } from './models/address.ts';
 import { Accessors, BasePoly, Count, Person, Poly1, Poly2, RegexSimple, Response, SuperAddress } from './models/binding.ts';

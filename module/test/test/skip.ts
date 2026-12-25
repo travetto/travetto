@@ -1,8 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { hasFunction } from '@travetto/runtime';
-import { SkipIf, SkipUnless, Suite, Test } from '@travetto/test';
-
+import { assert, SkipIf, SkipUnless, Suite, Test } from '@travetto/test';
 @Suite()
 class SkipMethodSuite {
   shouldSkip = true;

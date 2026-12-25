@@ -1,6 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
 import { WithNestedLists } from '@travetto/model-query/support/test/model.ts';

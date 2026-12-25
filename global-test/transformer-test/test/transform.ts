@@ -1,6 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { Service } from '../src/tree.ts';
 import { Service2 } from '../src/tree2.ts';

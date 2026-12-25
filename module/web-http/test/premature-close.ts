@@ -1,8 +1,7 @@
-import assert from 'node:assert/strict';
 import http from 'node:http';
 import { Readable } from 'node:stream';
 
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WebResponse } from '@travetto/web';
 
 import { WebHttpUtil } from '../src/http.ts';

@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { Compiler } from '../src/compiler.ts';
 import { formatHelp, formatVersion, parseArgs } from '../support/flags.ts';

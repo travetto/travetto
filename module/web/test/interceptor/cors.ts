@@ -1,7 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 import { CorsConfig, CorsInterceptor, HTTP_METHODS, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()

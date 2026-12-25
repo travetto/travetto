@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { FileLoader, Runtime } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class FileLoaderSuite {
   @Test()

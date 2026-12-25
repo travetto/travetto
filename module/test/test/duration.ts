@@ -1,9 +1,8 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { TestDurationCache } from '../src/execute/duration.ts';
 import type { TestEvent } from '../src/model/event.ts';

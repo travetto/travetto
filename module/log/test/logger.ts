@@ -1,11 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { DependencyRegistryIndex, Injectable } from '@travetto/di';
 import { JsonLogFormatter, type LogDecorator, type LogEvent, LogFormatUtil, type Logger, LogService } from '@travetto/log';
 import { Registry } from '@travetto/registry';
 import { type ConsoleListener, ConsoleManager, castTo } from '@travetto/runtime';
-import { BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
 @Injectable()
 class CustomLogger implements Logger {
   values: LogEvent[] = [];

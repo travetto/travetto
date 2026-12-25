@@ -1,11 +1,9 @@
-import assert from 'node:assert/strict';
 import { PassThrough, Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { ReadableStream } from 'node:stream/web';
 
 import { type BinaryArray, type BinaryContainer, type BinaryStream, type BinaryType, BinaryUtil, toConcrete } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 export class BinaryUtilTest {
   @Test()

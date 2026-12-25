@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import type { AuthConfig, AuthContext } from '@travetto/auth';
@@ -6,7 +5,7 @@ import type { SessionData, SessionService } from '@travetto/auth-session';
 import { AuthContextInterceptor, type WebAuthConfig } from '@travetto/auth-web';
 import { Inject, Injectable } from '@travetto/di';
 import { castTo, type UnknownRecord } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import {
   Body,
   ContextParam,

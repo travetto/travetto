@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { BinaryUtil, CodecUtil } from '@travetto/runtime';
-import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { BodyInterceptor, WebBodyUtil, WebError, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()

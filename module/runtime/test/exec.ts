@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { fork, spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -8,8 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import timers from 'node:timers/promises';
 
 import { ExecUtil, Runtime } from '@travetto/runtime';
-import { Suite, Test, TestFixtures } from '@travetto/test';
-
+import { assert, Suite, Test, TestFixtures } from '@travetto/test';
 @Suite()
 export class ExecUtilTest {
   fixture = new TestFixtures();

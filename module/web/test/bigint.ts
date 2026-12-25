@@ -1,7 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { Max, Min, Schema } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { Controller, Get, Post, QueryParam } from '@travetto/web';
 
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';

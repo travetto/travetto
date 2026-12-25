@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
 import { getManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import type { CommonPackConfig } from '../src/types.ts';
 import { PackOperation } from '../support/bin/operation.ts';

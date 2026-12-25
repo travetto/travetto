@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Model, type ModelCrudSupport, type ModelType, NotFoundError, UniqueError } from '@travetto/model';
 import { type Class } from '@travetto/runtime';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 

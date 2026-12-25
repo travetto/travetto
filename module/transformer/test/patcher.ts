@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -7,7 +6,7 @@ import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
 import { path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { AstPatcher } from '@travetto/transformer';
 
 @Suite()

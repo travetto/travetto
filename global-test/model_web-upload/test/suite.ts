@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { Inject } from '@travetto/di';
 import type { MemoryModelService } from '@travetto/model-memory';
 import { Registry } from '@travetto/registry';
 import { type BinaryMetadata, BinaryMetadataUtil, castTo, type RuntimeError } from '@travetto/runtime';
-import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { ContextParam, Controller, Get, Post, WebHeaderUtil, type WebRequest } from '@travetto/web';
 import { type FileMap, Upload } from '@travetto/web-upload';
 

@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { Model } from '@travetto/model';
 import { MongoModelConfig, MongoModelService } from '@travetto/model-mongo';
 import { castTo } from '@travetto/runtime';
 import { LongText } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { ModelQuerySuite } from '@travetto/model-query/support/test/query.ts';
 

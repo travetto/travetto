@@ -1,7 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { Schema, SchemaRegistryIndex, type ValidationResultError, Validator } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, Get, type HttpMethod, PathParam, Post, QueryParam, WebResponse } from '@travetto/web';
 
 import { BaseWebSuite } from './base.ts';

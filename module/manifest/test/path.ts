@@ -1,12 +1,10 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import winPath from 'node:path/win32';
 
 import { getManifestContext, ManifestModuleUtil, ManifestUtil, path as path2 } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class PathTests {
   @Test()

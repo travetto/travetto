@@ -1,9 +1,8 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { getManifestContext, PackageUtil, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { PackageModuleVisitor } from '../src/dependencies.ts';
 

@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
 import { LongText, Schema, Text } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchSchemaUtil } from '@travetto/model-elasticsearch/src/internal/schema.ts';
 

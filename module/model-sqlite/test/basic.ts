@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Model } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
 import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';

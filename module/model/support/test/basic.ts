@@ -1,5 +1,3 @@
-import assert from 'node:assert/strict';
-
 import {
   Model,
   type ModelCrudSupport,
@@ -10,7 +8,7 @@ import {
   TransientField
 } from '@travetto/model';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from './base.ts';
 

@@ -1,8 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class RuntimeIndexTests {
   @Test()

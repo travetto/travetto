@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { createReadStream, createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,8 +7,7 @@ import { pipeline } from 'node:stream/promises';
 
 import { ImageUtil } from '@travetto/image';
 import { BinaryUtil } from '@travetto/runtime';
-import { Suite, Test, TestFixtures } from '@travetto/test';
-
+import { assert, Suite, Test, TestFixtures } from '@travetto/test';
 @Suite()
 class ImageUtilSuite {
   fixture = new TestFixtures();

@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { path } from '@travetto/manifest';
 import { ExecUtil, RuntimeIndex } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { baseOxlintConfig } from '../support/oxlint.ts';
 
@@ -149,7 +148,9 @@ export class OxlintRulesSuite {
 
       assert.strictEqual(restrictedDiagnostics.length, 1);
       assert.ok(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("'node:assert'")));
-      assert(!restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("Use 'node:assert/strict' instead of 'node:assert/strict'")));
+      assert(
+        !restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("Use 'node:assert/strict' instead of 'node:assert/strict'"))
+      );
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
@@ -185,9 +186,7 @@ export class OxlintRulesSuite {
       );
 
       const parsed = JSON.parse(result.stdout) as { diagnostics?: OxlintDiagnostic[] };
-      const protocolDiagnostics = (parsed.diagnostics ?? []).filter(
-        diagnostic => diagnostic.code === 'unicorn(prefer-node-protocol)'
-      );
+      const protocolDiagnostics = (parsed.diagnostics ?? []).filter(diagnostic => diagnostic.code === 'unicorn(prefer-node-protocol)');
       assert.strictEqual(protocolDiagnostics.length, 0);
 
       const updated = await fs.promises.readFile(samplePath, 'utf8');

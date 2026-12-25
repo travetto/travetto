@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import type { ConcreteInterface, PlainInterface, SpecialType } from './models/pointer.ts';
 

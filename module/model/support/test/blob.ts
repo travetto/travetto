@@ -1,7 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
-import { SkipUnless, Suite, Test, TestFixtures } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test, TestFixtures } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 

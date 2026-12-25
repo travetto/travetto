@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Model, NotFoundError, SubTypeNotSupportedError } from '@travetto/model';
 import { Discriminated } from '@travetto/schema';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 

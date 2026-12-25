@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Method, Schema, SchemaRegistryIndex } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { GenericArray } from './models/generic.ts';
 

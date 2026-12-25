@@ -1,9 +1,8 @@
-import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { ModelBulkUtil, NotFoundError, UniqueError } from '@travetto/model';
 import { TimeUtil } from '@travetto/runtime';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 

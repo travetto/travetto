@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { DependencyRegistryIndex } from '@travetto/di';
@@ -14,7 +13,7 @@ import {
 } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
 import { Generator, Match, Precision, Required, Schema, Text, ValidationResultError } from '@travetto/schema';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from './base.ts';
 

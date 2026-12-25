@@ -209,7 +209,6 @@ export class TestExecutor {
    * Handle executing a suite's test/tests based on command line inputs
    */
   async execute(run: TestRun, singleFile?: boolean): Promise<void> {
-    AssertCapture.registerHook();
     try {
       await Runtime.importFrom(run.import);
     } catch (error) {
