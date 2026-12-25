@@ -24,7 +24,6 @@ export interface DeclDocumentation {
 export type Import = {
   path: string;
   identifier: ts.Identifier;
-  statement?: ts.ImportDeclaration;
 };
 
 /** Template Literal Types */

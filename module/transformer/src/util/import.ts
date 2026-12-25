@@ -42,10 +42,10 @@ export class ImportUtil {
           if (statement.importClause.namedBindings) {
             const bindings = statement.importClause.namedBindings;
             if (ts.isNamespaceImport(bindings)) {
-              imports.set(bindings.name.text, { path: resolved, identifier: bindings.name, statement });
+              imports.set(bindings.name.text, { path: resolved, identifier: bindings.name });
             } else if (ts.isNamedImports(bindings)) {
               for (const element of bindings.elements) {
-                imports.set(element.name.text, { path: resolved, identifier: element.name, statement });
+                imports.set(element.name.text, { path: resolved, identifier: element.name });
               }
             }
           }
