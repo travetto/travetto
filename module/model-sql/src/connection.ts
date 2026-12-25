@@ -1,6 +1,6 @@
 import { type AsyncContext, AsyncContextValue } from '@travetto/context';
 import { ModelRegistryIndex, type ModelType } from '@travetto/model';
-import { type AsyncMethodDescriptor, type Class, type UnknownRecord, castTo, Util } from '@travetto/runtime';
+import { type AsyncMethodDescriptor, type Class, type UnknownRecord, Util } from '@travetto/runtime';
 
 import type { AbstractANSI99Dialect } from './dialect.ts';
 import { SQLModelSchemaUtil } from './schema.ts';
@@ -100,30 +100,6 @@ export abstract class SQLConnection<C = unknown, F extends SQLConfiguration = SQ
       } finally {
         if (connection) {
           this.release(connection);
-        }
-      }
-    });
-  }
-
-  /**
-   * Iterates with an active connection
-   */
-  async *iterateWithConnection<Result>(operation: () => AsyncIterable<Result>): AsyncIterable<Result> {
-    if (this.active) {
-      yield* operation();
-      return;
-    }
-
-    const self = castTo<SQLConnection<C>>(this);
-    yield* this.context.iterate(async function* () {
-      let connection: C | undefined;
-      try {
-        connection = await self.acquire();
-        self.#activeConnection.set(connection);
-        yield* operation();
-      } finally {
-        if (connection) {
-          self.release(connection);
         }
       }
     });
