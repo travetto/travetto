@@ -27,6 +27,7 @@ export class TestModelUtil {
       return;
     }
   }
+
   static computeTestStatus(summary: ResultsSummary): TestStatus {
     switch (true) {
       case summary.errored > 0:
