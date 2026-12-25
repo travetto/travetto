@@ -18,7 +18,6 @@ type KeyPathsInner<T, PrimitiveType = IntrinsicType | IntrinsicType[], PREFIX ex
 export type KeyPaths<T, PrimitiveType = IntrinsicType | IntrinsicType[]> = KeyPathsInner<Required<T>, PrimitiveType> & string;
 
 export type QueryPrimitive = Primitive | Date | Point;
-export type QueryPrimitiveArray = QueryPrimitive[];
 export type DistanceUnit = 'mi' | 'm' | 'km' | 'ft' | 'rad';
 export type RetainQueryPrimitiveFields<T> = Pick<T, SimpleFields<T, QueryPrimitive>>;
 export type ValidStringFields<T> = KeyPaths<T, String | string | string[] | String[] | undefined>;

@@ -15,10 +15,6 @@ export type PathType<T, Path extends string> = Path extends `${infer Head}.${inf
       : NonNullable<T[Path]>
     : never;
 
-export type AggregateResultType<T, F extends string> = [PathType<T, F>] extends [never]
-  ? number | bigint | undefined
-  : PathType<T, F> | undefined;
-
 export type DateFieldAggregateResult = {
   count: number;
   min?: Date;

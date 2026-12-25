@@ -21,12 +21,9 @@ interface ProcessingHandler {
   onComplexType?(state: State, targetClass: Class, value: unknown, isArray: boolean): boolean | undefined;
 }
 
-// const TOP_LEVEL_OPS = new Set(['$and', '$or', '$not']);
-
 const SELECT = 'select';
 const WHERE = 'where';
 const SORT = 'sort';
-// const GROUP_BY = 'groupBy';
 
 const MULTIPLE_KEYS_ALLOWED = new Set(['$maxDistance', '$gt', '$gte', '$minDistance', '$lt', '$lte', '$near']);
 
@@ -203,13 +200,6 @@ export class QueryVerifier {
   }
 
   /**
-   * Handle group by clause
-   */
-  static processGroupByClause(state: State, value: object): void {
-    // TODO: Handle group by?
-  }
-
-  /**
    * Handle sort clause
    */
   static processSortClause<T>(state: State, cls: Class<T>, passed: object): void {
@@ -244,22 +234,6 @@ export class QueryVerifier {
             return;
           }
           state.log('Only true, false 0, and 1 are allowed for including/excluding fields');
-        } else {
-          /* if (actual === 'string') {
-          if (!/[A-Za-z_$0-9]/.test(value)) {
-            state.log(`Only A-Z, a-z, 0-9, '$' and '_' are allowed in aliases for selecting fields`);
-            return;
-          }
-          return;
-        } else if (isPlainRecord(value)) {
-          if (!('alias' in value)) {
-            state.log('Alias is a required field for selecting');
-            return;
-          } else {
-            // or { alias: string, calc?: string }
-            // console.log('Yay');
-          }
-        */
         }
         state.log('Only true, false, 0, and 1 are allowed for selecting fields');
       }
