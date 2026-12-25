@@ -97,10 +97,6 @@ export interface EndpointConfig extends CoreConfig {
    */
   methodName: string;
   /**
-   * Instance the endpoint is for
-   */
-  instance: object;
-  /**
    * Method alias for the endpoint
    */
   httpMethod: HttpMethod;

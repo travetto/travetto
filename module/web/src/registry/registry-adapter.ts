@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, castTo, RuntimeError, safeAssign, BinaryUtil } from '@travetto/runtime';
+import { asFull, type Class, castTo, safeAssign, BinaryUtil } from '@travetto/runtime';
 import { type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { HTTP_METHODS } from '../types/core.ts';
@@ -31,11 +31,7 @@ function combineClassConfigs(base: ControllerConfig, ...overrides: Partial<Contr
   return base;
 }
 
-function combineEndpointConfigs(
-  controller: ControllerConfig,
-  base: EndpointConfig,
-  ...overrides: Partial<EndpointConfig>[]
-): EndpointConfig {
+function combineEndpointConfigs(base: EndpointConfig, ...overrides: Partial<EndpointConfig>[]): EndpointConfig {
   for (const override of overrides) {
     combineCommon(base, override);
     if (override.httpMethod) {
@@ -125,7 +121,7 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
       return endpointConfig;
     });
 
-    combineEndpointConfigs(this.#config, resolved, ...data);
+    combineEndpointConfigs(resolved, ...data);
     return resolved;
   }
 
@@ -156,14 +152,6 @@ export class ControllerRegistryAdapter implements RegistryAdapter<ControllerConf
 
   get(): ControllerConfig {
     return this.#config;
-  }
-
-  getEndpointConfig(method: string): EndpointConfig {
-    const endpoint = this.#endpoints.get(method);
-    if (!endpoint) {
-      throw new RuntimeError(`Endpoint not registered: ${method} on ${this.#cls.name}`);
-    }
-    return endpoint;
   }
 
   registerInterceptorConfig<T extends WebInterceptor>(
