@@ -49,6 +49,12 @@ export class QueryStringTest {
       { type: 'operator', value: '@@' },
       { type: 'literal', value: 'PostgreSQL' }
     ]);
+
+    assert.deepStrictEqual(QueryLanguageTokenizer.tokenize("first_name == 'Alice'"), [
+      { type: 'identifier', value: 'first_name' },
+      { type: 'operator', value: '==' },
+      { type: 'literal', value: 'Alice' }
+    ]);
   }
 
   @Test('Parser')
