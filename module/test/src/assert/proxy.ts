@@ -2,6 +2,7 @@ import nodeAssert, { AssertionError } from 'node:assert/strict';
 import { isPromise } from 'node:util/types';
 
 import { AssertCapture } from './capture.ts';
+import { CustomAssertions } from './extensions.ts';
 import { AssertUtil } from './util.ts';
 
 const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], operator: string, boundary: Function): unknown => {
@@ -44,7 +45,10 @@ const assertProxy = new Proxy(nodeAssert, {
     if (property === 'AssertionError') {
       return AssertionError;
     }
-    const value = Reflect.get(target, property, receiver);
+    const value =
+      typeof property === 'string'
+        ? (CustomAssertions.get(property) ?? Reflect.get(target, property, receiver))
+        : Reflect.get(target, property, receiver);
     if (typeof value !== 'function' || typeof property !== 'string') {
       return value;
     }

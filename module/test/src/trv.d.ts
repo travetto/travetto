@@ -18,3 +18,48 @@ declare module '@travetto/runtime' {
     TRV_TEST_TAGS: string[];
   }
 }
+
+declare module 'node:assert' {
+  /**
+   * Assert that `value` is an instance of `expectedConstructor`
+   */
+  export function instanceOf<T>(
+    value: unknown,
+    expectedConstructor: abstract new (...args: never[]) => T,
+    message?: string
+  ): asserts value is T;
+
+  /**
+   * Assert that a string, array, or Set/Map-like value contains `needle`
+   */
+  export function includes(haystack: string, needle: string, message?: string): void;
+  export function includes<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function includes<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+
+  /**
+   * Assert that a string, array, or Set/Map-like value does not contain `needle`
+   */
+  export function doesNotInclude(haystack: string, needle: string, message?: string): void;
+  export function doesNotInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function doesNotInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+
+  /**
+   * Assert that `value` is falsy
+   */
+  export function notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
+
+  /**
+   * Assert that `actual` is strictly greater than `expected`
+   */
+  export function greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void;
+
+  /**
+   * Assert that `actual` is strictly less than `expected`
+   */
+  export function lessThan(actual: number | bigint, expected: number | bigint, message?: string): void;
+
+  /**
+   * Assert that `actual` is within `[minimum, maximum]` inclusive
+   */
+  export function inRange(actual: number | bigint, minimum: number | bigint, maximum: number | bigint, message?: string): void;
+}

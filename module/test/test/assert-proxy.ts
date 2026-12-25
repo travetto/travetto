@@ -91,4 +91,63 @@ class AssertProxySuite {
     assert.strictEqual(captured[0].operator, 'rejects');
     assert.strictEqual(captured[1].operator, 'doesNotReject');
   }
+
+  @Test()
+  supportsCustomAssertExtensions() {
+    const collect = AssertCapture.collector({
+      class: AssertProxySuite,
+      classId: 'test:assert-proxy#AssertProxySuite',
+      methodName: 'supportsCustomAssertExtensions',
+      import: '@travetto/test/test/assert-proxy.ts',
+      lineStart: 1,
+      lineBodyStart: 1,
+      lineEnd: 1
+    });
+
+    const errorValue: unknown = new Error('sample');
+    assert.instanceOf(errorValue, Error);
+    assert.strictEqual(errorValue.message, 'sample');
+
+    assert.includes('hello world', 'world');
+    assert.includes([1, 2, 3], 2);
+    assert.includes(new Set(['a', 'b']), 'a');
+    assert.includes(new Map([['key', 1]]), 'key');
+
+    assert.doesNotInclude('hello world', 'xyz');
+    assert.doesNotInclude([1, 2, 3], 4);
+    assert.doesNotInclude(new Set(['a', 'b']), 'z');
+    assert.doesNotInclude(new Map([['key', 1]]), 'missing');
+
+    const falsyValue: string | undefined = undefined;
+    assert.notOk(falsyValue);
+    assert.notOk(0);
+    assert.notOk('');
+    assert.notOk(false);
+
+    assert.greaterThan(5, 2);
+    assert.greaterThan(5n, 2n);
+    assert.lessThan(2, 5);
+    assert.lessThan(2n, 5n);
+    assert.inRange(5, 1, 10);
+    assert.inRange(1, 1, 10);
+    assert.inRange(10, 1, 10);
+    assert.inRange(5n, 1n, 10n);
+
+    assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
+    assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
+    assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
+    assert.throws(() => assert.notOk('truthy'), AssertionError);
+    assert.throws(() => assert.greaterThan(2, 2), AssertionError);
+    assert.throws(() => assert.lessThan(2, 2), AssertionError);
+    assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
+
+    const captured = collect();
+    assert(captured.some(item => item.operator === 'instanceOf'));
+    assert(captured.some(item => item.operator === 'includes'));
+    assert(captured.some(item => item.operator === 'doesNotInclude'));
+    assert(captured.some(item => item.operator === 'notOk'));
+    assert(captured.some(item => item.operator === 'greaterThan'));
+    assert(captured.some(item => item.operator === 'lessThan'));
+    assert(captured.some(item => item.operator === 'inRange'));
+  }
 }
