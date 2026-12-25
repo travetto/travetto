@@ -23,8 +23,7 @@
     "!dist/**/*.d.ts.map",
     "tsconfig.trv.json",
     "tsconfig.trv-package.json",
-    "tsconfig.trv-test.json",
-    "tsconfig.trv-leaf.json"
+    "tsconfig.trv-test.json"
   ],
   "type": "module",
   "main": "./dist/index.js",
@@ -38,7 +37,6 @@
     "./tsconfig.trv.json": "./tsconfig.trv.json",
     "./tsconfig.trv-package.json": "./tsconfig.trv-package.json",
     "./tsconfig.trv-test.json": "./tsconfig.trv-test.json",
-    "./tsconfig.trv-leaf.json": "./tsconfig.trv-leaf.json",
     "./*.ts": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

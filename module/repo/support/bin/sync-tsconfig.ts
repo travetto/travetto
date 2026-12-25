@@ -203,9 +203,9 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   const publishableByName = new Map(workspaceModules.filter(module => !module.internal).map(module => [module.name, module]));
   const publishableNames = new Set(publishableByName.keys());
   const transformerRoot = resolveTransformerRoot(workspaceRoot, publishableByName);
+  const baseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv.json');
   const packageBaseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv-package.json');
   const testBaseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv-test.json');
-  const leafBaseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv-leaf.json');
 
   const rootReferences: TsconfigReference[] = [];
   const written: string[] = [];
@@ -272,7 +272,10 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
       );
 
       const leafTsconfig: Record<string, unknown> = {
-        extends: toRelativeExtend(module.sourcePath, leafBaseTsconfigPath),
+        extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
+        compilerOptions: {
+          rootDir: '.'
+        },
         ...(leafReferences.length ? { references: leafReferences } : {})
       };
       await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), leafTsconfig);

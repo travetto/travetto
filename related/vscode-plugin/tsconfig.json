@@ -1,5 +1,8 @@
 {
-  "extends": "../../module/transformer/tsconfig.trv-leaf.json",
+  "extends": "../../module/transformer/tsconfig.trv.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
   "references": [
     {
       "path": "../../module/cli"

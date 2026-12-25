@@ -33,7 +33,7 @@ export const text = async () => {
         <ul>
           <li>
             {d.path('tsconfig.trv.json')} - Shared base compiler options ({d.input('strict')}, {d.input('verbatimModuleSyntax')},{' '}
-            {d.input('noEmit: true')})
+            {d.input('noEmit: true')}) — also used directly by consumer apps and leaf packages
           </li>
           <li>
             {d.path('tsconfig.trv-package.json')} - {d.input('composite: true')}, {d.input('emitDeclarationOnly: true')}; includes runtime
@@ -43,10 +43,6 @@ export const text = async () => {
             {d.path('tsconfig.trv-test.json')} - {d.input('composite: false')}, {d.input('noEmit: true')}; includes {d.path('test/')},{' '}
             {d.path('doc/')}, and {d.path('DOC.tsx')} so dev dependencies like {d.module('Test')} and {d.module('Doc')} do not enter the
             runtime reference graph
-          </li>
-          <li>
-            {d.path('tsconfig.trv-leaf.json')} - Single-config variant for leaf apps and packages that nothing else references (includes
-            both runtime and test/doc files)
           </li>
         </ul>
         <c.Note>

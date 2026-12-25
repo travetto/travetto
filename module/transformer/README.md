@@ -19,10 +19,9 @@ Because working with the [Typescript](https://typescriptlang.org) API can be del
 
 ## TypeScript Configuration Presets
 All presets share the same per-module `dist/` output directory (`outDir: "${configDir}/dist"`), and exist to keep project reference boundaries clean:
-   *  `tsconfig.trv.json` - Shared base compiler options (`strict`, `verbatimModuleSyntax`, `noEmit: true`)
+   *  `tsconfig.trv.json` - Shared base compiler options (`strict`, `verbatimModuleSyntax`, `noEmit: true`) — also used directly by consumer apps and leaf packages
    *  `tsconfig.trv-package.json` - `composite: true`, `emitDeclarationOnly: true`; includes runtime and published code (`index.ts`, `src/`, `bin/`, `support/`)
    *  `tsconfig.trv-test.json` - `composite: false`, `noEmit: true`; includes `test/`, `doc/`, and `DOC.tsx` so dev dependencies like [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") and [Documentation](https://github.com/travetto/travetto/tree/main/module/doc#readme "Documentation support for the Travetto framework") do not enter the runtime reference graph
-   *  `tsconfig.trv-leaf.json` - Single-config variant for leaf apps and packages that nothing else references (includes both runtime and test/doc files)
 
 **Note**: Packages that are referenced by others keep `tsconfig.json` and `tsconfig.test.json` separate to avoid circular TypeScript project references (`TS6202`) between core modules and dev tooling ([Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), [Documentation](https://github.com/travetto/travetto/tree/main/module/doc#readme "Documentation support for the Travetto framework")).
 
