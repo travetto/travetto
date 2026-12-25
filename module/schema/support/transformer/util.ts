@@ -21,7 +21,6 @@ export class SchemaTransformUtil {
   static METHOD_IMPORT = '@travetto/schema/src/decorator/method.ts';
   static FIELD_IMPORT = '@travetto/schema/src/decorator/field.ts';
   static INPUT_IMPORT = '@travetto/schema/src/decorator/input.ts';
-  static COMMON_IMPORT = '@travetto/schema/src/decorator/common.ts';
   static TYPES_IMPORT = '@travetto/schema/src/types.ts';
   static BIND_UTIL_IMPORT = '@travetto/schema/src/bind-util.ts';
 
@@ -191,10 +190,6 @@ class ${uniqueId} extends ${type.mappedClassName} {
     const rawName = tss.isRemoteNode(node) ? node.name.getText(state.source) : undefined;
     const providedName = config?.name ?? rawName!;
     attrs.name = providedName;
-
-    if (rawName !== providedName && rawName) {
-      attrs.sourceText = rawName;
-    }
 
     const primaryExpr = typeExpr.key === 'literal' && typeExpr.typeArguments?.[0] ? typeExpr.typeArguments[0] : typeExpr;
 
