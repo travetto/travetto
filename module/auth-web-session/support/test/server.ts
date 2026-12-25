@@ -124,7 +124,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
     assert.strictEqual(response.context.httpStatusCode, 201);
 
     const cookie = response.headers.get('Set-Cookie');
-    assert(cookie);
+    assert.ok(cookie);
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { Cookie: cookie } });
     assert.deepStrictEqual(response.body?.payload, payload);
     assert.strictEqual(response.body?.age, 1);
@@ -195,7 +195,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const start = Date.now();
     let header = response.headers.get(key);
-    assert(header);
+    assert.ok(header);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
     assert.strictEqual(response.context.httpStatusCode, 200);

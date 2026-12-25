@@ -93,7 +93,7 @@ export class WorkPoolTest {
     for await (const event of stream) {
       results.push(event.output);
       assert.strictEqual(event.success, true);
-      assert(event.progress.completed >= 1 && event.progress.completed <= 3);
+      assert.ok(event.progress.completed >= 1 && event.progress.completed <= 3);
     }
 
     assert.hasSize(results, 3);

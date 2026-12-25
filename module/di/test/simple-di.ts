@@ -94,28 +94,28 @@ class DiTest2 {
 
   @Test('factory')
   async factory() {
-    assert(true);
+    assert.ok(true);
     const inst = await DependencyRegistryIndex.getInstance(ServiceInherit, CustomServiceInheritSymbol);
 
-    assert(inst);
+    assert.ok(inst);
 
     assert.strictEqual(inst.age, 11);
 
     // assert(inst.db.dbConfig === undefined);
 
-    assert(inst.db.dbConfig);
-    assert(!inst.db.dbConfig.temp);
+    assert.ok(inst.db.dbConfig);
+    assert.notOk(inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
   }
 
   @Test('factory with auto-wire after')
   async factory2() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(Database, CustomDatabaseSymbol);
 
-    assert(inst);
+    assert.ok(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
@@ -128,11 +128,11 @@ class DiTest2 {
 
   @Test('factory with auto-wire after')
   async factory3() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(Database);
 
-    assert(inst);
+    assert.ok(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
@@ -141,11 +141,11 @@ class DiTest2 {
 
   @Test('factory with auto-wire after')
   async factory4() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(DbConfig, CustomEmptySymbol);
 
-    assert(inst);
+    assert.ok(inst);
 
     assert.strictEqual(inst.empty.age, 10);
   }

@@ -79,8 +79,8 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     const retrieved = await service.getBlob(id);
     const content = await retrieved.text();
-    assert(content.startsWith('abc'));
-    assert(content.endsWith('xyz'));
+    assert.ok(content.startsWith('abc'));
+    assert.ok(content.endsWith('xyz'));
 
     const partial = await service.getBlob(id, { start: 10, end: 20 });
     assert.hasSize(partial, 11);
@@ -98,8 +98,8 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     const subContent2 = await partialUnbounded.text();
     const range2 = BinaryMetadataUtil.enforceRange({ start: 10 }, partialUnboundedMeta);
     assert.hasSize(subContent2, range2.end - range2.start + 1);
-    assert(subContent2.startsWith('klm'));
-    assert(subContent2.endsWith('xyz'));
+    assert.ok(subContent2.startsWith('klm'));
+    assert.ok(subContent2.endsWith('xyz'));
 
     const partialSingle = await service.getBlob(id, { start: 10, end: 10 });
     const subContent3 = await partialSingle.text();
@@ -109,7 +109,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     const partialOverBounded = await service.getBlob(id, { start: 20, end: 40 });
     const subContent4 = await partialOverBounded.text();
     assert.hasSize(subContent4, 6);
-    assert(subContent4.endsWith('xyz'));
+    assert.ok(subContent4.endsWith('xyz'));
 
     await assert.rejects(() => service.getBlob(id, { start: -10, end: 10 }));
     await assert.rejects(() => service.getBlob(id, { start: 30, end: 37 }));
@@ -127,7 +127,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     assert.strictEqual('text/yaml', savedMeta.contentType);
     assert.strictEqual(buffer.byteLength, savedMeta.size);
     assert.strictEqual('asset.yml', savedMeta.filename);
-    assert(!!savedMeta.hash);
+    assert.ok(!!savedMeta.hash);
   }
 
   @Test()
@@ -162,7 +162,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
       contentType: 'image/jpeg'
     });
 
-    assert(writable);
+    assert.ok(writable);
 
     const response = await fetch(writable, {
       method: 'PUT',
@@ -171,7 +171,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     console.error(await response.text());
 
-    assert(response.ok);
+    assert.ok(response.ok);
 
     await service.updateBlobMetadata('largeFile/one', {
       contentType: 'image/jpeg',

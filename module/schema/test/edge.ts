@@ -58,17 +58,17 @@ class EdgeCases {
   @Test()
   async testEmpty() {
     const fields = SchemaRegistryIndex.get(WithEmptyObject).getFields();
-    assert(fields);
-    assert('empty' in fields);
+    assert.ok(fields);
+    assert.ok('empty' in fields);
     assert.strictEqual(fields.empty.type, Object);
   }
 
   @Test()
   async testSingle() {
     const fields = SchemaRegistryIndex.get(SingleField).getFields();
-    assert(fields);
-    assert('single' in fields);
-    assert(isClass(fields.single.type));
+    assert.ok(fields);
+    assert.ok('single' in fields);
+    assert.ok(isClass(fields.single.type));
     assert.notStrictEqual(fields.single.type, Object);
     assert.strictEqual(SchemaRegistryIndex.get(fields.single.type).getFields().field.type, Number);
   }

@@ -23,6 +23,6 @@ class EmailSuite {
       subject: 'Hello',
       html: 'Message'
     });
-    assert(opts);
+    assert.ok(opts);
   }
 }

@@ -20,6 +20,11 @@ type TypeOfMap = {
 
 export interface TravettoAssertExtensions {
   /**
+   * Assert that `value` is falsy
+   */
+  notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
+
+  /**
    * Assert that `value` is an instance of `expectedConstructor`
    */
   instanceOf<T>(value: unknown, expectedConstructor: abstract new (...args: never) => T, message?: string): asserts value is T;
@@ -84,7 +89,9 @@ export interface TravettoAssertExtensions {
   typeOf<K extends keyof TypeOfMap>(value: unknown, expectedType: K, message?: string): asserts value is TypeOfMap[K];
 }
 
-export type TravettoAssert = typeof nodeAssert & TravettoAssertExtensions;
+export type TravettoAssert = {
+  [K in keyof typeof nodeAssert]: (typeof nodeAssert)[K];
+} & TravettoAssertExtensions;
 
 function invokeWrapped(target: Function, thisArg: unknown, args: unknown[], operator: string, boundary: Function): unknown {
   if (!AssertCapture.hasListeners()) {
@@ -122,10 +129,7 @@ function wrapMethod(operator: string, fn: Function): Function {
   return wrapped;
 }
 
-const baseAssert = (...args: unknown[]): unknown => invokeWrapped(nodeAssert, undefined, args, 'ok', baseAssert);
-const assertRecord: Record<string, unknown> = castTo(baseAssert);
-
-assertRecord.AssertionError = AssertionError;
+const assertRecord: Record<string, unknown> = { AssertionError };
 
 for (const key of Object.getOwnPropertyNames(nodeAssert)) {
   if (key === 'AssertionError' || key === 'length' || key === 'name' || key === 'prototype') {
@@ -146,5 +150,5 @@ for (const [name, helper] of CustomAssertions) {
 /**
  * Assertion library wrapping `node:assert/strict` with Travetto helpers and TAP assert capture.
  */
-export const assert: TravettoAssert = castTo(baseAssert);
+export const assert: TravettoAssert = castTo(assertRecord);
 export { AssertionError };

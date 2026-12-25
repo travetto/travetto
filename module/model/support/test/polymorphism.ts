@@ -145,7 +145,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
         })
       );
 
-      assert(result.updatedDate!.getTime() > update.getTime());
+      assert.ok(result.updatedDate!.getTime() > update.getTime());
     } catch (err) {
       assert.instanceOf(err, SubTypeNotSupportedError);
     }
@@ -159,7 +159,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
       })
     );
 
-    assert(resAlt.updatedDate!.getTime() > update.getTime());
+    assert.ok(resAlt.updatedDate!.getTime() > update.getTime());
 
     // Delete by wrong class
     await assert.rejects(

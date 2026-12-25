@@ -65,7 +65,7 @@ class MemoryExpirySuite extends ModelExpirySuite {
     const sizedMemory = process.memoryUsage().arrayBuffers;
     console.log('Sized memory', sizedMemory / KB);
 
-    assert((sizedMemory - startMemory) * 1.05 >= 50 * KB); // Increased by 50mb
+    assert.ok((sizedMemory - startMemory) * 1.05 >= 50 * KB); // Increased by 50mb
 
     // Let expire
     await this.wait(600);
@@ -76,7 +76,7 @@ class MemoryExpirySuite extends ModelExpirySuite {
     console.log('Final memory', finalMemory / KB);
     total = await this.getSize(ExpiryUser);
     assert.strictEqual(total, 0);
-    assert(finalMemory / KB < 1); // Decreased by 50mb
+    assert.ok(finalMemory / KB < 1); // Decreased by 50mb
   }
 }
 

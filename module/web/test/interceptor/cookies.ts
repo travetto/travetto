@@ -73,7 +73,7 @@ class CookiesInterceptorSuite {
 
     assert.hasSize(cookies, 1);
     assert.strictEqual(cookies[0].name, 'valid');
-    assert(cookies[0].signed);
+    assert.ok(cookies[0].signed);
     assert.strictEqual(cookies[0].value, 'true');
   }
 
@@ -86,7 +86,7 @@ class CookiesInterceptorSuite {
 
     assert.hasSize(cookies, 1);
     assert.strictEqual(cookies[0].name, 'age');
-    assert(cookies[0].signed);
+    assert.ok(cookies[0].signed);
     assert.strictEqual(cookies[0].value, '100');
   }
 

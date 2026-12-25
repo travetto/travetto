@@ -105,7 +105,7 @@ class SchemaSuite {
   async testNumericSchema() {
     const schema3 = ElasticsearchSchemaUtil.generateSchemaMapping(Numerical);
 
-    assert(schema3.properties);
+    assert.ok(schema3.properties);
     assert.strictEqual(schema3.properties.money.type, 'scaled_float');
     assert.strictEqual(schema3.properties.whole.type, 'integer');
     assert.strictEqual(schema3.properties.big.type, 'double');

@@ -134,7 +134,7 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     const suggestedEntities = await service.suggestByQuery(WithNestedLists, 'tags', 'ap');
     assert.hasSize(suggestedEntities, 1);
     assert.instanceOf(suggestedEntities[0], WithNestedLists);
-    assert(suggestedEntities[0].tags?.includes('apple'));
+    assert.ok(suggestedEntities[0].tags?.includes('apple'));
 
     // Case-sensitive mismatch on array
     const caseSensitiveValues = await service.suggestValuesByQuery(WithNestedLists, 'tags', 'AP', { caseInsensitive: false });
@@ -160,6 +160,6 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     const suggestedEntities = await service.suggestByQuery(WithNestedNestedLists, 'sub.names', 'al');
     assert.hasSize(suggestedEntities, 1);
     assert.instanceOf(suggestedEntities[0], WithNestedNestedLists);
-    assert(suggestedEntities[0].sub?.names?.includes('alex'));
+    assert.ok(suggestedEntities[0].sub?.names?.includes('alex'));
   }
 }

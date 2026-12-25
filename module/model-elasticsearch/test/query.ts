@@ -88,7 +88,7 @@ export class QueryTest {
 
     out = ElasticsearchQueryUtil.extractWhereQuery(WhereType, qry);
 
-    assert(isBool(out));
+    assert.ok(isBool(out));
 
     if (isBool(out)) {
       assert.ok(out.bool);
@@ -99,7 +99,7 @@ export class QueryTest {
 
       assert.strictEqual(out.bool.must[0].nested.path, 'a');
 
-      assert(out.bool.must[0].nested.query);
+      assert.ok(out.bool.must[0].nested.query);
 
       assert.ok(out.bool.must[0].nested.query.term);
 
@@ -115,10 +115,10 @@ export class QueryTest {
       $and: [{ id: { $in: ['a'.repeat(24), 'b'.repeat(24), 'c'.repeat(24)] } }]
     });
 
-    assert(isBool(out));
+    assert.ok(isBool(out));
 
     if (isBool(out)) {
-      assert(!!out.bool.must[0].ids.values);
+      assert.ok(!!out.bool.must[0].ids.values);
     }
   }
 
@@ -130,9 +130,9 @@ export class QueryTest {
       }
     });
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
     assert.strictEqual(out.regexp.name.value, 'google.$');
     assert.strictEqual(out.regexp.name.case_insensitive, false);
   }
@@ -145,9 +145,9 @@ export class QueryTest {
       }
     });
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
     assert.strictEqual(out.regexp.name.value, 'google.$');
     assert.strictEqual(out.regexp.name.case_insensitive, true);
   }

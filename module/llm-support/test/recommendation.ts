@@ -42,7 +42,7 @@ class LlmSupportRecommendationTest {
     const output = await recommend({ categories: ['email'] });
 
     assert.greaterThan(output.snippets.length, 0);
-    assert(output.snippets.some(item => item.capabilityTags.includes('email')));
+    assert.ok(output.snippets.some(item => item.capabilityTags.includes('email')));
   }
 
   @Test()
@@ -50,7 +50,7 @@ class LlmSupportRecommendationTest {
     const output = await recommend({ snippetTags: ['cloudfront'] });
 
     assert.greaterThan(output.snippets.length, 0);
-    assert(output.snippets.every(item => item.capabilityTags.includes('cloudfront')));
+    assert.ok(output.snippets.every(item => item.capabilityTags.includes('cloudfront')));
   }
 
   @Test()
@@ -96,11 +96,11 @@ class LlmSupportRecommendationTest {
       const moduleNames = [...op.requiredModules, ...op.optionalModules];
       const duplicateModules = moduleNames.filter((item, idx, arr) => arr.indexOf(item) !== idx);
       assert.hasSize(duplicateModules, 0, `Operation '${op.id}' has duplicate modules`);
-      assert(
+      assert.ok(
         op.requiredModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto required module`
       );
-      assert(
+      assert.ok(
         op.optionalModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto optional module`
       );

@@ -29,7 +29,7 @@ class CustomSubtypeSuite {
   async simpleTest() {
     await Registry.init();
 
-    assert(true);
+    assert.ok(true);
 
     assert.strictEqual(
       Vanilla.from({
@@ -60,28 +60,28 @@ class CustomSubtypeSuite {
       );
     });
 
-    assert(
+    assert.ok(
       CustomBase.from({
         flavor: 'extra_chocolate',
         beans: 20
       }) instanceof ExtraChocolate
     );
 
-    assert(
+    assert.ok(
       CustomBase.from({
         flavor: 'chocolate',
         beans: 20
       }) instanceof Chocolate
     );
 
-    assert(
+    assert.ok(
       Chocolate.from({
         flavor: 'chocolate',
         beans: 20
       }) instanceof Chocolate
     );
 
-    assert(
+    assert.ok(
       Chocolate.from({
         flavor: 'extra_chocolate',
         beans: 20

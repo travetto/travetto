@@ -19,57 +19,57 @@ class SchemaRegistryIndexTests {
   @Test('Verify root-level field config resolution')
   testRootField() {
     const nameConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'name');
-    assert(nameConfiguration);
+    assert.ok(nameConfiguration);
     assert.strictEqual(nameConfiguration.type, String);
 
     const ageConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'age');
-    assert(ageConfiguration);
+    assert.ok(ageConfiguration);
     assert.strictEqual(ageConfiguration.type, Number);
 
     const dateOfBirthConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'dob');
-    assert(dateOfBirthConfiguration);
+    assert.ok(dateOfBirthConfiguration);
     assert.strictEqual(dateOfBirthConfiguration.type, Date);
   }
 
   @Test('Verify nested dotted field config resolution')
   testNestedField() {
     const streetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1');
-    assert(streetConfiguration);
+    assert.ok(streetConfiguration);
     assert.strictEqual(streetConfiguration.type, String);
     assert.strictEqual(streetConfiguration.required?.active, true);
 
     const street2Configuration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street2');
-    assert(street2Configuration);
+    assert.ok(street2Configuration);
     assert.strictEqual(street2Configuration.type, String);
   }
 
   @Test('Verify array of segments field config resolution')
   testSegmentArrayField() {
     const streetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, ['address', 'street1']);
-    assert(streetConfiguration);
+    assert.ok(streetConfiguration);
     assert.strictEqual(streetConfiguration.type, String);
   }
 
   @Test('Verify nested field within array of sub-schemas')
   testArraySubSchemaField() {
     const countListConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'counts');
-    assert(countListConfiguration);
+    assert.ok(countListConfiguration);
     assert.strictEqual(countListConfiguration.type, Count);
     assert.strictEqual(countListConfiguration.array, true);
 
     const countValueConfiguration = SchemaRegistryIndex.getNestedFieldConfig(Person, 'counts.value');
-    assert(countValueConfiguration);
+    assert.ok(countValueConfiguration);
     assert.strictEqual(countValueConfiguration.type, Number);
   }
 
   @Test('Verify inherited field resolution in subclasses')
   testInheritedField() {
     const unitConfiguration = SchemaRegistryIndex.getNestedFieldConfig(SuperAddress, 'unit');
-    assert(unitConfiguration);
+    assert.ok(unitConfiguration);
     assert.strictEqual(unitConfiguration.type, String);
 
     const inheritedStreetConfiguration = SchemaRegistryIndex.getNestedFieldConfig(SuperAddress, 'street1');
-    assert(inheritedStreetConfiguration);
+    assert.ok(inheritedStreetConfiguration);
     assert.strictEqual(inheritedStreetConfiguration.type, String);
   }
 
@@ -79,7 +79,7 @@ class SchemaRegistryIndexTests {
     const secondCall = SchemaRegistryIndex.getNestedFieldConfig(Person, 'address.street1');
     const thirdCallViaArray = SchemaRegistryIndex.getNestedFieldConfig(Person, ['address', 'street1']);
 
-    assert(firstCall);
+    assert.ok(firstCall);
     assert.strictEqual(firstCall, secondCall);
     assert.strictEqual(firstCall, thirdCallViaArray);
   }

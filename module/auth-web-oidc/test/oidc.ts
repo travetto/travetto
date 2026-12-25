@@ -96,17 +96,17 @@ class OidcAuthenticatorSuite {
       assert.strictEqual(response.context.httpStatusCode, 302);
 
       const location = response.headers.get('Location');
-      assert(location);
+      assert.ok(location);
       const parsedLocation = new URL(location);
       assert.strictEqual(parsedLocation.origin + parsedLocation.pathname, 'https://issuer.example.com/authorize');
       assert.strictEqual(parsedLocation.searchParams.get('client_id'), 'client-id');
       assert.strictEqual(parsedLocation.searchParams.get('scope'), 'openid email');
       assert.strictEqual(parsedLocation.searchParams.get('code_challenge_method'), 'S256');
-      assert(parsedLocation.searchParams.get('state'));
-      assert(parsedLocation.searchParams.get('nonce'));
+      assert.ok(parsedLocation.searchParams.get('state'));
+      assert.ok(parsedLocation.searchParams.get('nonce'));
 
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       assert.includes(setCookie, 'trv_oidc_state=');
       assert.includes(setCookie, 'httponly');
       assert.includes(setCookie, 'samesite=lax');
@@ -140,7 +140,7 @@ class OidcAuthenticatorSuite {
         createContext({}, undefined, { Referer: 'https://app.example.com/recipes' })
       );
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])
@@ -175,7 +175,7 @@ class OidcAuthenticatorSuite {
 
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie?.includes('secure'));
+      assert.ok(setCookie?.includes('secure'));
     } finally {
       restoreFetch();
     }
@@ -189,7 +189,7 @@ class OidcAuthenticatorSuite {
       const authenticator = createAuthenticator({ stateMaxAgeSeconds: 60 });
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])
@@ -210,7 +210,7 @@ class OidcAuthenticatorSuite {
       const authenticator = createAuthenticator();
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])

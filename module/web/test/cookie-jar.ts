@@ -29,7 +29,7 @@ class CookieJarSuite {
     assert.doesNotInclude(reload, 'test.sig');
 
     const output = await jar.exportSetCookieHeader();
-    assert(output.find(x => x.includes('test.sig')));
+    assert.ok(output.find(x => x.includes('test.sig')));
   }
 
   @Test()
@@ -38,19 +38,19 @@ class CookieJarSuite {
     jar.set({ name: 'test', value: 'green' });
     jar.set({ name: 'test2', value: 'green', signed: false });
 
-    assert(!jar.has('test', { signed: false }));
-    assert(jar.has('test', { signed: true }));
+    assert.notOk(jar.has('test', { signed: false }));
+    assert.ok(jar.has('test', { signed: true }));
     assert.includes(jar, 'test');
 
-    assert(jar.has('test2', { signed: false }));
-    assert(!jar.has('test2', { signed: true }));
+    assert.ok(jar.has('test2', { signed: false }));
+    assert.notOk(jar.has('test2', { signed: true }));
     assert.doesNotInclude(jar, 'test2');
 
     const unsigned = new CookieJar();
     unsigned.set({ name: 'test', value: 'green' });
-    assert(unsigned.has('test', { signed: false }));
+    assert.ok(unsigned.has('test', { signed: false }));
     assert.includes(unsigned, 'test');
-    assert(!unsigned.has('test', { signed: true }));
+    assert.notOk(unsigned.has('test', { signed: true }));
   }
 
   @Test()

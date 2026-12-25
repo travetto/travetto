@@ -5,7 +5,7 @@ class RuntimeIndexTests {
   @Test()
   testFind() {
     const files = RuntimeIndex.find({ folder: f => f === 'test' });
-    assert(files.some(x => x.outputFile.endsWith('test/runtime.js')));
+    assert.ok(files.some(x => x.outputFile.endsWith('test/runtime.js')));
   }
 
   @Test()
@@ -39,7 +39,7 @@ class RuntimeIndexTests {
     assert.includes(found3, '@travetto/manifest');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/*');
-    assert(!found3.size);
+    assert.notOk(found3.size);
     assert.doesNotInclude(found3, '@travetto/runtime');
     assert.doesNotInclude(found3, '@travetto/manifest');
   }
@@ -61,16 +61,16 @@ class RuntimeSingletonTests {
   testRegisteredSingleton() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const registered = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert(registered);
-    assert(registered.startsWith('file://'));
-    assert(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
+    assert.ok(registered);
+    assert.ok(registered.startsWith('file://'));
+    assert.ok(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
   }
 
   @Test()
   async testDuplicateModuleImportThrows() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const previous = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert(previous);
+    assert.ok(previous);
     const duplicateUrl = `${previous}?duplicate=1`;
 
     try {

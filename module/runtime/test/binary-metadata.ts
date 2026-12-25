@@ -21,9 +21,9 @@ export class BinaryMetadataUtilSuite {
     assert.greaterThan(blob.size, 0);
     assert.hasSize(blob, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
-    assert(Buffer.isBuffer(blobBytes));
-    assert(Buffer.isBuffer(allBytes));
-    assert(blobBytes.equals(allBytes));
+    assert.ok(Buffer.isBuffer(blobBytes));
+    assert.ok(Buffer.isBuffer(allBytes));
+    assert.ok(blobBytes.equals(allBytes));
   }
 
   @Test()
@@ -38,7 +38,7 @@ export class BinaryMetadataUtilSuite {
     const allBytes = await buffer(blob.stream());
     assert.hasSize(blob, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
-    assert(BinaryUtil.isBinaryArray(blobBytes));
+    assert.ok(BinaryUtil.isBinaryArray(blobBytes));
   }
 
   @Test()

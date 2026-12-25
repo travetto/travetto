@@ -47,14 +47,14 @@ class CompilerStateTests {
     try {
       const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
-      assert(state.getBySource(alphaSource));
+      assert.ok(state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);
 
       const removed = await state.removeSource(alphaSource);
       assert.strictEqual(removed, true);
-      assert(!state.getBySource(alphaSource));
+      assert.notOk(state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);

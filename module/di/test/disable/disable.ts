@@ -15,8 +15,8 @@ class DisableSuite {
   async ensureDisableClass() {
     await Registry.init();
     await assert.rejects(() => DependencyRegistryIndex.getInstance(MyCustomClass));
-    assert(await DependencyRegistryIndex.getInstance(MyCustomClass2));
+    assert.ok(await DependencyRegistryIndex.getInstance(MyCustomClass2));
     await assert.rejects(() => DependencyRegistryIndex.getInstance(MyCustomClass3));
-    assert(await DependencyRegistryIndex.getInstance(MyCustomClass4));
+    assert.ok(await DependencyRegistryIndex.getInstance(MyCustomClass4));
   }
 }

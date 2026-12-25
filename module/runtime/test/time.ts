@@ -67,17 +67,17 @@ class TimeSuite {
     const future = TimeUtil.fromNow('10s');
     const diff = future.getTime() - start;
     // Allow for some execution time variance
-    assert(diff >= 9000 && diff <= 11000);
+    assert.ok(diff >= 9000 && diff <= 11000);
 
     const past = TimeUtil.fromNow('-10s');
     const diffPast = start - past.getTime();
-    assert(diffPast >= 9000 && diffPast <= 11000);
+    assert.ok(diffPast >= 9000 && diffPast <= 11000);
 
     // Test larger units conversion
     const futureDay = TimeUtil.fromNow('1d'); // Should count as 24 hours
     const diffDay = futureDay.getTime() - start;
     const dayMs = 24 * 60 * 60 * 1000;
-    assert(diffDay >= dayMs - 1000 && diffDay <= dayMs + 1000);
+    assert.ok(diffDay >= dayMs - 1000 && diffDay <= dayMs + 1000);
   }
 
   @Test()

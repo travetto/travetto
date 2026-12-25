@@ -31,7 +31,7 @@ export class ConfigureTest {
     const endpoint = this.getEndpoint(TestController, 0);
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 1);
     assert.notStrictEqual(endpoint.responseContext?.isPrivate, true);
-    assert(!endpoint.finalizedResponseHeaders?.has('Cache-Control'));
+    assert.notOk(endpoint.finalizedResponseHeaders?.has('Cache-Control'));
   }
 
   @Test()

@@ -31,6 +31,18 @@ function getSize(value: unknown, allowObjectKeys = false): number | undefined {
   return undefined;
 }
 
+function notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
+  if (value) {
+    throw new AssertionError({
+      message: message ?? `Expected falsy value, received ${`${value}`}`,
+      actual: value,
+      expected: false,
+      operator: 'notOk',
+      stackStartFn: notOk
+    });
+  }
+}
+
 function instanceOf<T>(value: unknown, expectedConstructor: abstract new (...args: never[]) => T, message?: string): asserts value is T {
   if (!(value instanceof expectedConstructor)) {
     throw new AssertionError({
@@ -180,6 +192,7 @@ function typeOf(value: unknown, expectedType: string, message?: string): void {
 }
 
 export const CustomAssertions = new Map<string, Function>([
+  ['notOk', notOk],
   ['instanceOf', instanceOf],
   ['includes', includes],
   ['doesNotInclude', doesNotInclude],

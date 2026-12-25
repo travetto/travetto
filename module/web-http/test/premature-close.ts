@@ -35,7 +35,7 @@ export class PrematureCloseTest {
     });
 
     const address = serverHandle.target.address();
-    assert(typeof address === 'object' && address !== null);
+    assert.ok(typeof address === 'object' && address !== null);
     const resolvedPort = address.port;
 
     // Send a request and abruptly destroy the client connection mid-stream

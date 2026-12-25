@@ -58,7 +58,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, true);
-    assert(bound.artifacts.some(item => item.status === 'planned'));
+    assert.ok(bound.artifacts.some(item => item.status === 'planned'));
 
     await assert.rejects(() => fs.access(path.join(target, 'package.json')), /ENOENT/);
   }
@@ -76,7 +76,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert(bound.artifacts.some(item => item.status === 'created'));
+    assert.ok(bound.artifacts.some(item => item.status === 'created'));
 
     await fs.access(path.join(target, 'package.json'));
   }
@@ -101,8 +101,8 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert(bound.artifacts.some(item => item.status === 'skipped'));
-    assert(bound.artifacts.some(item => item.reason === 'File already exists. Use --overwrite to replace.'));
+    assert.ok(bound.artifacts.some(item => item.status === 'skipped'));
+    assert.ok(bound.artifacts.some(item => item.reason === 'File already exists. Use --overwrite to replace.'));
   }
 
   @Test()
@@ -121,7 +121,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert(bound.artifacts.some(item => item.status === 'created'));
+    assert.ok(bound.artifacts.some(item => item.status === 'created'));
 
     await fs.access(path.join(target, 'package.json'));
     await fs.access(path.join(target, 'packages/api-service/package.json'));
@@ -154,9 +154,9 @@ class LlmSupportToolingTest {
       }
     });
 
-    assert(output.recommendation.operations.some(item => item.id === 'create-web-route'));
-    assert(output.plan.plans.some(item => item.operationId === 'create-web-route'));
+    assert.ok(output.recommendation.operations.some(item => item.id === 'create-web-route'));
+    assert.ok(output.plan.plans.some(item => item.operationId === 'create-web-route'));
     assert.strictEqual(output.execution.dryRun, true);
-    assert(output.execution.artifacts.some(item => item.stepId === 'generate-artifacts'));
+    assert.ok(output.execution.artifacts.some(item => item.stepId === 'generate-artifacts'));
   }
 }

@@ -106,8 +106,8 @@ class WebRpcSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(createdStatus, 200);
-    assert(created);
-    assert(created.id);
+    assert.ok(created);
+    assert.ok(created.id);
     assert.strictEqual(created.text, 'A new item');
 
     const { body: list } = await this.request<Todo[]>({
@@ -121,10 +121,10 @@ class WebRpcSuite extends BaseWebSuite {
       body: JSONUtil.toUTF8([])
     });
 
-    assert(Array.isArray(list));
+    assert.ok(Array.isArray(list));
     assert.hasSize(list, 1);
-    assert(list[0]);
-    assert(list[0].id);
+    assert.ok(list[0]);
+    assert.ok(list[0].id);
     assert.strictEqual(list[0].text, 'A new item');
 
     const {
@@ -142,7 +142,7 @@ class WebRpcSuite extends BaseWebSuite {
     });
 
     assert.strictEqual(removedStatusCode, 204);
-    assert(BinaryUtil.isBinaryArray(removed));
+    assert.ok(BinaryUtil.isBinaryArray(removed));
     assert.strictEqual(removed.byteLength, 0);
   }
 
@@ -176,12 +176,12 @@ class WebRpcSuite extends BaseWebSuite {
 
     const plain = JSONUtil.cloneForTransmit(payload);
     assert.typeOf(plain, 'object');
-    assert(plain);
-    assert('err' in plain);
+    assert.ok(plain);
+    assert.ok('err' in plain);
     assert.typeOf(plain.err, 'object');
-    assert(plain.err);
-    assert('$trv' in plain.err);
-    assert('stack' in plain.err);
+    assert.ok(plain.err);
+    assert.ok('$trv' in plain.err);
+    assert.ok('stack' in plain.err);
     assert.typeOf(plain.err.stack, 'string');
 
     const complex: typeof payload = JSONUtil.cloneFromTransmit(plain);

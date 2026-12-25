@@ -47,8 +47,8 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert(output.artifacts.some(item => item.status === 'planned'));
-    assert(output.artifacts.some(item => item.file.endsWith('package.json')));
+    assert.ok(output.artifacts.some(item => item.status === 'planned'));
+    assert.ok(output.artifacts.some(item => item.file.endsWith('package.json')));
 
     await assert.rejects(() => loader.resolve('resources/application.yml'), /Unable to find/);
 
@@ -66,7 +66,7 @@ class LlmSupportExecuteTest {
       projectName: 'sample-bootstrap-app'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -98,11 +98,11 @@ class LlmSupportExecuteTest {
     assert.strictEqual(pkgRaw.name, 'sample-bootstrap-app');
     assert.strictEqual(pkgRaw.scripts?.start, 'trv web:http');
     assert.strictEqual(pkgRaw.scripts?.test, 'trv test');
-    assert(pkgRaw.dependencies?.['@travetto/web']);
-    assert(pkgRaw.dependencies?.['@travetto/web-http']);
-    assert(pkgRaw.dependencies?.['@travetto/di']);
-    assert(pkgRaw.devDependencies?.['@travetto/cli']);
-    assert(pkgRaw.devDependencies?.['@travetto/compiler']);
+    assert.ok(pkgRaw.dependencies?.['@travetto/web']);
+    assert.ok(pkgRaw.dependencies?.['@travetto/web-http']);
+    assert.ok(pkgRaw.dependencies?.['@travetto/di']);
+    assert.ok(pkgRaw.devDependencies?.['@travetto/cli']);
+    assert.ok(pkgRaw.devDependencies?.['@travetto/compiler']);
   }
 
   @Test()
@@ -117,7 +117,7 @@ class LlmSupportExecuteTest {
       monorepo: true
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -149,14 +149,14 @@ class LlmSupportExecuteTest {
     } = JSONUtil.fromUTF8(await loader.readUTF8('packages/app/package.json'));
 
     assert.strictEqual(rootPkgRaw.name, 'sample-mono-app');
-    assert(rootPkgRaw.workspaces?.includes('packages/*'));
+    assert.ok(rootPkgRaw.workspaces?.includes('packages/*'));
     assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-app-app start');
     assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-app-app test');
 
     assert.strictEqual(appPkgRaw.name, 'sample-mono-app-app');
-    assert(appPkgRaw.dependencies?.['@travetto/web']);
-    assert(appPkgRaw.dependencies?.['@travetto/web-http']);
-    assert(appPkgRaw.devDependencies?.['@travetto/cli']);
+    assert.ok(appPkgRaw.dependencies?.['@travetto/web']);
+    assert.ok(appPkgRaw.dependencies?.['@travetto/web-http']);
+    assert.ok(appPkgRaw.devDependencies?.['@travetto/cli']);
   }
 
   @Test()
@@ -173,7 +173,7 @@ class LlmSupportExecuteTest {
       workspaceName: 'sample-mono-workspace'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -207,8 +207,8 @@ class LlmSupportExecuteTest {
       controllerName: 'OrderController'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
-    assert(output.artifacts.some(item => item.stepId === 'generate-artifacts'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.stepId === 'generate-artifacts'));
     await assertFilesExist(loader, ['src/service/order.ts', 'src/web/order.ts']);
 
     const expectedService = await renderSnippet('create-web-route.service.ts.tpl', {
@@ -259,7 +259,7 @@ class LlmSupportExecuteTest {
       sendRoutePath: 'mail/send'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/email/templates/welcome.mustache',
       'src/email/schema.ts',
@@ -284,7 +284,7 @@ class LlmSupportExecuteTest {
       modelName: 'OrderItem'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/model/order-item.ts',
       'src/model/order-item.indexes.ts',
@@ -305,7 +305,7 @@ class LlmSupportExecuteTest {
       projectName: 'support-app'
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/client/orders.ts',
       'src/client/index.ts',
@@ -327,7 +327,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       '.github/workflows/deploy-api.yml',
       '.github/workflows/deploy-ui.yml',
@@ -353,7 +353,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       '.github/workflows/openapi-spec.yml',
       '.github/workflows/openapi-client.yml',
@@ -405,7 +405,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert(output.artifacts.some(item => item.status === 'created'));
+    assert.ok(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/web/upload.ts',
       'src/config/upload.ts',
@@ -454,6 +454,6 @@ class LlmSupportExecuteTest {
     assert.strictEqual(merged.scripts?.lint, 'eslint .');
     assert.strictEqual(merged.scripts?.['lint:register'], 'trv lint:register');
     assert.strictEqual(merged.devDependencies?.typescript, '^5.0.0');
-    assert(!!merged.devDependencies?.['@travetto/lint']);
+    assert.ok(!!merged.devDependencies?.['@travetto/lint']);
   }
 }

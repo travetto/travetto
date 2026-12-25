@@ -155,7 +155,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
         }
       })
     );
-    assert(o.id);
+    assert.ok(o.id);
     assert.strictEqual(o.name, 'bob');
 
     const o2 = await service.updatePartial(Person, {
@@ -181,7 +181,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert(!('street2' in o3.address));
+    assert.notOk('street2' in o3.address);
   }
 
   @Test('Verify update partial on missing item fails')
@@ -266,7 +266,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const o3 = await service.get(User2, o.id);
 
-    assert(o3.address);
+    assert.ok(o3.address);
     assert.strictEqual(o3.address.street1, 'blue');
     assert.strictEqual(o3.address.street2, undefined);
   }
@@ -347,7 +347,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     }
 
     if (this.indexLimitSkew) {
-      assert(found.length > 0 && found.length < this.indexLimitSkew);
+      assert.ok(found.length > 0 && found.length < this.indexLimitSkew);
     } else {
       assert.hasSize(found, 1);
     }
@@ -400,7 +400,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
         street2: 'roader'
       }
     });
-    assert(o.id);
+    assert.ok(o.id);
     assert.strictEqual(o.name, 'bob');
 
     const o2 = await service.updatePartial(Person, {
@@ -421,7 +421,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       simples: [{ name: 'roger' }, { name: 'dodger' }]
     });
     assert.hasSize(o.names, 2);
-    assert(o.simples);
+    assert.ok(o.simples);
     assert.hasSize(o.simples, 2);
 
     const o2 = await service.updatePartial(SimpleList, {
@@ -431,7 +431,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     });
 
     assert.hasSize(o2.names, 1);
-    assert(o2.simples);
+    assert.ok(o2.simples);
     assert.hasSize(o2.simples, 1);
   }
 
@@ -448,7 +448,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       })
     );
 
-    assert(created.id);
+    assert.ok(created.id);
     assert.strictEqual(created.largeNumber, 9007199254740991n);
     assert.strictEqual(created.optionalBigInt, 1234567890123456789n);
 
@@ -473,7 +473,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     // Verify update persisted
     const final = await service.get(BigIntModel, created.id);
     assert.strictEqual(final.largeNumber, 18014398509481982n);
-    assert(!final.optionalBigInt);
+    assert.notOk(final.optionalBigInt);
   }
 
   @Test('Verify custom id field name with default UUID generation')
@@ -481,7 +481,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const created = await service.create(CustomIdModel, CustomIdModel.from({ name: 'custom-id-test' }));
 
-    assert(created.customId);
+    assert.ok(created.customId);
     assert.strictEqual(created.name, 'custom-id-test');
 
     const retrieved = await service.get(CustomIdModel, created.customId);
@@ -512,7 +512,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const created = await service.create(SkuModel, SkuModel.from({ title: 'Item 1' }));
 
-    assert(created.sku);
+    assert.ok(created.sku);
     assert.match(created.sku, /^SKU-\d+$/);
     assert.strictEqual(created.title, 'Item 1');
 

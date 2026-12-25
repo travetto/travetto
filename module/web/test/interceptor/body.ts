@@ -82,7 +82,7 @@ class BodyInterceptorSuite {
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
     assert.strictEqual(responseBuffer.byteLength, 1000);
-    assert(!BinaryUtil.binaryArrayToBuffer(responseBuffer).some(x => x !== 65));
+    assert.notOk(BinaryUtil.binaryArrayToBuffer(responseBuffer).some(x => x !== 65));
   }
 
   @Test()

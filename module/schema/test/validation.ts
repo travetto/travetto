@@ -52,8 +52,8 @@ class Validation {
     } catch (err) {
       assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
-      assert(findError(err.details.errors, 'url', 'not a valid url'));
-      assert(findError(err.details.errors, 'timestamp', 'is required'));
+      assert.ok(findError(err.details.errors, 'url', 'not a valid url'));
+      assert.ok(findError(err.details.errors, 'timestamp', 'is required'));
     }
   }
 
@@ -72,10 +72,10 @@ class Validation {
       assert.fail('Validation should have failed');
     } catch (err) {
       assert.instanceOf(err, ValidationResultError);
-      assert(findError(err.details.errors, 'responses', 'required'));
-      assert(findError(err.details.errors, 'response.pandaState', 'TIRED'));
-      assert(findError(err.details.errors, 'response.url', 'not a valid url'));
-      assert(findError(err.details.errors, 'response.timestamp', 'is required'));
+      assert.ok(findError(err.details.errors, 'responses', 'required'));
+      assert.ok(findError(err.details.errors, 'response.pandaState', 'TIRED'));
+      assert.ok(findError(err.details.errors, 'response.url', 'not a valid url'));
+      assert.ok(findError(err.details.errors, 'response.timestamp', 'is required'));
     }
   }
 
@@ -129,7 +129,7 @@ class Validation {
 
     try {
       await SchemaValidator.validate(CustomValidated, obj);
-      assert(false);
+      assert.ok(false);
     } catch (err) {
       assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].path, 'age1');
@@ -214,9 +214,9 @@ class Validation {
   @Test()
   async verifyMultipleNested() {
     const fields = SchemaRegistryIndex.get(SubClassC).getFields();
-    assert('c' in fields);
-    assert('b' in fields);
-    assert('a' in fields);
+    assert.ok('c' in fields);
+    assert.ok('b' in fields);
+    assert.ok('a' in fields);
   }
 
   @Test()
@@ -238,7 +238,7 @@ class Validation {
       ]
     });
 
-    assert(item.all);
+    assert.ok(item.all);
     assert.hasSize(item.all, 3);
     assert.instanceOf(item.all[0], SubClassB);
     assert.instanceOf(item.all[1], SubClassC);
@@ -402,7 +402,7 @@ class Validation {
           assert.instanceOf(err, ValidationResultError);
           assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'age');
-          assert(err.details.errors[0].message.startsWith('age must match'));
+          assert.ok(err.details.errors[0].message.startsWith('age must match'));
           return true;
         }
       );
@@ -422,7 +422,7 @@ class Validation {
           assert.instanceOf(err, ValidationResultError);
           assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'heights[0]');
-          assert(err.details.errors[0].message.startsWith('heights[0] must match'));
+          assert.ok(err.details.errors[0].message.startsWith('heights[0] must match'));
           return true;
         }
       );

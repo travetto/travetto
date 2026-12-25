@@ -134,7 +134,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
     const response = await this.request<{ ip: string | undefined }>({
       context: { httpMethod: 'GET', path: '/test/ip', connection: { ip: '::1' } }
     });
-    assert(response.body?.ip === '127.0.0.1' || response.body?.ip === '::1');
+    assert.ok(response.body?.ip === '127.0.0.1' || response.body?.ip === '::1');
 
     const { body: ret2 } = await this.request<{ ip: string | undefined }>({
       context: { httpMethod: 'GET', path: '/test/ip' },
@@ -169,11 +169,11 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       const value = response.headers.get('Content-Encoding');
       assert.strictEqual(value, encoding);
 
-      assert(response.body);
-      assert(isRecord(response.body));
-      assert('json' in response.body);
+      assert.ok(response.body);
+      assert.ok(isRecord(response.body));
+      assert.ok('json' in response.body);
       assert.typeOf(response.body.json, 'string');
-      assert(response.body.json.startsWith('0123456789'));
+      assert.ok(response.body.json.startsWith('0123456789'));
     }
 
     {
@@ -181,7 +181,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         { context: { httpMethod: 'GET', path: '/test/json/large/50000' }, headers: { 'Accept-Encoding': 'orange' } },
         false
       );
-      assert(!('content-encoding' in headers));
+      assert.notOk('content-encoding' in headers);
       // assert(status === 406);
     }
   }

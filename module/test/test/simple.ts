@@ -129,14 +129,14 @@ class Simple {
   testTypes() {
     const op = () => [1, 2, 3];
 
-    assert([1, 2, 3].includes(3));
+    assert.ok([1, 2, 3].includes(3));
     assert.match('a', /[abc]/);
 
-    assert(op().includes(3));
+    assert.ok(op().includes(3));
 
     const alt = new Alt();
-    assert(alt.includes(3));
-    assert(alt.test('a'));
+    assert.ok(alt.includes(3));
+    assert.ok(alt.test('a'));
   }
 
   @Test()
@@ -156,6 +156,6 @@ class Simple {
 
   @Test()
   async testModuleAssert() {
-    assert(1 % 2);
+    assert.ok(1 % 2);
   }
 }

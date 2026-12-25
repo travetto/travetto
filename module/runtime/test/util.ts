@@ -23,10 +23,10 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(check('admin'));
-    assert(check('user'));
-    assert(check('guest'));
-    assert(!check('other'));
+    assert.ok(check('admin'));
+    assert.ok(check('user'));
+    assert.ok(check('guest'));
+    assert.notOk(check('other'));
   }
 
   @Test()
@@ -38,10 +38,10 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(!check('blocked'));
-    assert(!check('banned'));
-    assert(check('allowed'));
-    assert(check('other'));
+    assert.notOk(check('blocked'));
+    assert.notOk(check('banned'));
+    assert.ok(check('allowed'));
+    assert.ok(check('other'));
   }
 
   @Test()
@@ -53,10 +53,10 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(check('admin'));
-    assert(check('user'));
-    assert(!check('guest'));
-    assert(!check('other')); // Default deny when positive rules exist
+    assert.ok(check('admin'));
+    assert.ok(check('user'));
+    assert.notOk(check('guest'));
+    assert.notOk(check('other')); // Default deny when positive rules exist
   }
 
   @Test()
@@ -72,10 +72,10 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(check('admin'));
-    assert(check('user'));
-    assert(!check('guest'));
-    assert(!check('other'));
+    assert.ok(check('admin'));
+    assert.ok(check('user'));
+    assert.notOk(check('guest'));
+    assert.notOk(check('other'));
   }
 
   @Test()
@@ -87,10 +87,10 @@ export class UtilTest {
       (pattern: RegExp, input: string) => pattern.test(input)
     );
 
-    assert(check('foo.test.ts'));
-    assert(check('bar.spec.ts'));
-    assert(!check('baz.skip.ts'));
-    assert(!check('main.ts'));
+    assert.ok(check('foo.test.ts'));
+    assert.ok(check('bar.spec.ts'));
+    assert.notOk(check('baz.skip.ts'));
+    assert.notOk(check('main.ts'));
   }
 
   @Test()
@@ -226,7 +226,7 @@ export class UtilTest {
     const parts = Util.stackTraceToParts(stack);
     assert.hasSize(parts, 1);
     // The inner filename segment after the second '(' won't have a colon-separated line
-    assert(parts[0].line === -1 || typeof parts[0].line === 'number');
+    assert.ok(parts[0].line === -1 || typeof parts[0].line === 'number');
     assert.strictEqual(parts[0].message, 'at eval (eval at <anonymous>');
   }
 
@@ -246,15 +246,15 @@ export class UtilTest {
     }
 
     // The first frame should point back to this file
-    assert(parts[0].filename.endsWith('runtime/test/util.ts'));
+    assert.ok(parts[0].filename.endsWith('runtime/test/util.ts'));
     assert.strictEqual(parts[0].line, 238);
     assert.strictEqual(parts[0].column, 17);
   }
 
   @Test()
   verifyObject() {
-    assert(isPlainRecord({}));
-    assert(isPlainRecord(Object.create({})));
+    assert.ok(isPlainRecord({}));
+    assert.ok(isPlainRecord(Object.create({})));
     assert.notStrictEqual(isPlainRecord(Object.create(null)), true);
     assert.notStrictEqual(isPlainRecord(Object.create(Function)), true);
     assert.notStrictEqual(isPlainRecord(new (class {})()), true);

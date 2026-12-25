@@ -48,29 +48,29 @@ export class WebCommonUtilTest {
   validateMimesAllowDeny() {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff', 'image/*']);
 
-    assert(validator('image/png'));
-    assert(!validator('image/tiff'));
-    assert(!validator('image'));
-    assert(!validator('img'));
+    assert.ok(validator('image/png'));
+    assert.notOk(validator('image/tiff'));
+    assert.notOk(validator('image'));
+    assert.notOk(validator('img'));
   }
 
   @Test()
   validateDeny() {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff']);
 
-    assert(validator('image/png'));
-    assert(!validator('image/tiff'));
-    assert(validator('image'));
-    assert(validator('img'));
+    assert.ok(validator('image/png'));
+    assert.notOk(validator('image/tiff'));
+    assert.ok(validator('image'));
+    assert.ok(validator('img'));
   }
 
   @Test()
   validateAllow() {
     const validator = WebCommonUtil.mimeTypeMatcher(['image/*']);
 
-    assert(validator('image/png'));
-    assert(validator('image/tiff'));
-    assert(!validator('image'));
-    assert(!validator('img'));
+    assert.ok(validator('image/png'));
+    assert.ok(validator('image/tiff'));
+    assert.notOk(validator('image'));
+    assert.notOk(validator('img'));
   }
 }

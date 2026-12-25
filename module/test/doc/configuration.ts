@@ -6,13 +6,13 @@ class ConfiguredSuite {
   @Test()
   @SkipIf(() => true)
   async skippedDirectly() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipUnless((instance: ConfiguredSuite) => instance.supportsFeature)
   async skippedViaPredicate() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()

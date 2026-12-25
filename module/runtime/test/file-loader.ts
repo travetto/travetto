@@ -12,7 +12,7 @@ class FileLoaderSuite {
 
     await assert.doesNotReject(() => loader.resolve('logo.png'));
     const loc = await loader.resolve('logo.png');
-    assert(loc.startsWith(Runtime.mainSourcePath));
+    assert.ok(loc.startsWith(Runtime.mainSourcePath));
 
     const stat = await fs.stat(loc);
     assert.strictEqual((await loader.readBinaryArray('logo.png')).byteLength, stat.size);

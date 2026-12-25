@@ -8,12 +8,12 @@ class MongoConfigSuite {
     await Registry.init();
 
     const config = new MongoModelConfig();
-    assert(config);
+    assert.ok(config);
 
     config.connectionString = 'mongodb+srv://user:password@hostname.com:3000/namespace';
     await config.finalizeConfig();
 
-    assert(config.srvRecord);
+    assert.ok(config.srvRecord);
     assert.strictEqual(config.username, 'user');
     assert.strictEqual(config.password, 'password');
     assert.deepStrictEqual(config.hosts, ['hostname.com']);
@@ -26,12 +26,12 @@ class MongoConfigSuite {
     await Registry.init();
 
     const config = new MongoModelConfig();
-    assert(config);
+    assert.ok(config);
 
     config.connectionString = 'mongodb+srv://user:password@hostname.com:3000/namespace';
     config.srvRecord = false;
     await config.finalizeConfig();
 
-    assert(!config.srvRecord);
+    assert.notOk(config.srvRecord);
   }
 }

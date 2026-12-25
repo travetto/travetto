@@ -15,6 +15,6 @@ class AltDisableSuite {
   async allowDisableOverride() {
     await Registry.init();
     await assert.rejects(() => DependencyRegistryIndex.getInstance(MyCustomClass4), InjectionError);
-    assert(await DependencyRegistryIndex.getInstance(MyCustomClass3));
+    assert.ok(await DependencyRegistryIndex.getInstance(MyCustomClass3));
   }
 }

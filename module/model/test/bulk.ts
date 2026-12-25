@@ -59,8 +59,8 @@ export class ModelBulkUtilSuite {
     ]);
 
     assert.hasSize(result.insertedIds, 2);
-    assert(result.insertedIds.get(0));
-    assert(result.insertedIds.get(1));
+    assert.ok(result.insertedIds.get(0));
+    assert.ok(result.insertedIds.get(1));
     assert.strictEqual(result.operations[0].insert?.id, result.insertedIds.get(0));
     assert.strictEqual(result.operations[1].insert?.id, result.insertedIds.get(1));
     assert.notStrictEqual(result.insertedIds.get(0), result.insertedIds.get(1));

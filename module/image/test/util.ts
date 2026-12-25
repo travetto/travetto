@@ -92,7 +92,7 @@ class ImageUtilSuite {
     assert.strictEqual(dims.width, 50);
 
     await fs.unlink(outFile);
-    assert(
+    assert.ok(
       await fs.stat(outFile).then(
         () => false,
         () => true
@@ -117,7 +117,7 @@ class ImageUtilSuite {
     assert.strictEqual(dims.height, 134);
 
     await fs.unlink(outFile);
-    assert(
+    assert.ok(
       await fs.stat(outFile).then(
         () => false,
         () => true
@@ -146,7 +146,7 @@ class ImageUtilSuite {
     assert.strictEqual(dims.height, 134);
 
     await fs.unlink(outFile);
-    assert(
+    assert.ok(
       await fs.stat(outFile).then(
         () => false,
         () => true
@@ -183,7 +183,7 @@ class ImageUtilSuite {
     assert.strictEqual(meta.format, 'avif');
 
     await fs.unlink(outFile);
-    assert(
+    assert.ok(
       await fs.stat(outFile).then(
         () => false,
         () => true

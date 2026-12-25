@@ -102,7 +102,7 @@ export abstract class ModelBasicSuite extends BaseModelSuite<ModelCrudSupport> {
     // Since nameUpper is a getter-only property on the instance, we can verify that the persistence
     // preparation (prePersist) recursively stripped the getter property from the stored object.
     const instance = ComputedPerson.from({ id: created.id, name: 'Bob', ignoredField: 'secret' });
-    assert(Object.hasOwn(instance, 'nameUpper'));
+    assert.ok(Object.hasOwn(instance, 'nameUpper'));
     assert.strictEqual(instance.ignoredField, 'secret');
 
     const prepared = await ModelCrudUtil.prePersist(ComputedPerson, instance, 'all');

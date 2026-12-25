@@ -39,7 +39,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
     assert.strictEqual(none, 3);
 
     const noneIds = await svc.query(Person, { where: { id: { $ne: people[0].id } } });
-    assert(noneIds.every(x => x.id !== people[0].id));
+    assert.ok(noneIds.every(x => x.id !== people[0].id));
   }
 
   @Test('verify word boundary')

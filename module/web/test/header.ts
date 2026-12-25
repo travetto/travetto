@@ -106,13 +106,13 @@ class WebHeaderUtilSuite {
   testGetRange() {
     const headers = new WebHeaders({ Range: 'bytes=100-200' });
     const range = WebHeaderUtil.getRange(headers, 1024);
-    assert(range);
+    assert.ok(range);
     assert.strictEqual(range.start, 100);
     assert.strictEqual(range.end, 200);
 
     const headers2 = new WebHeaders({ Range: 'bytes=100-' });
     const range2 = WebHeaderUtil.getRange(headers2, 50);
-    assert(range2);
+    assert.ok(range2);
     assert.strictEqual(range2.start, 100);
     assert.strictEqual(range2.end, 150);
 
@@ -125,32 +125,32 @@ class WebHeaderUtilSuite {
     // No-cache disables freshness
     let req = new WebHeaders({ 'Cache-Control': 'no-cache' });
     let res = new WebHeaders({});
-    assert(!WebHeaderUtil.isFresh(req, res));
+    assert.notOk(WebHeaderUtil.isFresh(req, res));
 
     // ETag match
     req = new WebHeaders({ 'If-None-Match': 'abc' });
     res = new WebHeaders({ ETag: 'abc' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // ETag wildcard
     req = new WebHeaders({ 'If-None-Match': '*' });
     res = new WebHeaders({ ETag: 'abc' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // ETag no match
     req = new WebHeaders({ 'If-None-Match': 'def' });
     res = new WebHeaders({ ETag: 'abc' });
-    assert(!WebHeaderUtil.isFresh(req, res));
+    assert.notOk(WebHeaderUtil.isFresh(req, res));
 
     // If-Modified-Since and Last-Modified
     req = new WebHeaders({ 'If-Modified-Since': 'Wed, 21 Oct 2015 07:28:00 GMT' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // If-Modified-Since newer than Last-Modified
     req = new WebHeaders({ 'If-Modified-Since': 'Thu, 22 Oct 2015 07:28:00 GMT' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert(!WebHeaderUtil.isFresh(req, res));
+    assert.notOk(WebHeaderUtil.isFresh(req, res));
   }
 
   @Test('isFresh - additional scenarios')
@@ -158,36 +158,36 @@ class WebHeaderUtilSuite {
     // No conditional headers, should not be fresh
     let req = new WebHeaders({});
     let res = new WebHeaders({});
-    assert(!WebHeaderUtil.isFresh(req, res));
+    assert.notOk(WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match with multiple values, one matches
     req = new WebHeaders({ 'If-None-Match': 'abc, def, ghi' });
     res = new WebHeaders({ ETag: 'def' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match with weak ETag match
     req = new WebHeaders({ 'If-None-Match': 'W/"abc"' });
     res = new WebHeaders({ ETag: 'W/"abc"' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match with weak/strong mismatch (should not match)
     req = new WebHeaders({ 'If-None-Match': 'W/"abc"' });
     res = new WebHeaders({ ETag: '"abc"' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // If-Modified-Since equal to Last-Modified (fresh)
     req = new WebHeaders({ 'If-Modified-Since': 'Wed, 21 Oct 2015 07:28:00 GMT' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
 
     // If-Modified-Since with invalid date (should not be fresh)
     req = new WebHeaders({ 'If-Modified-Since': 'invalid-date' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert(!WebHeaderUtil.isFresh(req, res));
+    assert.notOk(WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match present, If-Modified-Since present, ETag matches, should be fresh
     req = new WebHeaders({ 'If-None-Match': 'abc', 'If-Modified-Since': 'Wed, 21 Oct 2015 07:28:00 GMT' });
     res = new WebHeaders({ ETag: 'abc', 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert(WebHeaderUtil.isFresh(req, res));
+    assert.ok(WebHeaderUtil.isFresh(req, res));
   }
 }

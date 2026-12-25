@@ -45,7 +45,7 @@ class PostgreSQLQuerySuite extends ModelQuerySuite {
       }
     });
     assert.hasSize(allRedBlue, 1);
-    assert(allRedBlue[0].names?.includes('alice'));
+    assert.ok(allRedBlue[0].names?.includes('alice'));
 
     // $in test
     const inYellowBlue = await service.query(WithNestedLists, {

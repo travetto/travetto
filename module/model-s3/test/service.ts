@@ -74,7 +74,7 @@ class S3BlobSuite extends ModelBlobSuite {
     assert.greaterThan(buffer.byteLength, 0);
     assert.greaterThan(blobBytes.byteLength, 0);
     assert.strictEqual(buffer.byteLength, blobBytes.byteLength, 'Size mismatch');
-    assert(buffer.equals(blobBytes), 'Content mismatch');
+    assert.ok(buffer.equals(blobBytes), 'Content mismatch');
     assert.strictEqual(resolved, hash);
   }
 

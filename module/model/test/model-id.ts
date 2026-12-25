@@ -156,7 +156,7 @@ export class ModelIdSourceSuite {
 
     // ModelCrudUtil generates id on preCreate
     const created = await ModelCrudUtil.preCreate(DefaultModel, castTo({ name: 'Alice' }));
-    assert(created.id);
+    assert.ok(created.id);
 
     const validCustom = await SchemaValidator.validate(CustomGeneratorModel, { identifier: 'custom-id-value', name: 'Bob' });
     assert.strictEqual(validCustom.identifier, 'custom-id-value');

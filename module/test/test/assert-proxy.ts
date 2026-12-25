@@ -1,5 +1,5 @@
-
 import { assert, AssertionError, Suite, Test } from '@travetto/test';
+
 import { AssertCapture } from '@travetto/test/src/assert/capture.ts';
 import { AssertCheck } from '@travetto/test/src/assert/check.ts';
 
@@ -17,7 +17,7 @@ class AssertProxySuite {
       lineEnd: 1
     });
 
-    assert(true);
+    assert.ok(true);
     assert.strictEqual(1, 1);
     assert.deepStrictEqual({ value: 1 }, { value: 1 });
 
@@ -26,9 +26,9 @@ class AssertProxySuite {
     assert.strictEqual(captured[0].operator, 'ok');
     assert.strictEqual(captured[1].operator, 'strictEqual');
     assert.strictEqual(captured[2].operator, 'deepStrictEqual');
-    assert(captured[1].text.includes('assert.strictEqual(1, 1)'));
-    assert(captured[1].import.endsWith('test/assert-proxy.ts'));
-    assert(captured[1].line > 0);
+    assert.ok(captured[1].text.includes('assert.strictEqual(1, 1)'));
+    assert.ok(captured[1].import.endsWith('test/assert-proxy.ts'));
+    assert.ok(captured[1].line > 0);
   }
 
   @Test()
@@ -52,8 +52,8 @@ class AssertProxySuite {
       thrown = error;
     }
 
-    assert(thrown instanceof AssertionError);
-    assert(AssertCapture.isCaptured(thrown));
+    assert.ok(thrown instanceof AssertionError);
+    assert.ok(AssertCapture.isCaptured(thrown));
 
     // Should not emit a second event for the already-captured AssertionError
     AssertCheck.checkUnhandled(testConfig, thrown);
@@ -148,6 +148,9 @@ class AssertProxySuite {
     assert.typeOf(true, 'boolean');
     assert.typeOf(1n, 'bigint');
 
+    assert.notOk(undefined);
+    assert.notOk(false);
+    assert.throws(() => assert.notOk('truthy'), AssertionError);
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
@@ -162,17 +165,18 @@ class AssertProxySuite {
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
-    assert(captured.some(item => item.operator === 'instanceOf'));
-    assert(captured.some(item => item.operator === 'includes'));
-    assert(captured.some(item => item.operator === 'doesNotInclude'));
-    assert(captured.some(item => item.operator === 'greaterThan'));
-    assert(captured.some(item => item.operator === 'lessThan'));
-    assert(captured.some(item => item.operator === 'greaterThanOrEqual'));
-    assert(captured.some(item => item.operator === 'lessThanOrEqual'));
-    assert(captured.some(item => item.operator === 'isEmpty'));
-    assert(captured.some(item => item.operator === 'isNotEmpty'));
-    assert(captured.some(item => item.operator === 'hasSize'));
-    assert(captured.some(item => item.operator === 'inRange'));
-    assert(captured.some(item => item.operator === 'typeOf'));
+    assert.ok(captured.some(item => item.operator === 'notOk'));
+    assert.ok(captured.some(item => item.operator === 'instanceOf'));
+    assert.ok(captured.some(item => item.operator === 'includes'));
+    assert.ok(captured.some(item => item.operator === 'doesNotInclude'));
+    assert.ok(captured.some(item => item.operator === 'greaterThan'));
+    assert.ok(captured.some(item => item.operator === 'lessThan'));
+    assert.ok(captured.some(item => item.operator === 'greaterThanOrEqual'));
+    assert.ok(captured.some(item => item.operator === 'lessThanOrEqual'));
+    assert.ok(captured.some(item => item.operator === 'isEmpty'));
+    assert.ok(captured.some(item => item.operator === 'isNotEmpty'));
+    assert.ok(captured.some(item => item.operator === 'hasSize'));
+    assert.ok(captured.some(item => item.operator === 'inRange'));
+    assert.ok(captured.some(item => item.operator === 'typeOf'));
   }
 }

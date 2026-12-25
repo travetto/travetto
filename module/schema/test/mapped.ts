@@ -45,82 +45,82 @@ class MappedTypeSuite {
   @Test()
   async testMappedTypes() {
     const config = SchemaRegistryIndex.get(Container);
-    assert(config);
+    assert.ok(config);
 
     const picked = config.getFields().picked;
-    assert(isClass(picked.type));
+    assert.ok(isClass(picked.type));
     // Verify structure of picked.type
     const pickedConfig = SchemaRegistryIndex.get(picked.type);
-    assert(pickedConfig.getFields().name);
-    assert(pickedConfig.getFields().age);
-    assert(!pickedConfig.getFields().id);
+    assert.ok(pickedConfig.getFields().name);
+    assert.ok(pickedConfig.getFields().age);
+    assert.notOk(pickedConfig.getFields().id);
     assert.strictEqual(pickedConfig.getFields().age.min?.limit, 1);
     assert.strictEqual(pickedConfig.getFields().age.max?.limit, 110);
 
     const omitted = config.getFields().omitted;
-    assert(isClass(omitted.type));
+    assert.ok(isClass(omitted.type));
     const omittedConfig = SchemaRegistryIndex.get(omitted.type);
-    assert(omittedConfig.getFields().name);
-    assert(omittedConfig.getFields().age);
-    assert(!omittedConfig.getFields().id);
+    assert.ok(omittedConfig.getFields().name);
+    assert.ok(omittedConfig.getFields().age);
+    assert.notOk(omittedConfig.getFields().id);
 
     const part = config.getFields().part;
-    assert(isClass(part.type));
+    assert.ok(isClass(part.type));
     const partConfig = SchemaRegistryIndex.get(part.type);
-    assert(!partConfig.getFields().id.required?.active);
-    assert(!partConfig.getFields().name.required?.active);
+    assert.notOk(partConfig.getFields().id.required?.active);
+    assert.notOk(partConfig.getFields().name.required?.active);
 
     const req = config.getFields().req;
-    assert(isClass(req.type));
+    assert.ok(isClass(req.type));
     const reqConfig = SchemaRegistryIndex.get(req.type);
-    assert(reqConfig.getFields().age.required?.active);
+    assert.ok(reqConfig.getFields().age.required?.active);
   }
 
   @Test()
   async testMappedTypeParameters() {
     const method = SchemaRegistryIndex.get(Container).getMethod('process');
-    assert(method);
+    assert.ok(method);
 
     const p = method.parameters[0];
-    assert(isClass(p.type));
+    assert.ok(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
-    assert(pConfig.getFields().name);
-    assert(!pConfig.getFields().id);
+    assert.ok(pConfig.getFields().name);
+    assert.notOk(pConfig.getFields().id);
 
     const o = method.parameters[1];
-    assert(isClass(o.type));
+    assert.ok(isClass(o.type));
     const oConfig = SchemaRegistryIndex.get(o.type);
-    assert(oConfig.getFields().name);
-    assert(!oConfig.getFields().id);
+    assert.ok(oConfig.getFields().name);
+    assert.notOk(oConfig.getFields().id);
   }
 
   @Test()
   async testInlineMappedTypes() {
     const method = SchemaRegistryIndex.get(Container).getMethod('processInline');
-    assert(method);
+    assert.ok(method);
 
     const p = method.parameters[0];
-    assert(isClass(p.type));
+    assert.ok(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
-    assert(pConfig.getFields().name);
-    assert(!pConfig.getFields().id);
-    assert(!pConfig.getFields().age);
+    assert.ok(pConfig.getFields().name);
+    assert.notOk(pConfig.getFields().id);
+    assert.notOk(pConfig.getFields().age);
 
     const r = method.parameters[1];
-    assert(isClass(r.type));
+    assert.ok(isClass(r.type));
     const rConfig = SchemaRegistryIndex.get(r.type);
-    assert(rConfig.getFields().age.required?.active);
+    assert.ok(rConfig.getFields().age.required?.active);
   }
 
   @Test()
   async testComplexMappedChainsAreFlattened() {
     const field = SchemaRegistryIndex.getNestedFieldConfig(Container, 'mixed');
-    assert(isClass(field?.type));
+    assert.ok(isClass(field?.type));
 
     const mixed = SchemaRegistryIndex.get(field.type);
-    assert(mixed);
-    assert(mixed.getField('age'));
-    assert(mixed.getField('name'));
-    assert(!mixed.getField('id'));
+    assert.ok(mixed);
+    assert.ok(mixed.getField('age'));
+    assert.ok(mixed.getField('name'));
+    assert.notOk(mixed.getField('id'));
   }
 }

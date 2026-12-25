@@ -113,7 +113,7 @@ export class ManagerTest {
   @Test()
   async propsMultiline() {
     const result = await this.config.bindTo(Properties, new Properties(), 'props', false);
-    assert(result.multiline);
+    assert.ok(result.multiline);
     assert.strictEqual(result.multiline, 'hello my name is bob');
   }
 }

@@ -9,6 +9,6 @@ class PassportLoginSuite extends BaseWebSuite {
 
   @Test()
   async simpleTest() {
-    assert(true);
+    assert.ok(true);
   }
 }

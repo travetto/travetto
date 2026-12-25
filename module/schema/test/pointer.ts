@@ -22,9 +22,9 @@ class PointerSuite {
   @Test()
   testTypeKinds() {
     const fields = SchemaRegistryIndex.get(Custom).getFields();
-    assert(isClass(fields.pointer.type));
-    assert(isClass(fields.plain.type));
-    assert(isClass(fields.concrete.type));
+    assert.ok(isClass(fields.pointer.type));
+    assert.ok(isClass(fields.plain.type));
+    assert.ok(isClass(fields.concrete.type));
   }
 
   @Test()

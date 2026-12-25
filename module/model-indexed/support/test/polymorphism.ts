@@ -64,9 +64,9 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         age: now,
         name: 'rob'
       });
-      assert(res2 instanceof IndexedFirefighter); // If service allows for get by subtype
+      assert.ok(res2 instanceof IndexedFirefighter); // If service allows for get by subtype
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError); // If it does not
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError); // If it does not
     }
   }
 
@@ -99,7 +99,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         name: 'rob'
       });
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
     }
 
     try {
@@ -108,7 +108,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         name: 'bob'
       });
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
     }
   }
 }

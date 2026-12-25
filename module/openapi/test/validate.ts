@@ -20,7 +20,7 @@ class OpenApiSuite {
       ['/relationship/{name}', '/relationship', '/relationship/{id}', '/user/{name}', '/user/age/{age}', '/user', '/user/{id}'].toSorted()
     );
 
-    assert(spec.components?.schemas?.Paging);
+    assert.ok(spec.components?.schemas?.Paging);
 
     assert.deepStrictEqual(
       // @ts-expect-error

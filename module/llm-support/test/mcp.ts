@@ -27,13 +27,13 @@ class LlmSupportMcpTest {
       method: 'initialize'
     });
 
-    assert(output);
+    assert.ok(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
-    assert(result.capabilities?.tools);
+    assert.ok(result.capabilities?.tools);
     assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
-    assert(result.instructions?.includes('llm_support_recommend'));
-    assert(result.instructions?.includes('runLlmSupportFlow'));
+    assert.ok(result.instructions?.includes('llm_support_recommend'));
+    assert.ok(result.instructions?.includes('runLlmSupportFlow'));
   }
 
   @Test()
@@ -44,7 +44,7 @@ class LlmSupportMcpTest {
       method: 'tools/list'
     });
 
-    assert(output);
+    assert.ok(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolsListResultSchema, response.result);
     const tools = result.tools;
@@ -66,12 +66,12 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert(output);
+    assert.ok(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
-    assert(structured?.operations?.length);
-    assert(structured?.operations?.every(item => item.category === 'web'));
+    assert.ok(structured?.operations?.length);
+    assert.ok(structured?.operations?.every(item => item.category === 'web'));
   }
 
   @Test()
@@ -82,9 +82,9 @@ class LlmSupportMcpTest {
       method: 'unknown/method'
     });
 
-    assert(output);
+    assert.ok(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert(response.error);
+    assert.ok(response.error);
     assert.strictEqual(response.error?.code, -32601);
   }
 
@@ -103,9 +103,9 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert(output);
+    assert.ok(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert(response.error);
+    assert.ok(response.error);
     assert.strictEqual(response.error?.code, -32000);
     assert.greaterThan((response.error?.message ?? '').length, 0);
   }

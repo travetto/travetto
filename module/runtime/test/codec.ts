@@ -101,15 +101,15 @@ export class CodecUtilTest {
   @Test()
   verifyReadChunk() {
     const b1 = CodecUtil.readChunk('hello', 'latin1');
-    assert(isUint8Array(b1));
+    assert.ok(isUint8Array(b1));
     assert.strictEqual(new TextDecoder('latin1').decode(b1), 'hello');
 
     const b2 = CodecUtil.readChunk(Buffer.from('world'));
-    assert(Buffer.isBuffer(b2));
+    assert.ok(Buffer.isBuffer(b2));
     assert.strictEqual(b2.toString(), 'world');
 
     const b3 = CodecUtil.readChunk(123);
-    assert(isUint8Array(b3));
+    assert.ok(isUint8Array(b3));
     assert.strictEqual(new TextDecoder('utf8').decode(b3), '123');
   }
 
