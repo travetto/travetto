@@ -8,7 +8,7 @@ type CustomState = TransformerState & {
   imported?: ts.Identifier;
 };
 
-const VALID_LEVELS: Record<string, string> = {
+const LOG_LEVEL_MAP: Record<string, string> = {
   log: 'info',
   info: 'info',
   debug: 'debug',
@@ -34,7 +34,7 @@ export class ConsoleLogTransformer {
       return node;
     }
 
-    const level = VALID_LEVELS[name.text];
+    const level = LOG_LEVEL_MAP[name.text];
     if (!level) {
       return node;
     }
