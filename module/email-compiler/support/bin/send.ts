@@ -59,7 +59,6 @@ export class EditorSendService {
       const service = await this.service();
       if (this.ethereal) {
         const { getTestMessageUrl } = await import('nodemailer');
-        const { default: _smtp } = await import('nodemailer/lib/smtp-transport/index');
         const info = await service.send(message);
         const url = getTestMessageUrl(castTo(info));
         console.log('Sent email', { to, url });
