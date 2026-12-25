@@ -485,7 +485,6 @@ export abstract class BaseSQLModelService<C = unknown>
           sql: string;
           values: unknown[];
           count: number;
-          identifier?: string;
         };
 
         const commands: SqlCommand[] = [];
@@ -515,8 +514,7 @@ export abstract class BaseSQLModelService<C = unknown>
         for (let index = 0; index < updates.length; index += sqlBatchSize) {
           const subBatch = updates.slice(index, index + sqlBatchSize);
           const { sql, values } = this.dialect.buildUpdateAll(tableContext, subBatch);
-          const identifier = subBatch.length === 1 ? idSource.get(subBatch[0]) : `Bulk update missed ${subBatch.length} record(s)`;
-          commands.push({ type: 'update', sql, values, count: subBatch.length, identifier });
+          commands.push({ type: 'update', sql, values, count: subBatch.length });
         }
 
         // Generate upsert statements from other operations
@@ -532,7 +530,7 @@ export abstract class BaseSQLModelService<C = unknown>
               const result = await this.connection.execute(command.sql, command.values);
               if (command.type === 'update' && result.count === 0) {
                 counts.error += 1;
-                errors.push(new NotFoundError(modelClass, command.identifier!));
+                errors.push(new NotFoundError(modelClass, `Bulk update missed ${command.count} record(s)`));
               } else if (command.type === 'delete' && result.count < command.count) {
                 counts.delete += result.count;
                 const missingCount = command.count - result.count;
