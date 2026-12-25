@@ -91,32 +91,4 @@ class AssertProxySuite {
     assert.strictEqual(captured[0].operator, 'rejects');
     assert.strictEqual(captured[1].operator, 'doesNotReject');
   }
-
-  @Test()
-  async suppressesNestedAssertions() {
-    const collect = AssertCapture.collector({
-      class: AssertProxySuite,
-      classId: 'test:assert-proxy#AssertProxySuite',
-      methodName: 'suppressesNestedAssertions',
-      import: '@travetto/test/test/assert-proxy.ts',
-      lineStart: 1,
-      lineBodyStart: 1,
-      lineEnd: 1
-    });
-
-    assert.throws(() => {
-      assert.strictEqual(1, 2);
-    });
-
-    await assert.rejects(async () => {
-      assert.doesNotThrow(() => {
-        throw new Error('inner');
-      });
-    });
-
-    const captured = collect();
-    assert.strictEqual(captured.length, 2);
-    assert.strictEqual(captured[0].error, undefined);
-    assert.strictEqual(captured[1].error, undefined);
-  }
 }

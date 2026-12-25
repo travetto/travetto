@@ -1,5 +1,4 @@
 import nodeAssert, { AssertionError } from 'node:assert';
-import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import { isPromise } from 'node:util/types';
 
@@ -8,9 +7,7 @@ import { RuntimeIndex } from '@travetto/runtime';
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
 
-const NESTED_ASSERT_OPERATORS = new Set(['throws', 'doesNotThrow', 'rejects', 'doesNotReject']);
 const SKIP_IMPORTS = new Set(['@travetto/test/src/assert/proxy.ts', '@travetto/test/src/assert/proxy']);
-const nestedContext = new AsyncLocalStorage<boolean>();
 const sourceLineCache = new Map<string, string[]>();
 
 const readSourceLine = (importName: string, line: number): string | undefined => {
@@ -51,17 +48,16 @@ const emitResult = (operator: string, position: { import: string; line: number }
 };
 
 const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], operator: string, boundary: Function): unknown => {
-  if (!AssertCapture.hasListeners() || nestedContext.getStore()) {
+  if (!AssertCapture.hasListeners()) {
     return Reflect.apply(target, thisArg, args);
   }
 
   const holder = new Error();
   Error.captureStackTrace(holder, boundary);
   const position = AssertUtil.getPositionOfError(holder, SKIP_IMPORTS);
-  const execute = (): unknown => Reflect.apply(target, thisArg, args);
 
   try {
-    const result = NESTED_ASSERT_OPERATORS.has(operator) ? nestedContext.run(true, execute) : execute();
+    const result = Reflect.apply(target, thisArg, args);
     if (isPromise(result)) {
       return result.then(
         value => {
