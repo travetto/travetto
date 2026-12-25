@@ -34,7 +34,6 @@ const truncateStyledText = (text: string, width: number) => {
 const Codes = {
   SHOW_CURSOR: `${ESC}?25h`,
   HIDE_CURSOR: `${ESC}?25l`,
-  SCROLL_RANGE_CLEAR: `${ESC}r`,
   POSITION_RESTORE: `${ESC}u`,
   POSITION_SAVE: `${ESC}s`,
   SOFT_RESET: `${ESC}!p`,
@@ -42,7 +41,6 @@ const Codes = {
   ERASE_LINE_LEFT: `${ESC}1K`,
   ERASE_LINE_ALL: `${ESC}2K`,
 
-  DEBUG: (text: string): string => text.replaceAll(ESC, '<ESC>').replaceAll('\n', '<NL>'),
   CURSOR_MOVE: (x?: number, y?: number): string => `${delta(x, 'C', 'D')}${delta(y, 'B', 'A')}`,
   POSITION_SET: (x: number, y: number | undefined, maxX: number, maxY: number): string =>
     y !== undefined ? `${ESC}${clamp(y, maxY) + 1};${clamp(x, maxX) + 1}H` : `${ESC}${clamp(x, maxX) + 1}G`,
@@ -79,14 +77,6 @@ export class TerminalWriter {
       }
     }
     return this;
-  }
-
-  /** Pad to width of terminal */
-  padToWidth(text: string, offset = 0, ellipsis = '...'): string {
-    if (text.length > this.#term.width - offset) {
-      return `${text.substring(0, this.#term.width - (offset + ellipsis.length))}${ellipsis}`;
-    }
-    return text.padEnd(this.#term.width - offset, ' ');
   }
 
   /** Restore on commit */
@@ -187,11 +177,6 @@ export class TerminalWriter {
   /** Set scrolling range */
   scrollRange({ start = 0, end = -1 }: { start?: number; end?: number }): this {
     return this.trackDirty(true).write(Codes.SCROLL_RANGE_SET(start, end, this.#term.height));
-  }
-
-  /** Clear scrolling range */
-  scrollRangeClear(): this {
-    return this.write(Codes.SCROLL_RANGE_CLEAR);
   }
 
   /** Reset */

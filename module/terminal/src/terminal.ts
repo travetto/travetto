@@ -1,6 +1,6 @@
 import type tty from 'node:tty';
 
-import { AsyncIterableHelper, Env, Util } from '@travetto/runtime';
+import { AsyncIterableHelper, Util } from '@travetto/runtime';
 
 import { TerminalUtil } from './util.ts';
 import { TerminalWriter } from './writer.ts';
