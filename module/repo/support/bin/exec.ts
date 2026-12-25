@@ -73,7 +73,6 @@ type ModuleRunConfig = {
   prefixOutput?: boolean;
   showStdout?: boolean;
   showStderr?: boolean;
-  stableOutput?: boolean;
   includeMonorepoRoot?: boolean;
 };
 
