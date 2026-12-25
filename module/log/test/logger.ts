@@ -56,7 +56,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasLength(logger.values, 1);
+    assert.hasSize(logger.values, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.args, [1, 2, 3]);
@@ -81,7 +81,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasLength(logger.values, 1);
+    assert.hasSize(logger.values, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.extra, { secret: true });
@@ -97,7 +97,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasLength(logger.values, 1);
+    assert.hasSize(logger.values, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.secret, true);
@@ -114,7 +114,7 @@ class LoggerTest {
     console.error(logger);
     this.resetConsole();
 
-    assert.hasLength(logger.values, 3);
+    assert.hasSize(logger.values, 3);
     assert.strictEqual(logger.values[0].message, 'Hello');
     assert.strictEqual(logger.values[0].args[0], 'Roger');
     const context = LogFormatUtil.getContext(logger.values[0]);

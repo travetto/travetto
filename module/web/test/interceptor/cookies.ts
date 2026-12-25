@@ -52,7 +52,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(undefined, headers);
 
-    assert.hasLength(cookies, 1);
+    assert.hasSize(cookies, 1);
     assert.strictEqual(cookies[0].name, 'valid');
     assert.strictEqual(cookies[0].value, 'true');
   }
@@ -73,7 +73,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['billy'], headers);
 
-    assert.hasLength(cookies, 1);
+    assert.hasSize(cookies, 1);
     assert.strictEqual(cookies[0].name, 'valid');
     assert(cookies[0].signed);
     assert.strictEqual(cookies[0].value, 'true');
@@ -86,7 +86,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['bally'], headers);
 
-    assert.hasLength(cookies, 1);
+    assert.hasSize(cookies, 1);
     assert.strictEqual(cookies[0].name, 'age');
     assert(cookies[0].signed);
     assert.strictEqual(cookies[0].value, '100');
@@ -112,7 +112,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['bally'], headers);
 
-    assert.hasLength(cookies, 2);
+    assert.hasSize(cookies, 2);
 
     assert.strictEqual(cookies[0].name, 'valid');
     assert.strictEqual(cookies[0].value, 'false');

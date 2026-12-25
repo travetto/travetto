@@ -97,7 +97,7 @@ class LlmSupportRecommendationTest {
 
       const moduleNames = [...op.requiredModules, ...op.optionalModules];
       const duplicateModules = moduleNames.filter((item, idx, arr) => arr.indexOf(item) !== idx);
-      assert.hasLength(duplicateModules, 0, `Operation '${op.id}' has duplicate modules`);
+      assert.hasSize(duplicateModules, 0, `Operation '${op.id}' has duplicate modules`);
       assert(
         op.requiredModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto required module`
@@ -114,7 +114,7 @@ class LlmSupportRecommendationTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert.hasLength(missing, 0, `Missing executors for operations: ${missing.join(', ')}`);
+    assert.hasSize(missing, 0, `Missing executors for operations: ${missing.join(', ')}`);
   }
 
   @Test()

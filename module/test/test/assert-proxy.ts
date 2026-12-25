@@ -134,9 +134,10 @@ class AssertProxySuite {
     assert.isNotEmpty([1]);
     assert.isNotEmpty(new Map([['key', 1]]));
     assert.isNotEmpty({ key: 1 });
-    assert.hasLength('abc', 3);
-    assert.hasLength([1, 2], 2);
-    assert.hasLength(new Set([1, 2, 3]), 3);
+    assert.hasSize('abc', 3);
+    assert.hasSize([1, 2], 2);
+    assert.hasSize(new Set([1, 2, 3]), 3);
+    assert.hasSize(new Map([['key', 1]]), 1);
     assert.inRange(5, 1, 10);
     assert.inRange(1, 1, 10);
     assert.inRange(10, 1, 10);
@@ -158,7 +159,7 @@ class AssertProxySuite {
     assert.throws(() => assert.lessThanOrEqual(3, 2), AssertionError);
     assert.throws(() => assert.isEmpty([1]), AssertionError);
     assert.throws(() => assert.isNotEmpty({}), AssertionError);
-    assert.throws(() => assert.hasLength([1, 2], 3), AssertionError);
+    assert.throws(() => assert.hasSize([1, 2], 3), AssertionError);
     assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
@@ -172,7 +173,7 @@ class AssertProxySuite {
     assert(captured.some(item => item.operator === 'lessThanOrEqual'));
     assert(captured.some(item => item.operator === 'isEmpty'));
     assert(captured.some(item => item.operator === 'isNotEmpty'));
-    assert(captured.some(item => item.operator === 'hasLength'));
+    assert(captured.some(item => item.operator === 'hasSize'));
     assert(captured.some(item => item.operator === 'inRange'));
     assert(captured.some(item => item.operator === 'typeOf'));
   }

@@ -153,15 +153,15 @@ function isNotEmpty(value: unknown, message?: string): void {
   }
 }
 
-function hasLength(value: unknown, expectedLength: number, message?: string): void {
+function hasSize(value: unknown, expectedSize: number, message?: string): void {
   const size = getSize(value);
-  if (size !== expectedLength) {
+  if (size !== expectedSize) {
     throw new AssertionError({
-      message: message ?? `Expected length ${expectedLength}, received ${size}`,
+      message: message ?? `Expected size ${expectedSize}, received ${size}`,
       actual: size,
-      expected: expectedLength,
-      operator: 'hasLength',
-      stackStartFn: hasLength
+      expected: expectedSize,
+      operator: 'hasSize',
+      stackStartFn: hasSize
     });
   }
 }
@@ -190,6 +190,6 @@ export const CustomAssertions = new Map<string, Function>([
   ['inRange', inRange],
   ['isEmpty', isEmpty],
   ['isNotEmpty', isNotEmpty],
-  ['hasLength', hasLength],
+  ['hasSize', hasSize],
   ['typeOf', typeOf]
 ]);

@@ -71,7 +71,7 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
     ];
 
     const parsedIndexes = this.dialect.parseExistingIndexes(existingIndexRecords);
-    assert.hasLength(parsedIndexes, 1);
+    assert.hasSize(parsedIndexes, 1);
     assert.includes(parsedIndexes, 'idx_parentmodel_child_age');
 
     const indexDefinition = parsedIndexes.get('idx_parentmodel_child_age')!;

@@ -143,7 +143,7 @@ export class CodecUtilTest {
       .flatMap(CodecUtil.fromCSV<Person>())
       .toArray();
 
-    assert.hasLength(records, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { name: 'Alice', age: '30', city: 'Seattle' });
     assert.deepStrictEqual(records[1], { name: 'Bob', age: '25', city: 'New York, NY' });
     assert.deepStrictEqual(records[2], { name: 'Charlie "Chuck"', age: '40', city: 'Chicago' });
@@ -156,7 +156,7 @@ export class CodecUtilTest {
       .flatMap(CodecUtil.fromCSV<Paper>())
       .toArray();
 
-    assert.hasLength(records, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { id: '1', title: 'Alpha', score: '95' });
     assert.deepStrictEqual(records[1], { id: '2', title: 'Beta', score: '88' });
     assert.deepStrictEqual(records[2], { id: '3', title: 'Gamma', score: '100' });
@@ -169,14 +169,14 @@ export class CodecUtilTest {
     );
     const records = lines.flatMap(CodecUtil.toLines()).flatMap<Person>(CodecUtil.fromCSV());
 
-    assert.hasLength(records, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { name: 'Alice', age: '30', city: 'Seattle' });
     assert.deepStrictEqual(records[1], { name: 'Bob', age: '25', city: 'New York, NY' });
     assert.deepStrictEqual(records[2], { name: 'Charlie', age: '40', city: 'Chicago' });
 
     const defaultRecords = lines.flatMap(CodecUtil.toLines()).flatMap<object>(CodecUtil.fromCSV());
 
-    assert.hasLength(defaultRecords, 3);
+    assert.hasSize(defaultRecords, 3);
     assert.deepStrictEqual(defaultRecords[0], { name: 'Alice', age: '30', city: 'Seattle' });
   }
 }

@@ -77,13 +77,13 @@ export class BinaryUtilTest {
     const input = new Uint8Array([1, 2, 3]);
     const buf = BinaryUtil.binaryArrayToBuffer(input);
     assert(Buffer.isBuffer(buf));
-    assert.hasLength(buf, 3);
+    assert.hasSize(buf, 3);
     assert.strictEqual(buf[0], 1);
 
     const input32 = new Uint32Array([2 ** 31 - 1]);
     const buf32 = BinaryUtil.binaryArrayToBuffer(input32);
     assert(Buffer.isBuffer(buf32));
-    assert.hasLength(buf32, input32.byteLength);
+    assert.hasSize(buf32, input32.byteLength);
     assert(buf32.equals(Buffer.from(input32.buffer)));
 
     const buf2 = BinaryUtil.binaryArrayToBuffer(Buffer.from([4, 5]));
@@ -201,7 +201,7 @@ export class BinaryUtilTest {
   verifyMakeBinaryArray() {
     const arr = BinaryUtil.makeBinaryArray(5, 65);
     assert(Buffer.isBuffer(arr));
-    assert.hasLength(arr, 5);
+    assert.hasSize(arr, 5);
     assert.strictEqual(arr.toString(), 'AAAAA');
   }
 

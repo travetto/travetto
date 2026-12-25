@@ -66,7 +66,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     assert.instanceOf(fire2, Firefighter);
 
     const all = await this.listAll(Worker);
-    assert.hasLength(all, 3);
+    assert.hasSize(all, 3);
 
     const doc3 = all.find(x => x instanceof Doctor);
     assert.instanceOf(doc3, Doctor);
@@ -84,7 +84,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     assert.strictEqual(eng3.name, 'cob');
 
     const engineers = await this.listAll(Engineer);
-    assert.hasLength(engineers, 1);
+    assert.hasSize(engineers, 1);
 
     await service.create(
       Engineer,
@@ -95,10 +95,10 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     );
 
     const all2 = await this.listAll(Worker);
-    assert.hasLength(all2, 4);
+    assert.hasSize(all2, 4);
 
     const engineers2 = await this.listAll(Engineer);
-    assert.hasLength(engineers2, 2);
+    assert.hasSize(engineers2, 2);
   }
 
   @Test('Polymorphic upsert and delete')

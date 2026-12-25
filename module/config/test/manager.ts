@@ -84,10 +84,10 @@ export class ManagerTest {
   @Test()
   async verifyTopLevelKeys() {
     const conf = await this.config.bindTo(Test2Config, new Test2Config(), 'test.beta', false);
-    assert.hasLength(conf.values, 3);
+    assert.hasSize(conf.values, 3);
 
     const conf2 = await this.config.bindTo(Test2Config, new Test2Config(), 'test.alpha', false);
-    assert.hasLength(conf2.values, 3);
+    assert.hasSize(conf2.values, 3);
   }
 
   @Test()

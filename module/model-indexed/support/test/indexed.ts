@@ -257,7 +257,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     const user3 = await service.upsertByIndex(User3, userAgeIndex, { name: 'bob', age: 40, color: 'red' });
 
     const { items: arr } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert.hasLength(arr, 1);
+    assert.hasSize(arr, 1);
 
     assert.strictEqual(user1.id, user2.id);
     assert.strictEqual(user2.id, user3.id);
@@ -266,12 +266,12 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const user4 = await service.upsertByIndex(User3, userAgeIndex, { name: 'bob', age: 30, color: 'red' });
     const { items: arr2 } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert.hasLength(arr2, 2);
+    assert.hasSize(arr2, 2);
 
     await service.deleteByIndex(User3, userAgeIndex, user1);
 
     const { items: arr3 } = await service.pageByIndex(User3, userAgeIndex, { name: 'bob' });
-    assert.hasLength(arr3, 1);
+    assert.hasSize(arr3, 1);
     assert.strictEqual(arr3[0].id, user4.id);
   }
 
@@ -331,7 +331,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       offset = page.nextOffset;
     } while (offset);
 
-    assert.hasLength(items, allColors.length);
+    assert.hasSize(items, allColors.length);
     assert.deepStrictEqual(items, allColors);
   }
 
@@ -355,7 +355,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
       offset = page.nextOffset;
     } while (offset);
 
-    assert.hasLength(items, allColors.length);
+    assert.hasSize(items, allColors.length);
     assert.deepStrictEqual(items, allColors.toReversed());
   }
 
@@ -380,7 +380,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     if (this.indexLimitSkew) {
       assert(found.length < this.indexLimitSkew && found.length > 0);
     } else {
-      assert.hasLength(found, 1);
+      assert.hasSize(found, 1);
     }
   }
 
@@ -392,7 +392,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'ap', { limit: 10 });
 
-    assert.hasLength(results, 10);
+    assert.hasSize(results, 10);
     assert(results.every(r => r.name.startsWith('ap')));
   }
 
@@ -404,7 +404,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'zzz');
 
-    assert.hasLength(results, 0);
+    assert.hasSize(results, 0);
   }
 
   @Test('suggestByIndex respects limit option')
@@ -415,7 +415,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'ba', { limit: 5 });
 
-    assert.hasLength(results, 5);
+    assert.hasSize(results, 5);
     assert.match(results[0].name, /^ba/);
     assert(results.every(r => r.name.startsWith('ba')));
   }

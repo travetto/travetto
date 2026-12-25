@@ -102,7 +102,7 @@ class DataGenerationSuite {
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
     assert.typeOf(instance.uuidField, 'string');
-    assert.hasLength(instance.uuidField, 32);
+    assert.hasSize(instance.uuidField, 32);
     assert.match(instance.uuidField, CommonRegex.uuid);
   }
 

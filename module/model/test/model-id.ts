@@ -60,7 +60,7 @@ export class ModelIdSourceSuite {
 
     const generatedId = source.generator();
     assert.typeOf(generatedId, 'string');
-    assert.hasLength(generatedId, 32);
+    assert.hasSize(generatedId, 32);
 
     const item: DefaultModel = { id: 'test-123', name: 'Sample' };
     assert.strictEqual(source.get(item), 'test-123');
@@ -102,7 +102,7 @@ export class ModelIdSourceSuite {
     assert.strictEqual(source.field, 'isbn');
     const generated = source.generator();
     assert.typeOf(generated, 'string');
-    assert.hasLength(generated, 32);
+    assert.hasSize(generated, 32);
   }
 
   @Test('Verify OptionalId and PartialWithId type behavior')
@@ -131,7 +131,7 @@ export class ModelIdSourceSuite {
     const source = ModelRegistryIndex.get(PlainIdModel).idSource;
     assert.strictEqual(source.field, 'id');
     assert.typeOf(source.generator, 'function');
-    assert.hasLength(source.generator(), 32);
+    assert.hasSize(source.generator(), 32);
 
     const emptyItem: OptionalId<PlainIdModel> = {};
     assert.strictEqual(emptyItem.id, undefined);

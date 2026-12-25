@@ -33,19 +33,19 @@ class MongoQuerySuite extends ModelQuerySuite {
 
     for (const item of ['roger', 'dodger', 'roger2', 'dodger2']) {
       const all = await svc.queryText(TextModel, item);
-      assert.hasLength(all, 2);
+      assert.hasSize(all, 2);
     }
     const one = await svc.queryText(TextModel, '"roger dodger" -dodger2');
-    assert.hasLength(one, 1);
+    assert.hasSize(one, 1);
 
     const all2 = await svc.queryText(TextModel, 'roger dodger');
-    assert.hasLength(all2, 3);
+    assert.hasSize(all2, 3);
 
     const all3 = await svc.queryText(TextModel, 'roger dodger2 roger2 dodger');
-    assert.hasLength(all3, 4);
+    assert.hasSize(all3, 4);
 
     const all4 = await svc.queryText(TextModel, 'roger2 roger');
-    assert.hasLength(all4, 4);
+    assert.hasSize(all4, 4);
   }
 
   @Test()
@@ -58,19 +58,19 @@ class MongoQuerySuite extends ModelQuerySuite {
     const svc: MongoModelService = castTo(await this.service);
 
     const all4 = await svc.queryText(TextModel, 'run');
-    assert.hasLength(all4, 2);
+    assert.hasSize(all4, 2);
     assert.includes(all4[0].document, 'running as well');
 
     const all5 = await svc.queryText(TextModel, 'ran');
-    assert.hasLength(all5, 1);
+    assert.hasSize(all5, 1);
 
     const all6 = await svc.queryText(TextModel, 'bear');
-    assert.hasLength(all6, 3);
+    assert.hasSize(all6, 3);
 
     const all7 = await svc.queryText(TextModel, 'bear run');
-    assert.hasLength(all7, 3);
+    assert.hasSize(all7, 3);
 
     const all8 = await svc.queryText(TextModel, 'run from bear -ferocious');
-    assert.hasLength(all8, 2);
+    assert.hasSize(all8, 2);
   }
 }

@@ -278,7 +278,7 @@ class TestImpactGraphSuite {
         }),
         index
       ).onOutputChange(change(index, 'update', 'test-app/src/properties.ts'));
-      assert.hasLength(standardRuns, 11);
+      assert.hasSize(standardRuns, 11);
       assert.strictEqual(standardRuns[0].import, 'test-app/test/parser.ts');
       assert.strictEqual(standardRuns[10].import, 'ext-mod/test/fast-09.ts');
 

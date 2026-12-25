@@ -89,7 +89,7 @@ class GenerateSuite {
   async verifyGeneral() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
     assert(config);
-    assert.hasLength(Object.keys(config.paths), 9);
+    assert.hasSize(Object.keys(config.paths), 9);
     assert.greaterThanOrEqual(Object.keys(config.components.schemas).length, 2);
   }
 
@@ -347,7 +347,7 @@ class GenerateSuite {
     assert(config.paths['/test/user-search']);
     assert(config.paths['/test/user-search'].get);
     assert(config.paths['/test/user-search'].get.parameters);
-    assert.hasLength(config.paths['/test/user-search'].get.parameters, 2);
+    assert.hasSize(config.paths['/test/user-search'].get.parameters, 2);
     assert('in' in config.paths['/test/user-search'].get.parameters[0]);
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].name, 'name');
@@ -381,7 +381,7 @@ class GenerateSuite {
     assert(config.paths['/test/user-search-prefix']);
     assert(config.paths['/test/user-search-prefix'].get);
     assert(config.paths['/test/user-search-prefix'].get.parameters);
-    assert.hasLength(config.paths['/test/user-search-prefix'].get.parameters, 2);
+    assert.hasSize(config.paths['/test/user-search-prefix'].get.parameters, 2);
     assert('in' in config.paths['/test/user-search-prefix'].get.parameters[0]);
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].name, 'search.name');

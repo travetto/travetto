@@ -13,7 +13,7 @@ export class ConsoleManagerTest {
       log: ev => logs.push(ev)
     });
     console.log('a', 'b', 'c');
-    assert.hasLength(logs, 1);
+    assert.hasSize(logs, 1);
     assert.deepStrictEqual(logs[0].args, ['a', 'b', 'c']);
     ConsoleManager.set(og);
   }
@@ -41,7 +41,7 @@ export class ConsoleManagerTest {
       console.warn('w');
       console.info('i');
       console.debug('d');
-      assert.hasLength(logs, 0);
+      assert.hasSize(logs, 0);
 
       logs.length = 0;
       ConsoleManager.level = 'error';
@@ -57,7 +57,7 @@ export class ConsoleManagerTest {
       ConsoleManager.debug('@travetto/runtime');
       ConsoleManager.level = 'none';
       console.debug('d-blocked');
-      assert.hasLength(logs, 0);
+      assert.hasSize(logs, 0);
 
       ConsoleManager.level = 'error';
       console.debug('d-allowed-at-error');

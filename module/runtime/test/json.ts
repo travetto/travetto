@@ -115,7 +115,7 @@ export class JSONUtilSuite {
       .map<Shape>(JSONUtil.fromUTF8)
       .toArray();
 
-    assert.hasLength(records, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { id: 1, name: 'first', active: true });
     assert.deepStrictEqual(records[1], { id: 2, name: 'second', active: false });
     assert.deepStrictEqual(records[2], { id: 3, name: 'third', tags: ['a', 'b'] });
@@ -134,7 +134,7 @@ export class JSONUtilSuite {
 
     const records = lines.filter(x => x.trim()).map(v => JSONUtil.fromUTF8<{ identifier: number; message: string }>(v));
 
-    assert.hasLength(records, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { identifier: 100, message: 'hello' });
     assert.deepStrictEqual(records[1], { identifier: 200, message: 'world' });
     assert.deepStrictEqual(records[2], { identifier: 300, message: 'test' });
@@ -149,7 +149,7 @@ export class JSONUtilSuite {
         records.push(JSONUtil.fromUTF8<object>(record));
       }
     }, SyntaxError);
-    assert.hasLength(records, 1);
+    assert.hasSize(records, 1);
     assert.deepStrictEqual(records[0], { valid: true });
   }
 }

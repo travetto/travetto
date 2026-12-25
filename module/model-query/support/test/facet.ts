@@ -40,7 +40,7 @@ export abstract class ModelQueryFacetSuite extends BaseModelSuite<ModelQueryFace
 
     const results = await service.facetByQuery(Person, 'gender');
 
-    assert.hasLength(results, 2);
+    assert.hasSize(results, 2);
     assert.greaterThanOrEqual(results[0].count, results[1].count);
 
     const genders = people.reduce(
@@ -60,19 +60,19 @@ export abstract class ModelQueryFacetSuite extends BaseModelSuite<ModelQueryFace
     }
 
     const nameFacet = await service.facetByQuery(Person, 'name');
-    assert.hasLength(Object.keys(names), nameFacet.length);
+    assert.hasSize(Object.keys(names), nameFacet.length);
 
     const limitedResults = await service.facetByQuery(Person, 'gender', { limit: 1 });
-    assert.hasLength(limitedResults, 1);
+    assert.hasSize(limitedResults, 1);
     assert.strictEqual(limitedResults[0].count, Math.max(genders.m, genders.f));
 
     const offsetGender = await service.facetByQuery(Person, 'gender', { limit: 1, offset: 1 });
-    assert.hasLength(offsetGender, 1);
+    assert.hasSize(offsetGender, 1);
     assert.strictEqual(offsetGender[0].count, Math.min(genders.m, genders.f));
     assert.notStrictEqual(offsetGender[0].key, limitedResults[0].key);
 
     const topNames = await service.facetByQuery(Person, 'name', { limit: 5 });
-    assert.hasLength(topNames, Math.min(5, Object.keys(names).length));
+    assert.hasSize(topNames, Math.min(5, Object.keys(names).length));
     assert.greaterThanOrEqual(topNames[0].count, topNames[1]?.count ?? 0);
   }
 
@@ -86,17 +86,17 @@ export abstract class ModelQueryFacetSuite extends BaseModelSuite<ModelQueryFace
     ]);
 
     const tagFacets = await service.facetByQuery(WithNestedLists, 'tags');
-    assert.hasLength(tagFacets, 4);
+    assert.hasSize(tagFacets, 4);
     assert(tagFacets[0].key === 'apple' && tagFacets[0].count === 3);
     assert(tagFacets[1].key === 'banana' && tagFacets[1].count === 2);
 
     const limitedFacets = await service.facetByQuery(WithNestedLists, 'tags', { limit: 2 });
-    assert.hasLength(limitedFacets, 2);
+    assert.hasSize(limitedFacets, 2);
     assert(limitedFacets[0].key === 'apple' && limitedFacets[0].count === 3);
     assert(limitedFacets[1].key === 'banana' && limitedFacets[1].count === 2);
 
     const offsetFacets = await service.facetByQuery(WithNestedLists, 'tags', { limit: 2, offset: 1 });
-    assert.hasLength(offsetFacets, 2);
+    assert.hasSize(offsetFacets, 2);
     assert(offsetFacets[0].key === 'banana' && offsetFacets[0].count === 2);
 
     await this.saveAll(WithNestedNestedLists, [
@@ -105,14 +105,14 @@ export abstract class ModelQueryFacetSuite extends BaseModelSuite<ModelQueryFace
     ]);
 
     const nestedFacets = await service.facetByQuery(WithNestedNestedLists, 'sub.names');
-    assert.hasLength(nestedFacets, 3);
+    assert.hasSize(nestedFacets, 3);
     assert(nestedFacets[0].key === 'alex' && nestedFacets[0].count === 2);
 
     const limitedNestedFacets = await service.facetByQuery(WithNestedNestedLists, 'sub.names', { limit: 1 });
-    assert.hasLength(limitedNestedFacets, 1);
+    assert.hasSize(limitedNestedFacets, 1);
     assert(limitedNestedFacets[0].key === 'alex' && limitedNestedFacets[0].count === 2);
 
     const offsetNestedFacets = await service.facetByQuery(WithNestedNestedLists, 'sub.names', { limit: 2, offset: 1 });
-    assert.hasLength(offsetNestedFacets, 2);
+    assert.hasSize(offsetNestedFacets, 2);
   }
 }

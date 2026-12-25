@@ -31,7 +31,7 @@ export class WorkPoolTest {
       }
     );
 
-    assert.hasLength(completedInputs, 5);
+    assert.hasSize(completedInputs, 5);
     completedInputs.sort((a, b) => a - b);
     assert.deepStrictEqual(completedInputs, [1, 2, 3, 4, 5]);
   }
@@ -77,7 +77,7 @@ export class WorkPoolTest {
       },
       err => {
         assert.instanceOf(err, WorkPoolResultError);
-        assert.hasLength(err.details.errors, 2);
+        assert.hasSize(err.details.errors, 2);
         assert.strictEqual(err.details.errors[0].message, 'Error 2');
         assert.strictEqual(err.details.errors[1].message, 'Error 3');
         return true;
@@ -98,7 +98,7 @@ export class WorkPoolTest {
       assert(event.progress.completed >= 1 && event.progress.completed <= 3);
     }
 
-    assert.hasLength(results, 3);
+    assert.hasSize(results, 3);
     results.sort((a, b) => a - b);
     assert.deepStrictEqual(results, [11, 21, 31]);
   }

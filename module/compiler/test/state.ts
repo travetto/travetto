@@ -348,7 +348,7 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         failedResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
       }
-      assert.hasLength(failedResults, 1);
+      assert.hasSize(failedResults, 1);
       assert.strictEqual(failedResults[0].diagnostics, 1);
       assert.strictEqual(state.hasErrors(alphaFile), true);
 
@@ -358,7 +358,7 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         recoveredResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
       }
-      assert.hasLength(recoveredResults, 1);
+      assert.hasSize(recoveredResults, 1);
       assert.strictEqual(recoveredResults[0].diagnostics, 0);
       assert.strictEqual(state.hasErrors(alphaFile), false);
     } finally {
@@ -713,7 +713,7 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         refreshedResults.push({ diagnostics: result.diagnostics.length });
       }
-      assert.hasLength(refreshedResults, 1);
+      assert.hasSize(refreshedResults, 1);
       assert.greaterThan(refreshedResults[0].diagnostics, 0);
 
       const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
@@ -767,7 +767,7 @@ class CompilerStateTests {
 
       compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
       const initialProgram = await compilerProgram.getProgram(() => [alphaFile]);
-      assert.hasLength(initialProgram.getSemanticDiagnostics(alphaFile), 0);
+      assert.hasSize(initialProgram.getSemanticDiagnostics(alphaFile), 0);
 
       // Kill underlying tsgo child process to simulate an unexpected RPC disconnect
       const client = Reflect.get(compilerProgram.api, 'client');
@@ -785,7 +785,7 @@ class CompilerStateTests {
 
       // Subsequent getProgram(true) should seamlessly recover a fresh session
       const recoveredProgram = await compilerProgram.getProgram(() => [alphaFile], true);
-      assert.hasLength(recoveredProgram.getSemanticDiagnostics(alphaFile), 0);
+      assert.hasSize(recoveredProgram.getSemanticDiagnostics(alphaFile), 0);
       assert.includes(recoveredProgram.getSourceFile(alphaFile)?.text, 'count: number = 1');
     } finally {
       compilerProgram?.dispose();

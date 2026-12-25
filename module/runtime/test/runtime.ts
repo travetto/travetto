@@ -33,11 +33,11 @@ class RuntimeIndexTests {
     assert.includes(found2, '@travetto/manifest');
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
-    assert.hasLength(found3, found.size - 1);
+    assert.hasSize(found3, found.size - 1);
     assert.doesNotInclude(found3, '@travetto/runtime');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
-    assert.hasLength(found3, found2.size - 1);
+    assert.hasSize(found3, found2.size - 1);
     assert.doesNotInclude(found3, '@travetto/runtime');
     assert.includes(found3, '@travetto/manifest');
 

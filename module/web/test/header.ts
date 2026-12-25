@@ -10,13 +10,13 @@ import { WebHeaderUtil } from '../src/util/header.ts';
 class WebHeaderUtilSuite {
   @Test('parseCookieHeader - empty and single')
   testParseCookieHeader() {
-    assert.hasLength(WebHeaderUtil.parseCookieHeader(''), 0);
+    assert.hasSize(WebHeaderUtil.parseCookieHeader(''), 0);
     const single = WebHeaderUtil.parseCookieHeader('foo=bar');
-    assert.hasLength(single, 1);
+    assert.hasSize(single, 1);
     assert.strictEqual(single[0].name, 'foo');
     assert.strictEqual(single[0].value, 'bar');
     const multi = WebHeaderUtil.parseCookieHeader('foo = bar;   baz= qux       ');
-    assert.hasLength(multi, 2);
+    assert.hasSize(multi, 2);
     assert.strictEqual(multi[0].name, 'foo');
     assert.strictEqual(multi[0].value, 'bar');
     assert.strictEqual(multi[1].name, 'baz');
@@ -48,7 +48,7 @@ class WebHeaderUtilSuite {
   @Test('parseHeader - multiple segments')
   testParseHeader() {
     const arr = WebHeaderUtil.parseHeader('text/html; q=0.8, application/json; q=1.0');
-    assert.hasLength(arr, 2);
+    assert.hasSize(arr, 2);
     assert.strictEqual(arr[0].value, 'text/html');
     assert.strictEqual(arr[1].value, 'application/json');
     assert.strictEqual(arr[1].q, 1.0);

@@ -87,7 +87,7 @@ declare module 'node:assert' {
   /**
    * Assert that a string, array, Set, Map, or array-like object has the expected length/size
    */
-  export function hasLength(value: string | { length: number } | { size: number }, expectedLength: number, message?: string): void;
+  export function hasSize(value: string | { length: number } | { size: number }, expectedSize: number, message?: string): void;
 
   /**
    * Assert that `actual` is within `[minimum, maximum]` inclusive
@@ -105,7 +105,7 @@ declare module 'node:assert/strict' {
     doesNotInclude,
     greaterThan,
     greaterThanOrEqual,
-    hasLength,
+    hasSize,
     includes,
     inRange,
     instanceOf,
@@ -121,7 +121,7 @@ declare module 'node:assert/strict' {
       doesNotInclude,
       greaterThan,
       greaterThanOrEqual,
-      hasLength,
+      hasSize,
       includes,
       inRange,
       instanceOf,

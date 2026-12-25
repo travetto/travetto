@@ -236,7 +236,7 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert.hasLength(output.warnings, 1);
+    assert.hasSize(output.warnings, 1);
     assert.includes(output.warnings[0], 'unknown-op');
   }
 
@@ -393,7 +393,7 @@ class LlmSupportExecuteTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert.hasLength(missing, 0);
+    assert.hasSize(missing, 0);
   }
 
   @Test()

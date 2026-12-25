@@ -51,10 +51,10 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     await this.#loadPeople();
 
     let suggested = await service.suggestValuesByQuery(Person, 'name', 'bo');
-    assert.hasLength(suggested, 2);
+    assert.hasSize(suggested, 2);
 
     suggested = await service.suggestValuesByQuery(Person, 'name', 'b');
-    assert.hasLength(suggested, 3);
+    assert.hasSize(suggested, 3);
 
     suggested = await service.suggestValuesByQuery(Person, 'name', 'b', {
       where: {
@@ -65,7 +65,7 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
         }
       }
     });
-    assert.hasLength(suggested, 1);
+    assert.hasSize(suggested, 1);
   }
 
   @Test('Verify case insensitivity option')
@@ -76,35 +76,35 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
 
     // Default is case-insensitive
     let suggested = await service.suggestValuesByQuery(Person, 'name', 'bo');
-    assert.hasLength(suggested, 2);
+    assert.hasSize(suggested, 2);
 
     // Explicitly case-insensitive
     suggested = await service.suggestValuesByQuery(Person, 'name', 'bo', { caseInsensitive: true });
-    assert.hasLength(suggested, 2);
+    assert.hasSize(suggested, 2);
 
     // Case-sensitive mismatch
     suggested = await service.suggestValuesByQuery(Person, 'name', 'bo', { caseInsensitive: false });
-    assert.hasLength(suggested, 0);
+    assert.hasSize(suggested, 0);
 
     // Case-sensitive match
     suggested = await service.suggestValuesByQuery(Person, 'name', 'Bo', { caseInsensitive: false });
-    assert.hasLength(suggested, 2);
+    assert.hasSize(suggested, 2);
     assert.strictEqual(suggested[0], 'Bo');
     assert.strictEqual(suggested[1], 'Bob');
 
     // Case-sensitive entities mismatch
     let suggestedEntities = await service.suggestByQuery(Person, 'name', 'bo', { caseInsensitive: false });
-    assert.hasLength(suggestedEntities, 0);
+    assert.hasSize(suggestedEntities, 0);
 
     // Case-sensitive entities match
     suggestedEntities = await service.suggestByQuery(Person, 'name', 'Bo', { caseInsensitive: false });
-    assert.hasLength(suggestedEntities, 2);
+    assert.hasSize(suggestedEntities, 2);
     assert.strictEqual(suggestedEntities[0].name, 'Bo');
     assert.strictEqual(suggestedEntities[1].name, 'Bob');
 
     // Case-insensitive entities match
     suggestedEntities = await service.suggestByQuery(Person, 'name', 'bo', { caseInsensitive: true });
-    assert.hasLength(suggestedEntities, 2);
+    assert.hasSize(suggestedEntities, 2);
   }
 
   @Test('Verify suggested entities')
@@ -115,7 +115,7 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
 
     const suggestedEntities = await service.suggestByQuery(Person, 'name', 'bo');
 
-    assert.hasLength(suggestedEntities, 2);
+    assert.hasSize(suggestedEntities, 2);
     assert.strictEqual(suggestedEntities[0].name, 'Bo');
     assert.strictEqual(suggestedEntities[1].name, 'Bob');
     assert.instanceOf(suggestedEntities[0], Person);
@@ -129,22 +129,22 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     await this.#loadNestedLists();
 
     const suggestedValues = await service.suggestValuesByQuery(WithNestedLists, 'tags', 'ap');
-    assert.hasLength(suggestedValues, 2);
+    assert.hasSize(suggestedValues, 2);
     assert.strictEqual(suggestedValues[0], 'apple');
     assert.strictEqual(suggestedValues[1], 'apricot');
 
     const suggestedEntities = await service.suggestByQuery(WithNestedLists, 'tags', 'ap');
-    assert.hasLength(suggestedEntities, 1);
+    assert.hasSize(suggestedEntities, 1);
     assert.instanceOf(suggestedEntities[0], WithNestedLists);
     assert(suggestedEntities[0].tags?.includes('apple'));
 
     // Case-sensitive mismatch on array
     const caseSensitiveValues = await service.suggestValuesByQuery(WithNestedLists, 'tags', 'AP', { caseInsensitive: false });
-    assert.hasLength(caseSensitiveValues, 0);
+    assert.hasSize(caseSensitiveValues, 0);
 
     // Case-insensitive match on array
     const caseInsensitiveValues = await service.suggestValuesByQuery(WithNestedLists, 'tags', 'AP', { caseInsensitive: true });
-    assert.hasLength(caseInsensitiveValues, 2);
+    assert.hasSize(caseInsensitiveValues, 2);
   }
 
   @Test('Verify suggestion on nested string arrays')
@@ -154,13 +154,13 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     await this.#loadNestedNestedLists();
 
     const suggestedValues = await service.suggestValuesByQuery(WithNestedNestedLists, 'sub.names', 'a');
-    assert.hasLength(suggestedValues, 3);
+    assert.hasSize(suggestedValues, 3);
     assert.strictEqual(suggestedValues[0], 'alex');
     assert.strictEqual(suggestedValues[1], 'amber');
     assert.strictEqual(suggestedValues[2], 'avocado');
 
     const suggestedEntities = await service.suggestByQuery(WithNestedNestedLists, 'sub.names', 'al');
-    assert.hasLength(suggestedEntities, 1);
+    assert.hasSize(suggestedEntities, 1);
     assert.instanceOf(suggestedEntities[0], WithNestedNestedLists);
     assert(suggestedEntities[0].sub?.names?.includes('alex'));
   }
