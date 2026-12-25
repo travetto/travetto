@@ -118,7 +118,7 @@ export class ConnectResponse implements Pick<
     this.#headersSent = true;
   }
   write(chunk: unknown, encoding?: unknown, callback?: (error?: Error) => void): boolean {
-    if (this.#headersSent) {
+    if (!this.#headersSent) {
       this.flushHeaders();
     }
     const chunked = CodecUtil.readChunk(chunk, encoding ? `${encoding}` : undefined);
