@@ -1,9 +1,8 @@
 import router from 'find-my-way';
 
-import { Inject, Injectable } from '@travetto/di';
+import { Injectable } from '@travetto/di';
 import { RuntimeError } from '@travetto/runtime';
 
-import type { WebConfig } from '../config.ts';
 import type { EndpointConfig } from '../registry/types.ts';
 import type { WebFilterContext } from '../types/filter.ts';
 import { WebResponse } from '../types/response.ts';
@@ -14,9 +13,6 @@ import { BaseWebRouter } from './base.ts';
  */
 @Injectable()
 export class StandardWebRouter extends BaseWebRouter {
-  @Inject()
-  config: WebConfig;
-
   #cache = new Map<Function, EndpointConfig>();
   raw = router();
 
