@@ -53,7 +53,7 @@ const stringToJson = <T = unknown>(input: string): T =>
     if (typeof value === 'string') {
       if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[.]\d{3}Z$/.test(value)) {
         return new Date(value);
-      } else if (/^-?d+n$/.test(value)) {
+      } else if (/^-?\d+n$/.test(value)) {
         return BigInt(value.slice(0, -1));
       }
     }
