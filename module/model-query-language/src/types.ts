@@ -63,7 +63,6 @@ export interface UnaryNode extends Node<'unary'> {
  * Array node
  */
 export interface ArrayNode extends Node<'list'> {
-  operator?: 'not';
   value: Literal[];
 }
 
@@ -85,5 +84,3 @@ export const OPERATOR_TRANSLATION: Record<string, string> = {
   in: '$in',
   'not-in': '$nin'
 };
-
-export const VALID_OPERATORS = new Set(Object.keys(OPERATOR_TRANSLATION));
