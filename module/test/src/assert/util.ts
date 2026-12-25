@@ -10,13 +10,13 @@ export class AssertUtil {
   /**
    * Determine file location for a given error and the stack trace
    */
-  static getPositionOfError(error: Error, skipImports?: Set<string>): { import: string; line: number } | undefined {
+  static getPositionOfError(error: Error): { import: string; line: number } | undefined {
     const frames = Util.stackTraceToParts(error.stack ?? new Error().stack!).map(frame => {
       const entry = RuntimeIndex.getEntry(frame.filename);
       return { ...frame, import: entry?.import ?? undefined!, line: entry?.type === 'ts' ? frame.line : 1 };
     });
 
-    return frames.find(frame => frame.import && !skipImports?.has(frame.import));
+    return frames.find(frame => frame.import);
   }
 
   /**

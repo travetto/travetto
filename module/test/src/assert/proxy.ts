@@ -7,7 +7,6 @@ import { RuntimeIndex } from '@travetto/runtime';
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
 
-const SKIP_IMPORTS = new Set(['@travetto/test/src/assert/proxy.ts', '@travetto/test/src/assert/proxy']);
 const sourceLineCache = new Map<string, string[]>();
 
 const readSourceLine = (importName: string, line: number): string | undefined => {
@@ -54,7 +53,7 @@ const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], oper
 
   const holder = new Error();
   Error.captureStackTrace(holder, boundary);
-  const position = AssertUtil.getPositionOfError(holder, SKIP_IMPORTS);
+  const position = AssertUtil.getPositionOfError(holder);
 
   try {
     const result = Reflect.apply(target, thisArg, args);
@@ -80,10 +79,10 @@ const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], oper
 
 const wrappedMethods = new Map<PropertyKey, Function>();
 
+const apply = (target: typeof nodeAssert, thisArg: unknown, args: unknown[]): unknown => invokeWrapped(target, thisArg, args, 'ok', apply);
+
 const assertProxy = new Proxy(nodeAssert, {
-  apply(target, thisArg, args): unknown {
-    return invokeWrapped(target, thisArg, args, 'ok', assertProxy);
-  },
+  apply,
   get(target, property, receiver): unknown {
     if (property === 'AssertionError') {
       return AssertionError;
