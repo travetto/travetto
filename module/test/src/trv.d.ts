@@ -1,5 +1,16 @@
 import type { TimeSpan } from '@travetto/runtime';
 
+type TypeOfMap = {
+  string: string;
+  number: number;
+  bigint: bigint;
+  boolean: boolean;
+  symbol: symbol;
+  undefined: undefined;
+  object: object | null;
+  function: Function;
+};
+
 declare module '@travetto/runtime' {
   interface EnvData {
     /**
@@ -62,4 +73,9 @@ declare module 'node:assert' {
    * Assert that `actual` is within `[minimum, maximum]` inclusive
    */
   export function inRange(actual: number | bigint, minimum: number | bigint, maximum: number | bigint, message?: string): void;
+
+  /**
+   * Assert that `typeof value` matches `expectedType`
+   */
+  export function typeOf<K extends keyof TypeOfMap>(value: unknown, expectedType: K, message?: string): asserts value is TypeOfMap[K];
 }

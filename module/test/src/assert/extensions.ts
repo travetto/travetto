@@ -97,6 +97,19 @@ function inRange(actual: number | bigint, minimum: number | bigint, maximum: num
   }
 }
 
+function typeOf(value: unknown, expectedType: string, message?: string): void {
+  const actualType = typeof value;
+  if (actualType !== expectedType) {
+    throw new AssertionError({
+      message: message ?? `Expected typeof value to be ${expectedType}, received ${actualType}`,
+      actual: actualType,
+      expected: expectedType,
+      operator: 'typeOf',
+      stackStartFn: typeOf
+    });
+  }
+}
+
 export const CustomAssertions = new Map<string, Function>([
   ['instanceOf', instanceOf],
   ['includes', includes],
@@ -104,5 +117,6 @@ export const CustomAssertions = new Map<string, Function>([
   ['notOk', notOk],
   ['greaterThan', greaterThan],
   ['lessThan', lessThan],
-  ['inRange', inRange]
+  ['inRange', inRange],
+  ['typeOf', typeOf]
 ]);

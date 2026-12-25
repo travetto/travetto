@@ -133,6 +133,13 @@ class AssertProxySuite {
     assert.inRange(10, 1, 10);
     assert.inRange(5n, 1n, 10n);
 
+    const unknownText: unknown = 'hello';
+    assert.typeOf(unknownText, 'string');
+    assert.strictEqual(unknownText.length, 5);
+    assert.typeOf(42, 'number');
+    assert.typeOf(true, 'boolean');
+    assert.typeOf(1n, 'bigint');
+
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
@@ -140,6 +147,7 @@ class AssertProxySuite {
     assert.throws(() => assert.greaterThan(2, 2), AssertionError);
     assert.throws(() => assert.lessThan(2, 2), AssertionError);
     assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
+    assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
     assert(captured.some(item => item.operator === 'instanceOf'));
@@ -149,5 +157,6 @@ class AssertProxySuite {
     assert(captured.some(item => item.operator === 'greaterThan'));
     assert(captured.some(item => item.operator === 'lessThan'));
     assert(captured.some(item => item.operator === 'inRange'));
+    assert(captured.some(item => item.operator === 'typeOf'));
   }
 }
