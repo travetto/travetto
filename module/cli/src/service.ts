@@ -128,7 +128,12 @@ export class ServiceRunner {
     try {
       const containerId = await this.#getContainerId();
       const port = this.#descriptor.port ? ports(this.#descriptor.port)[0] : 0;
-      const running = !!containerId && (!port || (await this.#isRunning()));
+      const running = port ? await this.#isRunning() : !!containerId;
+
+      if (running && !containerId) {
+        // We don't own
+        return yield [operation === 'status' ? 'message' : 'failure', 'Running but not managed'];
+      }
 
       if (operation === 'status') {
         return yield !containerId ? ['message', 'Not running'] : ['success', `Running ${containerId}`];
@@ -138,7 +143,7 @@ export class ServiceRunner {
         return yield ['message', 'Skipping, already stopped'];
       }
 
-      if (running && (operation === 'restart' || operation === 'stop')) {
+      if (running && containerId && (operation === 'restart' || operation === 'stop')) {
         yield ['message', 'Stopping'];
         await this.#killContainer(containerId);
         yield ['success', 'Stopped'];
