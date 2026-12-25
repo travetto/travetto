@@ -86,10 +86,6 @@ export const text = (
               that have specified a {d.input('maxAge')}.
             </li>
             <li>
-              {d.input('serialize')} the function to execute before storing a cacheable value. This allows for any custom data modification
-              needed to persist as a string properly.
-            </li>
-            <li>
               {d.input('reinstate')} the function to execute on return of a cached value. This allows for any necessary operations to
               conform to expected output (e.g. re-establishing class instances, etc.). This method should not be used often, as the return
               values of the methods should naturally serialize to/from {d.input('JSON')} and the values should be usable either way.
