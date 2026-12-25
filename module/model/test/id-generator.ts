@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Model, ModelCrudUtil, ModelRegistryIndex } from '@travetto/model';
 import { Registry } from '@travetto/registry';

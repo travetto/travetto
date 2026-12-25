@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Config } from '@travetto/config';
 import { DependencyRegistryIndex, Inject, Injectable } from '@travetto/di';

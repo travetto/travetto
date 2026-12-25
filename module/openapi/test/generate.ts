@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { OpenapiVisitor } from '@travetto/openapi';
 import { Registry } from '@travetto/registry';

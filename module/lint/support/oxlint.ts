@@ -24,6 +24,12 @@ export const baseOxlintConfig: OxlintConfig = {
     'no-restricted-imports': [
       'error',
       {
+        paths: [
+          {
+            name: 'node:assert',
+            message: "Use 'node:assert/strict' instead of 'node:assert'."
+          }
+        ],
         patterns: [
           {
             regex: '^\\..*/index\\.(ts|tsx|js|mjs)$',
@@ -52,6 +58,7 @@ export const baseOxlintConfig: OxlintConfig = {
     'no-unassigned-vars': 'off',
     'no-useless-escape': 'off',
     'unicorn/prefer-at': 'error',
+    'unicorn/prefer-node-protocol': 'error',
     'unicorn/no-useless-spread': 'off',
     'unicorn/no-useless-fallback-in-spread': 'off',
     'unicorn/prefer-string-starts-ends-with': 'off',

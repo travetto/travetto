@@ -1,4 +1,4 @@
-import nodeAssert, { AssertionError } from 'node:assert';
+import nodeAssert, { AssertionError } from 'node:assert/strict';
 import { isPromise } from 'node:util/types';
 
 import { AssertCapture } from './capture.ts';

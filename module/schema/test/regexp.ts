@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { CommonRegex } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';

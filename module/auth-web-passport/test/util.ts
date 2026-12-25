@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { PassportUtil } from '@travetto/auth-web-passport';
 import { JSONUtil } from '@travetto/runtime';

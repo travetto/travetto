@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { type ModelId, ModelRegistryIndex } from '@travetto/model';
 import { ModelQueryUtil } from '@travetto/model-query';

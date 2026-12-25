@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { AuthVerifyInterceptor } from '@travetto/auth-web';
 import { Suite, Test } from '@travetto/test';

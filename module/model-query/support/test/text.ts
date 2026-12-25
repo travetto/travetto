@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import type { ModelCrudSupport } from '@travetto/model';
 import { castTo } from '@travetto/runtime';

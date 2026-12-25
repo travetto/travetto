@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { AuthModelUtil } from '@travetto/auth-model';
 import { Suite, Test } from '@travetto/test';

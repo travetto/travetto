@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { DependencyRegistryIndex } from '@travetto/di';
 import { OpenApiService } from '@travetto/openapi';

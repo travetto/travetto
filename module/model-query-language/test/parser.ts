@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { QueryLanguageParser, QueryLanguageTokenizer } from '@travetto/model-query-language';
 import { Suite, Test } from '@travetto/test';

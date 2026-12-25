@@ -1,4 +1,4 @@
-import { AssertionError } from 'node:assert';
+import { AssertionError } from 'node:assert/strict';
 
 import type { BinaryArray } from './binary.ts';
 import { CodecUtil } from './codec.ts';

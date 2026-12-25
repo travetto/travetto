@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { MongoModelConfig } from '@travetto/model-mongo';
 import { Registry } from '@travetto/registry';

@@ -1,4 +1,4 @@
-import { AssertionError } from 'node:assert';
+import { AssertionError } from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import module from 'node:module';
 
@@ -12,6 +12,8 @@ export interface CapturedAssertion extends Partial<Assertion> {
   operator: string;
 }
 
+const ASSERT_SPECIFIERS = new Set(['node:assert', 'node:assert/strict', 'assert', 'assert/strict']);
+
 /**
  * Assertion capturer
  */
@@ -21,7 +23,7 @@ class $AssertCapture {
   #hookRegistered = false;
 
   /**
-   * Register an ESM resolve hook that redirects `node:assert` imports in test files to the assert proxy
+   * Register an ESM resolve hook that redirects `node:assert` / `node:assert/strict` imports in test files to the assert proxy
    */
   registerHook(): void {
     if (this.#hookRegistered) {
@@ -33,7 +35,7 @@ class $AssertCapture {
       resolve: (specifier, context, nextResolve) => {
         const parentUrl = context.parentURL ?? '';
         const isTestFile = parentUrl.includes('/test/') && !parentUrl.includes('/src/') && !parentUrl.includes('/support/');
-        if ((specifier === 'node:assert' || specifier === 'assert') && isTestFile) {
+        if (ASSERT_SPECIFIERS.has(specifier) && isTestFile) {
           return { url: proxyUrl, shortCircuit: true };
         }
         return nextResolve(specifier, context);

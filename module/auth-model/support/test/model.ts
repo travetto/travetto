@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Inject, InjectableFactory } from '@travetto/di';
 import { Model, type ModelCrudSupport, Transient } from '@travetto/model';

@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { hasFunction } from '@travetto/runtime';
 import { SkipIf, SkipUnless, Suite, Test } from '@travetto/test';

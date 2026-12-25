@@ -1,6 +1,6 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Container, If, InkyTemplate, prepare, Summary, Title, Unless, Value } from '@travetto/email-inky';
 import { Runtime } from '@travetto/runtime';

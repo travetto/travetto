@@ -2,7 +2,7 @@
   "TestSuite": {
     "prefix": "suite",
     "body": [
-      "import assert from 'node:assert';",
+      "import assert from 'node:assert/strict';",
       "",
       "import {Suite, Test} from '@travetto/test';",
       "",

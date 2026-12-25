@@ -1,4 +1,4 @@
-import assert, { AssertionError } from 'node:assert';
+import assert, { AssertionError } from 'node:assert/strict';
 
 import { Suite, Test } from '@travetto/test';
 
