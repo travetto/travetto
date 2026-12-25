@@ -58,15 +58,6 @@ export class CoreUtil {
   }
 
   /**
-   * Find the first argument of a call expression, or decorator.
-   */
-  static firstArgument(node: ts.CallExpression | undefined): ts.Expression | undefined {
-    if (node?.arguments?.length) {
-      return node.arguments[0];
-    }
-  }
-
-  /**
    * Get `tss.Symbol` from a `tss.Type` or `tss.Symbol`
    */
   static getSymbol(type: tss.Type | tss.Symbol): tss.Symbol | undefined {

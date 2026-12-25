@@ -1,7 +1,5 @@
 import * as ts from 'typescript/ast';
 
-import { CoreUtil } from './core.ts';
-
 /**
  * Utilities for dealing with decorators
  */
@@ -60,14 +58,7 @@ export class DecoratorUtil {
   }
 
   /**
-   * Find the primary argument of a call expression, or decorator.
-   */
-  static getPrimaryArgument(node: ts.Decorator | undefined): ts.Expression | undefined {
-    return CoreUtil.firstArgument(node && ts.isCallExpression(node.expression) ? node.expression : undefined);
-  }
-
-  /**
-   * Find the primary argument of a call expression, or decorator.
+   * Find the arguments of a call decorator.
    */
   static getArguments(node: ts.Decorator | undefined): ts.Expression[] | undefined {
     return node && ts.isCallExpression(node.expression) ? [...node.expression.arguments] : undefined;

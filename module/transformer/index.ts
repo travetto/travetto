@@ -21,6 +21,4 @@ export * from './src/util/declaration.ts';
 export * from './src/util/decorator.ts';
 export * from './src/util/doc.ts';
 export * from './src/util/literal.ts';
-export * from './src/util/log.ts';
-export * from './src/util/system.ts';
 export * from './src/visitor.ts';

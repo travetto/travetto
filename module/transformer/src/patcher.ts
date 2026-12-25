@@ -18,8 +18,6 @@ type PatchEdit =
   | { kind: 'overwrite-nodes'; start: number; end: number; nodes: readonly ts.Node[]; separator: string }
   | { kind: 'remove'; start: number; end: number };
 
-export type PatchTranspileMetadata = SourceMapMetadata;
-
 export interface PatchTranspileResult {
   outputText: string;
   sourceMapText?: string;
@@ -63,7 +61,7 @@ export class AstPatcher {
     originalSourceFile: ts.SourceFile,
     transformedSourceFile: ts.SourceFile,
     compilerOptions: tss.RawCompilerOptions,
-    metadata: PatchTranspileMetadata
+    metadata: SourceMapMetadata
   ): PatchTranspileResult {
     let patchedCode: string | undefined;
     let patchMapJson: string | undefined;
@@ -115,12 +113,7 @@ export class AstPatcher {
     };
   }
 
-  static #composeSourceMaps(
-    patchMapJson: string,
-    transpileMapJson: string,
-    metadata: PatchTranspileMetadata,
-    sourceContent?: string
-  ): string {
+  static #composeSourceMaps(patchMapJson: string, transpileMapJson: string, metadata: SourceMapMetadata, sourceContent?: string): string {
     try {
       const patchTrace = new TraceMap(patchMapJson);
       const transpileTrace = new TraceMap(transpileMapJson);

@@ -14,7 +14,14 @@ import { DeclarationUtil } from './util/declaration.ts';
 import { DecoratorUtil } from './util/decorator.ts';
 import { DocUtil } from './util/doc.ts';
 import { LiteralUtil } from './util/literal.ts';
-import { SystemUtil } from './util/system.ts';
+
+function naiveHashString(text: string, length: number): string {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = (hash * 33) ^ text.charCodeAt(index);
+  }
+  return Math.abs(hash).toString().padStart(length, '0').substring(0, length);
+}
 
 function isNode(value: unknown): value is ts.Node {
   return !!value && typeof value === 'object' && 'kind' in value;
@@ -393,7 +400,7 @@ export class TransformerState implements State {
     if (unique.length) {
       // Make unique to file
       unique.unshift(this.#resolver.getFileImportName(this.source.fileName));
-      return `${name}__${SystemUtil.naiveHashString(unique.join(':'), 12)}${suffix || ''}`;
+      return `${name}__${naiveHashString(unique.join(':'), 12)}${suffix || ''}`;
     } else {
       return name;
     }

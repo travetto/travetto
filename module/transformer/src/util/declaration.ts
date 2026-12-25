@@ -11,18 +11,6 @@ const isNamed = (value: ts.Declaration): value is ts.Declaration & { name: ts.No
  */
 export class DeclarationUtil {
   /**
-   * Searches upward from the node until it finds the variable declaration list,
-   * and then checks the toString for `const `
-   */
-  static isConstantDeclaration(node: ts.Node): boolean {
-    let current: ts.Node | undefined = ts.getOriginalNode(node);
-    while (current && !ts.isVariableDeclarationList(current)) {
-      current = current.parent;
-    }
-    return !!current && !!(current.flags & ts.NodeFlags.Const);
-  }
-
-  /**
    * See if a declaration is public
    */
   static isPublic(node: ts.Declaration): boolean {

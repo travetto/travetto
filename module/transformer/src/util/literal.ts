@@ -2,8 +2,7 @@ import * as ts from 'typescript/ast';
 import type * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { type TemplateLiteral, transformCast, type UnknownRecord } from '../types/shared.ts';
-import { CoreUtil } from './core.ts';
+import { type TemplateLiteral, transformCast } from '../types/shared.ts';
 
 const VALID_IDENTIFIER_PATTERN = /^[A-Za-z_$][\w$]*$/;
 
@@ -15,8 +14,6 @@ const KNOWN_FNS = new Set<unknown>([String, Number, Boolean, Date, RegExp]);
 
 const isNode = (item: unknown): item is ts.Node => typeof item === 'object' && !!item && 'kind' in item;
 const isKnownFn = (value: unknown): value is Function => KNOWN_FNS.has(value);
-const getPropertyName = (name: ts.PropertyName): string | undefined =>
-  ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : CoreUtil.getNodeText(name) || undefined;
 
 /**
  * Utilities for dealing with literals
@@ -83,67 +80,6 @@ export class LiteralUtil {
   }
 
   /**
-   * Convert a `ts.Node` to a JS literal
-   */
-  static toLiteral(value: ts.NullLiteral, strict?: boolean): null;
-  static toLiteral(value: ts.NumericLiteral, strict?: boolean): number;
-  static toLiteral(value: ts.StringLiteral, strict?: boolean): string;
-  static toLiteral(value: ts.BooleanLiteral, strict?: boolean): boolean;
-  static toLiteral(value: ts.ObjectLiteralExpression, strict?: boolean): object;
-  static toLiteral(value: ts.ArrayLiteralExpression, strict?: boolean): unknown[];
-  static toLiteral(value: undefined, strict?: boolean): undefined;
-  static toLiteral(value: ts.Node, strict?: boolean): unknown;
-  static toLiteral(value?: ts.Node, strict = true): unknown {
-    if (!value) {
-      throw new Error('Value is not defined');
-    } else if (ts.isArrayLiteralExpression(value)) {
-      return value.elements.map(item => this.toLiteral(item, strict));
-    } else if (ts.isIdentifier(value)) {
-      if (value.text === 'undefined') {
-        return undefined;
-      } else if (!strict) {
-        return value.text;
-      }
-    } else if (value.kind === ts.SyntaxKind.NullKeyword) {
-      return null;
-    } else if (ts.isStringLiteral(value)) {
-      return value.text;
-    } else if (ts.isBigIntLiteral(value)) {
-      return BigInt(value.text.replace(/n$/i, ''));
-    } else if (ts.isNumericLiteral(value)) {
-      const txt = value.text;
-      if (txt.includes('.')) {
-        return parseFloat(txt);
-      } else {
-        return parseInt(txt, 10);
-      }
-    } else if (ts.isPrefixUnaryExpression(value) && value.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(value.operand)) {
-      const txt = value.operand.text;
-      if (txt.includes('.')) {
-        return -parseFloat(txt);
-      } else {
-        return -parseInt(txt, 10);
-      }
-    } else if (value.kind === ts.SyntaxKind.FalseKeyword) {
-      return false;
-    } else if (value.kind === ts.SyntaxKind.TrueKeyword) {
-      return true;
-    } else if (ts.isObjectLiteralExpression(value)) {
-      const out: UnknownRecord = {};
-      for (const pair of value.properties) {
-        if (ts.isPropertyAssignment(pair)) {
-          const key = getPropertyName(pair.name) ?? '';
-          out[key] = this.toLiteral(pair.initializer, strict);
-        }
-      }
-      return out;
-    }
-    if (strict) {
-      throw new Error(`Not a valid input, should be a valid ts.Node: ${value.kind}`);
-    }
-  }
-
-  /**
    * Extend object literal, whether JSON or ts.ObjectLiteralExpression
    */
   static extendObjectLiteral(
@@ -159,24 +95,6 @@ export class LiteralUtil {
       ]);
     }
     return literal;
-  }
-
-  /**
-   * Get a value from the an object expression
-   */
-  static getObjectValue(node: ts.Expression | undefined, key: string): ts.Expression | undefined {
-    if (node && ts.isObjectLiteralExpression(node) && node.properties) {
-      for (const property of node.properties) {
-        if ('name' in property && property.name && getPropertyName(property.name) === key) {
-          if (ts.isPropertyAssignment(property)) {
-            return property.initializer;
-          } else if (ts.isShorthandPropertyAssignment(property) && ts.isIdentifier(property.name)) {
-            return property.name;
-          }
-        }
-      }
-    }
-    return undefined;
   }
 
   /**
