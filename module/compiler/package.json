@@ -1,6 +1,6 @@
 {
   "name": "@travetto/compiler",
-  "version": "9.0.0-alpha.2",
+  "version": "9.0.0-alpha.3",
   "private": false,
   "description": "The compiler infrastructure for the Travetto framework",
   "keywords": [
