@@ -47,7 +47,6 @@
   },
   "dependencies": {
     "@travetto/auth": "workspace:^",
-    "@travetto/config": "workspace:^",
     "@travetto/context": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/model": "workspace:^",

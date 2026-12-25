@@ -301,9 +301,6 @@ importers:
       '@travetto/auth':
         specifier: workspace:^
         version: link:../auth
-      '@travetto/config':
-        specifier: workspace:^
-        version: link:../config
       '@travetto/context':
         specifier: workspace:^
         version: link:../context

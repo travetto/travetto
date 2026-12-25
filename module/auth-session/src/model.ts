@@ -14,5 +14,4 @@ export class SessionEntry {
   @ExpiresAt()
   expiresAt?: Date;
   issuedAt: Date;
-  maxAge?: number;
 }

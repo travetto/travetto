@@ -21,10 +21,6 @@ export class Session<T extends SessionData = SessionData> {
    * The session identifier
    */
   readonly id: string;
-  /**
-   * Session signature
-   */
-  readonly signature?: string;
 
   /**
    * Session initial issue timestamp
@@ -37,7 +33,7 @@ export class Session<T extends SessionData = SessionData> {
   /**
    * What action should be taken against the session
    */
-  action?: 'create' | 'destroy' | 'modify';
+  action?: 'create' | 'destroy';
   /**
    * The session data
    */
@@ -117,7 +113,6 @@ export class Session<T extends SessionData = SessionData> {
   toJSON(): unknown {
     return {
       id: this.id,
-      signature: this.signature,
       expiresAt: this.expiresAt?.getTime(),
       issuedAt: this.issuedAt?.getTime(),
       data: this.data
