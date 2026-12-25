@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { asFull, RuntimeIndex } from '@travetto/runtime';
@@ -6,6 +7,32 @@ import type { ResultsSummary, SuiteConfig, SuiteResult } from './suite.ts';
 import type { TestConfig, TestResult, TestRun, TestStatus } from './test.ts';
 
 export class TestModelUtil {
+  static #sourceLineCache = new Map<string, string[]>();
+
+  /**
+   * Compute a numeric hash for a source line range of an indexed import
+   */
+  static computeSourceHash(importName: string, start?: number, end?: number): number | undefined {
+    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    if (!sourceFile || !start || !end || start < 1 || end < start) {
+      return;
+    }
+    let lines = this.#sourceLineCache.get(sourceFile);
+    if (!lines) {
+      try {
+        lines = fs.readFileSync(sourceFile, 'utf8').split('\n');
+        this.#sourceLineCache.set(sourceFile, lines);
+      } catch {
+        return;
+      }
+    }
+    const text = lines.slice(start - 1, end).join('\n');
+    let hash = 5381;
+    for (let i = 0; i < text.length; i += 1) {
+      hash = (hash * 33) ^ text.charCodeAt(i);
+    }
+    return Math.abs(hash);
+  }
   static computeTestStatus(summary: ResultsSummary): TestStatus {
     switch (true) {
       case summary.errored > 0:

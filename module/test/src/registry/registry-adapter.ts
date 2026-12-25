@@ -4,6 +4,7 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';
 import type { TestConfig } from '../model/test.ts';
+import { TestModelUtil } from '../model/util.ts';
 
 function combineClasses(baseConfig: SuiteConfig, ...subConfig: Partial<SuiteConfig>[]): SuiteConfig {
   for (const config of subConfig) {
@@ -66,15 +67,16 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
 
   register(...data: Partial<SuiteConfig>[]): SuiteConfig {
     if (!this.#config) {
-      const { lines, hash, abstract: isAbstract } = describeFunction(this.#cls) ?? {};
+      const { lines, abstract: isAbstract } = describeFunction(this.#cls) ?? {};
+      const importName = Runtime.getImport(this.#cls);
       this.#config = asFull<SuiteConfig>({
         class: this.#cls,
         classId: this.#cls.Ⲑid,
         tags: [],
-        import: Runtime.getImport(this.#cls),
+        import: importName,
         lineStart: lines?.[0],
         lineEnd: lines?.[1],
-        sourceHash: hash,
+        sourceHash: TestModelUtil.computeSourceHash(importName, lines?.[0], lines?.[1]),
         tests: {},
         phaseHandlers: [],
         ...(isAbstract
@@ -92,17 +94,18 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
     const suite = this.register();
 
     if (!(method in this.#config.tests)) {
-      const { lines, hash } = describeFunction(this.#cls)?.methods?.[method] ?? {};
+      const { lines } = describeFunction(this.#cls)?.methods?.[method] ?? {};
+      const importName = Runtime.getImport(this.#cls);
       const config = asFull<TestConfig>({
         class: this.#cls,
         tags: [],
-        declarationImport: Runtime.getImport(this.#cls),
-        import: Runtime.getImport(this.#cls),
+        declarationImport: importName,
+        import: importName,
         lineStart: lines?.[0],
         lineEnd: lines?.[1],
         lineBodyStart: lines?.[2],
         methodName: method,
-        sourceHash: hash
+        sourceHash: TestModelUtil.computeSourceHash(importName, lines?.[0], lines?.[1])
       });
       this.#config.tests[method] = config;
     }

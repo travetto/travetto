@@ -1,6 +1,6 @@
 import { ManifestModuleUtil } from '@travetto/manifest';
 
-export type FunctionMetadataTag = { hash: number; lines: [start: number, end: number, bodyStart?: number] };
+export type FunctionMetadataTag = { lines: [start: number, end: number, bodyStart?: number] };
 export type FunctionMetadata = FunctionMetadataTag & {
   id: string;
   import: string;
@@ -19,9 +19,8 @@ const pending = new Set<Function>([]);
  * Initialize the meta data for a function/class
  * @param input Class or function to register
  * @param [module, relativePath] File location
- * @param `hash` Hash of class contents
- * @param `line` Line number in source
- * @param `methods` Methods and their hashes
+ * @param `tag` Line range metadata
+ * @param `methods` Methods and their line metadata
  * @param `abstract` Is the class abstract
  * @private
  */
