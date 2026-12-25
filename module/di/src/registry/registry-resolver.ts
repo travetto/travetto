@@ -152,17 +152,7 @@ export class DependencyRegistryResolver {
     };
   }
 
-  removeClass(cls: Class, qualifier: symbol): void {
-    this.#defaultSymbols.delete(qualifier);
-    this.#byCandidateType.get(cls)!.delete(qualifier);
-    this.#byContainerType.get(cls)!.delete(qualifier);
-  }
-
   getCandidateEntries(candidateType: Class): [symbol, InjectableCandidate][] {
     return [...(this.#byCandidateType.get(candidateType)?.entries() ?? [])];
-  }
-
-  getContainerEntries(containerType: Class): [symbol, InjectableCandidate][] {
-    return [...(this.#byContainerType.get(containerType)?.entries() ?? [])];
   }
 }
