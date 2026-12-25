@@ -41,13 +41,6 @@ export class EmailCompiler {
   }
 
   /**
-   * Get the sending email key from a template file
-   */
-  static async templateFileToKey(file: string): Promise<string> {
-    return EmailCompileUtil.buildOutputPath(file, '');
-  }
-
-  /**
    * Write template to file
    */
   static async writeTemplate(file: string, message: EmailCompiled): Promise<void> {
