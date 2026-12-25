@@ -81,17 +81,15 @@ export class TapEmitter implements TestConsumerShape {
       if (test.assertions.length) {
         let subCount = 0;
         for (const assertion of test.assertions) {
-          const assertSourceFile = RuntimeIndex.getFromImport(assertion.import)!.sourceFile;
+          const assertSourceFile = assertion.import ? RuntimeIndex.getFromImport(assertion.import)?.sourceFile : undefined;
           const text = assertion.message ? `${assertion.text} (${this.#enhancer.failure(assertion.message)})` : assertion.text;
-          const location = assertion.import ? `./${path.relative(process.cwd(), assertSourceFile)}` : '<unknown>';
+          const location = assertSourceFile ? `./${path.relative(process.cwd(), assertSourceFile)}` : '<unknown>';
+          const locationText = `${this.#enhancer.assertFile(location)}:${this.#enhancer.assertLine(assertion.line)}`;
           let subMessage = [
             this.#enhancer.assertNumber((subCount += 1)),
             '-',
             this.#enhancer.assertDescription(text),
-            StyleUtil.link(
-              `${this.#enhancer.assertFile(location)}:${this.#enhancer.assertLine(assertion.line)}`,
-              `file://${assertSourceFile}#${assertion.line}`
-            )
+            assertSourceFile ? StyleUtil.link(locationText, `file://${assertSourceFile}#${assertion.line}`) : locationText
           ].join(' ');
 
           if (assertion.error) {
@@ -101,7 +99,16 @@ export class TapEmitter implements TestConsumerShape {
           }
           this.log(`    ${subMessage}`);
 
-          if (assertion.message && assertion.message.length > 100) {
+          if (assertion.error) {
+            const details: UnknownRecord = {
+              ...(assertion.message && assertion.message.length > 100 ? { message: assertion.message.replace(/\\n/g, '\n') } : {}),
+              ...('actual' in assertion ? { actual: assertion.actual } : {}),
+              ...('expected' in assertion ? { expected: assertion.expected } : {})
+            };
+            if (Object.keys(details).length) {
+              this.logMeta(details);
+            }
+          } else if (assertion.message && assertion.message.length > 100) {
             this.logMeta({ message: assertion.message.replace(/\\n/g, '\n') });
           }
         }

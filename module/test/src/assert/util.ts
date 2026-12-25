@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+
 import { RuntimeIndex, Util } from '@travetto/runtime';
 
 import type { SuiteConfig } from '../model/suite.ts';
@@ -7,6 +9,28 @@ import type { Assertion, TestConfig } from '../model/test.ts';
  * Assertion utilities
  */
 export class AssertUtil {
+  static #sourceLineCache = new Map<string, string[]>();
+
+  /**
+   * Read and cache a single 1-based source line for an indexed import
+   */
+  static readSourceLine(importName: string, line: number): string | undefined {
+    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    if (!sourceFile || line < 1) {
+      return;
+    }
+    let lines = this.#sourceLineCache.get(sourceFile);
+    if (!lines) {
+      try {
+        lines = fs.readFileSync(sourceFile, 'utf8').split('\n');
+        this.#sourceLineCache.set(sourceFile, lines);
+      } catch {
+        return;
+      }
+    }
+    return lines[line - 1]?.trim();
+  }
+
   /**
    * Determine file location for a given error and the stack trace
    */
