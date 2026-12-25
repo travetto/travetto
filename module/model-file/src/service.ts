@@ -37,7 +37,7 @@ import {
 } from '@travetto/runtime';
 import { Required } from '@travetto/schema';
 
-type Suffix = '.bin' | '.meta' | '.json' | '.expires';
+type Suffix = '.bin' | '.meta' | '.json';
 
 const ModelBlobNamespace = '__blobs';
 
@@ -152,16 +152,9 @@ export class FileModelService implements ModelCrudSupport, ModelBulkSupport, Mod
   }
 
   async get<T extends ModelType>(cls: Class<T>, id: string): Promise<T> {
-    await this.#find(cls, '.json', id);
-
-    const file = await this.#resolveName(cls, '.json', id);
-
-    if (await exists(file)) {
-      const content = await fs.readFile(file);
-      return this.checkExpiry(cls, await ModelCrudUtil.load(cls, content));
-    }
-
-    throw new NotFoundError(cls, id);
+    const file = await this.#find(cls, '.json', id);
+    const content = await fs.readFile(file);
+    return this.checkExpiry(cls, await ModelCrudUtil.load(cls, content));
   }
 
   async create<T extends ModelType>(cls: Class<T>, item: OptionalId<T>): Promise<T> {
