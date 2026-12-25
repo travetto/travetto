@@ -1,8 +1,6 @@
 import nodeAssert, { AssertionError } from 'node:assert/strict';
 import { isPromise } from 'node:util/types';
 
-import { castTo } from '@travetto/runtime';
-
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
 
@@ -15,10 +13,6 @@ type TypeOfMap = {
   undefined: undefined;
   object: object | null;
   function: Function;
-};
-
-type NodeAssertMethods = {
-  [K in keyof typeof nodeAssert]: (typeof nodeAssert)[K];
 };
 
 function hasValue(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown): boolean {
@@ -52,144 +46,175 @@ function getSize(value: unknown, allowObjectKeys = false): number | undefined {
   return undefined;
 }
 
-function invokeWrapped(target: Function, thisArg: unknown, args: unknown[], operator: string, boundary: Function): unknown {
+function capturePosition(boundary: Function): ReturnType<typeof AssertUtil.getPositionOfError> | undefined {
   if (!AssertCapture.hasListeners()) {
-    return Reflect.apply(target, thisArg, args);
+    return undefined;
   }
-
   const holder = new Error();
   Error.captureStackTrace(holder, boundary);
-  const position = AssertUtil.getPositionOfError(holder);
+  return AssertUtil.getPositionOfError(holder);
+}
 
-  try {
-    const result = Reflect.apply(target, thisArg, args);
-    if (isPromise(result)) {
-      return result.then(
-        value => {
-          AssertCapture.record(operator, position);
-          return value;
-        },
-        error => {
-          AssertCapture.record(operator, position, error);
-          throw error;
-        }
-      );
+function check(condition: boolean, operator: string, stackStartFn: Function, createError: () => AssertionError): void {
+  const position = capturePosition(stackStartFn);
+  if (!condition) {
+    const error = createError();
+    if (position) {
+      AssertCapture.record(operator, position, error);
     }
-    AssertCapture.record(operator, position);
-    return result;
-  } catch (error) {
-    AssertCapture.record(operator, position, error);
     throw error;
+  }
+  if (position) {
+    AssertCapture.record(operator, position);
   }
 }
 
-function wrapMethod(operator: string, fn: Function, thisArg: unknown): Function {
-  const wrapped = (...args: unknown[]): unknown => invokeWrapped(fn, thisArg, args, operator, wrapped);
-  return wrapped;
+function wrap<T extends Function>(operator: string, fn: T): T {
+  const wrapped = (...args: unknown[]): unknown => {
+    const position = capturePosition(wrapped);
+    try {
+      const result = fn.apply(nodeAssert, args);
+      if (isPromise(result)) {
+        return result.then(
+          value => {
+            if (position) {
+              AssertCapture.record(operator, position);
+            }
+            return value;
+          },
+          error => {
+            if (position) {
+              AssertCapture.record(operator, position, error);
+            }
+            throw error;
+          }
+        );
+      }
+      if (position) {
+        AssertCapture.record(operator, position);
+      }
+      return result;
+    } catch (error) {
+      if (position) {
+        AssertCapture.record(operator, position, error);
+      }
+      throw error;
+    }
+  };
+  return wrapped as unknown as T;
 }
 
 /**
- * Assertion class wrapping `node:assert/strict` with Travetto helpers and TAP assert capture.
+ * Assertion class combining selected `node:assert/strict` methods with Travetto helpers and TAP assert capture.
  */
 export class Assert {
   static AssertionError = AssertionError;
 
-  static {
-    const target: Record<string, unknown> = castTo(this);
-    const skip = new Set(['AssertionError', 'length', 'name', 'prototype']);
-
-    for (const key of Object.getOwnPropertyNames(this)) {
-      if (skip.has(key)) {
-        continue;
-      }
-      const value = target[key];
-      if (typeof value === 'function') {
-        target[key] = wrapMethod(key, value, this);
-      }
-    }
-
-    for (const key of Object.getOwnPropertyNames(nodeAssert)) {
-      if (skip.has(key)) {
-        continue;
-      }
-      const value = Reflect.get(nodeAssert, key);
-      target[key] = typeof value === 'function' ? wrapMethod(key, value, nodeAssert) : value;
-    }
-  }
+  static ok: typeof nodeAssert.ok = wrap('ok', nodeAssert.ok);
+  static strictEqual: typeof nodeAssert.strictEqual = wrap('strictEqual', nodeAssert.strictEqual);
+  static notStrictEqual: typeof nodeAssert.notStrictEqual = wrap('notStrictEqual', nodeAssert.notStrictEqual);
+  static deepStrictEqual: typeof nodeAssert.deepStrictEqual = wrap('deepStrictEqual', nodeAssert.deepStrictEqual);
+  static throws: typeof nodeAssert.throws = wrap('throws', nodeAssert.throws);
+  static doesNotThrow: typeof nodeAssert.doesNotThrow = wrap('doesNotThrow', nodeAssert.doesNotThrow);
+  static rejects: typeof nodeAssert.rejects = wrap('rejects', nodeAssert.rejects);
+  static doesNotReject: typeof nodeAssert.doesNotReject = wrap('doesNotReject', nodeAssert.doesNotReject);
+  static match: typeof nodeAssert.match = wrap('match', nodeAssert.match);
+  static doesNotMatch: typeof nodeAssert.doesNotMatch = wrap('doesNotMatch', nodeAssert.doesNotMatch);
+  static fail: typeof nodeAssert.fail = wrap('fail', nodeAssert.fail);
 
   /**
    * Assert that `value` is neither `null` nor `undefined`
    */
   static exists<T>(value: T, message?: string): asserts value is NonNullable<T> {
-    if (value === null || value === undefined) {
-      throw new AssertionError({
-        message: message ?? `Expected value to exist, received ${`${value}`}`,
-        actual: value,
-        expected: 'non-nullish value',
-        operator: 'exists',
-        stackStartFn: this.exists
-      });
-    }
+    check(
+      value !== null && value !== undefined,
+      'exists',
+      this.exists,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected value to exist, received ${`${value}`}`,
+          actual: value,
+          expected: 'non-nullish value',
+          operator: 'exists',
+          stackStartFn: this.exists
+        })
+    );
   }
 
   /**
    * Assert that `value` is falsy
    */
   static notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
-    if (value) {
-      throw new AssertionError({
-        message: message ?? `Expected falsy value, received ${`${value}`}`,
-        actual: value,
-        expected: false,
-        operator: 'notOk',
-        stackStartFn: this.notOk
-      });
-    }
+    check(
+      !value,
+      'notOk',
+      this.notOk,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected falsy value, received ${`${value}`}`,
+          actual: value,
+          expected: false,
+          operator: 'notOk',
+          stackStartFn: this.notOk
+        })
+    );
   }
 
   /**
    * Assert that `value` has `property` (using the `in` operator)
    */
   static hasProperty<K extends PropertyKey>(value: unknown, property: K, message?: string): asserts value is Record<K, unknown> {
-    if (!value || (typeof value !== 'object' && typeof value !== 'function') || !(property in value)) {
-      throw new AssertionError({
-        message: message ?? `Expected object to have property ${`${property}`}`,
-        actual: value,
-        expected: property,
-        operator: 'hasProperty',
-        stackStartFn: this.hasProperty
-      });
-    }
+    check(
+      !!value && (typeof value === 'object' || typeof value === 'function') && property in value,
+      'hasProperty',
+      this.hasProperty,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected object to have property ${`${property}`}`,
+          actual: value,
+          expected: property,
+          operator: 'hasProperty',
+          stackStartFn: this.hasProperty
+        })
+    );
   }
 
   /**
    * Assert that `value` does not have `property` (using the `in` operator)
    */
   static doesNotHaveProperty(value: unknown, property: PropertyKey, message?: string): void {
-    if (value && (typeof value === 'object' || typeof value === 'function') && property in value) {
-      throw new AssertionError({
-        message: message ?? `Expected object not to have property ${`${property}`}`,
-        actual: value,
-        expected: property,
-        operator: 'doesNotHaveProperty',
-        stackStartFn: this.doesNotHaveProperty
-      });
-    }
+    check(
+      !value || (typeof value !== 'object' && typeof value !== 'function') || !(property in value),
+      'doesNotHaveProperty',
+      this.doesNotHaveProperty,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected object not to have property ${`${property}`}`,
+          actual: value,
+          expected: property,
+          operator: 'doesNotHaveProperty',
+          stackStartFn: this.doesNotHaveProperty
+        })
+    );
   }
 
   /**
    * Assert that `value` is an instance of `expectedConstructor`
    */
   static instanceOf<T>(value: unknown, expectedConstructor: abstract new (...args: never[]) => T, message?: string): asserts value is T {
-    if (!(value instanceof expectedConstructor)) {
-      throw new AssertionError({
-        message: message ?? `Expected value to be an instance of ${expectedConstructor.name}`,
-        actual: value,
-        expected: expectedConstructor.name,
-        operator: 'instanceOf',
-        stackStartFn: this.instanceOf
-      });
-    }
+    check(
+      value instanceof expectedConstructor,
+      'instanceOf',
+      this.instanceOf,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected value to be an instance of ${expectedConstructor.name}`,
+          actual: value,
+          expected: expectedConstructor.name,
+          operator: 'instanceOf',
+          stackStartFn: this.instanceOf
+        })
+    );
   }
 
   /**
@@ -199,15 +224,19 @@ export class Assert {
   static includes<T>(haystack: readonly T[], needle: T, message?: string): void;
   static includes<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
   static includes(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
-    if (!hasValue(haystack, needle)) {
-      throw new AssertionError({
-        message: message ?? `Expected value to include ${`${needle}`}`,
-        actual: haystack,
-        expected: needle,
-        operator: 'includes',
-        stackStartFn: this.includes
-      });
-    }
+    check(
+      hasValue(haystack, needle),
+      'includes',
+      this.includes,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected value to include ${`${needle}`}`,
+          actual: haystack,
+          expected: needle,
+          operator: 'includes',
+          stackStartFn: this.includes
+        })
+    );
   }
 
   /**
@@ -217,90 +246,114 @@ export class Assert {
   static doesNotInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
   static doesNotInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
   static doesNotInclude(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
-    if (hasValue(haystack, needle)) {
-      throw new AssertionError({
-        message: message ?? `Expected value not to include ${`${needle}`}`,
-        actual: haystack,
-        expected: needle,
-        operator: 'doesNotInclude',
-        stackStartFn: this.doesNotInclude
-      });
-    }
+    check(
+      !hasValue(haystack, needle),
+      'doesNotInclude',
+      this.doesNotInclude,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected value not to include ${`${needle}`}`,
+          actual: haystack,
+          expected: needle,
+          operator: 'doesNotInclude',
+          stackStartFn: this.doesNotInclude
+        })
+    );
   }
 
   /**
    * Assert that `actual` is strictly greater than `expected`
    */
   static greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void {
-    if (!(actual > expected)) {
-      throw new AssertionError({
-        message: message ?? `Expected ${actual} to be greater than ${expected}`,
-        actual,
-        expected,
-        operator: 'greaterThan',
-        stackStartFn: this.greaterThan
-      });
-    }
+    check(
+      actual > expected,
+      'greaterThan',
+      this.greaterThan,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected ${actual} to be greater than ${expected}`,
+          actual,
+          expected,
+          operator: 'greaterThan',
+          stackStartFn: this.greaterThan
+        })
+    );
   }
 
   /**
    * Assert that `actual` is strictly less than `expected`
    */
   static lessThan(actual: number | bigint, expected: number | bigint, message?: string): void {
-    if (!(actual < expected)) {
-      throw new AssertionError({
-        message: message ?? `Expected ${actual} to be less than ${expected}`,
-        actual,
-        expected,
-        operator: 'lessThan',
-        stackStartFn: this.lessThan
-      });
-    }
+    check(
+      actual < expected,
+      'lessThan',
+      this.lessThan,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected ${actual} to be less than ${expected}`,
+          actual,
+          expected,
+          operator: 'lessThan',
+          stackStartFn: this.lessThan
+        })
+    );
   }
 
   /**
    * Assert that `actual` is greater than or equal to `expected`
    */
   static greaterThanOrEqual(actual: number | bigint, expected: number | bigint, message?: string): void {
-    if (!(actual >= expected)) {
-      throw new AssertionError({
-        message: message ?? `Expected ${actual} to be greater than or equal to ${expected}`,
-        actual,
-        expected,
-        operator: 'greaterThanOrEqual',
-        stackStartFn: this.greaterThanOrEqual
-      });
-    }
+    check(
+      actual >= expected,
+      'greaterThanOrEqual',
+      this.greaterThanOrEqual,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected ${actual} to be greater than or equal to ${expected}`,
+          actual,
+          expected,
+          operator: 'greaterThanOrEqual',
+          stackStartFn: this.greaterThanOrEqual
+        })
+    );
   }
 
   /**
    * Assert that `actual` is less than or equal to `expected`
    */
   static lessThanOrEqual(actual: number | bigint, expected: number | bigint, message?: string): void {
-    if (!(actual <= expected)) {
-      throw new AssertionError({
-        message: message ?? `Expected ${actual} to be less than or equal to ${expected}`,
-        actual,
-        expected,
-        operator: 'lessThanOrEqual',
-        stackStartFn: this.lessThanOrEqual
-      });
-    }
+    check(
+      actual <= expected,
+      'lessThanOrEqual',
+      this.lessThanOrEqual,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected ${actual} to be less than or equal to ${expected}`,
+          actual,
+          expected,
+          operator: 'lessThanOrEqual',
+          stackStartFn: this.lessThanOrEqual
+        })
+    );
   }
 
   /**
    * Assert that `actual` is within `[minimum, maximum]` inclusive
    */
   static inRange(actual: number | bigint, minimum: number | bigint, maximum: number | bigint, message?: string): void {
-    if (!(actual >= minimum && actual <= maximum)) {
-      throw new AssertionError({
-        message: message ?? `Expected ${actual} to be between ${minimum} and ${maximum} inclusive`,
-        actual,
-        expected: [minimum, maximum],
-        operator: 'inRange',
-        stackStartFn: this.inRange
-      });
-    }
+    check(
+      actual >= minimum && actual <= maximum,
+      'inRange',
+      this.inRange,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected ${actual} to be between ${minimum} and ${maximum} inclusive`,
+          actual,
+          expected: [minimum, maximum],
+          operator: 'inRange',
+          stackStartFn: this.inRange
+        })
+    );
   }
 
   /**
@@ -308,15 +361,19 @@ export class Assert {
    */
   static isEmpty(value: unknown, message?: string): void {
     const size = getSize(value, true);
-    if (size !== 0) {
-      throw new AssertionError({
-        message: message ?? `Expected value to be empty, received size ${size}`,
-        actual: size,
-        expected: 0,
-        operator: 'isEmpty',
-        stackStartFn: this.isEmpty
-      });
-    }
+    check(
+      size === 0,
+      'isEmpty',
+      this.isEmpty,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected value to be empty, received size ${size}`,
+          actual: size,
+          expected: 0,
+          operator: 'isEmpty',
+          stackStartFn: this.isEmpty
+        })
+    );
   }
 
   /**
@@ -324,15 +381,19 @@ export class Assert {
    */
   static isNotEmpty(value: unknown, message?: string): void {
     const size = getSize(value, true);
-    if (size === undefined || size === 0) {
-      throw new AssertionError({
-        message: message ?? 'Expected value not to be empty',
-        actual: size,
-        expected: '> 0',
-        operator: 'isNotEmpty',
-        stackStartFn: this.isNotEmpty
-      });
-    }
+    check(
+      size !== undefined && size > 0,
+      'isNotEmpty',
+      this.isNotEmpty,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected value not to be empty',
+          actual: size,
+          expected: '> 0',
+          operator: 'isNotEmpty',
+          stackStartFn: this.isNotEmpty
+        })
+    );
   }
 
   /**
@@ -340,15 +401,19 @@ export class Assert {
    */
   static hasSize(value: string | { length: number } | { size: number }, expectedSize: number, message?: string): void {
     const size = getSize(value);
-    if (size !== expectedSize) {
-      throw new AssertionError({
-        message: message ?? `Expected size ${expectedSize}, received ${size}`,
-        actual: size,
-        expected: expectedSize,
-        operator: 'hasSize',
-        stackStartFn: this.hasSize
-      });
-    }
+    check(
+      size === expectedSize,
+      'hasSize',
+      this.hasSize,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected size ${expectedSize}, received ${size}`,
+          actual: size,
+          expected: expectedSize,
+          operator: 'hasSize',
+          stackStartFn: this.hasSize
+        })
+    );
   }
 
   /**
@@ -356,22 +421,21 @@ export class Assert {
    */
   static typeOf<K extends keyof TypeOfMap>(value: unknown, expectedType: K, message?: string): asserts value is TypeOfMap[K] {
     const actualType = typeof value;
-    if (actualType !== expectedType) {
-      throw new AssertionError({
-        message: message ?? `Expected typeof value to be ${expectedType}, received ${actualType}`,
-        actual: actualType,
-        expected: expectedType,
-        operator: 'typeOf',
-        stackStartFn: this.typeOf
-      });
-    }
+    check(
+      actualType === expectedType,
+      'typeOf',
+      this.typeOf,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected typeof value to be ${expectedType}, received ${actualType}`,
+          actual: actualType,
+          expected: expectedType,
+          operator: 'typeOf',
+          stackStartFn: this.typeOf
+        })
+    );
   }
 }
 
-export type TravettoAssert = typeof Assert & NodeAssertMethods;
-
-/**
- * Assertion alias wrapping `node:assert/strict` with Travetto helpers and TAP assert capture.
- */
-export const assert: TravettoAssert = castTo(Assert);
+export const assert = Assert;
 export { AssertionError };
