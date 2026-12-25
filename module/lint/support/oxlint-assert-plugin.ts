@@ -14,7 +14,6 @@ const TYPEOF_METHOD_TO_OPERATOR: Record<string, string> = {
 
 type AstNode = {
   type: string;
-  range?: [number, number];
   [key: string]: unknown;
 };
 
