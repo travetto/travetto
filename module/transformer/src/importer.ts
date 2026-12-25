@@ -126,14 +126,7 @@ export class ImportManager {
         return importStmt;
       });
 
-      return factory.updateSourceFile(
-        file,
-        [
-          ...importStmts,
-          ...file.statements.filter((node: ts.Statement & { remove?: boolean }) => !node.remove) // Exclude culled imports
-        ],
-        file.endOfFileToken
-      );
+      return factory.updateSourceFile(file, [...importStmts, ...file.statements], file.endOfFileToken);
     } catch (error) {
       // Missing import
       if (!(error instanceof Error)) {

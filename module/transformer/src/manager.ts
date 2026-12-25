@@ -40,8 +40,7 @@ export class TransformerManager {
         type: 'log',
         payload: {
           level: 'debug',
-          message: `Loaded Transformer: ${transformer.key}#${transformer.type}`,
-          scope: 'transformers'
+          message: `Loaded Transformer: ${transformer.key}#${transformer.type}`
         }
       });
     }

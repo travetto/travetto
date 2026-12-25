@@ -31,14 +31,12 @@ export type TransformerType =
   | 'property'
   | 'getter'
   | 'setter'
-  | 'parameter'
   | 'static-method'
   | 'call'
   | 'function'
   | 'file'
   | 'type'
-  | 'interface'
-  | 'constructor';
+  | 'interface';
 
 export const ModuleNameSymbol = Symbol.for('@travetto/transformer:id');
 

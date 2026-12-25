@@ -445,14 +445,13 @@ static rewriteImport(state: TransformerState, node: ts.SourceFile): ts.SourceFil
 
 The transformer module provides several utility classes importable from `@travetto/transformer`:
 
-| Utility           | Key Methods                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `CoreUtil`        | `setSyntheticText`, `getNodeText`, `createAccess`, `createDecorator`, `isAbstract`, `getRangeOf`, `firstArgument` |
-| `DeclarationUtil` | `isPublic`, `isStatic`, `isConstantDeclaration`, `getDeclarations`, `getAccessorPair`                            |
-| `DecoratorUtil`   | `getDecoratorIdentifier`, `spliceDecorators`, `getPrimaryArgument`, `getArguments`                               |
-| `DocUtil`         | `describeDocs`, `readDocTag`, `readDocTagType`, `hasDocTag`, `hasDocTagType`, `extractQuoted`, `getDocComment`   |
-| `LiteralUtil`     | `fromLiteral`, `toLiteral`, `extendObjectLiteral`, `isLiteralType`, `templateLiteralToRegex`                     |
-| `SystemUtil`      | `naiveHash`, `naiveHashString`                                                                                   |
+| Utility           | Key Methods                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| `CoreUtil`        | `setSyntheticText`, `getNodeText`, `createAccess`, `createDecorator`, `isAbstract`, `getRangeOf`               |
+| `DeclarationUtil` | `isPublic`, `isStatic`, `getDeclarations`, `getAccessorPair`                                                   |
+| `DecoratorUtil`   | `getDecoratorIdentifier`, `spliceDecorators`, `getArguments`                                                   |
+| `DocUtil`         | `describeDocs`, `readDocTag`, `readDocTagType`, `hasDocTag`, `hasDocTagType`, `extractQuoted`, `getDocComment` |
+| `LiteralUtil`     | `fromLiteral`, `extendObjectLiteral`, `isLiteralType`, `templateLiteralToRegex`                                |
 
 ---
 

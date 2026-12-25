@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import * as ts from 'typescript/ast';
 import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
@@ -14,7 +16,6 @@ import { DeclarationUtil } from './util/declaration.ts';
 import { DecoratorUtil } from './util/decorator.ts';
 import { DocUtil } from './util/doc.ts';
 import { LiteralUtil } from './util/literal.ts';
-import { SystemUtil } from './util/system.ts';
 
 function isNode(value: unknown): value is ts.Node {
   return !!value && typeof value === 'object' && 'kind' in value;
@@ -393,7 +394,7 @@ export class TransformerState implements State {
     if (unique.length) {
       // Make unique to file
       unique.unshift(this.#resolver.getFileImportName(this.source.fileName));
-      return `${name}__${SystemUtil.naiveHashString(unique.join(':'), 12)}${suffix || ''}`;
+      return `${name}__${createHash('sha256').update(unique.join(':')).digest('hex').slice(0, 12)}${suffix || ''}`;
     } else {
       return name;
     }

@@ -14,9 +14,7 @@ export class VisitorFactory<S extends State = State> {
    * Get the type of transformer from a given a ts.node
    */
   static nodeToType(node: ts.Node): TransformerType | undefined {
-    if (ts.isConstructorDeclaration(node)) {
-      return 'constructor';
-    } else if (ts.isMethodDeclaration(node)) {
+    if (ts.isMethodDeclaration(node)) {
       return ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static ? 'static-method' : 'method';
     } else if (ts.isPropertyDeclaration(node)) {
       return 'property';
@@ -24,8 +22,6 @@ export class VisitorFactory<S extends State = State> {
       return 'call';
     } else if (ts.isClassDeclaration(node)) {
       return 'class';
-    } else if (ts.isParameterDeclaration(node)) {
-      return 'parameter';
     } else if ((ts.isFunctionDeclaration(node) && node.body) || (ts.isFunctionExpression(node) && !ts.isArrowFunction(node))) {
       return 'function';
     } else if (ts.isGetAccessorDeclaration(node)) {
