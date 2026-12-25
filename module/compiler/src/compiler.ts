@@ -273,7 +273,7 @@ export class Compiler {
     const resolved: CompilerWatchEvent[] = [];
     for (const event of events) {
       if (this.#state.isCompilerFile(event.sourceFile)) {
-        throw new CompilerReset('Compiler files changed', { files: [event.sourceFile], soft: true });
+        throw new CompilerReset('Compiler files changed');
       }
       if (!ManifestModuleUtil.isSourceType(event.sourceFile)) {
         continue;
@@ -413,7 +413,7 @@ export class Compiler {
       if (!this.#noEmit && existsSync(manifestFile)) {
         const check = (_event?: string, filename?: string | Buffer | null): void => {
           if ((!filename || filename === path.basename(manifestFile)) && !this.#shuttingDown && !existsSync(manifestFile)) {
-            this.#watcher?.fail(new CompilerReset('Manifest removed; restarting compiler', { soft: true }));
+            this.#watcher?.fail(new CompilerReset('Manifest removed; restarting compiler'));
           }
         };
         watchFs(path.dirname(manifestFile), { signal: this.#shutdownSignal }, check).on('error', () => check());
@@ -428,7 +428,7 @@ export class Compiler {
         }
         if (Compiler.isDroppedEventsError(error)) {
           this.#shutdown('complete');
-          throw new CompilerReset('File system events dropped; rescanning', { cause: error, soft: true });
+          throw new CompilerReset('File system events dropped; rescanning', { cause: error });
         }
         if (error instanceof Error) {
           this.#shutdown('error', error.message);
