@@ -515,7 +515,8 @@ export abstract class BaseSQLModelService<C = unknown>
         for (let index = 0; index < updates.length; index += sqlBatchSize) {
           const subBatch = updates.slice(index, index + sqlBatchSize);
           const { sql, values } = this.dialect.buildUpdateAll(tableContext, subBatch);
-          commands.push({ type: 'update', sql, values, count: subBatch.length });
+          const identifier = subBatch.length === 1 ? idSource.get(subBatch[0]) : `Bulk update missed ${subBatch.length} record(s)`;
+          commands.push({ type: 'update', sql, values, count: subBatch.length, identifier });
         }
 
         // Generate upsert statements from other operations
