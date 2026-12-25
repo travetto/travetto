@@ -142,14 +142,13 @@ export class ModelCrudUtil {
       ensureNotSubType?: boolean;
       getOperation?: (id: string) => Promise<unknown>;
       readBeforeUpdate?: boolean;
-      getBeforeRead?: boolean;
     }
   ): Promise<T> {
     if (options?.ensureNotSubType) {
       this.ensureNotSubType(cls);
     }
     const prepped = await this.preStore(cls, item, { ensureId: false, scope: 'all' });
-    const shouldRead = options?.readBeforeUpdate ?? options?.getBeforeRead ?? true;
+    const shouldRead = options?.readBeforeUpdate ?? true;
     if (shouldRead && options?.getOperation) {
       const id = ModelRegistryIndex.get(cls).idSource.get(prepped);
       await options.getOperation(id);
