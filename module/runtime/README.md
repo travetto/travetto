@@ -197,7 +197,7 @@ The supported operations are:
 **Note**: All other console methods are excluded, specifically `trace`, `inspect`, `dir`, `time`/`timeEnd`
 
 ### How Logging is Instrumented
-All of the logging instrumentation occurs at transpilation time. All `console.*` methods are replaced with a call to a globally defined variable that delegates to the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52). This module, hooks into the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L52) and receives all logging events from all files compiled by the [Travetto](https://travetto.dev). 
+All of the logging instrumentation occurs at transpilation time. All `console.*` methods are replaced with a call to a globally defined variable that delegates to the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L50). This module, hooks into the [ConsoleManager](https://github.com/travetto/travetto/tree/main/module/runtime/src/console.ts#L50) and receives all logging events from all files compiled by the [Travetto](https://travetto.dev). 
 
 A sample of the instrumentation would be:
 
@@ -221,16 +221,16 @@ import * as Δfunction from "../src/function.js";
 import * as Δconsole from "../src/console.js";
 const Δm_1 = ["@travetto/runtime", "doc/transpile.ts"];
 export function work() {
-    Δconsole.log({ level: "debug", import: Δm_1, line: 2, scope: "work", args: ['Start Work'] });
+    Δconsole.log({ level: "debug", import: Δm_1, line: 2, args: ['Start Work'] });
     try {
         1 / 0;
     }
     catch (error) {
-        Δconsole.log({ level: "error", import: Δm_1, line: 7, scope: "work", args: ['Divide by zero', { error }] });
+        Δconsole.log({ level: "error", import: Δm_1, line: 7, args: ['Divide by zero', { error }] });
     }
-    Δconsole.log({ level: "debug", import: Δm_1, line: 9, scope: "work", args: ['End Work'] });
+    Δconsole.log({ level: "debug", import: Δm_1, line: 9, args: ['End Work'] });
 }
-Δfunction.registerFunction(work, Δm_1, { hash: 159357293, lines: [1, 10, 2] });
+Δfunction.registerFunction(work, Δm_1, { lines: [1, 10, 2] });
 ```
 
 #### Filtering Debug

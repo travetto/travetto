@@ -419,7 +419,6 @@ npx trv web:http
       },
       TrustProxyConfig: { applies: true, ips: [] },
       WebAuthConfig: {
-        applies: false,
         mode: 'cookie',
         header: 'Authorization',
         cookie: 'trv_auth',

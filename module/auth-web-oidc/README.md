@@ -13,10 +13,10 @@ pnpm add @travetto/auth-web-oidc
 
 This module provides Web-standard OpenID Connect (OIDC) authentication for [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") using [openid-client](https://github.com/panva/openid-client) v6 and native [fetch](https://nodejs.org/api/globals.html#fetch), without requiring [Web Connect Support](https://github.com/travetto/travetto/tree/main/module/web-connect#readme "Web integration for Connect-Like Resources").
 
-[OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L27) supports:
+[OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L31) supports:
    *  Automatic OpenID Provider discovery (with optional static configuration).
    *  Authorization Code flow with PKCE (`S256`), `state`, and `nonce` validation.
    *  Tamper-evident HMAC-SHA256 transaction cookies backed by [CookieJar](https://github.com/travetto/travetto/tree/main/module/web/src/util/cookie.ts#L12).
    *  Optional UserInfo endpoint fetching and configurable principal mapping.
 
-**Note**: On the initial login request (when neither `code` nor `error` is present in the query string), [OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L27) throws a `WebResponse.redirect(...)` containing the signed transaction cookie so Travetto redirects the user agent cleanly.
+**Note**: On the initial login request (when neither `code` nor `error` is present in the query string), [OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L31) throws a `WebResponse.redirect(...)` containing the signed transaction cookie so Travetto redirects the user agent cleanly.

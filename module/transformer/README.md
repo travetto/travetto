@@ -112,7 +112,7 @@ export class Test {
 import * as Δfunction from "@travetto/runtime/src/function.js";
 const Δm_1 = ["@travetto/transformer", "doc/upper.ts"];
 export class TEST {
-    static { Δfunction.registerFunction(this, Δm_1, { hash: 2002713074, lines: [1, 9] }, { COMPUTEAGE: { hash: 731903366, lines: [6, 8, 7] } }, false); }
+    static { Δfunction.registerFunction(this, Δm_1, { lines: [1, 9] }, { COMPUTEAGE: { lines: [6, 8, 7] } }, false); }
     NAME;
     AGE;
     DOB;
