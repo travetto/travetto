@@ -45,7 +45,6 @@ export class ManifestModuleUtil {
 
   static SOURCE_EXT_REGEX = /[.][cm]?[tj]sx?$/;
   static OUTPUT_EXT_REGEX = /[.][cm]?js$/;
-  static OUTPUT_WITH_MAP_EXT_REGEX = /[.][cm]?js([.]map)?$/;
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
@@ -66,13 +65,6 @@ export class ManifestModuleUtil {
    */
   static isTypingsWithMapFile(file: string): boolean {
     return this.TYPINGS_WITH_MAP_EXT_REGEX.test(file);
-  }
-
-  /**
-   * Determine if a folder emits to the output root (dist/)
-   */
-  static isEmittedOutputFolder(folder: ManifestModuleFolderType): boolean {
-    return this.EMITTED_OUTPUT_FOLDERS.has(folder);
   }
 
   /**
