@@ -130,11 +130,6 @@ export class ServiceRunner {
       const port = this.#descriptor.port ? ports(this.#descriptor.port)[0] : 0;
       const running = !!containerId && (!port || (await this.#isRunning()));
 
-      if (running && !containerId) {
-        // We don't own
-        return yield [operation === 'status' ? 'message' : 'failure', 'Running but not managed'];
-      }
-
       if (operation === 'status') {
         return yield !containerId ? ['message', 'Not running'] : ['success', `Running ${containerId}`];
       } else if (operation === 'start' && running) {
