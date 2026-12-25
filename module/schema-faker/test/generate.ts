@@ -1,5 +1,7 @@
 import assert from 'node:assert';
 
+import { faker } from '@faker-js/faker';
+
 import { Registry } from '@travetto/registry';
 import { CommonRegex, Field, Max, Min, Precision, Schema, Uuid } from '@travetto/schema';
 import { SchemaFaker } from '@travetto/schema-faker';
@@ -56,6 +58,11 @@ class UuidClass {
   uuidField: string;
 }
 
+@Schema()
+class LastNameClass {
+  lName: string;
+}
+
 @Suite()
 class DataGenerationSuite {
   @BeforeAll()
@@ -97,5 +104,18 @@ class DataGenerationSuite {
     assert(typeof instance.uuidField === 'string');
     assert.strictEqual(instance.uuidField.length, 32);
     assert(CommonRegex.uuid.test(instance.uuidField));
+  }
+
+  @Test('Verify lastName matches lastName generator instead of firstName')
+  verifyLastNameGenerator() {
+    faker.seed(42);
+    const expectedFirst = faker.person.firstName();
+    faker.seed(42);
+    const expectedLast = faker.person.lastName();
+    assert.notStrictEqual(expectedFirst, expectedLast);
+
+    faker.seed(42);
+    const instance = SchemaFaker.generate(LastNameClass);
+    assert.strictEqual(instance.lName, expectedLast);
   }
 }
