@@ -12,7 +12,6 @@ type RetryRunState = {
 type RetryRunConfig = {
   maxRetries: number;
   maxRetryWindow: number;
-  signal?: AbortSignal;
   onRetry: (state: RetryRunState, config: RetryRunConfig) => unknown | Promise<unknown>;
 };
 
