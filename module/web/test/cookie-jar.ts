@@ -40,19 +40,19 @@ class CookieJarSuite {
     jar.set({ name: 'test', value: 'green' });
     jar.set({ name: 'test2', value: 'green', signed: false });
 
-    assert.isNotOk(jar.has('test', { signed: false }));
+    assert(!jar.has('test', { signed: false }));
     assert(jar.has('test', { signed: true }));
     assert.include(jar, 'test');
 
     assert(jar.has('test2', { signed: false }));
-    assert.isNotOk(jar.has('test2', { signed: true }));
+    assert(!jar.has('test2', { signed: true }));
     assert.notInclude(jar, 'test2');
 
     const unsigned = new CookieJar();
     unsigned.set({ name: 'test', value: 'green' });
     assert(unsigned.has('test', { signed: false }));
     assert.include(unsigned, 'test');
-    assert.isNotOk(unsigned.has('test', { signed: true }));
+    assert(!unsigned.has('test', { signed: true }));
   }
 
   @Test()

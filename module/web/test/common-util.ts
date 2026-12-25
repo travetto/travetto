@@ -51,9 +51,9 @@ export class WebCommonUtilTest {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff', 'image/*']);
 
     assert(validator('image/png'));
-    assert.isNotOk(validator('image/tiff'));
-    assert.isNotOk(validator('image'));
-    assert.isNotOk(validator('img'));
+    assert(!validator('image/tiff'));
+    assert(!validator('image'));
+    assert(!validator('img'));
   }
 
   @Test()
@@ -61,7 +61,7 @@ export class WebCommonUtilTest {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff']);
 
     assert(validator('image/png'));
-    assert.isNotOk(validator('image/tiff'));
+    assert(!validator('image/tiff'));
     assert(validator('image'));
     assert(validator('img'));
   }
@@ -72,7 +72,7 @@ export class WebCommonUtilTest {
 
     assert(validator('image/png'));
     assert(validator('image/tiff'));
-    assert.isNotOk(validator('image'));
-    assert.isNotOk(validator('img'));
+    assert(!validator('image'));
+    assert(!validator('img'));
   }
 }

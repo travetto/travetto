@@ -55,11 +55,6 @@ declare module 'node:assert' {
   export function notInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
 
   /**
-   * Assert that `value` is falsy
-   */
-  export function isNotOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
-
-  /**
    * Assert that `actual` is strictly greater than `expected`
    */
   export function isAbove(actual: number | bigint, expected: number | bigint, message?: string): void;

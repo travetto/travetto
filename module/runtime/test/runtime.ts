@@ -42,7 +42,7 @@ class RuntimeIndexTests {
     assert.include(found3, '@travetto/manifest');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/*');
-    assert.isNotOk(found3.size);
+    assert(!found3.size);
     assert.notInclude(found3, '@travetto/runtime');
     assert.notInclude(found3, '@travetto/manifest');
   }

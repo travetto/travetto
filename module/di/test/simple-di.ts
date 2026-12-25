@@ -106,7 +106,7 @@ class DiTest2 {
     // assert(inst.db.dbConfig === undefined);
 
     assert(inst.db.dbConfig);
-    assert.isNotOk(inst.db.dbConfig.temp);
+    assert(!inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
   }

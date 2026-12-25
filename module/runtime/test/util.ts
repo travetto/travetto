@@ -29,7 +29,7 @@ export class UtilTest {
     assert(check('admin'));
     assert(check('user'));
     assert(check('guest'));
-    assert.isNotOk(check('other'));
+    assert(!check('other'));
   }
 
   @Test()
@@ -41,8 +41,8 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert.isNotOk(check('blocked'));
-    assert.isNotOk(check('banned'));
+    assert(!check('blocked'));
+    assert(!check('banned'));
     assert(check('allowed'));
     assert(check('other'));
   }
@@ -58,7 +58,7 @@ export class UtilTest {
 
     assert(check('admin'));
     assert(check('user'));
-    assert.isNotOk(check('guest'));
+    assert(!check('guest'));
     assert(!check('other')); // Default deny when positive rules exist
   }
 
@@ -77,8 +77,8 @@ export class UtilTest {
 
     assert(check('admin'));
     assert(check('user'));
-    assert.isNotOk(check('guest'));
-    assert.isNotOk(check('other'));
+    assert(!check('guest'));
+    assert(!check('other'));
   }
 
   @Test()
@@ -92,8 +92,8 @@ export class UtilTest {
 
     assert(check('foo.test.ts'));
     assert(check('bar.spec.ts'));
-    assert.isNotOk(check('baz.skip.ts'));
-    assert.isNotOk(check('main.ts'));
+    assert(!check('baz.skip.ts'));
+    assert(!check('main.ts'));
   }
 
   @Test()

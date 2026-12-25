@@ -118,12 +118,6 @@ class AssertProxySuite {
     assert.notInclude(new Set(['a', 'b']), 'z');
     assert.notInclude(new Map([['key', 1]]), 'missing');
 
-    const falsyValue: string | undefined = undefined;
-    assert.isNotOk(falsyValue);
-    assert.isNotOk(0);
-    assert.isNotOk('');
-    assert.isNotOk(false);
-
     assert.isAbove(5, 2);
     assert.isAbove(5n, 2n);
     assert.isBelow(2, 5);
@@ -158,7 +152,6 @@ class AssertProxySuite {
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.include('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.notInclude([1, 2], 2), AssertionError);
-    assert.throws(() => assert.isNotOk('truthy'), AssertionError);
     assert.throws(() => assert.isAbove(2, 2), AssertionError);
     assert.throws(() => assert.isBelow(2, 2), AssertionError);
     assert.throws(() => assert.isAtLeast(1, 2), AssertionError);
@@ -173,7 +166,6 @@ class AssertProxySuite {
     assert(captured.some(item => item.operator === 'instanceOf'));
     assert(captured.some(item => item.operator === 'include'));
     assert(captured.some(item => item.operator === 'notInclude'));
-    assert(captured.some(item => item.operator === 'isNotOk'));
     assert(captured.some(item => item.operator === 'isAbove'));
     assert(captured.some(item => item.operator === 'isBelow'));
     assert(captured.some(item => item.operator === 'isAtLeast'));

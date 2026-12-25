@@ -182,7 +182,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert.isNotOk('street2' in o3.address);
+    assert(!('street2' in o3.address));
   }
 
   @Test('Verify update partial on missing item fails')
@@ -474,7 +474,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     // Verify update persisted
     const final = await service.get(BigIntModel, created.id);
     assert.strictEqual(final.largeNumber, 18014398509481982n);
-    assert.isNotOk(final.optionalBigInt);
+    assert(!final.optionalBigInt);
   }
 
   @Test('Verify custom id field name with default UUID generation')

@@ -22,8 +22,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryStream>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryContainer>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryType>()));
-    assert.isNotOk(BinaryUtil.isBinaryTypeReference(String));
-    assert.isNotOk(BinaryUtil.isBinaryTypeReference(Number));
+    assert(!BinaryUtil.isBinaryTypeReference(String));
+    assert(!BinaryUtil.isBinaryTypeReference(Number));
   }
 
   @Test()
@@ -33,8 +33,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryArray(new Uint16Array(5)));
     assert(BinaryUtil.isBinaryArray(new Uint32Array(5)));
     assert(BinaryUtil.isBinaryArray(new ArrayBuffer(5)));
-    assert.isNotOk(BinaryUtil.isBinaryArray([1, 2, 3]));
-    assert.isNotOk(BinaryUtil.isBinaryArray('hello'));
+    assert(!BinaryUtil.isBinaryArray([1, 2, 3]));
+    assert(!BinaryUtil.isBinaryArray('hello'));
   }
 
   @Test()
@@ -52,14 +52,14 @@ export class BinaryUtilTest {
     };
     assert(BinaryUtil.isBinaryStream(asyncIter));
 
-    assert.isNotOk(BinaryUtil.isBinaryStream(Buffer.alloc(5)));
+    assert(!BinaryUtil.isBinaryStream(Buffer.alloc(5)));
   }
 
   @Test()
   verifyIsBinaryContainer() {
     assert(BinaryUtil.isBinaryContainer(new Blob([])));
     assert(BinaryUtil.isBinaryContainer(new File([], 'test.txt')));
-    assert.isNotOk(BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
+    assert(!BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
   }
 
   @Test()
@@ -67,9 +67,9 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryType(Buffer.alloc(5)));
     assert(BinaryUtil.isBinaryType(new Readable()));
     assert(BinaryUtil.isBinaryType(new Blob([])));
-    assert.isNotOk(BinaryUtil.isBinaryType(null));
-    assert.isNotOk(BinaryUtil.isBinaryType(undefined));
-    assert.isNotOk(BinaryUtil.isBinaryType('string'));
+    assert(!BinaryUtil.isBinaryType(null));
+    assert(!BinaryUtil.isBinaryType(undefined));
+    assert(!BinaryUtil.isBinaryType('string'));
   }
 
   @Test()

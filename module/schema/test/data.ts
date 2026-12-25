@@ -13,11 +13,11 @@ class DataUtilTests {
 
   @Test()
   testCoerceBooleanType() {
-    assert.isNotOk(DataUtil.coerceType(false, Boolean));
-    assert.isNotOk(DataUtil.coerceType('false', Boolean));
-    assert.isNotOk(DataUtil.coerceType('off', Boolean));
-    assert.isNotOk(DataUtil.coerceType('no', Boolean));
-    assert.isNotOk(DataUtil.coerceType('0', Boolean));
+    assert(!DataUtil.coerceType(false, Boolean));
+    assert(!DataUtil.coerceType('false', Boolean));
+    assert(!DataUtil.coerceType('off', Boolean));
+    assert(!DataUtil.coerceType('no', Boolean));
+    assert(!DataUtil.coerceType('0', Boolean));
     assert(DataUtil.coerceType('1', Boolean));
     assert(DataUtil.coerceType(true, Boolean));
     assert(DataUtil.coerceType('yes', Boolean));
@@ -25,7 +25,7 @@ class DataUtilTests {
     assert(DataUtil.coerceType('true', Boolean));
     assert.throws(() => DataUtil.coerceType('trueE', Boolean));
     assert.doesNotThrow(() => DataUtil.coerceType('trueE', Boolean, false));
-    assert.isNotOk(DataUtil.coerceType('trueE', Boolean, false));
+    assert(!DataUtil.coerceType('trueE', Boolean, false));
   }
 
   @Test()
@@ -183,7 +183,7 @@ class DataUtilTests {
     assert(DataUtil.isSimpleValue(Function));
     assert(DataUtil.isSimpleValue(() => {}));
     assert(DataUtil.isSimpleValue(class {}));
-    assert.isNotOk(DataUtil.isSimpleValue(new (class {})()));
+    assert(!DataUtil.isSimpleValue(new (class {})()));
   }
 
   @Test()
@@ -193,7 +193,7 @@ class DataUtilTests {
     }
 
     for (const v of [[], {}, () => {}, new (class {})(), null, undefined]) {
-      assert.isNotOk(DataUtil.isPrimitive(v));
+      assert(!DataUtil.isPrimitive(v));
     }
   }
 
@@ -214,8 +214,8 @@ class DataUtilTests {
     assert(DataUtil.isPrimitive(/./));
     // biome-ignore lint/complexity/useRegexLiterals: Testing fully constructed vs literal Regexes
     assert(DataUtil.isPrimitive(new RegExp('.')));
-    assert.isNotOk(DataUtil.isPrimitive(Function));
-    assert.isNotOk(DataUtil.isPrimitive(class {}));
-    assert.isNotOk(DataUtil.isPrimitive(new (class {})()));
+    assert(!DataUtil.isPrimitive(Function));
+    assert(!DataUtil.isPrimitive(class {}));
+    assert(!DataUtil.isPrimitive(new (class {})()));
   }
 }

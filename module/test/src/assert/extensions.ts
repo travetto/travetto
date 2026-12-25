@@ -49,18 +49,6 @@ function notInclude(haystack: string | readonly unknown[] | { has(value: unknown
   }
 }
 
-function isNotOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
-  if (value) {
-    throw new AssertionError({
-      message: message ?? `Expected falsy value, received ${`${value}`}`,
-      actual: value,
-      expected: false,
-      operator: 'isNotOk',
-      stackStartFn: isNotOk
-    });
-  }
-}
-
 function isAbove(actual: number | bigint, expected: number | bigint, message?: string): void {
   if (!(actual > expected)) {
     throw new AssertionError({
@@ -195,7 +183,6 @@ export const CustomAssertions = new Map<string, Function>([
   ['instanceOf', instanceOf],
   ['include', include],
   ['notInclude', notInclude],
-  ['isNotOk', isNotOk],
   ['isAbove', isAbove],
   ['isBelow', isBelow],
   ['isAtLeast', isAtLeast],

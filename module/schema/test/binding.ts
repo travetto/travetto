@@ -129,10 +129,10 @@ class DataBinding {
     assert.strictEqual(items.length, 2);
     assert.instanceOf(items[0], Poly1);
     assert.strictEqual(items[0].type, 'poly1');
-    assert.isNotOk('names' in items[0]);
+    assert(!('names' in items[0]));
     assert.instanceOf(items[1], Poly2);
     assert.strictEqual(items[1].type, 'poly2');
-    assert.isNotOk('name' in items[1]);
+    assert(!('name' in items[1]));
     assert.typeOf(items[1].age, 'string');
   }
 
@@ -159,8 +159,8 @@ class DataBinding {
     assert.instanceOf(simple.regex, RegExp);
     assert.strictEqual(simple.regex.source, 'helloWorld');
     assert(simple.regex.ignoreCase);
-    assert.isNotOk(simple.regex.global);
-    assert.isNotOk(simple.regex.dotAll);
+    assert(!simple.regex.global);
+    assert(!simple.regex.dotAll);
 
     const item2 = {
       regex: 'helloWorld'
@@ -170,9 +170,9 @@ class DataBinding {
 
     assert.instanceOf(simple2.regex, RegExp);
     assert.strictEqual(simple2.regex.source, 'helloWorld');
-    assert.isNotOk(simple2.regex.ignoreCase);
-    assert.isNotOk(simple2.regex.global);
-    assert.isNotOk(simple2.regex.dotAll);
+    assert(!simple2.regex.ignoreCase);
+    assert(!simple2.regex.global);
+    assert(!simple2.regex.dotAll);
 
     const item3 = {
       regex: '/helloWorld'
@@ -182,9 +182,9 @@ class DataBinding {
 
     assert.instanceOf(simple3.regex, RegExp);
     assert.strictEqual(simple3.regex.source, '\\/helloWorld');
-    assert.isNotOk(simple3.regex.ignoreCase);
-    assert.isNotOk(simple3.regex.global);
-    assert.isNotOk(simple3.regex.dotAll);
+    assert(!simple3.regex.ignoreCase);
+    assert(!simple3.regex.global);
+    assert(!simple3.regex.dotAll);
   }
 
   @Test()

@@ -55,7 +55,7 @@ class CompilerStateTests {
 
       const removed = await state.removeSource(alphaSource);
       assert.strictEqual(removed, true);
-      assert.isNotOk(state.getBySource(alphaSource));
+      assert(!state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);

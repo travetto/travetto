@@ -183,7 +183,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         { context: { httpMethod: 'GET', path: '/test/json/large/50000' }, headers: { 'Accept-Encoding': 'orange' } },
         false
       );
-      assert.isNotOk('content-encoding' in headers);
+      assert(!('content-encoding' in headers));
       // assert(status === 406);
     }
   }

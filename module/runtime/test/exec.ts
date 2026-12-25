@@ -33,7 +33,7 @@ export class ExecUtilTest {
     const result = await ExecUtil.getResult(process, { catch: true });
     assert.include(result.stderr, 'xxxx');
     assert.isAbove(result.code, 0);
-    assert.isNotOk(result.valid);
+    assert(!result.valid);
   }
 
   @Test()
@@ -65,7 +65,7 @@ export class ExecUtilTest {
     const process = spawn('npm', ['run', 'Cork'], { cwd: Runtime.workspace.path });
     await timers.setTimeout(600);
     const failure = await ExecUtil.getResult(process, { catch: true });
-    assert.isNotOk(failure.valid);
+    assert(!failure.valid);
   }
 
   @Test()
