@@ -8,7 +8,7 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 import { createElement, JSXRuntimeTag } from '../../support/jsx-runtime.ts';
 import { c, type JSXElementByFn } from '../jsx.ts';
 import { PackageDocUtil } from '../util/package.ts';
-import { DocResolveUtil, type ResolvedCode, type ResolvedRef, type ResolvedSnippetLink } from '../util/resolve.ts';
+import { DocResolveUtil, type ResolvedCode, type ResolvedSnippetLink } from '../util/resolve.ts';
 import { DocRunUtil } from '../util/run.ts';
 
 /**
@@ -111,13 +111,6 @@ export class RenderContext {
     const { name } = CliCommandRegistryIndex.get(commandClass);
     const { description } = SchemaRegistryIndex.getConfig(commandClass);
     return { name, description };
-  }
-
-  /**
-   * Resolve a reference to a given node
-   */
-  async resolveRef(node: JSXElementByFn<'Ref'>): Promise<ResolvedRef> {
-    return DocResolveUtil.resolveRef(node.props.title, node.props.href);
   }
 
   /**
