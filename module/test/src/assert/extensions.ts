@@ -110,6 +110,87 @@ function typeOf(value: unknown, expectedType: string, message?: string): void {
   }
 }
 
+function getSize(value: unknown, allowObjectKeys = false): number | undefined {
+  if (typeof value === 'string' || Array.isArray(value)) {
+    return value.length;
+  }
+  if (value && typeof value === 'object') {
+    if ('size' in value && typeof value.size === 'number') {
+      return value.size;
+    }
+    if ('length' in value && typeof value.length === 'number') {
+      return value.length;
+    }
+    if (allowObjectKeys) {
+      return Object.keys(value).length;
+    }
+  }
+  return undefined;
+}
+
+function isAtLeast(actual: number | bigint, expected: number | bigint, message?: string): void {
+  if (!(actual >= expected)) {
+    throw new AssertionError({
+      message: message ?? `Expected ${actual} to be at least ${expected}`,
+      actual,
+      expected,
+      operator: 'isAtLeast',
+      stackStartFn: isAtLeast
+    });
+  }
+}
+
+function isAtMost(actual: number | bigint, expected: number | bigint, message?: string): void {
+  if (!(actual <= expected)) {
+    throw new AssertionError({
+      message: message ?? `Expected ${actual} to be at most ${expected}`,
+      actual,
+      expected,
+      operator: 'isAtMost',
+      stackStartFn: isAtMost
+    });
+  }
+}
+
+function isEmpty(value: unknown, message?: string): void {
+  const size = getSize(value, true);
+  if (size !== 0) {
+    throw new AssertionError({
+      message: message ?? `Expected value to be empty, received size ${size}`,
+      actual: size,
+      expected: 0,
+      operator: 'isEmpty',
+      stackStartFn: isEmpty
+    });
+  }
+}
+
+function isNotEmpty(value: unknown, message?: string): void {
+  const size = getSize(value, true);
+  if (size === undefined || size === 0) {
+    throw new AssertionError({
+      message: message ?? `Expected value not to be empty`,
+      actual: size,
+      expected: '> 0',
+      operator: 'isNotEmpty',
+      stackStartFn: isNotEmpty
+    });
+  }
+}
+
+function lengthOf(value: unknown, expectedLength: number, message?: string): void {
+  const size = getSize(value);
+  if (size !== expectedLength) {
+    throw new AssertionError({
+      message: message ?? `Expected length ${expectedLength}, received ${size}`,
+      actual: size,
+      expected: expectedLength,
+      operator: 'lengthOf',
+      stackStartFn: lengthOf
+    });
+  }
+}
+
 export const CustomAssertions = new Map<string, Function>([
   ['instanceOf', instanceOf],
   ['include', include],
@@ -117,6 +198,11 @@ export const CustomAssertions = new Map<string, Function>([
   ['isNotOk', isNotOk],
   ['isAbove', isAbove],
   ['isBelow', isBelow],
+  ['isAtLeast', isAtLeast],
+  ['isAtMost', isAtMost],
+  ['isEmpty', isEmpty],
+  ['isNotEmpty', isNotEmpty],
+  ['lengthOf', lengthOf],
   ['inRange', inRange],
   ['typeOf', typeOf]
 ]);

@@ -128,6 +128,21 @@ class AssertProxySuite {
     assert.isAbove(5n, 2n);
     assert.isBelow(2, 5);
     assert.isBelow(2n, 5n);
+    assert.isAtLeast(5, 5);
+    assert.isAtLeast(6n, 5n);
+    assert.isAtMost(5, 5);
+    assert.isAtMost(4n, 5n);
+    assert.isEmpty('');
+    assert.isEmpty([]);
+    assert.isEmpty(new Set());
+    assert.isEmpty({});
+    assert.isNotEmpty('a');
+    assert.isNotEmpty([1]);
+    assert.isNotEmpty(new Map([['key', 1]]));
+    assert.isNotEmpty({ key: 1 });
+    assert.lengthOf('abc', 3);
+    assert.lengthOf([1, 2], 2);
+    assert.lengthOf(new Set([1, 2, 3]), 3);
     assert.inRange(5, 1, 10);
     assert.inRange(1, 1, 10);
     assert.inRange(10, 1, 10);
@@ -146,6 +161,11 @@ class AssertProxySuite {
     assert.throws(() => assert.isNotOk('truthy'), AssertionError);
     assert.throws(() => assert.isAbove(2, 2), AssertionError);
     assert.throws(() => assert.isBelow(2, 2), AssertionError);
+    assert.throws(() => assert.isAtLeast(1, 2), AssertionError);
+    assert.throws(() => assert.isAtMost(3, 2), AssertionError);
+    assert.throws(() => assert.isEmpty([1]), AssertionError);
+    assert.throws(() => assert.isNotEmpty({}), AssertionError);
+    assert.throws(() => assert.lengthOf([1, 2], 3), AssertionError);
     assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
@@ -156,6 +176,11 @@ class AssertProxySuite {
     assert(captured.some(item => item.operator === 'isNotOk'));
     assert(captured.some(item => item.operator === 'isAbove'));
     assert(captured.some(item => item.operator === 'isBelow'));
+    assert(captured.some(item => item.operator === 'isAtLeast'));
+    assert(captured.some(item => item.operator === 'isAtMost'));
+    assert(captured.some(item => item.operator === 'isEmpty'));
+    assert(captured.some(item => item.operator === 'isNotEmpty'));
+    assert(captured.some(item => item.operator === 'lengthOf'));
     assert(captured.some(item => item.operator === 'inRange'));
     assert(captured.some(item => item.operator === 'typeOf'));
   }

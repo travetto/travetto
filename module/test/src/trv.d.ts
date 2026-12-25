@@ -70,6 +70,31 @@ declare module 'node:assert' {
   export function isBelow(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
+   * Assert that `actual` is greater than or equal to `expected`
+   */
+  export function isAtLeast(actual: number | bigint, expected: number | bigint, message?: string): void;
+
+  /**
+   * Assert that `actual` is less than or equal to `expected`
+   */
+  export function isAtMost(actual: number | bigint, expected: number | bigint, message?: string): void;
+
+  /**
+   * Assert that a string, array, Set, Map, or object is empty
+   */
+  export function isEmpty(value: unknown, message?: string): void;
+
+  /**
+   * Assert that a string, array, Set, Map, or object is not empty
+   */
+  export function isNotEmpty(value: unknown, message?: string): void;
+
+  /**
+   * Assert that a string, array, Set, Map, or array-like object has the expected length/size
+   */
+  export function lengthOf(value: string | { length: number } | { size: number }, expectedLength: number, message?: string): void;
+
+  /**
    * Assert that `actual` is within `[minimum, maximum]` inclusive
    */
   export function inRange(actual: number | bigint, minimum: number | bigint, maximum: number | bigint, message?: string): void;
