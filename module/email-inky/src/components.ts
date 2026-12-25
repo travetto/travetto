@@ -65,7 +65,6 @@ type C = typeof c;
 
 // @ts-expect-error
 export type JSXElementByFn<K extends keyof C> = JSXElement<C[K], Parameters<C[K]>[0]>;
-export type JSXElements = { [K in keyof C]: JSXElementByFn<K> };
 
 export const EMPTY_ELEMENT = EMPTY;
 
