@@ -6,11 +6,10 @@ import type { Assertion, TestConfig } from '../model/test.ts';
 import { AssertUtil } from './util.ts';
 
 export interface CapturedAssertion extends Partial<Assertion> {
-  module?: [string, string];
+  import: string;
   line: number;
   text: string;
   operator: string;
-  unexpected?: boolean;
 }
 
 /**
@@ -91,7 +90,6 @@ class $AssertCapture {
     const handler = (a: CapturedAssertion): void => {
       const assertion: Assertion = {
         ...a,
-        import: a.import ?? a.module!.join('/'),
         classId: test.classId,
         methodName: test.methodName
       };

@@ -86,7 +86,6 @@ export class AssertCheck {
       line: position?.line ?? test.lineStart,
       operator: assertionError?.operator ?? 'throws',
       error,
-      unexpected: true,
       message: error.message,
       text: assertionError?.operator || '(uncaught)',
       ...(assertionError ? { actual: assertionError.actual, expected: assertionError.expected } : {})

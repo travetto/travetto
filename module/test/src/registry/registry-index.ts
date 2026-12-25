@@ -97,9 +97,7 @@ export class SuiteRegistryIndex implements RegistryIndex {
         const suite = this.getConfig(cls);
         return suite ? [{ suite, tests: sortedTests(suite) }] : [];
       } else {
-        const suites = this.getValidClasses()
-          .map(type => this.getConfig(type))
-          .filter(config => !describeFunction(config.class).abstract); // Do not run abstract suites
+        const suites = this.getValidClasses().map(type => this.getConfig(type));
         return suites.map(config => ({ suite: config, tests: sortedTests(config) }));
       }
     }
