@@ -16,7 +16,7 @@ export class WebRpcClientGeneratorService {
 
   @PostConstruct()
   async initialRender(): Promise<void> {
-    this.render();
+    await this.render();
   }
 
   async #getClasses(relativeTo: string): Promise<{ name: string; import: string }[]> {
@@ -79,7 +79,7 @@ export class WebRpcClientGeneratorService {
 
   async render(): Promise<void> {
     for (const config of this.config.clients) {
-      this.renderProvider(config);
+      await this.renderProvider(config);
     }
   }
 }
