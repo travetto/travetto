@@ -46,7 +46,6 @@ export type Package = {
     displayName?: string;
     roles?: ManifestModuleRole[];
     doc?: {
-      output?: string[];
       root?: string;
       baseUrl?: string;
       outputs?: string[];
@@ -54,7 +53,6 @@ export type Package = {
     };
     workspaceInclude?: boolean;
     build?: Partial<ManifestContext['build']> & {
-      watchIgnores?: string[];
       externalDependencies?: string[];
     };
   };
