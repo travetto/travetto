@@ -23,18 +23,6 @@ const styleInput = {
  */
 export const STYLES: Record<keyof typeof styleInput, TermStyleFn> = StyleUtil.getPalette(styleInput);
 
-/**
- * Line formatting options
- */
-export interface LineFormatterOpts {
-  plain?: boolean;
-  timestamp?: 'ms' | 's' | false;
-  colorize?: boolean;
-  align?: boolean;
-  level?: boolean;
-  location?: boolean;
-}
-
 @Config('log')
 export class LineLogFormatterConfig {
   @EnvVar(Env.TRV_LOG_PLAIN.key)
