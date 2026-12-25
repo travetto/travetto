@@ -23,10 +23,6 @@ export type SchemaBasicType = {
    * The class or primitive constructor tied to the type
    */
   type: Function;
-  /**
-   * Is the field a foreign type
-   */
-  isForeign?: boolean;
 };
 
 /**
@@ -199,10 +195,6 @@ export interface SchemaParameterConfig extends SchemaInputConfig {
    * Method the parameter belongs to
    */
   method: string;
-  /**
-   * Source text for the parameter
-   */
-  sourceText?: string;
 }
 
 /**

@@ -162,7 +162,6 @@ function combineClasses<T extends SchemaClassConfig>(base: T, configs: Partial<T
 export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig> {
   #cls: Class;
   #config: SchemaClassConfig;
-  #accessorDescriptors: Map<string, PropertyDescriptor> = new Map();
 
   constructor(cls: Class) {
     this.#cls = cls;
@@ -320,19 +319,6 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
 
   getFields(): SchemaFieldMap {
     return this.#config.fields;
-  }
-
-  /**
-   * Provides the prototype-derived descriptor for a property
-   */
-  getAccessorDescriptor(field: string): PropertyDescriptor {
-    return this.#accessorDescriptors.getOrInsertComputed(field, () => {
-      let proto = this.#cls.prototype;
-      while (proto && !Object.hasOwn(proto, field)) {
-        proto = proto.prototype;
-      }
-      return Object.getOwnPropertyDescriptor(proto, field)!;
-    });
   }
 
   /**
