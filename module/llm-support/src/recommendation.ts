@@ -300,5 +300,3 @@ export async function recommend(query: RecommendationQuery = {}): Promise<Recomm
 }
 
 export const EXCLUDED_OPERATION_IDS = OPERATIONS.filter(item => item.excluded).map(item => item.id);
-
-export const LLM_OPERATIONS = OPERATIONS;

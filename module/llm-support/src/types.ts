@@ -1,7 +1,5 @@
 import { MinLength, Required, Schema } from '@travetto/schema';
 
-export type AdapterNeed = 'blob' | 'query' | 'indexed' | 'expiry';
-
 export type LlmOperationCategory =
   | 'project'
   | 'web'
@@ -17,13 +15,6 @@ export type LlmOperationCategory =
 
 export type ExecutionArtifactStatus = 'planned' | 'created' | 'skipped';
 export type PlanStepId = 'validate-assumptions' | 'generate-artifacts' | 'verify-output';
-
-@Schema()
-export class DependencyGraphNodeSchema {
-  package = '';
-  requires: string[] = [];
-  optionalAdapters: string[] = [];
-}
 
 @Schema()
 export class RecommendationQuerySchema {
@@ -198,7 +189,6 @@ export class ExecutionResponseSchema {
   warnings: string[] = [];
 }
 
-export type DependencyGraphNode = InstanceType<typeof DependencyGraphNodeSchema>;
 export type RecommendationQuery = InstanceType<typeof RecommendationQuerySchema>;
 export type InstallGuidance = InstanceType<typeof InstallGuidanceSchema>;
 export type WorkflowGuidance = InstanceType<typeof WorkflowGuidanceSchema>;

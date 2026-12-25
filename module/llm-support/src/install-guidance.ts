@@ -1,4 +1,4 @@
-import type { DependencyGraphNode, InstallGuidance } from './types.ts';
+import type { InstallGuidance } from './types.ts';
 
 export const INSTALL_BUNDLES: InstallGuidance[] = [
   {
@@ -137,48 +137,5 @@ export const INSTALL_BUNDLES: InstallGuidance[] = [
       'Use this bundle when generating templates, compiler pipelines, and transport wiring.',
       'Add worker when routing send operations through async background execution.'
     ]
-  }
-];
-
-export const DEPENDENCY_GRAPH: DependencyGraphNode[] = [
-  {
-    package: '@travetto/auth',
-    requires: ['@travetto/runtime', '@travetto/schema', '@travetto/di'],
-    optionalAdapters: ['@travetto/auth-model', '@travetto/auth-session']
-  },
-  {
-    package: '@travetto/web',
-    requires: ['@travetto/runtime', '@travetto/config', '@travetto/schema', '@travetto/di'],
-    optionalAdapters: ['@travetto/web-express', '@travetto/web-fastify', '@travetto/web-koa']
-  },
-  {
-    package: '@travetto/auth-web',
-    requires: ['@travetto/auth', '@travetto/web'],
-    optionalAdapters: ['@travetto/auth-web-session', '@travetto/auth-web-passport']
-  },
-  {
-    package: '@travetto/model',
-    requires: ['@travetto/schema', '@travetto/di', '@travetto/config'],
-    optionalAdapters: [
-      '@travetto/model-memory',
-      '@travetto/model-sql',
-      '@travetto/model-mongo',
-      '@travetto/model-dynamodb',
-      '@travetto/model-file',
-      '@travetto/model-firestore',
-      '@travetto/model-redis',
-      '@travetto/model-s3',
-      '@travetto/model-elasticsearch'
-    ]
-  },
-  {
-    package: '@travetto/model-query',
-    requires: ['@travetto/model'],
-    optionalAdapters: ['@travetto/model-query-language']
-  },
-  {
-    package: '@travetto/worker',
-    requires: ['@travetto/runtime', '@travetto/config'],
-    optionalAdapters: ['@travetto/model', '@travetto/log', '@travetto/context']
   }
 ];
