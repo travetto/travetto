@@ -10,7 +10,7 @@ class FileLoaderSuite {
   @Test()
   async simpleTest() {
     const loader = new FileLoader([Runtime.modulePath('@#test/fixtures')]);
-    assert.includes(loader.searchPaths, path.resolve(Runtime.mainSourcePath, 'test/fixtures'));
+    assert.include(loader.searchPaths, path.resolve(Runtime.mainSourcePath, 'test/fixtures'));
 
     await assert.doesNotReject(() => loader.resolve('logo.png'));
     const loc = await loader.resolve('logo.png');

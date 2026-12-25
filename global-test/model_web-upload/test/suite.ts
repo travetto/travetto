@@ -296,6 +296,6 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
 
     assert.strictEqual(itemRanged3.context.httpStatusCode, 400);
     assert.typeOf(itemRanged3.body?.message, 'string');
-    assert.includes(itemRanged3.body?.message, 'out of range');
+    assert.include(itemRanged3.body?.message, 'out of range');
   }
 }

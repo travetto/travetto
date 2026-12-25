@@ -137,7 +137,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     const found2 = await service.getByIndex(User3, userAgeIndex, { name: 'bob', age: 20 });
 
-    assert.notOk(found2.color);
+    assert.isNotOk(found2.color);
 
     // @ts-expect-error
     await assert.rejects(() => service.getByIndex(User3, userAgeIndex, { name: 'bob' }), IndexedFieldError);

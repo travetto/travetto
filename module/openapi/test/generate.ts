@@ -219,7 +219,7 @@ class GenerateSuite {
     });
 
     assert.strictEqual(config.paths['/test/{id}'].delete.parameters?.length, 1);
-    assert.notOk(config.paths['/test/{id}'].delete.requestBody);
+    assert.isNotOk(config.paths['/test/{id}'].delete.requestBody);
 
     const param = config.paths['/test/{id}'].delete.parameters?.[0];
     assert('name' in param);
@@ -240,7 +240,7 @@ class GenerateSuite {
     });
 
     assert.strictEqual(config.paths['/test/all/{id}'].delete.parameters?.length, 4);
-    assert.notOk(config.paths['/test/all/{id}'].delete.requestBody);
+    assert.isNotOk(config.paths['/test/all/{id}'].delete.requestBody);
 
     const param = config.paths['/test/all/{id}'].delete.parameters?.[0];
     assert('name' in param);
@@ -282,7 +282,7 @@ class GenerateSuite {
     });
 
     assert.strictEqual(config.paths['/test/all/{id}'].head.parameters?.length, 4);
-    assert.notOk(config.paths['/test/all/{id}'].head.requestBody);
+    assert.isNotOk(config.paths['/test/all/{id}'].head.requestBody);
 
     const param = config.paths['/test/all/{id}'].head.parameters?.[0];
     assert('name' in param);
@@ -293,21 +293,21 @@ class GenerateSuite {
 
     const param2 = config.paths['/test/all/{id}'].head.parameters?.[1];
     assert('name' in param2);
-    assert.notOk(param2.required);
+    assert.isNotOk(param2.required);
     assert.strictEqual(param2.in, 'query');
     assert.strictEqual(param2.name, 'age');
     assert.deepStrictEqual(param2.schema, { type: 'number' });
 
     const param3 = config.paths['/test/all/{id}'].head.parameters?.[2];
     assert('name' in param3);
-    assert.notOk(param3.required);
+    assert.isNotOk(param3.required);
     assert.strictEqual(param3.in, 'query');
     assert.strictEqual(param3.name, 'name');
     assert.deepStrictEqual(param3.schema, { type: 'string' });
 
     const param4 = config.paths['/test/all/{id}'].head.parameters?.[3];
     assert('name' in param4);
-    assert.notOk(param4.required);
+    assert.isNotOk(param4.required);
     assert.strictEqual(param4.in, 'query');
     assert.strictEqual(param4.name, 'salary');
     assert.deepStrictEqual(param4.schema, { type: 'number' });
@@ -328,7 +328,7 @@ class GenerateSuite {
     const param = config.paths['/test/download'].get.parameters?.[0];
     assert(param);
     assert('name' in param);
-    assert.notOk(param.required);
+    assert.isNotOk(param.required);
     assert.strictEqual(param.in, 'query');
     assert.strictEqual(param.name, 'size');
     assert.deepStrictEqual(param.schema, { type: 'number' });
@@ -337,7 +337,7 @@ class GenerateSuite {
   @Test()
   async verifyUndocumented() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert.notOk(config.paths['/test/random']);
+    assert.isNotOk(config.paths['/test/random']);
   }
 
   @Test()

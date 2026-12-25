@@ -64,8 +64,8 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     });
     assert.strictEqual(results.length, 2);
     const titles = new Set(results.map(article => article.title));
-    assert.includes(titles, 'PostgreSQL Relational Database Guide');
-    assert.includes(titles, 'Modern Document Storage');
+    assert.include(titles, 'PostgreSQL Relational Database Guide');
+    assert.include(titles, 'Modern Document Storage');
   }
 
   @Test('Verify quoted phrase search')

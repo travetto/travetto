@@ -109,10 +109,10 @@ class OidcAuthenticatorSuite {
 
       const setCookie = response.headers.get('Set-Cookie');
       assert(setCookie);
-      assert.includes(setCookie, 'trv_oidc_state=');
-      assert.includes(setCookie, 'httponly');
-      assert.includes(setCookie, 'samesite=lax');
-      assert.includes(setCookie, 'trv_oidc_state.sig=');
+      assert.include(setCookie, 'trv_oidc_state=');
+      assert.include(setCookie, 'httponly');
+      assert.include(setCookie, 'samesite=lax');
+      assert.include(setCookie, 'trv_oidc_state.sig=');
 
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)

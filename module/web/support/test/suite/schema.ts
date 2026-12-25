@@ -230,7 +230,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     assert.strictEqual(response2.context.httpStatusCode, 400);
     assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
     assert(response2.body?.details.errors[0].path);
-    assert.notOk(response2.body?.details.errors[0].path.startsWith('user'));
+    assert.isNotOk(response2.body?.details.errors[0].path.startsWith('user'));
 
     const response3 = await this.request<User>({
       context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { ...user, user2: user } }
@@ -254,7 +254,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     assert.strictEqual(response4.context.httpStatusCode, 400);
     assert.match(response4.body?.message ?? '', /Validation errors have occurred/);
     assert(response4.body?.details.errors[0].path);
-    assert.notOk(response4.body?.details.errors[0].path.startsWith('user2.age'));
+    assert.isNotOk(response4.body?.details.errors[0].path.startsWith('user2.age'));
   }
 
   @Test()
@@ -284,7 +284,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
   @Test()
   async verifyShapeClass() {
     const responseType = getEndpointResponse('/classShape/:shape', 'GET');
-    assert.includes(SchemaRegistryIndex, responseType?.type);
+    assert.include(SchemaRegistryIndex, responseType?.type);
   }
 
   @Test()

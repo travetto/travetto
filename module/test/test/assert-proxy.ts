@@ -108,26 +108,26 @@ class AssertProxySuite {
     assert.instanceOf(errorValue, Error);
     assert.strictEqual(errorValue.message, 'sample');
 
-    assert.includes('hello world', 'world');
-    assert.includes([1, 2, 3], 2);
-    assert.includes(new Set(['a', 'b']), 'a');
-    assert.includes(new Map([['key', 1]]), 'key');
+    assert.include('hello world', 'world');
+    assert.include([1, 2, 3], 2);
+    assert.include(new Set(['a', 'b']), 'a');
+    assert.include(new Map([['key', 1]]), 'key');
 
-    assert.doesNotInclude('hello world', 'xyz');
-    assert.doesNotInclude([1, 2, 3], 4);
-    assert.doesNotInclude(new Set(['a', 'b']), 'z');
-    assert.doesNotInclude(new Map([['key', 1]]), 'missing');
+    assert.notInclude('hello world', 'xyz');
+    assert.notInclude([1, 2, 3], 4);
+    assert.notInclude(new Set(['a', 'b']), 'z');
+    assert.notInclude(new Map([['key', 1]]), 'missing');
 
     const falsyValue: string | undefined = undefined;
-    assert.notOk(falsyValue);
-    assert.notOk(0);
-    assert.notOk('');
-    assert.notOk(false);
+    assert.isNotOk(falsyValue);
+    assert.isNotOk(0);
+    assert.isNotOk('');
+    assert.isNotOk(false);
 
-    assert.greaterThan(5, 2);
-    assert.greaterThan(5n, 2n);
-    assert.lessThan(2, 5);
-    assert.lessThan(2n, 5n);
+    assert.isAbove(5, 2);
+    assert.isAbove(5n, 2n);
+    assert.isBelow(2, 5);
+    assert.isBelow(2n, 5n);
     assert.inRange(5, 1, 10);
     assert.inRange(1, 1, 10);
     assert.inRange(10, 1, 10);
@@ -141,21 +141,21 @@ class AssertProxySuite {
     assert.typeOf(1n, 'bigint');
 
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
-    assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
-    assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
-    assert.throws(() => assert.notOk('truthy'), AssertionError);
-    assert.throws(() => assert.greaterThan(2, 2), AssertionError);
-    assert.throws(() => assert.lessThan(2, 2), AssertionError);
+    assert.throws(() => assert.include('hello', 'xyz'), AssertionError);
+    assert.throws(() => assert.notInclude([1, 2], 2), AssertionError);
+    assert.throws(() => assert.isNotOk('truthy'), AssertionError);
+    assert.throws(() => assert.isAbove(2, 2), AssertionError);
+    assert.throws(() => assert.isBelow(2, 2), AssertionError);
     assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
     assert(captured.some(item => item.operator === 'instanceOf'));
-    assert(captured.some(item => item.operator === 'includes'));
-    assert(captured.some(item => item.operator === 'doesNotInclude'));
-    assert(captured.some(item => item.operator === 'notOk'));
-    assert(captured.some(item => item.operator === 'greaterThan'));
-    assert(captured.some(item => item.operator === 'lessThan'));
+    assert(captured.some(item => item.operator === 'include'));
+    assert(captured.some(item => item.operator === 'notInclude'));
+    assert(captured.some(item => item.operator === 'isNotOk'));
+    assert(captured.some(item => item.operator === 'isAbove'));
+    assert(captured.some(item => item.operator === 'isBelow'));
     assert(captured.some(item => item.operator === 'inRange'));
     assert(captured.some(item => item.operator === 'typeOf'));
   }

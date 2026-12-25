@@ -40,7 +40,7 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
     const { sql } = this.dialect.compileArrayEquals(resolvedContext, '$$1', { name: 'bob' });
 
     assert(sql.includes('json_patch('));
-    assert.includes(sql, '= elem.value');
+    assert.include(sql, '= elem.value');
   }
 
   @Test()
@@ -64,6 +64,6 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
   async testSqliteUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert.includes(createTableSql, '"id" TEXT PRIMARY KEY');
+    assert.include(createTableSql, '"id" TEXT PRIMARY KEY');
   }
 }

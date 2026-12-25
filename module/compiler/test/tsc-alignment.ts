@@ -165,7 +165,7 @@ class CompilerTscAlignmentTests {
 
       assert.strictEqual(result, false);
       assert.strictEqual(process.exitCode, 1);
-      assert.includes(output, 'error TS2322:', `Expected TS2322 diagnostic in output:\n${output}`);
+      assert.include(output, 'error TS2322:', `Expected TS2322 diagnostic in output:\n${output}`);
       assert.strictEqual(await fs.promises.readFile(existingOutput, 'utf8'), 'export const existing = true;\n');
       assert.strictEqual(fs.existsSync(orphanOutput), true);
       assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context)), false);
@@ -278,7 +278,7 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(state.getTotalErrorCount(), 3);
 
       const formatted = CompilerEmitUtil.formatDiagnosticsForDisplay(diagnostics, state.getFormatDiagnosticsHost(), false);
-      assert.includes(formatted, 'error TS2322:', `Expected TS2322 in formatted output:\n${formatted}`);
+      assert.include(formatted, 'error TS2322:', `Expected TS2322 in formatted output:\n${formatted}`);
       assert.doesNotMatch(formatted, /^\d{4}-\d{2}-\d{2}T/, `Expected no ISO timestamp prefix:\n${formatted}`);
     } finally {
       state?.dispose();
@@ -353,7 +353,7 @@ class CompilerTscAlignmentTests {
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 2;\n', 'utf8');
 
       await watchPromise;
-      assert.includes(seenFiles, 'src/kept.ts');
+      assert.include(seenFiles, 'src/kept.ts');
       assert.ok(!seenFiles.some(file => file.includes('excluded.ts')), `Unexpected excluded event: ${seenFiles.join(', ')}`);
       assert.ok(!seenFiles.some(file => file.includes('ignored.ts')), `Unexpected ignored event: ${seenFiles.join(', ')}`);
     } finally {

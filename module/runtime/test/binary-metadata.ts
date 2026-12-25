@@ -20,7 +20,7 @@ export class BinaryMetadataUtilSuite {
     const blob = BinaryMetadataUtil.makeBlob(stream, await BinaryMetadataUtil.compute(stream));
     const blobBytes = await buffer(blob.stream());
     const allBytes = await this.fixture.readBinaryArray('/logo.png');
-    assert.greaterThan(blob.size, 0);
+    assert.isAbove(blob.size, 0);
     assert.strictEqual(blob.size, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert(Buffer.isBuffer(blobBytes));

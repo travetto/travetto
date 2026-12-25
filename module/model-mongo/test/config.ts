@@ -35,6 +35,6 @@ class MongoConfigSuite {
     config.srvRecord = false;
     await config.finalizeConfig();
 
-    assert.notOk(config.srvRecord);
+    assert.isNotOk(config.srvRecord);
   }
 }

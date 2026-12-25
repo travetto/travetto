@@ -106,7 +106,7 @@ class DiTest2 {
     // assert(inst.db.dbConfig === undefined);
 
     assert(inst.db.dbConfig);
-    assert.notOk(inst.db.dbConfig.temp);
+    assert.isNotOk(inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
   }
@@ -155,7 +155,7 @@ class DiTest2 {
   @Test('abstract inheritance')
   async absTract() {
     const types = DependencyRegistryIndex.getCandidates(BasePattern);
-    assert.greaterThan(types.length, 0);
+    assert.isAbove(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(SpecificPattern);
     assert.strictEqual(spec.length, 1);
@@ -171,10 +171,10 @@ class DiTest2 {
   async intInjection() {
     const BaseTypeTarget = toConcrete<BaseType>();
     const types = DependencyRegistryIndex.getCandidates(BaseTypeTarget);
-    assert.greaterThan(types.length, 0);
+    assert.isAbove(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(InterfaceType);
-    assert.greaterThan(spec.length, 0);
+    assert.isAbove(spec.length, 0);
 
     assert.strictEqual(types[0], spec[0]);
 

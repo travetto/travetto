@@ -66,6 +66,6 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
   async testPostgresUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert.includes(createTableSql, '"id" UUID PRIMARY KEY');
+    assert.include(createTableSql, '"id" UUID PRIMARY KEY');
   }
 }

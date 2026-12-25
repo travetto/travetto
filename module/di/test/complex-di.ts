@@ -105,7 +105,7 @@ class ComplexDiTest {
 
   @Test()
   async primaryWithFactory() {
-    assert.notOk((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA);
+    assert.isNotOk((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA);
   }
 
   @Test()

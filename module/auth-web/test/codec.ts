@@ -32,7 +32,7 @@ export class CodecTest {
       }
     });
 
-    assert.includes(response.headers, 'Authorization');
+    assert.include(response.headers, 'Authorization');
   }
 
   @Test()
@@ -42,7 +42,7 @@ export class CodecTest {
 
     await this.interceptor.codec.encode(response, undefined);
 
-    assert.doesNotInclude(response.headers, 'Authorization');
+    assert.notInclude(response.headers, 'Authorization');
   }
 
   @Test()

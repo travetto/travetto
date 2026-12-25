@@ -15,36 +15,36 @@ class RuntimeIndexTests {
   async testModuleExpression() {
     const found = RuntimeIndex.getModuleList('workspace');
     assert(found.size >= 1);
-    assert.includes(found, '@travetto/runtime');
+    assert.include(found, '@travetto/runtime');
 
     let found2 = RuntimeIndex.getModuleList('all');
-    assert.greaterThan(found2.size, 1);
-    assert.includes(found2, '@travetto/runtime');
-    assert.includes(found2, '@travetto/manifest');
+    assert.isAbove(found2.size, 1);
+    assert.include(found2, '@travetto/runtime');
+    assert.include(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '*');
-    assert.greaterThan(found2.size, 1);
-    assert.includes(found2, '@travetto/runtime');
-    assert.includes(found2, '@travetto/manifest');
+    assert.isAbove(found2.size, 1);
+    assert.include(found2, '@travetto/runtime');
+    assert.include(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '@travetto/*');
-    assert.greaterThan(found2.size, 1);
-    assert.includes(found2, '@travetto/runtime');
-    assert.includes(found2, '@travetto/manifest');
+    assert.isAbove(found2.size, 1);
+    assert.include(found2, '@travetto/runtime');
+    assert.include(found2, '@travetto/manifest');
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
     assert.strictEqual(found3.size, found.size - 1);
-    assert.doesNotInclude(found3, '@travetto/runtime');
+    assert.notInclude(found3, '@travetto/runtime');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
     assert.strictEqual(found3.size, found2.size - 1);
-    assert.doesNotInclude(found3, '@travetto/runtime');
-    assert.includes(found3, '@travetto/manifest');
+    assert.notInclude(found3, '@travetto/runtime');
+    assert.include(found3, '@travetto/manifest');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/*');
-    assert.notOk(found3.size);
-    assert.doesNotInclude(found3, '@travetto/runtime');
-    assert.doesNotInclude(found3, '@travetto/manifest');
+    assert.isNotOk(found3.size);
+    assert.notInclude(found3, '@travetto/runtime');
+    assert.notInclude(found3, '@travetto/manifest');
   }
 
   @Test()
@@ -81,8 +81,8 @@ class RuntimeSingletonTests {
         () => import(duplicateUrl),
         (error: unknown) => {
           assert.instanceOf(error, Error);
-          assert.includes(error.message, previous);
-          assert.includes(error.message, duplicateUrl);
+          assert.include(error.message, previous);
+          assert.include(error.message, duplicateUrl);
           return true;
         }
       );

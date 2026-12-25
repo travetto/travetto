@@ -182,7 +182,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert.notOk('street2' in o3.address);
+    assert.isNotOk('street2' in o3.address);
   }
 
   @Test('Verify update partial on missing item fails')
@@ -294,7 +294,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.instanceOf(final.createdDate, Date);
     assert.strictEqual(final.createdDate.getTime(), created?.getTime());
     assert.instanceOf(final.updatedDate, Date);
-    assert.lessThan(final.createdDate.getTime(), final.updatedDate?.getTime());
+    assert.isBelow(final.createdDate.getTime(), final.updatedDate?.getTime());
   }
 
   @Test('verify list')
@@ -474,7 +474,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     // Verify update persisted
     const final = await service.get(BigIntModel, created.id);
     assert.strictEqual(final.largeNumber, 18014398509481982n);
-    assert.notOk(final.optionalBigInt);
+    assert.isNotOk(final.optionalBigInt);
   }
 
   @Test('Verify custom id field name with default UUID generation')

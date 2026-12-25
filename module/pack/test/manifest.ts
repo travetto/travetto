@@ -87,8 +87,8 @@ class PackManifestTests {
     assert.ok(autoBuildExportIndex >= 0, `Expected ${expectedAutoBuildExport.join(' ')} in ejected lines`);
     assert.ok(chdirBeforeIndex >= 0, `Expected ${expectedChdirBefore.join(' ')} before manifest:production command`);
     assert.ok(commandIndex >= 0, `Expected ${expectedCommand.join(' ')} in ejected lines`);
-    assert.lessThan(chdirBeforeIndex, commandIndex, 'Expected chdir to workspace path before manifest:production command');
-    assert.greaterThan(chdirAfterIndex, commandIndex, `Expected ${expectedChdirAfter.join(' ')} after manifest:production command`);
+    assert.isBelow(chdirBeforeIndex, commandIndex, 'Expected chdir to workspace path before manifest:production command');
+    assert.isAbove(chdirAfterIndex, commandIndex, `Expected ${expectedChdirAfter.join(' ')} after manifest:production command`);
     assert.strictEqual(
       lines[commandIndex].some(token => token.includes('trvc')),
       false,
@@ -139,7 +139,7 @@ class PackManifestTests {
 
     assert.ok(mkdirIndex >= 0, `Expected ${expectedMkdir.join(' ')} in ejected lines`);
     assert.ok(copyIndex >= 0, `Expected ${expectedCopy.join(' ')} in ejected lines`);
-    assert.lessThan(mkdirIndex, copyIndex, 'Expected mkdir before copyRecursive');
+    assert.isBelow(mkdirIndex, copyIndex, 'Expected mkdir before copyRecursive');
   }
 
   @Test()

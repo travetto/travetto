@@ -20,7 +20,7 @@ export class ExecUtilTest {
       cwd: Runtime.workspace.path
     });
     const result = await ExecUtil.getResult(process);
-    assert.includes(result.stdout, 'package.json');
+    assert.include(result.stdout, 'package.json');
     assert.strictEqual(result.code, 0);
     assert(result.valid);
   }
@@ -31,9 +31,9 @@ export class ExecUtilTest {
       cwd: Runtime.workspace.path
     });
     const result = await ExecUtil.getResult(process, { catch: true });
-    assert.includes(result.stderr, 'xxxx');
-    assert.greaterThan(result.code, 0);
-    assert.notOk(result.valid);
+    assert.include(result.stderr, 'xxxx');
+    assert.isAbove(result.code, 0);
+    assert.isNotOk(result.valid);
   }
 
   @Test()
@@ -57,7 +57,7 @@ export class ExecUtilTest {
 
     const test = await fs.stat(tempFile);
     await fs.unlink(tempFile);
-    assert.greaterThan(test.size, 0);
+    assert.isAbove(test.size, 0);
   }
 
   @Test()
@@ -65,7 +65,7 @@ export class ExecUtilTest {
     const process = spawn('npm', ['run', 'Cork'], { cwd: Runtime.workspace.path });
     await timers.setTimeout(600);
     const failure = await ExecUtil.getResult(process, { catch: true });
-    assert.notOk(failure.valid);
+    assert.isNotOk(failure.valid);
   }
 
   @Test()

@@ -33,21 +33,21 @@ export class ConfigureTest {
     const endpoint = this.getEndpoint(TestController, 0);
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 1);
     assert.notStrictEqual(endpoint.responseContext?.isPrivate, true);
-    assert.notOk(endpoint.finalizedResponseHeaders?.has('Cache-Control'));
+    assert.isNotOk(endpoint.finalizedResponseHeaders?.has('Cache-Control'));
   }
 
   @Test()
   async verifyBadMaxAge() {
     const endpoint = this.getEndpoint(TestController, 1);
-    assert.doesNotInclude(endpoint.finalizedResponseHeaders, 'Cache-Control');
+    assert.notInclude(endpoint.finalizedResponseHeaders, 'Cache-Control');
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 0);
   }
 
   @Test()
   async setMultipleHeaderS() {
     const { finalizedResponseHeaders: headers } = this.getEndpoint(TestController, 1);
-    assert.doesNotInclude(headers, 'Cache-Control');
-    assert.includes(headers, 'Content-Type');
+    assert.notInclude(headers, 'Cache-Control');
+    assert.include(headers, 'Content-Type');
     assert.strictEqual(headers?.get('Content-Type'), '20');
   }
 }

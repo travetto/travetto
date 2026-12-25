@@ -22,8 +22,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryStream>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryContainer>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryType>()));
-    assert.notOk(BinaryUtil.isBinaryTypeReference(String));
-    assert.notOk(BinaryUtil.isBinaryTypeReference(Number));
+    assert.isNotOk(BinaryUtil.isBinaryTypeReference(String));
+    assert.isNotOk(BinaryUtil.isBinaryTypeReference(Number));
   }
 
   @Test()
@@ -33,8 +33,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryArray(new Uint16Array(5)));
     assert(BinaryUtil.isBinaryArray(new Uint32Array(5)));
     assert(BinaryUtil.isBinaryArray(new ArrayBuffer(5)));
-    assert.notOk(BinaryUtil.isBinaryArray([1, 2, 3]));
-    assert.notOk(BinaryUtil.isBinaryArray('hello'));
+    assert.isNotOk(BinaryUtil.isBinaryArray([1, 2, 3]));
+    assert.isNotOk(BinaryUtil.isBinaryArray('hello'));
   }
 
   @Test()
@@ -52,14 +52,14 @@ export class BinaryUtilTest {
     };
     assert(BinaryUtil.isBinaryStream(asyncIter));
 
-    assert.notOk(BinaryUtil.isBinaryStream(Buffer.alloc(5)));
+    assert.isNotOk(BinaryUtil.isBinaryStream(Buffer.alloc(5)));
   }
 
   @Test()
   verifyIsBinaryContainer() {
     assert(BinaryUtil.isBinaryContainer(new Blob([])));
     assert(BinaryUtil.isBinaryContainer(new File([], 'test.txt')));
-    assert.notOk(BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
+    assert.isNotOk(BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
   }
 
   @Test()
@@ -67,9 +67,9 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryType(Buffer.alloc(5)));
     assert(BinaryUtil.isBinaryType(new Readable()));
     assert(BinaryUtil.isBinaryType(new Blob([])));
-    assert.notOk(BinaryUtil.isBinaryType(null));
-    assert.notOk(BinaryUtil.isBinaryType(undefined));
-    assert.notOk(BinaryUtil.isBinaryType('string'));
+    assert.isNotOk(BinaryUtil.isBinaryType(null));
+    assert.isNotOk(BinaryUtil.isBinaryType(undefined));
+    assert.isNotOk(BinaryUtil.isBinaryType('string'));
   }
 
   @Test()

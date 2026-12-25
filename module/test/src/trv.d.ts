@@ -43,31 +43,31 @@ declare module 'node:assert' {
   /**
    * Assert that a string, array, or Set/Map-like value contains `needle`
    */
-  export function includes(haystack: string, needle: string, message?: string): void;
-  export function includes<T>(haystack: readonly T[], needle: T, message?: string): void;
-  export function includes<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+  export function include(haystack: string, needle: string, message?: string): void;
+  export function include<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function include<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
 
   /**
    * Assert that a string, array, or Set/Map-like value does not contain `needle`
    */
-  export function doesNotInclude(haystack: string, needle: string, message?: string): void;
-  export function doesNotInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
-  export function doesNotInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+  export function notInclude(haystack: string, needle: string, message?: string): void;
+  export function notInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function notInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
 
   /**
    * Assert that `value` is falsy
    */
-  export function notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
+  export function isNotOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined;
 
   /**
    * Assert that `actual` is strictly greater than `expected`
    */
-  export function greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function isAbove(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that `actual` is strictly less than `expected`
    */
-  export function lessThan(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function isBelow(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that `actual` is within `[minimum, maximum]` inclusive

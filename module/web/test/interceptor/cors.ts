@@ -23,16 +23,16 @@ class CorsInterceptorSuite {
       config: interceptor.config
     });
 
-    assert.includes(response.headers, 'Access-Control-Allow-Origin');
+    assert.include(response.headers, 'Access-Control-Allow-Origin');
     assert.strictEqual(response.headers.get('Access-Control-Allow-Origin'), '*');
 
-    assert.includes(response.headers, 'Access-Control-Allow-Methods');
+    assert.include(response.headers, 'Access-Control-Allow-Methods');
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Methods'), Object.keys(HTTP_METHODS));
 
-    assert.includes(response.headers, 'Access-Control-Allow-Headers');
+    assert.include(response.headers, 'Access-Control-Allow-Headers');
     assert.strictEqual(response.headers.get('Access-Control-Allow-Headers'), '*');
 
-    assert.includes(response.headers, 'Access-Control-Allow-Credentials');
+    assert.include(response.headers, 'Access-Control-Allow-Credentials');
     assert.strictEqual(response.headers.get('Access-Control-Allow-Credentials'), 'false');
 
     const res2 = await interceptor.filter({
@@ -45,7 +45,7 @@ class CorsInterceptorSuite {
       config: interceptor.config
     });
 
-    assert.includes(res2.headers, 'Access-Control-Allow-Headers');
+    assert.include(res2.headers, 'Access-Control-Allow-Headers');
     assert.deepStrictEqual(res2.headers.getList('Access-Control-Allow-Headers'), ['ETag', 'BTag']);
   }
 
@@ -70,16 +70,16 @@ class CorsInterceptorSuite {
       config: interceptor.config
     });
 
-    assert.includes(response.headers, 'Access-Control-Allow-Origin');
+    assert.include(response.headers, 'Access-Control-Allow-Origin');
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Origin'), ['google.com']);
 
-    assert.includes(response.headers, 'Access-Control-Allow-Methods');
+    assert.include(response.headers, 'Access-Control-Allow-Methods');
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Methods'), ['GET', 'PATCH']);
 
-    assert.includes(response.headers, 'Access-Control-Allow-Headers');
+    assert.include(response.headers, 'Access-Control-Allow-Headers');
     assert.deepStrictEqual(response.headers.getList('Access-Control-Allow-Headers'), ['Content-Type', 'Accept']);
 
-    assert.includes(response.headers, 'Access-Control-Allow-Credentials');
+    assert.include(response.headers, 'Access-Control-Allow-Credentials');
     assert.strictEqual(response.headers.get('Access-Control-Allow-Credentials'), 'true');
   }
 
@@ -104,9 +104,9 @@ class CorsInterceptorSuite {
       config: interceptor.config
     });
 
-    assert.doesNotInclude(response.headers, 'Access-Control-Allow-Origin');
-    assert.doesNotInclude(response.headers, 'Access-Control-Allow-Methods');
-    assert.doesNotInclude(response.headers, 'Access-Control-Allow-Headers');
-    assert.doesNotInclude(response.headers, 'Access-Control-Allow-Credentials');
+    assert.notInclude(response.headers, 'Access-Control-Allow-Origin');
+    assert.notInclude(response.headers, 'Access-Control-Allow-Methods');
+    assert.notInclude(response.headers, 'Access-Control-Allow-Headers');
+    assert.notInclude(response.headers, 'Access-Control-Allow-Credentials');
   }
 }

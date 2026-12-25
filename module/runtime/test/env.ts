@@ -81,7 +81,7 @@ class EnvTest {
 
     delete process.env.FOUND;
 
-    assert.notOk(new EnvProp('FOUND').isSet);
+    assert.isNotOk(new EnvProp('FOUND').isSet);
   }
 
   @Test()
@@ -90,19 +90,19 @@ class EnvTest {
       process.env.FOUND = `${val}`;
 
       assert(new EnvProp('FOUND').isTrue);
-      assert.notOk(new EnvProp('FOUND').isFalse);
+      assert.isNotOk(new EnvProp('FOUND').isFalse);
     }
 
     for (const val of ['no', 0, 'FALSE', 'Off', false]) {
       process.env.found = `${val}`;
 
-      assert.notOk(new EnvProp('found').isTrue);
+      assert.isNotOk(new EnvProp('found').isTrue);
       assert(new EnvProp('found').isFalse);
     }
 
     delete process.env.FOUND;
-    assert.notOk(new EnvProp('FOUND').isTrue);
-    assert.notOk(new EnvProp('FOUND').isFalse);
+    assert.isNotOk(new EnvProp('FOUND').isTrue);
+    assert.isNotOk(new EnvProp('FOUND').isFalse);
   }
 
   @Test()

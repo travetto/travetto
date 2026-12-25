@@ -51,9 +51,9 @@ class LlmSupportMcpTest {
     const result = await bindAndValidate(McpToolsListResultSchema, response.result);
     const tools = result.tools;
     const names = tools.map(item => item.name);
-    assert.includes(names, 'llm_support_recommend');
-    assert.includes(names, 'llm_support_plan');
-    assert.includes(names, 'llm_support_execute');
+    assert.include(names, 'llm_support_recommend');
+    assert.include(names, 'llm_support_plan');
+    assert.include(names, 'llm_support_execute');
   }
 
   @Test()
@@ -109,6 +109,6 @@ class LlmSupportMcpTest {
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     assert(response.error);
     assert.strictEqual(response.error?.code, -32000);
-    assert.greaterThan((response.error?.message ?? '').length, 0);
+    assert.isAbove((response.error?.message ?? '').length, 0);
   }
 }

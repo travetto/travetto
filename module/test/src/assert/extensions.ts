@@ -25,62 +25,62 @@ function instanceOf<T>(value: unknown, expectedConstructor: abstract new (...arg
   }
 }
 
-function includes(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
+function include(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
   if (!hasValue(haystack, needle)) {
     throw new AssertionError({
       message: message ?? `Expected value to include ${`${needle}`}`,
       actual: haystack,
       expected: needle,
-      operator: 'includes',
-      stackStartFn: includes
+      operator: 'include',
+      stackStartFn: include
     });
   }
 }
 
-function doesNotInclude(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
+function notInclude(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown, message?: string): void {
   if (hasValue(haystack, needle)) {
     throw new AssertionError({
       message: message ?? `Expected value not to include ${`${needle}`}`,
       actual: haystack,
       expected: needle,
-      operator: 'doesNotInclude',
-      stackStartFn: doesNotInclude
+      operator: 'notInclude',
+      stackStartFn: notInclude
     });
   }
 }
 
-function notOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
+function isNotOk(value: unknown, message?: string): asserts value is false | 0 | '' | null | undefined {
   if (value) {
     throw new AssertionError({
       message: message ?? `Expected falsy value, received ${`${value}`}`,
       actual: value,
       expected: false,
-      operator: 'notOk',
-      stackStartFn: notOk
+      operator: 'isNotOk',
+      stackStartFn: isNotOk
     });
   }
 }
 
-function greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void {
+function isAbove(actual: number | bigint, expected: number | bigint, message?: string): void {
   if (!(actual > expected)) {
     throw new AssertionError({
       message: message ?? `Expected ${actual} to be greater than ${expected}`,
       actual,
       expected,
-      operator: 'greaterThan',
-      stackStartFn: greaterThan
+      operator: 'isAbove',
+      stackStartFn: isAbove
     });
   }
 }
 
-function lessThan(actual: number | bigint, expected: number | bigint, message?: string): void {
+function isBelow(actual: number | bigint, expected: number | bigint, message?: string): void {
   if (!(actual < expected)) {
     throw new AssertionError({
       message: message ?? `Expected ${actual} to be less than ${expected}`,
       actual,
       expected,
-      operator: 'lessThan',
-      stackStartFn: lessThan
+      operator: 'isBelow',
+      stackStartFn: isBelow
     });
   }
 }
@@ -112,11 +112,11 @@ function typeOf(value: unknown, expectedType: string, message?: string): void {
 
 export const CustomAssertions = new Map<string, Function>([
   ['instanceOf', instanceOf],
-  ['includes', includes],
-  ['doesNotInclude', doesNotInclude],
-  ['notOk', notOk],
-  ['greaterThan', greaterThan],
-  ['lessThan', lessThan],
+  ['include', include],
+  ['notInclude', notInclude],
+  ['isNotOk', isNotOk],
+  ['isAbove', isAbove],
+  ['isBelow', isBelow],
   ['inRange', inRange],
   ['typeOf', typeOf]
 ]);

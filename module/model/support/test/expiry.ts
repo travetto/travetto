@@ -44,7 +44,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
     assert.instanceOf(result, ExpiryUser);
 
     const expiry = ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id));
-    assert.notOk(expiry.expired);
+    assert.isNotOk(expiry.expired);
   }
 
   @Test()
@@ -94,7 +94,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
 
     await this.wait(50);
 
-    assert.notOk(ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
+    assert.isNotOk(ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
 
     await service.updatePartial(ExpiryUser, {
       id: result.id,

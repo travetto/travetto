@@ -105,9 +105,9 @@ export class TransformerResolverSuite {
 
       const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
       const printed = api.printer.printFile(updatedSourceFile);
-      assert.includes(printed, '../helper.js');
-      assert.includes(printed, './sibling.js');
-      assert.includes(printed, '@test/ext/src/shared.js');
+      assert.include(printed, '../helper.js');
+      assert.include(printed, './sibling.js');
+      assert.include(printed, '@test/ext/src/shared.js');
     } finally {
       snapshot?.dispose();
       api.close();
@@ -213,7 +213,7 @@ export class TransformerResolverSuite {
       const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
       assert.ok(updatedSourceFile);
       const printed = api.printer.printFile(updatedSourceFile);
-      assert.includes(printed, '@test/ext/src/token.js');
+      assert.include(printed, '@test/ext/src/token.js');
     } finally {
       snapshot?.dispose();
       api.close();
