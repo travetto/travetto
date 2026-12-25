@@ -21,12 +21,7 @@ export class PackUtil {
    * @param sourceDirectory The folder to copy
    * @param destinationDirectory The folder to copy to
    */
-  static async copyRecursive(
-    sourceDirectory: string,
-    destinationDirectory: string,
-    inclusive: boolean = false,
-    ignoreFailure = false
-  ): Promise<void> {
+  static async copyRecursive(sourceDirectory: string, destinationDirectory: string, inclusive: boolean = false): Promise<void> {
     try {
       let final = destinationDirectory;
       if (!inclusive) {
@@ -35,9 +30,7 @@ export class PackUtil {
       await fs.mkdir(final, { recursive: true });
       await fs.cp(sourceDirectory, final, { recursive: true });
     } catch {
-      if (!ignoreFailure) {
-        throw new Error(`Failed to copy ${sourceDirectory} to ${destinationDirectory}`);
-      }
+      throw new Error(`Failed to copy ${sourceDirectory} to ${destinationDirectory}`);
     }
   }
 

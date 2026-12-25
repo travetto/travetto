@@ -14,14 +14,6 @@ export type PackOperationShape<T> = (config: T) => AsyncIterable<string[]>;
 
 @Schema()
 export abstract class BasePackCommand implements CliCommandShape {
-  static get entryPoints(): string[] {
-    return RuntimeIndex.find({
-      module: module => module.production,
-      folder: folder => folder === 'support',
-      file: file => file.sourceFile.includes('entry.')
-    }).map(file => file.import.replace(/[.][^.]+s$/, ''));
-  }
-
   /** Workspace for building */
   @CliFlag({ short: 'b', full: 'buildDir' })
   buildDirectory: string = path.resolve(os.tmpdir(), Runtime.mainSourcePath.replace(/[/\\: ]/g, '_'));

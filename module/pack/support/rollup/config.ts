@@ -70,14 +70,12 @@ export function getCoreConfig(): CoreRollupConfig {
   const files = getFiles(entry);
   const ignoreModules = getIgnoredModules();
   const ignoreFiles = ignoreModules.flatMap(getFilesFromModule);
-  const minify = getMinifyConfig();
   const external = new EnvProp('BUNDLE_EXTERNAL').list ?? [];
 
   return {
     output,
     entry,
     files,
-    minify,
     external,
     ignore: new Set([...ignoreModules.map(module => module.name), ...ignoreFiles])
   };
