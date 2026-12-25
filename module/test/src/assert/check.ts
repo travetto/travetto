@@ -74,16 +74,22 @@ export class AssertCheck {
    * Record any unhandled or failed assertion error
    */
   static checkUnhandled(test: TestConfig, error: Error | assert.AssertionError): void {
-    const { line } = AssertUtil.getPositionOfError(error) ?? {};
+    if (AssertCapture.isCaptured(error)) {
+      return;
+    }
+
+    const position = AssertUtil.getPositionOfError(error);
+    const assertionError = error instanceof assert.AssertionError ? error : undefined;
 
     AssertCapture.add({
-      import: test.declarationImport ?? test.import,
-      line: line ?? test.lineStart,
-      operator: 'throws',
+      import: position?.import ?? test.declarationImport ?? test.import,
+      line: position?.line ?? test.lineStart,
+      operator: assertionError?.operator ?? 'throws',
       error,
       unexpected: true,
       message: error.message,
-      text: ('operator' in error ? error.operator : '') || '(uncaught)'
+      text: assertionError?.operator || '(uncaught)',
+      ...(assertionError ? { actual: assertionError.actual, expected: assertionError.expected } : {})
     });
   }
 

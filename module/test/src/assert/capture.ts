@@ -15,6 +15,21 @@ export interface CapturedAssertion extends Partial<Assertion> {
  */
 class $AssertCapture {
   #emitter = new EventEmitter();
+  #capturedErrors = new WeakSet<Error>();
+
+  /**
+   * Whether any collector is currently listening for assertions
+   */
+  hasListeners(): boolean {
+    return this.#emitter.listenerCount('assert') > 0;
+  }
+
+  /**
+   * Whether an error has already been recorded as an assertion event
+   */
+  isCaptured(error: Error): boolean {
+    return this.#capturedErrors.has(error);
+  }
 
   /**
    * Collect all events until the handler is closed
@@ -47,6 +62,9 @@ class $AssertCapture {
   }
 
   add(a: CapturedAssertion): void {
+    if (a.error) {
+      this.#capturedErrors.add(a.error);
+    }
     this.#emitter.emit('assert', a);
   }
 }
