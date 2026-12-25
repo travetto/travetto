@@ -12,7 +12,7 @@ import { type Class, castTo, isPlainRecord, isRecord, JSONUtil, RuntimeError, ty
 import { type SchemaBasicType, type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { SQLModelSchemaUtil } from './schema.ts';
-import type { JSONSqlPathMode, ResolvedPathContext, SchemaContext, TableContext } from './types.ts';
+import type { JSONSqlPathMode, ResolvedPathContext, TableContext } from './types.ts';
 
 export interface TransactionStatements {
   begin: string;
@@ -77,8 +77,6 @@ export abstract class AbstractANSI99Dialect {
     commit: 'COMMIT;',
     commitNested: 'RELEASE SAVEPOINT $1;'
   };
-
-  static SCHEMA_CACHE = new Map<Class, SchemaContext<unknown>>();
 
   returningSupport = false;
   suggestLikeOperator = 'LIKE';
