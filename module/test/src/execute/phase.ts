@@ -11,7 +11,6 @@ const TEST_PHASE_TIMEOUT = TimeUtil.duration(Env.TRV_TEST_PHASE_TIMEOUT.value ??
  * Handles BeforeAll, BeforeEach, AfterEach, AfterAll
  */
 export class TestPhaseManager {
-  #progress: ('all' | 'each')[] = [];
   #suite: SuiteConfig;
   #instance: unknown;
 
@@ -43,7 +42,6 @@ export class TestPhaseManager {
    * Start a new phase
    */
   async startPhase(phase: 'all' | 'each'): Promise<void> {
-    this.#progress.unshift(phase);
     return this.runPhase(phase === 'all' ? 'beforeAll' : 'beforeEach');
   }
 
@@ -51,7 +49,6 @@ export class TestPhaseManager {
    * End a phase
    */
   async endPhase(phase: 'all' | 'each'): Promise<void> {
-    this.#progress.shift();
     return this.runPhase(phase === 'all' ? 'afterAll' : 'afterEach');
   }
 
