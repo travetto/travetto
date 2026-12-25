@@ -88,21 +88,8 @@ export class LintRegisterUtil {
     let changed = !existing;
     for (const [key, defaultValue] of Object.entries(VSCODE_SETTINGS_DEFAULTS)) {
       if (!(key in settings)) {
-        settings[key] = isRecord(defaultValue) ? { ...defaultValue } : defaultValue;
+        settings[key] = defaultValue;
         changed = true;
-      } else if (isRecord(defaultValue) && isRecord(settings[key])) {
-        const section: Record<string, unknown> = { ...settings[key] };
-        let sectionChanged = false;
-        for (const [nestedKey, nestedValue] of Object.entries(defaultValue)) {
-          if (!(nestedKey in section)) {
-            section[nestedKey] = nestedValue;
-            sectionChanged = true;
-          }
-        }
-        if (sectionChanged) {
-          settings[key] = section;
-          changed = true;
-        }
       }
     }
 
