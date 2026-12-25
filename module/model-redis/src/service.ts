@@ -44,11 +44,11 @@ import type { RedisModelConfig } from './config.ts';
 
 const TERMINATOR = '\xff';
 
-type RedisScan = ({ key: string } | { match: string } | { prefix: string }) & { reverse?: boolean };
+type RedisScan = { key: string; prefix?: string } | { match: string };
 type RedisClient = ReturnType<typeof createClient>;
 type RedisMulti = ReturnType<RedisClient['multi']>;
 type ScanState = { cursor?: string; ids: string[] };
-type ScanOp = 'scan' | 'sScan' | 'zRange';
+type ScanOp = 'scan' | 'zRange';
 
 /**
  * A model service backed by redis
@@ -85,27 +85,17 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
       case 'scan':
         output = await this.client.scan(cursor ?? '0', flags).then(result => ({ cursor: result.cursor, ids: result.keys }));
         break;
-      case 'sScan':
-        output = await this.client.sScan(key!, cursor ?? '0', flags).then(result => ({ cursor: result.cursor, ids: result.members }));
-        break;
       case 'zRange': {
         const offset = cursor ? +cursor : 0;
         const prefix = 'prefix' in search ? search.prefix : undefined;
 
-        let bounds: [number | string, number | string];
-
-        if (prefix !== undefined) {
-          bounds = [prefix ? `[${prefix}` : '-', `(${prefix}${TERMINATOR}`];
-        } else {
-          bounds = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
-        }
-        if (search.reverse) {
-          bounds = [bounds[1], bounds[0]];
-        }
+        const bounds: [number | string, number | string] =
+          prefix !== undefined
+            ? [prefix ? `[${prefix}` : '-', `(${prefix}${TERMINATOR}`]
+            : [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
 
         const result = await this.client.zRange(key!, ...bounds, {
           BY: prefix ? 'LEX' : 'SCORE',
-          REV: search.reverse,
           LIMIT: { offset, count }
         });
         output = { cursor: result.length ? (offset + result.length).toString() : undefined, ids: result };
@@ -141,7 +131,6 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
     const computed = ModelIndexedComputedIndex.get(idx, body).validate();
     const fullKey = this.#resolveKey(cls, idx.name, computed.getKey());
     switch (idx.type) {
-      // case 'indexed:keyed': return this.#streamValues('sScan', { key: fullKey }, options);
       case 'indexed:sorted': {
         return this.#streamValues('zRange', { key: fullKey, prefix: options?.prefix }, options);
       }
