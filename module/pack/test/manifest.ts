@@ -83,10 +83,10 @@ class PackManifestTests {
         line.every((token, tokenIndex) => token === expectedChdirAfter[tokenIndex])
     );
 
-    assert.ok(moduleExportIndex >= 0, `Expected ${expectedModuleExport.join(' ')} in ejected lines`);
-    assert.ok(autoBuildExportIndex >= 0, `Expected ${expectedAutoBuildExport.join(' ')} in ejected lines`);
-    assert.ok(chdirBeforeIndex >= 0, `Expected ${expectedChdirBefore.join(' ')} before manifest:production command`);
-    assert.ok(commandIndex >= 0, `Expected ${expectedCommand.join(' ')} in ejected lines`);
+    assert.greaterThanOrEqual(moduleExportIndex, 0, `Expected ${expectedModuleExport.join(' ')} in ejected lines`);
+    assert.greaterThanOrEqual(autoBuildExportIndex, 0, `Expected ${expectedAutoBuildExport.join(' ')} in ejected lines`);
+    assert.greaterThanOrEqual(chdirBeforeIndex, 0, `Expected ${expectedChdirBefore.join(' ')} before manifest:production command`);
+    assert.greaterThanOrEqual(commandIndex, 0, `Expected ${expectedCommand.join(' ')} in ejected lines`);
     assert.lessThan(chdirBeforeIndex, commandIndex, 'Expected chdir to workspace path before manifest:production command');
     assert.greaterThan(chdirAfterIndex, commandIndex, `Expected ${expectedChdirAfter.join(' ')} after manifest:production command`);
     assert.strictEqual(
@@ -137,8 +137,8 @@ class PackManifestTests {
       line => line.length === expectedCopy.length && line.every((token, index) => token === expectedCopy[index])
     );
 
-    assert.ok(mkdirIndex >= 0, `Expected ${expectedMkdir.join(' ')} in ejected lines`);
-    assert.ok(copyIndex >= 0, `Expected ${expectedCopy.join(' ')} in ejected lines`);
+    assert.greaterThanOrEqual(mkdirIndex, 0, `Expected ${expectedMkdir.join(' ')} in ejected lines`);
+    assert.greaterThanOrEqual(copyIndex, 0, `Expected ${expectedCopy.join(' ')} in ejected lines`);
     assert.lessThan(mkdirIndex, copyIndex, 'Expected mkdir before copyRecursive');
   }
 

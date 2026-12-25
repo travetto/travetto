@@ -7,13 +7,13 @@ import { Suite, Test } from '@travetto/test';
 export class UtilTest {
   @Test()
   verifyUUID() {
-    assert.strictEqual(Util.uuid().length, 32);
+    assert.hasLength(Util.uuid(), 32);
     assert.match(Util.uuid(), /^[0-9a-f]{32}$/);
   }
 
   @Test()
   verifyRandomId() {
-    assert.strictEqual(Util.randomId(64).length, 64);
+    assert.hasLength(Util.randomId(64), 64);
     assert.match(Util.randomId(64), /^[0-9a-f]{64}$/);
   }
 
@@ -187,7 +187,7 @@ export class UtilTest {
     ].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert.strictEqual(parts.length, 2);
+    assert.hasLength(parts, 2);
 
     assert.strictEqual(parts[0].message, 'at MyClass.myMethod');
     assert.strictEqual(parts[0].filename, '/project/src/file.ts');
@@ -206,7 +206,7 @@ export class UtilTest {
     const stack = '    at doWork (C:\\home\\user\\project\\src\\app.ts:42:7)';
 
     const parts = Util.stackTraceToParts(stack);
-    assert.strictEqual(parts.length, 1);
+    assert.hasLength(parts, 1);
     assert.strictEqual(parts[0].filename, 'C:/home/user/project/src/app.ts');
     assert.strictEqual(parts[0].line, 42);
     assert.strictEqual(parts[0].column, 7);
@@ -217,7 +217,7 @@ export class UtilTest {
     const stack = ['Error: oops', 'some plain text line', '    at realFrame (/src/index.ts:1:1)'].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert.strictEqual(parts.length, 1);
+    assert.hasLength(parts, 1);
     assert.strictEqual(parts[0].filename, '/src/index.ts');
   }
 
@@ -227,7 +227,7 @@ export class UtilTest {
     const stack = '    at eval (eval at <anonymous> (/src/runner.ts:5:3))';
 
     const parts = Util.stackTraceToParts(stack);
-    assert.strictEqual(parts.length, 1);
+    assert.hasLength(parts, 1);
     // The inner filename segment after the second '(' won't have a colon-separated line
     assert(parts[0].line === -1 || typeof parts[0].line === 'number');
     assert.strictEqual(parts[0].message, 'at eval (eval at <anonymous>');

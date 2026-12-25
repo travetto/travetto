@@ -201,12 +201,12 @@ export abstract class CacheServiceSuite {
     await service.getUser('200');
     const start = Date.now();
     await service.getUser('200');
-    assert(Date.now() - start <= this.baseLatency + 100);
+    assert.lessThanOrEqual(Date.now() - start, this.baseLatency + 100);
 
     await service.deleteUser('200');
     const start2 = Date.now();
     await service.getUser('200');
-    assert(Date.now() - start2 >= 100);
+    assert.greaterThanOrEqual(Date.now() - start2, 100);
 
     // First time is free
     await service.deleteUser('200');
@@ -226,14 +226,14 @@ export abstract class CacheServiceSuite {
     for (let i = 0; i < 10; i += 1) {
       const start = Date.now();
       await service.getUser(`${i}`);
-      assert(Date.now() - start >= 100);
+      assert.greaterThanOrEqual(Date.now() - start, 100);
     }
 
     // Read cache
     for (let i = 0; i < 10; i += 1) {
       const start = Date.now();
       await service.getUser(`${i}`);
-      assert(Date.now() - start <= this.baseLatency + 100);
+      assert.lessThanOrEqual(Date.now() - start, this.baseLatency + 100);
     }
 
     await service.deleteAllUsers();
@@ -242,14 +242,14 @@ export abstract class CacheServiceSuite {
     for (let i = 0; i < 10; i += 1) {
       const start = Date.now();
       await service.getUser(`${i}`);
-      assert(Date.now() - start >= 100);
+      assert.greaterThanOrEqual(Date.now() - start, 100);
     }
 
     // Read cache
     for (let i = 0; i < 10; i += 1) {
       const start = Date.now();
       await service.getUser(`${i}`);
-      assert(Date.now() - start <= this.baseLatency + 100);
+      assert.lessThanOrEqual(Date.now() - start, this.baseLatency + 100);
     }
   }
 }

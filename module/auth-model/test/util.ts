@@ -14,7 +14,7 @@ export class UtilTest {
   @Test()
   async testPassword() {
     const { hash, salt } = await AuthModelUtil.generatePassword('hello', 32);
-    assert.strictEqual(salt.length, 32);
+    assert.hasLength(salt, 32);
     assert.notStrictEqual(hash, 'hello');
   }
 }

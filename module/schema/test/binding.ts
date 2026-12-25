@@ -38,7 +38,7 @@ class DataBinding {
     assert.instanceOf(person.dob, Date);
     assert.strictEqual(person.dob.toISOString(), '2018-01-01T00:00:00.000Z');
     assert.strictEqual(person.address.street1, '1234 Fun');
-    assert.strictEqual(person.counts.length, 2);
+    assert.hasLength(person.counts, 2);
     assert.instanceOf(person.counts[0], Count);
     assert.strictEqual(person.counts[0].value, 20.55555);
   }
@@ -102,7 +102,7 @@ class DataBinding {
     });
 
     assert(p.counts);
-    assert.strictEqual(p.counts.length, 3);
+    assert.hasLength(p.counts, 3);
     assert.instanceOf(p.counts[0], Count);
     assert.strictEqual(p.counts[1], null);
     assert.instanceOf(p.counts[2], Count);
@@ -126,7 +126,7 @@ class DataBinding {
     ].map(v => BasePoly.from(v));
 
     assert(items);
-    assert.strictEqual(items.length, 2);
+    assert.hasLength(items, 2);
     assert.instanceOf(items[0], Poly1);
     assert.strictEqual(items[0].type, 'poly1');
     assert(!('names' in items[0]));

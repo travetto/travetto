@@ -35,7 +35,7 @@ export class ConfigureTest {
     const schema = SchemaRegistryIndex.getConfig(TestController);
     assert.match(schema.description ?? '', /.*Fun.*/);
 
-    assert.strictEqual(config.endpoints.length, 1);
+    assert.hasLength(config.endpoints, 1);
 
     const ep = config.endpoints[0];
     const { parameters: params } = SchemaRegistryIndex.get(ep.class).getMethod(ep.methodName);
@@ -46,7 +46,7 @@ export class ConfigureTest {
     const endpointSchema = SchemaRegistryIndex.get(TestController).getMethod(ep.methodName);
     assert.strictEqual(endpointSchema.description, 'Get user by name');
 
-    assert.strictEqual(ep.parameters.length, 1);
+    assert.hasLength(ep.parameters, 1);
 
     assert.strictEqual(params[0].name, 'name');
     assert.strictEqual(params[0].description, 'User name as a number');

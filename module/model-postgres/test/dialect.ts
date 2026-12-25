@@ -42,7 +42,7 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
       class: ParentModel,
       fields: [{ child: { age: 1 } }]
     });
-    assert(postgresCreateIndexSql.includes('((("child"->>\'age\')))::NUMERIC)'));
+    assert.includes(postgresCreateIndexSql, '((("child"->>\'age\')))::NUMERIC)');
   }
 
   @Test()

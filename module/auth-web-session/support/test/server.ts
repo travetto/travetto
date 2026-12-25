@@ -137,7 +137,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     const response = await this.request<{ body: number }>({ context: { httpMethod: 'PUT', path: '/test/session/body' }, body: payload });
-    assert.strictEqual(response.headers.getSetCookie().length, 0);
+    assert.hasLength(response.headers.getSetCookie(), 0);
   }
 
   @Test()

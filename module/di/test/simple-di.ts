@@ -158,7 +158,7 @@ class DiTest2 {
     assert.greaterThan(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(SpecificPattern);
-    assert.strictEqual(spec.length, 1);
+    assert.hasLength(spec, 1);
 
     assert.strictEqual(types[0], spec[0]);
 
@@ -188,16 +188,16 @@ class DiTest2 {
   @Test('overridden via subclass')
   async subclassVerification() {
     const types = DependencyRegistryIndex.getCandidates(UsableMainClass);
-    assert.strictEqual(types.length, 2);
+    assert.hasLength(types, 2);
 
     const spec = DependencyRegistryIndex.getCandidates(UsableSubClass);
-    assert.strictEqual(spec.length, 1);
+    assert.hasLength(spec, 1);
 
     const specInst = await DependencyRegistryIndex.getInstance(UsableSubClass);
     assert.strictEqual(specInst.constructor, UsableSubClass);
 
     const specSpec = DependencyRegistryIndex.getCandidates(UsableSubSubClass);
-    assert.strictEqual(specSpec.length, 2);
+    assert.hasLength(specSpec, 2);
 
     await assert.rejects(() => DependencyRegistryIndex.getInstance(UsableSubSubClass), /Multiple candidate/i);
   }
@@ -205,7 +205,7 @@ class DiTest2 {
   @Test('loose resolution')
   async looseResolution() {
     const types = DependencyRegistryIndex.getCandidates(LooseResolutionClass);
-    assert.strictEqual(types.length, 2);
+    assert.hasLength(types, 2);
 
     const inst = await DependencyRegistryIndex.getInstance(LooseResolutionClass);
 

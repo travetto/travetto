@@ -86,8 +86,8 @@ class DataGenerationSuite {
   @Test()
   verifyNumberGen() {
     const user = SchemaFaker.generate(UserScore);
-    assert(user.score >= -10);
-    assert(user.score <= 100);
+    assert.greaterThanOrEqual(user.score, -10);
+    assert.lessThanOrEqual(user.score, 100);
     const scoreText = `${user.score}`;
     assert(!scoreText.includes('.') || scoreText.split('.')[1].length < 3);
   }
@@ -102,7 +102,7 @@ class DataGenerationSuite {
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
     assert.typeOf(instance.uuidField, 'string');
-    assert.strictEqual(instance.uuidField.length, 32);
+    assert.hasLength(instance.uuidField, 32);
     assert.match(instance.uuidField, CommonRegex.uuid);
   }
 

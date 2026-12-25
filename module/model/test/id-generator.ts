@@ -50,11 +50,11 @@ export class ModelIdGeneratorSuite {
     assert.typeOf(generator, 'function');
 
     const generatedId = generator();
-    assert.strictEqual(generatedId.length, 32);
+    assert.hasLength(generatedId, 32);
     assert.match(generatedId, /^[0-9a-f]{32}$/i);
 
     const secondId = generator();
-    assert.strictEqual(secondId.length, 32);
+    assert.hasLength(secondId, 32);
     assert.notStrictEqual(generatedId, secondId);
   }
 
@@ -77,7 +77,7 @@ export class ModelIdGeneratorSuite {
     await Registry.init();
     const defaultItem = await ModelCrudUtil.preCreate(DefaultModel, DefaultModel.from({ name: 'test' }));
     assert.notStrictEqual(defaultItem.id, undefined);
-    assert.strictEqual(defaultItem.id.length, 32);
+    assert.hasLength(defaultItem.id, 32);
 
     const customItem = await ModelCrudUtil.preCreate(CustomModel, CustomModel.from({ value: 'val' }));
     assert.notStrictEqual(customItem.id, undefined);

@@ -44,7 +44,7 @@ class LlmSupportToolingTest {
     });
 
     const bound = await bindAndValidate(PlanResponseSchema, output);
-    assert.strictEqual(bound.plans.length, 1);
+    assert.hasLength(bound.plans, 1);
     assert.strictEqual(bound.plans[0].operationId, 'create-web-route');
   }
 

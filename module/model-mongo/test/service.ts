@@ -32,14 +32,14 @@ class MongoBasicSuite extends ModelBasicSuite {
   async testId() {
     const svc = await this.service;
     const user = await svc.create(UniqueUser, UniqueUser.from({ name: 'bob' }));
-    assert.strictEqual(user.id.length, 32);
+    assert.hasLength(user.id, 32);
   }
 
   @Test()
   async upsert() {
     const svc = await this.service;
     const user = await svc.upsert(UniqueUser, UniqueUser.from({ name: 'bob' }));
-    assert.strictEqual(user.id.length, 32);
+    assert.hasLength(user.id, 32);
 
     const found = await svc.get(UniqueUser, user.id);
     assert.strictEqual(found.id, user.id);

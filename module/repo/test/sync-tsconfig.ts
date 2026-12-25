@@ -72,7 +72,7 @@ class RepoSyncTsconfigTests {
       const firstResult = await syncTsconfigs(demoDirectory);
 
       assert.strictEqual(firstResult.total, 4);
-      assert.strictEqual(firstResult.written.length, 4);
+      assert.hasLength(firstResult.written, 4);
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.solution.json'), 'utf8')) as {
         files: string[];
@@ -99,7 +99,7 @@ class RepoSyncTsconfigTests {
 
       const secondResult = await syncTsconfigs(demoDirectory);
       assert.strictEqual(secondResult.total, 4);
-      assert.strictEqual(secondResult.written.length, 0);
+      assert.hasLength(secondResult.written, 0);
     } finally {
       if (originalModule === undefined) {
         delete process.env.TRV_MODULE;

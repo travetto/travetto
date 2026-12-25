@@ -159,7 +159,7 @@ class SchemaSuite {
     };
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
-    assert.strictEqual(changed.length, 2);
+    assert.hasLength(changed, 2);
     assert.includes(changed, 'age');
     assert.includes(changed, 'email');
   }
@@ -185,7 +185,7 @@ class SchemaSuite {
     };
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
-    assert.strictEqual(changed.length, 2);
+    assert.hasLength(changed, 2);
     assert.includes(changed, 'age');
     assert.includes(changed, 'email');
   }

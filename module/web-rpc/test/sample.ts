@@ -124,7 +124,7 @@ class WebRpcSuite extends BaseWebSuite {
     });
 
     assert(Array.isArray(list));
-    assert.strictEqual(list.length, 1);
+    assert.hasLength(list, 1);
     assert(list[0]);
     assert(list[0].id);
     assert.strictEqual(list[0].text, 'A new item');

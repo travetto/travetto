@@ -21,7 +21,7 @@ export class BinaryMetadataUtilSuite {
     const blobBytes = await buffer(blob.stream());
     const allBytes = await this.fixture.readBinaryArray('/logo.png');
     assert.greaterThan(blob.size, 0);
-    assert.strictEqual(blob.size, blobBytes.length);
+    assert.hasLength(blob, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert(Buffer.isBuffer(blobBytes));
     assert(Buffer.isBuffer(allBytes));
@@ -38,7 +38,7 @@ export class BinaryMetadataUtilSuite {
     await BinaryMetadataUtil.compute(blob);
     const blobBytes = await buffer(blob.stream());
     const allBytes = await buffer(blob.stream());
-    assert.strictEqual(blob.size, blobBytes.length);
+    assert.hasLength(blob, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert(BinaryUtil.isBinaryArray(blobBytes));
   }
@@ -84,6 +84,6 @@ export class BinaryMetadataUtilSuite {
   async verifyHashBinaryInput() {
     const input = Buffer.from('binary data');
     const hash = BinaryMetadataUtil.hash(input, { length: 10 });
-    assert.strictEqual(hash.length, 10);
+    assert.hasLength(hash, 10);
   }
 }

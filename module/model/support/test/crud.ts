@@ -350,7 +350,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     if (this.indexLimitSkew) {
       assert(found.length > 0 && found.length < this.indexLimitSkew);
     } else {
-      assert.strictEqual(found.length, 1);
+      assert.hasLength(found, 1);
     }
   }
 
@@ -421,9 +421,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       names: ['rob', 'tom'],
       simples: [{ name: 'roger' }, { name: 'dodger' }]
     });
-    assert.strictEqual(o.names.length, 2);
+    assert.hasLength(o.names, 2);
     assert(o.simples);
-    assert.strictEqual(o.simples.length, 2);
+    assert.hasLength(o.simples, 2);
 
     const o2 = await service.updatePartial(SimpleList, {
       id: o.id,
@@ -431,9 +431,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       simples: [{ name: 'jim' }]
     });
 
-    assert.strictEqual(o2.names.length, 1);
+    assert.hasLength(o2.names, 1);
     assert(o2.simples);
-    assert.strictEqual(o2.simples.length, 1);
+    assert.hasLength(o2.simples, 1);
   }
 
   @Test('Verify bigint storage and retrieval')

@@ -110,8 +110,8 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     for (const el of rejected) {
       assert.instanceOf(el.reason, NotFoundError);
     }
-    assert.strictEqual(fulfilled.length, 1);
-    assert.strictEqual(rejected.length, todo1v.length - 1);
+    assert.hasLength(fulfilled, 1);
+    assert.hasLength(rejected, todo1v.length - 1);
 
     const succeeded = fulfilled[0];
     assert.strictEqual(succeeded.value.id, todo1.id);
@@ -219,28 +219,28 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
 
     // Test equality
     const exact = await svc.query(BigIntModel, { where: { largeNumber: 200n } });
-    assert.strictEqual(exact.length, 1);
+    assert.hasLength(exact, 1);
     assert.strictEqual(exact[0].largeNumber, 200n);
     assert.strictEqual(exact[0].optionalBigInt, 2000n);
 
     // Test greater than
     const greaterThan = await svc.query(BigIntModel, { where: { largeNumber: { $gt: 200n } } });
-    assert.strictEqual(greaterThan.length, 3);
+    assert.hasLength(greaterThan, 3);
     assert(greaterThan.every(x => x.largeNumber > 200n));
 
     // Test less than or equal
     const lessThanOrEqual = await svc.query(BigIntModel, { where: { largeNumber: { $lte: 300n } } });
-    assert.strictEqual(lessThanOrEqual.length, 3);
+    assert.hasLength(lessThanOrEqual, 3);
     assert(lessThanOrEqual.every(x => x.largeNumber <= 300n));
 
     // Test range query
     const range = await svc.query(BigIntModel, { where: { largeNumber: { $gte: 100n, $lte: 300n } } });
-    assert.strictEqual(range.length, 3);
+    assert.hasLength(range, 3);
     assert(range.every(x => x.largeNumber >= 100n && x.largeNumber <= 300n));
 
     // Test with optional field
     const withOptional = await svc.query(BigIntModel, { where: { optionalBigInt: { $exists: true } } });
-    assert.strictEqual(withOptional.length, 3);
+    assert.hasLength(withOptional, 3);
     assert(withOptional.every(x => x.optionalBigInt !== undefined));
 
     // Test count with bigint condition
@@ -267,7 +267,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
 
     // Verify updates
     const results = await svc.query(BigIntModel, { where: { optionalBigInt: 5000n } });
-    assert.strictEqual(results.length, 2);
+    assert.hasLength(results, 2);
     assert(results.every(x => x.optionalBigInt === 5000n));
     assert(results.every(x => x.largeNumber <= 200n));
   }

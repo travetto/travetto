@@ -99,3 +99,37 @@ declare module 'node:assert' {
    */
   export function typeOf<K extends keyof TypeOfMap>(value: unknown, expectedType: K, message?: string): asserts value is TypeOfMap[K];
 }
+
+declare module 'node:assert/strict' {
+  import {
+    doesNotInclude,
+    greaterThan,
+    greaterThanOrEqual,
+    hasLength,
+    includes,
+    inRange,
+    instanceOf,
+    isEmpty,
+    isNotEmpty,
+    lessThan,
+    lessThanOrEqual,
+    typeOf
+  } from 'node:assert';
+
+  namespace strict {
+    export {
+      doesNotInclude,
+      greaterThan,
+      greaterThanOrEqual,
+      hasLength,
+      includes,
+      inRange,
+      instanceOf,
+      isEmpty,
+      isNotEmpty,
+      lessThan,
+      lessThanOrEqual,
+      typeOf
+    };
+  }
+}

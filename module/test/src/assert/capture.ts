@@ -34,7 +34,10 @@ class $AssertCapture {
     module.registerHooks({
       resolve: (specifier, context, nextResolve) => {
         const parentUrl = context.parentURL ?? '';
-        const isTestFile = parentUrl.includes('/test/') && !parentUrl.includes('/src/') && !parentUrl.includes('/support/');
+        const isTestFile =
+          parentUrl.includes('/test/') &&
+          !parentUrl.includes('/src/') &&
+          (!parentUrl.includes('/support/') || parentUrl.includes('/support/test/'));
         if (ASSERT_SPECIFIERS.has(specifier) && isTestFile) {
           return { url: proxyUrl, shortCircuit: true };
         }

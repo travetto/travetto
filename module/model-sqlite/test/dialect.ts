@@ -39,7 +39,7 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
     const resolvedContext = this.dialect.resolvePath(tableContext, ['child', 'name'], 'read');
     const { sql } = this.dialect.compileArrayEquals(resolvedContext, '$$1', { name: 'bob' });
 
-    assert(sql.includes('json_patch('));
+    assert.includes(sql, 'json_patch(');
     assert.includes(sql, '= elem.value');
   }
 

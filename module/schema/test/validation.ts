@@ -241,7 +241,7 @@ class Validation {
     });
 
     assert(item.all);
-    assert.strictEqual(item.all.length, 3);
+    assert.hasLength(item.all, 3);
     assert.instanceOf(item.all[0], SubClassB);
     assert.instanceOf(item.all[1], SubClassC);
     assert.instanceOf(item.all[2], ParentClassA);
@@ -372,7 +372,7 @@ class Validation {
       () => SchemaValidator.validate(Accessors, asFull({})),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 2);
+        assert.hasLength(err.details.errors, 2);
         assert.strictEqual(err.details.errors[0].path, 'color');
         assert.strictEqual(err.details.errors[0].message, 'color is required');
         assert.strictEqual(err.details.errors[1].path, 'area');
@@ -390,7 +390,7 @@ class Validation {
       () => SchemaValidator.validate(TemplateLit, asFull({})),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'age');
         assert.strictEqual(err.details.errors[0].message, 'age is required');
         return true;
@@ -402,7 +402,7 @@ class Validation {
         () => SchemaValidator.validate(TemplateLit, castTo({ age })),
         err => {
           assert.instanceOf(err, ValidationResultError);
-          assert.strictEqual(err.details.errors.length, 1);
+          assert.hasLength(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'age');
           assert(err.details.errors[0].message.startsWith('age must match'));
           return true;
@@ -422,7 +422,7 @@ class Validation {
         () => SchemaValidator.validate(TemplateLit, castTo({ age: '19-ys', heights })),
         err => {
           assert.instanceOf(err, ValidationResultError);
-          assert.strictEqual(err.details.errors.length, 1);
+          assert.hasLength(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'heights[0]');
           assert(err.details.errors[0].message.startsWith('heights[0] must match'));
           return true;
@@ -443,7 +443,7 @@ class Validation {
       () => SchemaValidator.validate(RangeSchema, { value: 9 }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.includes(err.details.errors[0].message, 'is less than (10)');
         return true;
@@ -454,7 +454,7 @@ class Validation {
       () => SchemaValidator.validate(RangeSchema, { value: 101 }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.includes(err.details.errors[0].message, 'is greater than (100)');
         return true;
@@ -476,7 +476,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: 42 })),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -487,7 +487,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: '42' })),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -499,7 +499,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntSchema, castTo({})),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;
@@ -520,7 +520,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntOptionalSchema, castTo({ value: 42 })),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -542,7 +542,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9n }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         assert.includes(err.details.errors[0].message, 'is less than');
@@ -555,7 +555,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 101n }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'max');
         assert.includes(err.details.errors[0].message, 'is greater than');
@@ -568,7 +568,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9007199254740991n }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'max');
         return true;
@@ -579,7 +579,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntRangeSchema, { value: -10n }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -599,7 +599,7 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [0, 5, -1] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         assert.includes(err.details.errors[0].message, 'is less than');
@@ -611,7 +611,7 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [-10, 5, 10] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[0]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -623,7 +623,7 @@ class Validation {
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;
@@ -643,7 +643,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [0n, 5n, -1n] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         assert.includes(err.details.errors[0].message, 'is less than');
@@ -655,7 +655,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [-10n, 5n, 10n] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[0]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -670,7 +670,7 @@ class Validation {
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [] }),
       err => {
         assert.instanceOf(err, ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.hasLength(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;

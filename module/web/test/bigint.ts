@@ -171,7 +171,7 @@ class BigIntWebTest extends BaseWebSuite {
     });
 
     assert(response1.body);
-    assert.strictEqual(response1.body.values.length, 3);
+    assert.hasLength(response1.body.values, 3);
     assert.strictEqual(response1.body.values[0], 1n);
     assert.strictEqual(response1.body.values[1], 2n);
     assert.strictEqual(response1.body.values[2], 3n);
@@ -182,7 +182,7 @@ class BigIntWebTest extends BaseWebSuite {
     });
 
     assert(response2.body);
-    assert.strictEqual(response2.body.values.length, 3);
+    assert.hasLength(response2.body.values, 3);
     assert.strictEqual(response2.body.values[0], 100n);
     assert.strictEqual(response2.body.values[1], 200n);
     assert.strictEqual(response2.body.values[2], 300n);
@@ -193,7 +193,7 @@ class BigIntWebTest extends BaseWebSuite {
     });
 
     assert(response3.body);
-    assert.strictEqual(response3.body.values.length, 3);
+    assert.hasLength(response3.body.values, 3);
     assert.strictEqual(response3.body.values[0], 10n);
     assert.strictEqual(response3.body.values[1], 20n);
     assert.strictEqual(response3.body.values[2], 30n);
@@ -210,7 +210,7 @@ class BigIntWebTest extends BaseWebSuite {
     });
 
     assert(response1.body);
-    assert.strictEqual(response1.body.values.length, 3);
+    assert.hasLength(response1.body.values, 3);
     assert.strictEqual(response1.body.values[0], 1n);
     assert.strictEqual(response1.body.values[1], 2n);
     assert.strictEqual(response1.body.values[2], 3n);
@@ -224,7 +224,7 @@ class BigIntWebTest extends BaseWebSuite {
     });
 
     assert(response2.body);
-    assert.strictEqual(response2.body.values.length, 3);
+    assert.hasLength(response2.body.values, 3);
     assert.strictEqual(response2.body.values[0], 100n);
     assert.strictEqual(response2.body.values[1], 200n);
     assert.strictEqual(response2.body.values[2], 300n);

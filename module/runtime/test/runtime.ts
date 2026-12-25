@@ -14,7 +14,7 @@ class RuntimeIndexTests {
   @Test()
   async testModuleExpression() {
     const found = RuntimeIndex.getModuleList('workspace');
-    assert(found.size >= 1);
+    assert.greaterThanOrEqual(found.size, 1);
     assert.includes(found, '@travetto/runtime');
 
     let found2 = RuntimeIndex.getModuleList('all');
@@ -33,11 +33,11 @@ class RuntimeIndexTests {
     assert.includes(found2, '@travetto/manifest');
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
-    assert.strictEqual(found3.size, found.size - 1);
+    assert.hasLength(found3, found.size - 1);
     assert.doesNotInclude(found3, '@travetto/runtime');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
-    assert.strictEqual(found3.size, found2.size - 1);
+    assert.hasLength(found3, found2.size - 1);
     assert.doesNotInclude(found3, '@travetto/runtime');
     assert.includes(found3, '@travetto/manifest');
 

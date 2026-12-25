@@ -38,7 +38,7 @@ class ImageUtilSuite {
 
     assert.greaterThan(optimized.byteLength, 0);
 
-    assert(imgBuffer.byteLength >= optimized.byteLength);
+    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
   }
 
   @Test('compress jpeg via pipe')
@@ -50,7 +50,7 @@ class ImageUtilSuite {
 
     assert.greaterThan(optimized.byteLength, 0);
 
-    assert(imgBuffer.byteLength >= optimized.byteLength);
+    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
 
     assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'avif');
   }
@@ -66,7 +66,7 @@ class ImageUtilSuite {
 
     assert.greaterThan(optimized.byteLength, 0);
 
-    assert(imgBuffer.byteLength >= optimized.byteLength);
+    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
 
     assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'jpeg');
   }
