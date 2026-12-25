@@ -8,10 +8,11 @@ import type { TestConfig, TestResult, TestRun, TestStatus } from './test.ts';
 
 export class TestModelUtil {
   /**
-   * Compute a numeric hash for a source line range of an indexed import
+   * Compute a source hash for a line range of an indexed import
    */
-  static computeSourceHash(importName: string, start?: number, end?: number): string | undefined {
+  static computeSourceHash(importName: string, lines?: [start: number, end: number, ...unknown[]]): string | undefined {
     const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    const [start, end] = lines ?? [];
     if (!sourceFile || !start || !end || start < 1 || end < start) {
       return;
     }

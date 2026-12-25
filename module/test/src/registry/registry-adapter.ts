@@ -76,7 +76,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
         import: importName,
         lineStart: lines?.[0],
         lineEnd: lines?.[1],
-        sourceHash: TestModelUtil.computeSourceHash(importName, lines?.[0], lines?.[1]),
+        sourceHash: TestModelUtil.computeSourceHash(importName, lines),
         tests: {},
         phaseHandlers: [],
         ...(isAbstract
@@ -105,7 +105,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
         lineEnd: lines?.[1],
         lineBodyStart: lines?.[2],
         methodName: method,
-        sourceHash: TestModelUtil.computeSourceHash(importName, lines?.[0], lines?.[1])
+        sourceHash: TestModelUtil.computeSourceHash(importName, lines)
       });
       this.#config.tests[method] = config;
     }
