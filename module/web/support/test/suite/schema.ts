@@ -284,7 +284,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
   @Test()
   async verifyShapeClass() {
     const responseType = getEndpointResponse('/classShape/:shape', 'GET');
-    assert.include(SchemaRegistryIndex, responseType?.type);
+    assert.includes(SchemaRegistryIndex, responseType?.type);
   }
 
   @Test()

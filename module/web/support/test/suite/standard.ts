@@ -83,14 +83,14 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   async testRegex() {
     const response = await this.request({ context: { httpMethod: 'PATCH', path: '/test/regexp/super-poodle-party' } });
     assert.deepStrictEqual(response.body, { path: 'poodle' });
-    assert.include(response.headers, 'ETag');
+    assert.includes(response.headers, 'ETag');
   }
 
   @Test()
   async testBuffer() {
     const response = await this.request({ context: { httpMethod: 'GET', path: '/test/buffer' } });
     assert.strictEqual(response.body, 'hello');
-    assert.include(response.headers, 'ETag');
+    assert.includes(response.headers, 'ETag');
   }
 
   @Test()
@@ -98,7 +98,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
     try {
       const response = await this.request({ context: { httpMethod: 'GET', path: '/test/stream' } });
       assert.strictEqual(response.body, 'hello');
-      assert.notInclude(response.headers, 'ETag');
+      assert.doesNotInclude(response.headers, 'ETag');
     } catch (err) {
       console.error(err);
       throw err;
@@ -160,7 +160,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         context: { httpMethod: 'GET', path: '/test/json' },
         headers: { 'Accept-Encoding': 'gzip;q=1' }
       });
-      assert.notInclude(response.headers, 'Content-Encoding');
+      assert.doesNotInclude(response.headers, 'Content-Encoding');
       assert.deepStrictEqual(response.body, { json: true });
     }
     for (const encoding of ['gzip', 'br', 'deflate']) {

@@ -12,7 +12,7 @@ class PathTests {
   @Test()
   verifyRelative() {
     const pwd = path.resolve().replace(/[a-z\- ]+/gi, '..');
-    assert.include(pwd, '../../..');
+    assert.includes(pwd, '../../..');
     assert.strictEqual(path.resolve(`${pwd}/test`), '/test');
   }
 

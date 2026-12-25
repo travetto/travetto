@@ -16,7 +16,7 @@ class StyleUtilTest {
 
     assert(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
     assert(output.includes('style="font-size: 16px;"') || output.includes('style="font-size:16px;"'));
-    assert.notInclude(output, '<style>');
+    assert.doesNotInclude(output, '<style>');
   }
 
   @Test('Verify Media Queries Preserved in Head')
@@ -43,7 +43,7 @@ class StyleUtilTest {
     assert.strictEqual(compiled.subject, 'Subject Line');
     assert.strictEqual(compiled.text, 'Plain text content');
     assert(compiled.html.includes('style="color: green;"') || compiled.html.includes('style="color:green;"'));
-    assert.include(compiled.html, '@media screen');
+    assert.includes(compiled.html, '@media screen');
     assert.match(compiled.html, /<head>.*<style>.*@media screen.*<\/style>.*<\/head>/s);
   }
 }

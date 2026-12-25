@@ -108,24 +108,24 @@ class AssertProxySuite {
     assert.instanceOf(errorValue, Error);
     assert.strictEqual(errorValue.message, 'sample');
 
-    assert.include('hello world', 'world');
-    assert.include([1, 2, 3], 2);
-    assert.include(new Set(['a', 'b']), 'a');
-    assert.include(new Map([['key', 1]]), 'key');
+    assert.includes('hello world', 'world');
+    assert.includes([1, 2, 3], 2);
+    assert.includes(new Set(['a', 'b']), 'a');
+    assert.includes(new Map([['key', 1]]), 'key');
 
-    assert.notInclude('hello world', 'xyz');
-    assert.notInclude([1, 2, 3], 4);
-    assert.notInclude(new Set(['a', 'b']), 'z');
-    assert.notInclude(new Map([['key', 1]]), 'missing');
+    assert.doesNotInclude('hello world', 'xyz');
+    assert.doesNotInclude([1, 2, 3], 4);
+    assert.doesNotInclude(new Set(['a', 'b']), 'z');
+    assert.doesNotInclude(new Map([['key', 1]]), 'missing');
 
-    assert.isAbove(5, 2);
-    assert.isAbove(5n, 2n);
-    assert.isBelow(2, 5);
-    assert.isBelow(2n, 5n);
-    assert.isAtLeast(5, 5);
-    assert.isAtLeast(6n, 5n);
-    assert.isAtMost(5, 5);
-    assert.isAtMost(4n, 5n);
+    assert.greaterThan(5, 2);
+    assert.greaterThan(5n, 2n);
+    assert.lessThan(2, 5);
+    assert.lessThan(2n, 5n);
+    assert.greaterThanOrEqual(5, 5);
+    assert.greaterThanOrEqual(6n, 5n);
+    assert.lessThanOrEqual(5, 5);
+    assert.lessThanOrEqual(4n, 5n);
     assert.isEmpty('');
     assert.isEmpty([]);
     assert.isEmpty(new Set());
@@ -134,9 +134,9 @@ class AssertProxySuite {
     assert.isNotEmpty([1]);
     assert.isNotEmpty(new Map([['key', 1]]));
     assert.isNotEmpty({ key: 1 });
-    assert.lengthOf('abc', 3);
-    assert.lengthOf([1, 2], 2);
-    assert.lengthOf(new Set([1, 2, 3]), 3);
+    assert.hasLength('abc', 3);
+    assert.hasLength([1, 2], 2);
+    assert.hasLength(new Set([1, 2, 3]), 3);
     assert.inRange(5, 1, 10);
     assert.inRange(1, 1, 10);
     assert.inRange(10, 1, 10);
@@ -150,29 +150,29 @@ class AssertProxySuite {
     assert.typeOf(1n, 'bigint');
 
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
-    assert.throws(() => assert.include('hello', 'xyz'), AssertionError);
-    assert.throws(() => assert.notInclude([1, 2], 2), AssertionError);
-    assert.throws(() => assert.isAbove(2, 2), AssertionError);
-    assert.throws(() => assert.isBelow(2, 2), AssertionError);
-    assert.throws(() => assert.isAtLeast(1, 2), AssertionError);
-    assert.throws(() => assert.isAtMost(3, 2), AssertionError);
+    assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
+    assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
+    assert.throws(() => assert.greaterThan(2, 2), AssertionError);
+    assert.throws(() => assert.lessThan(2, 2), AssertionError);
+    assert.throws(() => assert.greaterThanOrEqual(1, 2), AssertionError);
+    assert.throws(() => assert.lessThanOrEqual(3, 2), AssertionError);
     assert.throws(() => assert.isEmpty([1]), AssertionError);
     assert.throws(() => assert.isNotEmpty({}), AssertionError);
-    assert.throws(() => assert.lengthOf([1, 2], 3), AssertionError);
+    assert.throws(() => assert.hasLength([1, 2], 3), AssertionError);
     assert.throws(() => assert.inRange(11, 1, 10), AssertionError);
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
     assert(captured.some(item => item.operator === 'instanceOf'));
-    assert(captured.some(item => item.operator === 'include'));
-    assert(captured.some(item => item.operator === 'notInclude'));
-    assert(captured.some(item => item.operator === 'isAbove'));
-    assert(captured.some(item => item.operator === 'isBelow'));
-    assert(captured.some(item => item.operator === 'isAtLeast'));
-    assert(captured.some(item => item.operator === 'isAtMost'));
+    assert(captured.some(item => item.operator === 'includes'));
+    assert(captured.some(item => item.operator === 'doesNotInclude'));
+    assert(captured.some(item => item.operator === 'greaterThan'));
+    assert(captured.some(item => item.operator === 'lessThan'));
+    assert(captured.some(item => item.operator === 'greaterThanOrEqual'));
+    assert(captured.some(item => item.operator === 'lessThanOrEqual'));
     assert(captured.some(item => item.operator === 'isEmpty'));
     assert(captured.some(item => item.operator === 'isNotEmpty'));
-    assert(captured.some(item => item.operator === 'lengthOf'));
+    assert(captured.some(item => item.operator === 'hasLength'));
     assert(captured.some(item => item.operator === 'inRange'));
     assert(captured.some(item => item.operator === 'typeOf'));
   }

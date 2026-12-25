@@ -72,11 +72,11 @@ class CompilerCliTests {
   @Test()
   verifyHelpAndVersionFormatting() {
     const help = formatHelp();
-    assert.include(help, 'trvc [options]');
-    assert.include(help, '-b, --build');
-    assert.include(help, '-w, --watch');
-    assert.include(help, '--clean');
-    assert.include(help, '--noEmit');
+    assert.includes(help, 'trvc [options]');
+    assert.includes(help, '-b, --build');
+    assert.includes(help, '-w, --watch');
+    assert.includes(help, '--clean');
+    assert.includes(help, '--noEmit');
 
     const version = formatVersion();
     assert.match(version, /^trvc \S+ \(TypeScript \S+\)$/);

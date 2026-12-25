@@ -294,7 +294,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.instanceOf(final.createdDate, Date);
     assert.strictEqual(final.createdDate.getTime(), created?.getTime());
     assert.instanceOf(final.updatedDate, Date);
-    assert.isBelow(final.createdDate.getTime(), final.updatedDate?.getTime());
+    assert.lessThan(final.createdDate.getTime(), final.updatedDate?.getTime());
   }
 
   @Test('verify list')

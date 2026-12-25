@@ -160,8 +160,8 @@ class SchemaSuite {
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
     assert.strictEqual(changed.length, 2);
-    assert.include(changed, 'age');
-    assert.include(changed, 'email');
+    assert.includes(changed, 'age');
+    assert.includes(changed, 'email');
   }
 
   @Test('should detect removed fields')
@@ -186,8 +186,8 @@ class SchemaSuite {
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
     assert.strictEqual(changed.length, 2);
-    assert.include(changed, 'age');
-    assert.include(changed, 'email');
+    assert.includes(changed, 'age');
+    assert.includes(changed, 'email');
   }
 
   @Test('should return empty array when schemas match')

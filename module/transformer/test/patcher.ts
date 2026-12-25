@@ -72,11 +72,11 @@ export class AstPatcherSuite {
       });
 
       assert.strictEqual(result.usedFallback, false);
-      assert.include(result.outputText, 'return input + 1;');
+      assert.includes(result.outputText, 'return input + 1;');
       assert.ok(
         result.outputText.includes("export const marker = 'patched';") || result.outputText.includes('export const marker = "patched";')
       );
-      assert.notInclude(result.outputText, ': number');
+      assert.doesNotInclude(result.outputText, ': number');
       assert.ok(result.sourceMapText);
 
       const parsedMap = JSON.parse(result.sourceMapText) as {

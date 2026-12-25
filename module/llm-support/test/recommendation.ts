@@ -15,7 +15,7 @@ class LlmSupportRecommendationTest {
     const ids = new Set(output.map(item => item.id));
 
     for (const excludedId of EXCLUDED_OPERATION_IDS) {
-      assert.notInclude(ids, excludedId);
+      assert.doesNotInclude(ids, excludedId);
     }
   }
 
@@ -25,7 +25,7 @@ class LlmSupportRecommendationTest {
     const ids = new Set(output.map(item => item.id));
 
     for (const excludedId of EXCLUDED_OPERATION_IDS) {
-      assert.include(ids, excludedId);
+      assert.includes(ids, excludedId);
     }
   }
 
@@ -33,7 +33,7 @@ class LlmSupportRecommendationTest {
   async supportsCategoryFiltering() {
     const output = await recommend({ categories: ['email'] });
 
-    assert.isAbove(output.operations.length, 0);
+    assert.greaterThan(output.operations.length, 0);
     for (const op of output.operations) {
       assert.strictEqual(op.category, 'email');
     }
@@ -43,7 +43,7 @@ class LlmSupportRecommendationTest {
   async returnsSnippetsForSelectedOperations() {
     const output = await recommend({ categories: ['email'] });
 
-    assert.isAbove(output.snippets.length, 0);
+    assert.greaterThan(output.snippets.length, 0);
     assert(output.snippets.some(item => item.capabilityTags.includes('email')));
   }
 
@@ -51,7 +51,7 @@ class LlmSupportRecommendationTest {
   async filtersSnippetsByTag() {
     const output = await recommend({ snippetTags: ['cloudfront'] });
 
-    assert.isAbove(output.snippets.length, 0);
+    assert.greaterThan(output.snippets.length, 0);
     assert(output.snippets.every(item => item.capabilityTags.includes('cloudfront')));
   }
 
@@ -62,7 +62,7 @@ class LlmSupportRecommendationTest {
 
     for (const snippet of snippets) {
       for (const operationId of snippet.operationIds ?? []) {
-        assert.include(validIds, operationId, `Unknown operation id '${operationId}' in snippet '${snippet.sourceId}'`);
+        assert.includes(validIds, operationId, `Unknown operation id '${operationId}' in snippet '${snippet.sourceId}'`);
       }
     }
   }
@@ -72,11 +72,11 @@ class LlmSupportRecommendationTest {
     const ids = new Set<string>();
 
     for (const workflow of WORKFLOWS) {
-      assert.isAbove(workflow.id.length, 0);
-      assert.notInclude(ids, workflow.id, `Duplicate workflow id '${workflow.id}'`);
+      assert.greaterThan(workflow.id.length, 0);
+      assert.doesNotInclude(ids, workflow.id, `Duplicate workflow id '${workflow.id}'`);
       ids.add(workflow.id);
-      assert.include(workflow.commandDiscoveryRule, 'cli:schema');
-      assert.isAbove(workflow.recommendedModules.length, 0);
+      assert.includes(workflow.commandDiscoveryRule, 'cli:schema');
+      assert.greaterThan(workflow.recommendedModules.length, 0);
     }
   }
 
@@ -87,13 +87,13 @@ class LlmSupportRecommendationTest {
     const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
     for (const op of ops) {
-      assert.isAbove(op.id.length, 0);
+      assert.greaterThan(op.id.length, 0);
       assert.match(op.id, idPattern, `Operation id should be kebab-case: '${op.id}'`);
-      assert.notInclude(ids, op.id, `Duplicate operation id '${op.id}'`);
+      assert.doesNotInclude(ids, op.id, `Duplicate operation id '${op.id}'`);
       ids.add(op.id);
 
-      assert.isAbove(op.title.length, 0, `Operation '${op.id}' is missing title`);
-      assert.isAbove(op.summary.length, 0, `Operation '${op.id}' is missing summary`);
+      assert.greaterThan(op.title.length, 0, `Operation '${op.id}' is missing title`);
+      assert.greaterThan(op.summary.length, 0, `Operation '${op.id}' is missing summary`);
 
       const moduleNames = [...op.requiredModules, ...op.optionalModules];
       const duplicateModules = moduleNames.filter((item, idx, arr) => arr.indexOf(item) !== idx);
@@ -121,10 +121,10 @@ class LlmSupportRecommendationTest {
   async includesReleaseAndPipelineOperations() {
     const ids = new Set(recommendOperations({ includeExcluded: false }).map(item => item.id));
 
-    assert.include(ids, 'openapi-spec-pipeline');
-    assert.include(ids, 'openapi-client-generation');
-    assert.include(ids, 'aws-lambda-package-and-deploy');
-    assert.include(ids, 'pack-docker-release');
-    assert.include(ids, 'repo-version-release');
+    assert.includes(ids, 'openapi-spec-pipeline');
+    assert.includes(ids, 'openapi-client-generation');
+    assert.includes(ids, 'aws-lambda-package-and-deploy');
+    assert.includes(ids, 'pack-docker-release');
+    assert.includes(ids, 'repo-version-release');
   }
 }

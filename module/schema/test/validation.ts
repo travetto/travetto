@@ -445,7 +445,7 @@ class Validation {
         assert.instanceOf(err, ValidationResultError);
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
-        assert.include(err.details.errors[0].message, 'is less than (10)');
+        assert.includes(err.details.errors[0].message, 'is less than (10)');
         return true;
       }
     );
@@ -456,7 +456,7 @@ class Validation {
         assert.instanceOf(err, ValidationResultError);
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
-        assert.include(err.details.errors[0].message, 'is greater than (100)');
+        assert.includes(err.details.errors[0].message, 'is greater than (100)');
         return true;
       }
     );
@@ -545,7 +545,7 @@ class Validation {
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert.include(err.details.errors[0].message, 'is less than');
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );
@@ -558,7 +558,7 @@ class Validation {
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'max');
-        assert.include(err.details.errors[0].message, 'is greater than');
+        assert.includes(err.details.errors[0].message, 'is greater than');
         return true;
       }
     );
@@ -602,7 +602,7 @@ class Validation {
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert.include(err.details.errors[0].message, 'is less than');
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );
@@ -646,7 +646,7 @@ class Validation {
         assert.strictEqual(err.details.errors.length, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert.include(err.details.errors[0].message, 'is less than');
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );

@@ -69,14 +69,14 @@ class WebHeaderUtilSuite {
       partitioned: true
     };
     const parts = WebHeaderUtil.buildCookieSuffix(c);
-    assert.include(parts, 'path=/');
-    assert.include(parts, 'expires=Wed, 01 Jan 2020 00:00:00 GMT');
-    assert.include(parts, 'domain=example.com');
-    assert.include(parts, 'priority=high');
-    assert.include(parts, 'samesite=strict');
-    assert.include(parts, 'secure');
-    assert.include(parts, 'httponly');
-    assert.include(parts, 'partitioned');
+    assert.includes(parts, 'path=/');
+    assert.includes(parts, 'expires=Wed, 01 Jan 2020 00:00:00 GMT');
+    assert.includes(parts, 'domain=example.com');
+    assert.includes(parts, 'priority=high');
+    assert.includes(parts, 'samesite=strict');
+    assert.includes(parts, 'secure');
+    assert.includes(parts, 'httponly');
+    assert.includes(parts, 'partitioned');
   }
 
   @Test('negotiateHeader - wildcard and q')

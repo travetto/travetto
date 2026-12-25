@@ -160,9 +160,9 @@ class CompilerStateTests {
       const distDts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
       const testJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/test/alpha.js'), 'utf8');
 
-      assert.include(distJs, 'export const alpha = 1;');
-      assert.include(distDts, 'export declare const alpha: number;');
-      assert.include(testJs, '../src/alpha.js');
+      assert.includes(distJs, 'export const alpha = 1;');
+      assert.includes(distDts, 'export declare const alpha: number;');
+      assert.includes(testJs, '../src/alpha.js');
       assert.strictEqual(await fs.promises.readFile(binFile, 'utf8'), "console.log('cli');\n");
     } finally {
       state?.dispose();
@@ -714,10 +714,10 @@ class CompilerStateTests {
         refreshedResults.push({ diagnostics: result.diagnostics.length });
       }
       assert.strictEqual(refreshedResults.length, 1);
-      assert.isAbove(refreshedResults[0].diagnostics, 0);
+      assert.greaterThan(refreshedResults[0].diagnostics, 0);
 
       const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
-      assert.include(emittedOutput, 'bad');
+      assert.includes(emittedOutput, 'bad');
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -786,7 +786,7 @@ class CompilerStateTests {
       // Subsequent getProgram(true) should seamlessly recover a fresh session
       const recoveredProgram = await compilerProgram.getProgram(() => [alphaFile], true);
       assert.strictEqual(recoveredProgram.getSemanticDiagnostics(alphaFile).length, 0);
-      assert.include(recoveredProgram.getSourceFile(alphaFile)?.text, 'count: number = 1');
+      assert.includes(recoveredProgram.getSourceFile(alphaFile)?.text, 'count: number = 1');
     } finally {
       compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

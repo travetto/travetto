@@ -120,7 +120,7 @@ export class UtilTest {
 
     // Different input - should invoke compare again
     assert.strictEqual(check('user'), true);
-    assert.isAbove(compareCallCount, firstCallCount, 'Should compare for new input');
+    assert.greaterThan(compareCallCount, firstCallCount, 'Should compare for new input');
   }
 
   @Test()
@@ -239,13 +239,13 @@ export class UtilTest {
     const parts = Util.stackTraceToParts(err.stack);
 
     // Must have at least one frame
-    assert.isAbove(parts.length, 0);
+    assert.greaterThan(parts.length, 0);
 
     // Every frame must have a valid filename ending in a known extension
     for (const part of parts) {
       assert.match(part.filename, /[.]([cm]?[jt]s)$/);
-      assert.isAbove(part.line, 0);
-      assert.isAbove(part.column, 0);
+      assert.greaterThan(part.line, 0);
+      assert.greaterThan(part.column, 0);
     }
 
     // The first frame should point back to this file

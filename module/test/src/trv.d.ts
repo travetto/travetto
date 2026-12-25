@@ -43,36 +43,36 @@ declare module 'node:assert' {
   /**
    * Assert that a string, array, or Set/Map-like value contains `needle`
    */
-  export function include(haystack: string, needle: string, message?: string): void;
-  export function include<T>(haystack: readonly T[], needle: T, message?: string): void;
-  export function include<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+  export function includes(haystack: string, needle: string, message?: string): void;
+  export function includes<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function includes<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
 
   /**
    * Assert that a string, array, or Set/Map-like value does not contain `needle`
    */
-  export function notInclude(haystack: string, needle: string, message?: string): void;
-  export function notInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
-  export function notInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
+  export function doesNotInclude(haystack: string, needle: string, message?: string): void;
+  export function doesNotInclude<T>(haystack: readonly T[], needle: T, message?: string): void;
+  export function doesNotInclude<T>(haystack: { has(value: T): boolean }, needle: T, message?: string): void;
 
   /**
    * Assert that `actual` is strictly greater than `expected`
    */
-  export function isAbove(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that `actual` is strictly less than `expected`
    */
-  export function isBelow(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function lessThan(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that `actual` is greater than or equal to `expected`
    */
-  export function isAtLeast(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function greaterThanOrEqual(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that `actual` is less than or equal to `expected`
    */
-  export function isAtMost(actual: number | bigint, expected: number | bigint, message?: string): void;
+  export function lessThanOrEqual(actual: number | bigint, expected: number | bigint, message?: string): void;
 
   /**
    * Assert that a string, array, Set, Map, or object is empty
@@ -87,7 +87,7 @@ declare module 'node:assert' {
   /**
    * Assert that a string, array, Set, Map, or array-like object has the expected length/size
    */
-  export function lengthOf(value: string | { length: number } | { size: number }, expectedLength: number, message?: string): void;
+  export function hasLength(value: string | { length: number } | { size: number }, expectedLength: number, message?: string): void;
 
   /**
    * Assert that `actual` is within `[minimum, maximum]` inclusive

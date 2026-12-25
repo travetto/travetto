@@ -24,9 +24,9 @@ class LlmSupportToolingTest {
     const defs = getLlmSupportToolDefinitions();
     const names = defs.map(item => item.name);
 
-    assert.include(names, 'llm_support_recommend');
-    assert.include(names, 'llm_support_plan');
-    assert.include(names, 'llm_support_execute');
+    assert.includes(names, 'llm_support_recommend');
+    assert.includes(names, 'llm_support_plan');
+    assert.includes(names, 'llm_support_execute');
   }
 
   @Test()
@@ -34,7 +34,7 @@ class LlmSupportToolingTest {
     const output = await runLlmSupportTool('llm_support_recommend', { categories: ['web'] });
 
     const bound = await bindAndValidate(RecommendationResponseSchema, output);
-    assert.isAbove(bound.operations.length, 0);
+    assert.greaterThan(bound.operations.length, 0);
   }
 
   @Test()

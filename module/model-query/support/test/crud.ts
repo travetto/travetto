@@ -59,7 +59,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     );
 
     assert.strictEqual(todo1v2.id, todo1.id);
-    assert.isAbove(todo1v2.version, todo1.version);
+    assert.greaterThan(todo1v2.version, todo1.version);
 
     await assert.rejects(
       () =>

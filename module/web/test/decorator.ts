@@ -39,15 +39,15 @@ export class ConfigureTest {
   @Test()
   async verifyBadMaxAge() {
     const endpoint = this.getEndpoint(TestController, 1);
-    assert.notInclude(endpoint.finalizedResponseHeaders, 'Cache-Control');
+    assert.doesNotInclude(endpoint.finalizedResponseHeaders, 'Cache-Control');
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 0);
   }
 
   @Test()
   async setMultipleHeaderS() {
     const { finalizedResponseHeaders: headers } = this.getEndpoint(TestController, 1);
-    assert.notInclude(headers, 'Cache-Control');
-    assert.include(headers, 'Content-Type');
+    assert.doesNotInclude(headers, 'Cache-Control');
+    assert.includes(headers, 'Content-Type');
     assert.strictEqual(headers?.get('Content-Type'), '20');
   }
 }

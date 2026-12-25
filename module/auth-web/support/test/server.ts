@@ -343,7 +343,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert.strictEqual(lastStatus, 200);
 
     const used = Date.now() - start;
-    assert.isBelow(used, 1000);
+    assert.lessThan(used, 1000);
     await timers.setTimeout(Math.max(0, 1100 - used));
 
     const {
@@ -363,7 +363,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert(expiresRenew);
 
     const delta = expiresRenew.getTime() - expires.getTime();
-    assert.isBelow(delta, 1800);
-    assert.isAbove(delta, 500);
+    assert.lessThan(delta, 1800);
+    assert.greaterThan(delta, 500);
   }
 }

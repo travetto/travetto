@@ -107,11 +107,11 @@ export class ModelBulkUtilSuite {
     ]);
 
     assert.strictEqual(result.upsertedIds.size, 1);
-    assert.include(result.upsertedIds, 0);
-    assert.notInclude(result.upsertedIds, 1);
+    assert.includes(result.upsertedIds, 0);
+    assert.doesNotInclude(result.upsertedIds, 1);
 
     assert.strictEqual(result.existingUpsertedIds.size, 1);
-    assert.notInclude(result.existingUpsertedIds, 0);
+    assert.doesNotInclude(result.existingUpsertedIds, 0);
     assert.strictEqual(result.existingUpsertedIds.get(1), existingIdentifier);
   }
 
@@ -145,9 +145,9 @@ export class ModelBulkUtilSuite {
       { delete: BulkItem.from({ id: deleteIdentifier, name: 'deleted' }) }
     ]);
 
-    assert.include(result.insertedIds, 0);
+    assert.includes(result.insertedIds, 0);
     assert.strictEqual(result.updatedIds.get(1), updateIdentifier);
-    assert.include(result.upsertedIds, 2);
+    assert.includes(result.upsertedIds, 2);
     assert.strictEqual(result.existingUpsertedIds.get(3), existingUpsertIdentifier);
     assert.strictEqual(result.deletedIds.get(4), deleteIdentifier);
   }

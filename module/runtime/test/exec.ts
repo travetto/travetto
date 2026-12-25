@@ -20,7 +20,7 @@ export class ExecUtilTest {
       cwd: Runtime.workspace.path
     });
     const result = await ExecUtil.getResult(process);
-    assert.include(result.stdout, 'package.json');
+    assert.includes(result.stdout, 'package.json');
     assert.strictEqual(result.code, 0);
     assert(result.valid);
   }
@@ -31,8 +31,8 @@ export class ExecUtilTest {
       cwd: Runtime.workspace.path
     });
     const result = await ExecUtil.getResult(process, { catch: true });
-    assert.include(result.stderr, 'xxxx');
-    assert.isAbove(result.code, 0);
+    assert.includes(result.stderr, 'xxxx');
+    assert.greaterThan(result.code, 0);
     assert(!result.valid);
   }
 
@@ -57,7 +57,7 @@ export class ExecUtilTest {
 
     const test = await fs.stat(tempFile);
     await fs.unlink(tempFile);
-    assert.isAbove(test.size, 0);
+    assert.greaterThan(test.size, 0);
   }
 
   @Test()
