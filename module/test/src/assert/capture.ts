@@ -1,6 +1,8 @@
+import { AssertionError } from 'node:assert';
 import { EventEmitter } from 'node:events';
 
 import type { Assertion, TestConfig } from '../model/test.ts';
+import { AssertUtil } from './util.ts';
 
 export interface CapturedAssertion extends Partial<Assertion> {
   module?: [string, string];
@@ -29,6 +31,29 @@ class $AssertCapture {
    */
   isCaptured(error: Error): boolean {
     return this.#capturedErrors.has(error);
+  }
+
+  /**
+   * Record an assertion outcome, enriching error details and source line text
+   */
+  record(operator: string, position: { import: string; line: number } | undefined, error?: unknown): void {
+    const importName = position?.import ?? '';
+    const line = position?.line ?? 1;
+    const assertionError = error instanceof AssertionError ? error : undefined;
+    const normalizedError = error instanceof Error ? error : undefined;
+
+    this.add({
+      import: importName,
+      line,
+      operator: assertionError?.operator ?? operator,
+      text: AssertUtil.readSourceLine(importName, line) ?? operator,
+      ...(assertionError
+        ? { actual: assertionError.actual, expected: assertionError.expected, message: assertionError.message }
+        : normalizedError
+          ? { message: normalizedError.message }
+          : {}),
+      ...(normalizedError ? { error: normalizedError } : {})
+    });
   }
 
   /**

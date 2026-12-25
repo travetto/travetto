@@ -1,50 +1,8 @@
 import nodeAssert, { AssertionError } from 'node:assert';
-import fs from 'node:fs';
 import { isPromise } from 'node:util/types';
-
-import { RuntimeIndex } from '@travetto/runtime';
 
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
-
-const sourceLineCache = new Map<string, string[]>();
-
-const readSourceLine = (importName: string, line: number): string | undefined => {
-  const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
-  if (!sourceFile || line < 1) {
-    return;
-  }
-  let lines = sourceLineCache.get(sourceFile);
-  if (!lines) {
-    try {
-      lines = fs.readFileSync(sourceFile, 'utf8').split('\n');
-      sourceLineCache.set(sourceFile, lines);
-    } catch {
-      return;
-    }
-  }
-  return lines[line - 1]?.trim();
-};
-
-const emitResult = (operator: string, position: { import: string; line: number } | undefined, error?: unknown): void => {
-  const importName = position?.import ?? '';
-  const line = position?.line ?? 1;
-  const assertionError = error instanceof AssertionError ? error : undefined;
-  const normalizedError = error instanceof Error ? error : undefined;
-
-  AssertCapture.add({
-    import: importName,
-    line,
-    operator: assertionError?.operator ?? operator,
-    text: readSourceLine(importName, line) ?? operator,
-    ...(assertionError
-      ? { actual: assertionError.actual, expected: assertionError.expected, message: assertionError.message }
-      : normalizedError
-        ? { message: normalizedError.message }
-        : {}),
-    ...(normalizedError ? { error: normalizedError } : {})
-  });
-};
 
 const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], operator: string, boundary: Function): unknown => {
   if (!AssertCapture.hasListeners()) {
@@ -60,25 +18,24 @@ const invokeWrapped = (target: Function, thisArg: unknown, args: unknown[], oper
     if (isPromise(result)) {
       return result.then(
         value => {
-          emitResult(operator, position);
+          AssertCapture.record(operator, position);
           return value;
         },
         error => {
-          emitResult(operator, position, error);
+          AssertCapture.record(operator, position, error);
           throw error;
         }
       );
     }
-    emitResult(operator, position);
+    AssertCapture.record(operator, position);
     return result;
   } catch (error) {
-    emitResult(operator, position, error);
+    AssertCapture.record(operator, position, error);
     throw error;
   }
 };
 
 const wrappedMethods = new Map<PropertyKey, Function>();
-
 const apply = (target: typeof nodeAssert, thisArg: unknown, args: unknown[]): unknown => invokeWrapped(target, thisArg, args, 'ok', apply);
 
 const assertProxy = new Proxy(nodeAssert, {
