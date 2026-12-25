@@ -10,7 +10,7 @@ import {
   type ParsedState
 } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
-import { SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
+import { SchemaRegistryIndex } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
 /**
