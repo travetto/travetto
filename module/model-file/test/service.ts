@@ -75,7 +75,7 @@ class FileExpirySuite extends ModelExpirySuite {
     );
 
     allFiles = await countFiles();
-    assert(allFiles > 0);
+    assert.greaterThan(allFiles, 0);
 
     // Let expire
     await this.wait(1000);

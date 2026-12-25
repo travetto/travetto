@@ -59,7 +59,7 @@ export class ModelIdSourceSuite {
     assert.strictEqual(source.idField.class, DefaultModel);
 
     const generatedId = source.generator();
-    assert(typeof generatedId === 'string');
+    assert.typeOf(generatedId, 'string');
     assert.strictEqual(generatedId.length, 32);
 
     const item: DefaultModel = { id: 'test-123', name: 'Sample' };
@@ -101,7 +101,7 @@ export class ModelIdSourceSuite {
     const source = ModelRegistryIndex.get(AutoDiscoveredIdModel).idSource;
     assert.strictEqual(source.field, 'isbn');
     const generated = source.generator();
-    assert(typeof generated === 'string');
+    assert.typeOf(generated, 'string');
     assert.strictEqual(generated.length, 32);
   }
 
@@ -130,7 +130,7 @@ export class ModelIdSourceSuite {
     adapter.finalize();
     const source = ModelRegistryIndex.get(PlainIdModel).idSource;
     assert.strictEqual(source.field, 'id');
-    assert(typeof source.generator === 'function');
+    assert.typeOf(source.generator, 'function');
     assert.strictEqual(source.generator().length, 32);
 
     const emptyItem: OptionalId<PlainIdModel> = {};

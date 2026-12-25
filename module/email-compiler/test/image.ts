@@ -19,9 +19,9 @@ class ImageUtilTest {
 
     const output = await EmailCompileUtil.inlineImages(text, { loader: this.fixture });
 
-    assert(!output.includes('red.gif'));
-    assert(!output.includes('blue.gif'));
-    assert(!output.includes('green.gif'));
+    assert.doesNotInclude(output, 'red.gif');
+    assert.doesNotInclude(output, 'blue.gif');
+    assert.doesNotInclude(output, 'green.gif');
     assert.match(output, /src="[^"]+"/);
     assert.match(output, /background:\s*url[(]'[^')]+'[)]/);
     assert.match(output, /background-image:\s*url[(][^)]+[)]/);

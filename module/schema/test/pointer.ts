@@ -35,7 +35,7 @@ class PointerSuite {
     assert.strictEqual(Custom.from({ pointer: 5 }).pointer, 5);
     assert.strictEqual(Custom.from({ pointer: true }).pointer, true);
     // @ts-ignore
-    assert(Custom.from({ pointer: new Date() }).pointer instanceof Date);
+    assert.instanceOf(Custom.from({ pointer: new Date() }).pointer, Date);
     // @ts-ignore
     assert.strictEqual(Custom.from({ pointer: false }).pointer, false);
   }
@@ -47,7 +47,7 @@ class PointerSuite {
       await SchemaValidator.validate(Custom, Custom.from({ pointer: false }));
       assert.fail();
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].kind, 'type');
     }
 
@@ -55,7 +55,7 @@ class PointerSuite {
       await SchemaValidator.validate(Custom, Custom.from({ pointer: 1000 }));
       assert.fail();
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].kind, 'maxlength');
     }
 
@@ -63,7 +63,7 @@ class PointerSuite {
       await SchemaValidator.validate(Custom, Custom.from({}));
       assert.fail();
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].kind, 'required');
     }
 

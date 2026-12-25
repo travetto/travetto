@@ -59,7 +59,7 @@ class MongoQuerySuite extends ModelQuerySuite {
 
     const all4 = await svc.queryText(TextModel, 'run');
     assert.strictEqual(all4.length, 2);
-    assert(all4[0].document.includes('running as well'));
+    assert.includes(all4[0].document, 'running as well');
 
     const all5 = await svc.queryText(TextModel, 'ran');
     assert.strictEqual(all5.length, 1);

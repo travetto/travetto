@@ -85,27 +85,27 @@ class ComplexDiTest {
 
   @Test()
   async commonWithSingle() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithSingle)) instanceof SubCommonSingle);
+    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithSingle), SubCommonSingle);
   }
 
   @Test()
   async commonWithPrimary() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithPrimary)) instanceof SubCommonWithPrimaryA);
+    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithPrimary), SubCommonWithPrimaryA);
   }
 
   @Test()
   async commonWithCustom() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithCustom)) instanceof SubCommonWithCustomB);
+    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithCustom), SubCommonWithCustomB);
   }
 
   @Test()
   async commonWithCustomFactory() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithFactory)) instanceof CommonWithFactory);
+    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithFactory), CommonWithFactory);
   }
 
   @Test()
   async primaryWithFactory() {
-    assert(!((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA));
+    assert.notOk((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA);
   }
 
   @Test()

@@ -18,13 +18,13 @@ class ImageUtilSuite {
   async resizeImage() {
     const imgBuffer = await this.fixture.readBinaryArray('apple.jpg');
 
-    assert(imgBuffer.byteLength > 0);
+    assert.greaterThan(imgBuffer.byteLength, 0);
 
     const resizedBuffer = await BinaryUtil.toBinaryArray(ImageUtil.convert(imgBuffer, { h: 100, w: 100 }));
 
-    assert(resizedBuffer.byteLength > 0);
+    assert.greaterThan(resizedBuffer.byteLength, 0);
 
-    assert(imgBuffer.byteLength > resizedBuffer.byteLength);
+    assert.greaterThan(imgBuffer.byteLength, resizedBuffer.byteLength);
   }
 
   @Test('compress png')
@@ -36,7 +36,7 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(out);
 
-    assert(optimized.byteLength > 0);
+    assert.greaterThan(optimized.byteLength, 0);
 
     assert(imgBuffer.byteLength >= optimized.byteLength);
   }
@@ -48,7 +48,7 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(imgStream);
 
-    assert(optimized.byteLength > 0);
+    assert.greaterThan(optimized.byteLength, 0);
 
     assert(imgBuffer.byteLength >= optimized.byteLength);
 
@@ -64,7 +64,7 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(out);
 
-    assert(optimized.byteLength > 0);
+    assert.greaterThan(optimized.byteLength, 0);
 
     assert(imgBuffer.byteLength >= optimized.byteLength);
 

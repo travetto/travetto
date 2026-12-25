@@ -59,7 +59,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
       name: 'rob'
     });
 
-    assert(result instanceof IndexedFirefighter);
+    assert.instanceOf(result, IndexedFirefighter);
 
     try {
       const res2 = await service.getByIndex(IndexedFirefighter, workerNameIndex, {

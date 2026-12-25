@@ -354,8 +354,8 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert(rad.length < 25);
-    assert(rad.length > 0);
+    assert.lessThan(rad.length, 25);
+    assert.greaterThan(rad.length, 0);
   }
 
   @Test()

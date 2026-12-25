@@ -76,7 +76,7 @@ export class WorkPoolTest {
         );
       },
       err => {
-        assert(err instanceof WorkPoolResultError);
+        assert.instanceOf(err, WorkPoolResultError);
         assert.strictEqual(err.details.errors.length, 2);
         assert.strictEqual(err.details.errors[0].message, 'Error 2');
         assert.strictEqual(err.details.errors[1].message, 'Error 3');

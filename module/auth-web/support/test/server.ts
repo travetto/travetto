@@ -297,7 +297,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert.strictEqual(lastStatus, 200);
-    assert(typeof body === 'string');
+    assert.typeOf(body, 'string');
 
     const codec = await DependencyRegistryIndex.getInstance(JWTPrincipalCodec, CommonPrincipalCodecSymbol);
     await assert.doesNotReject(() => codec.verify(body));
@@ -343,7 +343,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert.strictEqual(lastStatus, 200);
 
     const used = Date.now() - start;
-    assert(used < 1000);
+    assert.lessThan(used, 1000);
     await timers.setTimeout(Math.max(0, 1100 - used));
 
     const {
@@ -363,7 +363,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert(expiresRenew);
 
     const delta = expiresRenew.getTime() - expires.getTime();
-    assert(delta < 1800);
-    assert(delta > 500);
+    assert.lessThan(delta, 1800);
+    assert.greaterThan(delta, 500);
   }
 }

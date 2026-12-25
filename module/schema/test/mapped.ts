@@ -56,7 +56,7 @@ class MappedTypeSuite {
     const pickedConfig = SchemaRegistryIndex.get(picked.type);
     assert(pickedConfig.getFields().name);
     assert(pickedConfig.getFields().age);
-    assert(!pickedConfig.getFields().id);
+    assert.notOk(pickedConfig.getFields().id);
     assert.strictEqual(pickedConfig.getFields().age.min?.limit, 1);
     assert.strictEqual(pickedConfig.getFields().age.max?.limit, 110);
 
@@ -65,13 +65,13 @@ class MappedTypeSuite {
     const omittedConfig = SchemaRegistryIndex.get(omitted.type);
     assert(omittedConfig.getFields().name);
     assert(omittedConfig.getFields().age);
-    assert(!omittedConfig.getFields().id);
+    assert.notOk(omittedConfig.getFields().id);
 
     const part = config.getFields().part;
     assert(isClass(part.type));
     const partConfig = SchemaRegistryIndex.get(part.type);
-    assert(!partConfig.getFields().id.required?.active);
-    assert(!partConfig.getFields().name.required?.active);
+    assert.notOk(partConfig.getFields().id.required?.active);
+    assert.notOk(partConfig.getFields().name.required?.active);
 
     const req = config.getFields().req;
     assert(isClass(req.type));
@@ -88,13 +88,13 @@ class MappedTypeSuite {
     assert(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
     assert(pConfig.getFields().name);
-    assert(!pConfig.getFields().id);
+    assert.notOk(pConfig.getFields().id);
 
     const o = method.parameters[1];
     assert(isClass(o.type));
     const oConfig = SchemaRegistryIndex.get(o.type);
     assert(oConfig.getFields().name);
-    assert(!oConfig.getFields().id);
+    assert.notOk(oConfig.getFields().id);
   }
 
   @Test()
@@ -106,8 +106,8 @@ class MappedTypeSuite {
     assert(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
     assert(pConfig.getFields().name);
-    assert(!pConfig.getFields().id);
-    assert(!pConfig.getFields().age);
+    assert.notOk(pConfig.getFields().id);
+    assert.notOk(pConfig.getFields().age);
 
     const r = method.parameters[1];
     assert(isClass(r.type));
@@ -124,6 +124,6 @@ class MappedTypeSuite {
     assert(mixed);
     assert(mixed.getField('age'));
     assert(mixed.getField('name'));
-    assert(!mixed.getField('id'));
+    assert.notOk(mixed.getField('id'));
   }
 }

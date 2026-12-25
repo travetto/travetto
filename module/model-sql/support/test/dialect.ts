@@ -93,12 +93,12 @@ export abstract class BaseSQLDialectSuite {
 
     const optionalLine = simpleSQL.split('\n').find(line => line.includes(`${quote}optionalField${quote}`));
     if (optionalLine) {
-      assert(!optionalLine.includes('NOT NULL'));
+      assert.doesNotInclude(optionalLine, 'NOT NULL');
     }
 
     const transientLine = simpleSQL.split('\n').find(line => line.includes(`${quote}transientField${quote}`));
     if (transientLine) {
-      assert(!transientLine.includes('NOT NULL'));
+      assert.doesNotInclude(transientLine, 'NOT NULL');
     }
 
     const polyContext = getTableContext(BasePolymorphic);
@@ -109,7 +109,7 @@ export abstract class BaseSQLDialectSuite {
 
     const subTypeLine = polySQL.split('\n').find(line => line.includes(`${quote}subTypeAOnlyRequired${quote}`));
     if (subTypeLine) {
-      assert(!subTypeLine.includes('NOT NULL'));
+      assert.doesNotInclude(subTypeLine, 'NOT NULL');
     }
   }
 

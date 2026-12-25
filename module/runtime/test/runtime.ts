@@ -15,43 +15,43 @@ class RuntimeIndexTests {
   async testModuleExpression() {
     const found = RuntimeIndex.getModuleList('workspace');
     assert(found.size >= 1);
-    assert(found.has('@travetto/runtime'));
+    assert.includes(found, '@travetto/runtime');
 
     let found2 = RuntimeIndex.getModuleList('all');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '*');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '@travetto/*');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
     assert.strictEqual(found3.size, found.size - 1);
-    assert(!found3.has('@travetto/runtime'));
+    assert.doesNotInclude(found3, '@travetto/runtime');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
     assert.strictEqual(found3.size, found2.size - 1);
-    assert(!found3.has('@travetto/runtime'));
-    assert(found3.has('@travetto/manifest'));
+    assert.doesNotInclude(found3, '@travetto/runtime');
+    assert.includes(found3, '@travetto/manifest');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/*');
-    assert(!found3.size);
-    assert(!found3.has('@travetto/runtime'));
-    assert(!found3.has('@travetto/manifest'));
+    assert.notOk(found3.size);
+    assert.doesNotInclude(found3, '@travetto/runtime');
+    assert.doesNotInclude(found3, '@travetto/manifest');
   }
 
   @Test()
   async testImportFromWorkspaceRootSupport() {
     if (Runtime.workspace.mono) {
       const loaded = await Runtime.importFrom<{ hook?: unknown }>('@travetto/mono-repo/support/doc.angular.ts');
-      assert(typeof loaded.hook === 'function');
+      assert.typeOf(loaded.hook, 'function');
     }
   }
 }
@@ -80,9 +80,9 @@ class RuntimeSingletonTests {
       await assert.rejects(
         () => import(duplicateUrl),
         (error: unknown) => {
-          assert(error instanceof Error);
-          assert(error.message.includes(previous));
-          assert(error.message.includes(duplicateUrl));
+          assert.instanceOf(error, Error);
+          assert.includes(error.message, previous);
+          assert.includes(error.message, duplicateUrl);
           return true;
         }
       );

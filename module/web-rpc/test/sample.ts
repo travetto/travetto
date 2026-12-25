@@ -177,19 +177,19 @@ class WebRpcSuite extends BaseWebSuite {
     };
 
     const plain = JSONUtil.cloneForTransmit(payload);
-    assert(typeof plain === 'object');
+    assert.typeOf(plain, 'object');
     assert(plain);
     assert('err' in plain);
-    assert(typeof plain.err === 'object');
+    assert.typeOf(plain.err, 'object');
     assert(plain.err);
     assert('$trv' in plain.err);
     assert('stack' in plain.err);
-    assert(typeof plain.err.stack === 'string');
+    assert.typeOf(plain.err.stack, 'string');
 
     const complex: typeof payload = JSONUtil.cloneFromTransmit(plain);
 
-    assert(complex.err instanceof RuntimeError);
+    assert.instanceOf(complex.err, RuntimeError);
     assert.strictEqual(complex.err.stack, payload.err.stack);
-    assert(typeof complex.count === 'bigint');
+    assert.typeOf(complex.count, 'bigint');
   }
 }

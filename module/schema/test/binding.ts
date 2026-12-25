@@ -34,12 +34,12 @@ class DataBinding {
     });
 
     assert.strictEqual(person.age, 19);
-    assert(person.address instanceof Address);
-    assert(person.dob instanceof Date);
+    assert.instanceOf(person.address, Address);
+    assert.instanceOf(person.dob, Date);
     assert.strictEqual(person.dob.toISOString(), '2018-01-01T00:00:00.000Z');
     assert.strictEqual(person.address.street1, '1234 Fun');
     assert.strictEqual(person.counts.length, 2);
-    assert(person.counts[0] instanceof Count);
+    assert.instanceOf(person.counts[0], Count);
     assert.strictEqual(person.counts[0].value, 20.55555);
   }
 
@@ -103,9 +103,9 @@ class DataBinding {
 
     assert(p.counts);
     assert.strictEqual(p.counts.length, 3);
-    assert(p.counts[0] instanceof Count);
+    assert.instanceOf(p.counts[0], Count);
     assert.strictEqual(p.counts[1], null);
-    assert(p.counts[2] instanceof Count);
+    assert.instanceOf(p.counts[2], Count);
   }
 
   @Test('Should handle polymorphic structure')
@@ -127,13 +127,13 @@ class DataBinding {
 
     assert(items);
     assert.strictEqual(items.length, 2);
-    assert(items[0] instanceof Poly1);
+    assert.instanceOf(items[0], Poly1);
     assert.strictEqual(items[0].type, 'poly1');
-    assert(!('names' in items[0]));
-    assert(items[1] instanceof Poly2);
+    assert.notOk('names' in items[0]);
+    assert.instanceOf(items[1], Poly2);
     assert.strictEqual(items[1].type, 'poly2');
-    assert(!('name' in items[1]));
-    assert(typeof items[1].age === 'string');
+    assert.notOk('name' in items[1]);
+    assert.typeOf(items[1].age, 'string');
   }
 
   @Test('Should handle invalid-polymorphic structure')
@@ -156,11 +156,11 @@ class DataBinding {
 
     const simple = BindUtil.bindSchema(RegexSimple, item);
 
-    assert(simple.regex instanceof RegExp);
+    assert.instanceOf(simple.regex, RegExp);
     assert.strictEqual(simple.regex.source, 'helloWorld');
     assert(simple.regex.ignoreCase);
-    assert(!simple.regex.global);
-    assert(!simple.regex.dotAll);
+    assert.notOk(simple.regex.global);
+    assert.notOk(simple.regex.dotAll);
 
     const item2 = {
       regex: 'helloWorld'
@@ -168,11 +168,11 @@ class DataBinding {
 
     const simple2 = BindUtil.bindSchema(RegexSimple, item2);
 
-    assert(simple2.regex instanceof RegExp);
+    assert.instanceOf(simple2.regex, RegExp);
     assert.strictEqual(simple2.regex.source, 'helloWorld');
-    assert(!simple2.regex.ignoreCase);
-    assert(!simple2.regex.global);
-    assert(!simple2.regex.dotAll);
+    assert.notOk(simple2.regex.ignoreCase);
+    assert.notOk(simple2.regex.global);
+    assert.notOk(simple2.regex.dotAll);
 
     const item3 = {
       regex: '/helloWorld'
@@ -180,11 +180,11 @@ class DataBinding {
 
     const simple3 = BindUtil.bindSchema(RegexSimple, item3);
 
-    assert(simple3.regex instanceof RegExp);
+    assert.instanceOf(simple3.regex, RegExp);
     assert.strictEqual(simple3.regex.source, '\\/helloWorld');
-    assert(!simple3.regex.ignoreCase);
-    assert(!simple3.regex.global);
-    assert(!simple3.regex.dotAll);
+    assert.notOk(simple3.regex.ignoreCase);
+    assert.notOk(simple3.regex.global);
+    assert.notOk(simple3.regex.dotAll);
   }
 
   @Test()
@@ -262,7 +262,7 @@ class DataBinding {
       address: 'test'
     });
 
-    assert(person.address instanceof Address);
+    assert.instanceOf(person.address, Address);
 
     await assert.rejects(() => SchemaValidator.validate(Person, person), /Validation/);
   }

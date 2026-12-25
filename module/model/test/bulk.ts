@@ -107,11 +107,11 @@ export class ModelBulkUtilSuite {
     ]);
 
     assert.strictEqual(result.upsertedIds.size, 1);
-    assert(result.upsertedIds.has(0));
-    assert(!result.upsertedIds.has(1));
+    assert.includes(result.upsertedIds, 0);
+    assert.doesNotInclude(result.upsertedIds, 1);
 
     assert.strictEqual(result.existingUpsertedIds.size, 1);
-    assert(!result.existingUpsertedIds.has(0));
+    assert.doesNotInclude(result.existingUpsertedIds, 0);
     assert.strictEqual(result.existingUpsertedIds.get(1), existingIdentifier);
   }
 
@@ -145,9 +145,9 @@ export class ModelBulkUtilSuite {
       { delete: BulkItem.from({ id: deleteIdentifier, name: 'deleted' }) }
     ]);
 
-    assert(result.insertedIds.has(0));
+    assert.includes(result.insertedIds, 0);
     assert.strictEqual(result.updatedIds.get(1), updateIdentifier);
-    assert(result.upsertedIds.has(2));
+    assert.includes(result.upsertedIds, 2);
     assert.strictEqual(result.existingUpsertedIds.get(3), existingUpsertIdentifier);
     assert.strictEqual(result.deletedIds.get(4), deleteIdentifier);
   }
@@ -259,9 +259,9 @@ export class ModelBulkUtilSuite {
 
     assert.strictEqual(batches.length, 1);
     assert.strictEqual(batches[0].length, 2);
-    assert(batches[0][0].upsert instanceof SpecialistWorker);
+    assert.instanceOf(batches[0][0].upsert, SpecialistWorker);
     assert.strictEqual((batches[0][0].upsert as SpecialistWorker).specialty, 'Cardiology');
-    assert(batches[0][1].upsert instanceof SpecialistWorker);
+    assert.instanceOf(batches[0][1].upsert, SpecialistWorker);
     assert.strictEqual((batches[0][1].upsert as SpecialistWorker).specialty, 'Neurology');
     assert.strictEqual(response.counts.upsert, 2);
   }
@@ -375,7 +375,7 @@ export class ModelBulkUtilSuite {
           }
         }),
       (error: unknown) => {
-        assert(error instanceof BulkProcessError);
+        assert.instanceOf(error, BulkProcessError);
         assert.strictEqual(error.details?.errors?.length, 1);
         assert.strictEqual(error.details?.errors?.[0]?.idx, 3);
         return true;

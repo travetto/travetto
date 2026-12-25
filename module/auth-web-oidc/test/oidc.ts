@@ -109,10 +109,10 @@ class OidcAuthenticatorSuite {
 
       const setCookie = response.headers.get('Set-Cookie');
       assert(setCookie);
-      assert(setCookie.includes('trv_oidc_state='));
-      assert(setCookie.includes('httponly'));
-      assert(setCookie.includes('samesite=lax'));
-      assert(setCookie.includes('trv_oidc_state.sig='));
+      assert.includes(setCookie, 'trv_oidc_state=');
+      assert.includes(setCookie, 'httponly');
+      assert.includes(setCookie, 'samesite=lax');
+      assert.includes(setCookie, 'trv_oidc_state.sig=');
 
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
@@ -222,9 +222,9 @@ class OidcAuthenticatorSuite {
       await assert.rejects(
         () => authenticator.authenticate({}, callbackContext),
         error => {
-          assert(error instanceof AuthenticationError);
+          assert.instanceOf(error, AuthenticationError);
           assert.strictEqual(error.category, 'authentication');
-          assert(error.cause instanceof client.ClientError);
+          assert.instanceOf(error.cause, client.ClientError);
           return true;
         }
       );

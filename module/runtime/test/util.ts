@@ -29,7 +29,7 @@ export class UtilTest {
     assert(check('admin'));
     assert(check('user'));
     assert(check('guest'));
-    assert(!check('other'));
+    assert.notOk(check('other'));
   }
 
   @Test()
@@ -41,8 +41,8 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert(!check('blocked'));
-    assert(!check('banned'));
+    assert.notOk(check('blocked'));
+    assert.notOk(check('banned'));
     assert(check('allowed'));
     assert(check('other'));
   }
@@ -58,7 +58,7 @@ export class UtilTest {
 
     assert(check('admin'));
     assert(check('user'));
-    assert(!check('guest'));
+    assert.notOk(check('guest'));
     assert(!check('other')); // Default deny when positive rules exist
   }
 
@@ -77,8 +77,8 @@ export class UtilTest {
 
     assert(check('admin'));
     assert(check('user'));
-    assert(!check('guest'));
-    assert(!check('other'));
+    assert.notOk(check('guest'));
+    assert.notOk(check('other'));
   }
 
   @Test()
@@ -92,8 +92,8 @@ export class UtilTest {
 
     assert(check('foo.test.ts'));
     assert(check('bar.spec.ts'));
-    assert(!check('baz.skip.ts'));
-    assert(!check('main.ts'));
+    assert.notOk(check('baz.skip.ts'));
+    assert.notOk(check('main.ts'));
   }
 
   @Test()
@@ -120,7 +120,7 @@ export class UtilTest {
 
     // Different input - should invoke compare again
     assert.strictEqual(check('user'), true);
-    assert(compareCallCount > firstCallCount, 'Should compare for new input');
+    assert.greaterThan(compareCallCount, firstCallCount, 'Should compare for new input');
   }
 
   @Test()
@@ -239,13 +239,13 @@ export class UtilTest {
     const parts = Util.stackTraceToParts(err.stack);
 
     // Must have at least one frame
-    assert(parts.length > 0);
+    assert.greaterThan(parts.length, 0);
 
     // Every frame must have a valid filename ending in a known extension
     for (const part of parts) {
       assert.match(part.filename, /[.]([cm]?[jt]s)$/);
-      assert(part.line > 0);
-      assert(part.column > 0);
+      assert.greaterThan(part.line, 0);
+      assert.greaterThan(part.column, 0);
     }
 
     // The first frame should point back to this file

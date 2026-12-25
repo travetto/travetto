@@ -182,7 +182,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert(!('street2' in o3.address));
+    assert.notOk('street2' in o3.address);
   }
 
   @Test('Verify update partial on missing item fails')
@@ -277,7 +277,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const result = await service.create(Dated, Dated.from({ createdDate: new Date() }));
 
-    assert(result.createdDate instanceof Date);
+    assert.instanceOf(result.createdDate, Date);
   }
 
   @Test('verify pre-persist on create/update')
@@ -285,16 +285,16 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const result = await service.create(Dated, Dated.from({}));
     const created = result.createdDate;
-    assert(result.createdDate instanceof Date);
-    assert(result.updatedDate instanceof Date);
+    assert.instanceOf(result.createdDate, Date);
+    assert.instanceOf(result.updatedDate, Date);
 
     await timers.setTimeout(100);
 
     const final = await service.updatePartial(Dated, { id: result.id, value: 'random' });
-    assert(final.createdDate instanceof Date);
+    assert.instanceOf(final.createdDate, Date);
     assert.strictEqual(final.createdDate.getTime(), created?.getTime());
-    assert(final.updatedDate instanceof Date);
-    assert(final.createdDate.getTime() < final.updatedDate?.getTime());
+    assert.instanceOf(final.updatedDate, Date);
+    assert.lessThan(final.createdDate.getTime(), final.updatedDate?.getTime());
   }
 
   @Test('verify list')
@@ -474,7 +474,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     // Verify update persisted
     const final = await service.get(BigIntModel, created.id);
     assert.strictEqual(final.largeNumber, 18014398509481982n);
-    assert(!final.optionalBigInt);
+    assert.notOk(final.optionalBigInt);
   }
 
   @Test('Verify custom id field name with default UUID generation')

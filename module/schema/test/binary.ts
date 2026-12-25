@@ -96,25 +96,25 @@ class BinaryTest {
     const bound = this.buildBinaryPayload();
 
     assert(Buffer.isBuffer(bound.buffer));
-    assert(bound.blob instanceof Blob);
-    assert(bound.file instanceof File);
-    assert(bound.webStream instanceof ReadableStream);
-    assert(bound.stream instanceof Readable);
-    assert(bound.arrayBuffer instanceof ArrayBuffer);
+    assert.instanceOf(bound.blob, Blob);
+    assert.instanceOf(bound.file, File);
+    assert.instanceOf(bound.webStream, ReadableStream);
+    assert.instanceOf(bound.stream, Readable);
+    assert.instanceOf(bound.arrayBuffer, ArrayBuffer);
 
     assert(Buffer.isBuffer(bound.globalBuffer));
-    assert(bound.globalBlob instanceof Blob);
-    assert(bound.globalFile instanceof File);
-    assert(bound.globalWebStream instanceof ReadableStream);
-    assert(bound.globalStream instanceof Readable);
+    assert.instanceOf(bound.globalBlob, Blob);
+    assert.instanceOf(bound.globalFile, File);
+    assert.instanceOf(bound.globalWebStream, ReadableStream);
+    assert.instanceOf(bound.globalStream, Readable);
 
-    assert(bound.data instanceof Readable);
-    assert(bound.byteArray instanceof Uint16Array);
+    assert.instanceOf(bound.data, Readable);
+    assert.instanceOf(bound.byteArray, Uint16Array);
     assert(Buffer.isBuffer(bound.type));
 
-    assert(bound.unit8Array instanceof Uint8Array);
-    assert(bound.unit16Array instanceof Uint16Array);
-    assert(bound.unit32Array instanceof Uint32Array);
+    assert.instanceOf(bound.unit8Array, Uint8Array);
+    assert.instanceOf(bound.unit16Array, Uint16Array);
+    assert.instanceOf(bound.unit32Array, Uint32Array);
   }
 
   @Test()
@@ -123,25 +123,25 @@ class BinaryTest {
     const validated = await SchemaValidator.validate(BinaryTestContainer, payload);
 
     assert(Buffer.isBuffer(validated.buffer));
-    assert(validated.blob instanceof Blob);
-    assert(validated.file instanceof File);
-    assert(validated.webStream instanceof ReadableStream);
-    assert(validated.stream instanceof Readable);
-    assert(validated.arrayBuffer instanceof ArrayBuffer);
+    assert.instanceOf(validated.blob, Blob);
+    assert.instanceOf(validated.file, File);
+    assert.instanceOf(validated.webStream, ReadableStream);
+    assert.instanceOf(validated.stream, Readable);
+    assert.instanceOf(validated.arrayBuffer, ArrayBuffer);
 
     assert(Buffer.isBuffer(validated.globalBuffer));
-    assert(validated.globalBlob instanceof Blob);
-    assert(validated.globalFile instanceof File);
-    assert(validated.globalWebStream instanceof ReadableStream);
-    assert(validated.globalStream instanceof Readable);
+    assert.instanceOf(validated.globalBlob, Blob);
+    assert.instanceOf(validated.globalFile, File);
+    assert.instanceOf(validated.globalWebStream, ReadableStream);
+    assert.instanceOf(validated.globalStream, Readable);
 
-    assert(validated.data instanceof Readable);
-    assert(validated.byteArray instanceof Uint16Array);
+    assert.instanceOf(validated.data, Readable);
+    assert.instanceOf(validated.byteArray, Uint16Array);
     assert(Buffer.isBuffer(validated.type));
 
-    assert(validated.unit8Array instanceof Uint8Array);
-    assert(validated.unit16Array instanceof Uint16Array);
-    assert(validated.unit32Array instanceof Uint32Array);
+    assert.instanceOf(validated.unit8Array, Uint8Array);
+    assert.instanceOf(validated.unit16Array, Uint16Array);
+    assert.instanceOf(validated.unit32Array, Uint32Array);
   }
 
   @Test()

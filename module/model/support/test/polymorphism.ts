@@ -51,35 +51,35 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     await this.saveAll(Worker, people);
     const [doc, fire, eng] = people;
 
-    assert(doc instanceof Doctor);
+    assert.instanceOf(doc, Doctor);
     assert.notStrictEqual(doc.updatedDate, undefined);
 
     await assert.rejects(() => service.get(Engineer, doc.id), NotFoundError);
 
-    assert(doc instanceof Doctor);
-    assert(fire instanceof Firefighter);
-    assert(eng instanceof Engineer);
+    assert.instanceOf(doc, Doctor);
+    assert.instanceOf(fire, Firefighter);
+    assert.instanceOf(eng, Engineer);
 
     const doc2 = await service.get(Worker, doc.id);
-    assert(doc2 instanceof Doctor);
+    assert.instanceOf(doc2, Doctor);
     const fire2 = await service.get(Worker, fire.id);
-    assert(fire2 instanceof Firefighter);
+    assert.instanceOf(fire2, Firefighter);
 
     const all = await this.listAll(Worker);
     assert.strictEqual(all.length, 3);
 
     const doc3 = all.find(x => x instanceof Doctor);
-    assert(doc3 instanceof Doctor);
+    assert.instanceOf(doc3, Doctor);
     assert.strictEqual(doc3.specialty, 'feet');
     assert.strictEqual(doc3.name, 'bob');
 
     const fire3 = all.find(x => x instanceof Firefighter);
-    assert(fire3 instanceof Firefighter);
+    assert.instanceOf(fire3, Firefighter);
     assert.strictEqual(fire3.firehouse, 20);
     assert.strictEqual(fire3.name, 'rob');
 
     const eng3 = all.find(x => x instanceof Engineer);
-    assert(eng3 instanceof Engineer);
+    assert.instanceOf(eng3, Engineer);
     assert.strictEqual(eng3.major, 'oranges');
     assert.strictEqual(eng3.name, 'cob');
 
@@ -112,8 +112,8 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
 
     await this.saveAll(Worker, [doc, fire, eng]);
 
-    assert((await service.get(Worker, doc.id)) instanceof Doctor);
-    assert((await service.get(Worker, fire.id)) instanceof Firefighter);
+    assert.instanceOf(await service.get(Worker, doc.id), Doctor);
+    assert.instanceOf(await service.get(Worker, fire.id), Firefighter);
 
     const update = new Date();
 
@@ -148,7 +148,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
 
       assert(result.updatedDate!.getTime() > update.getTime());
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError);
+      assert.instanceOf(err, SubTypeNotSupportedError);
     }
 
     const resAlt = await service.upsert(

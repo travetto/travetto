@@ -201,6 +201,6 @@ export class VerifyTest {
     assert.deepStrictEqual(errorList, []);
 
     QueryVerifier.processSortClause(state, User, { $score: 2 });
-    assert.ok(errorList.length > 0);
+    assert.greaterThan(errorList.length, 0);
   }
 }

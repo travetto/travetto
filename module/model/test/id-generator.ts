@@ -47,7 +47,7 @@ export class ModelIdGeneratorSuite {
   async testDefaultIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(DefaultModel).idSource.generator;
-    assert(typeof generator === 'function');
+    assert.typeOf(generator, 'function');
 
     const generatedId = generator();
     assert.strictEqual(generatedId.length, 32);
@@ -62,7 +62,7 @@ export class ModelIdGeneratorSuite {
   async testCustomIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(CustomModel).idSource.generator;
-    assert(typeof generator === 'function');
+    assert.typeOf(generator, 'function');
 
     const id1 = generator();
     assert(id1.startsWith(customPrefix));

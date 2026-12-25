@@ -49,7 +49,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert(findError(err.details.errors, 'address', 'is required'));
     }
@@ -60,7 +60,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert(findError(err.details.errors, 'address.street1', 'is required'));
     }
@@ -71,7 +71,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert(findError(err.details.errors, 'address.mode', 'is only allowed to be'));
     }
@@ -82,7 +82,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert(findError(err.details.errors, 'address2.mode', 'is only allowed to be'));
     }
@@ -93,7 +93,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert(findError(err.details.errors, 'address3.poBox', 'number'));
     }

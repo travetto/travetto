@@ -10,7 +10,7 @@ class LlmSupportPlanTest {
   async buildsEmailPlans() {
     const output = await buildPlans({ categories: ['email'] });
 
-    assert(output.plans.length > 0);
+    assert.greaterThan(output.plans.length, 0);
     assert(output.plans.every(item => item.operationId.startsWith('email-')));
     assert(output.snippets.some(item => item.capabilityTags.includes('email')));
   }

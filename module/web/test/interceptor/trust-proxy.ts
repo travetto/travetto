@@ -32,7 +32,7 @@ class TrustProxyInterceptorSuite {
     });
 
     assert.strictEqual(request.context.connection.ip, 'green');
-    assert(!request.headers.has('X-Forwarded-Proto'));
+    assert.doesNotInclude(request.headers, 'X-Forwarded-Proto');
   }
 
   @Test()
@@ -54,8 +54,8 @@ class TrustProxyInterceptorSuite {
     });
 
     assert.strictEqual(request.context.connection.ip, 'green');
-    assert(!request.headers.has('X-Forwarded-For'));
-    assert(!request.headers.has('X-Forwarded-Proto'));
+    assert.doesNotInclude(request.headers, 'X-Forwarded-For');
+    assert.doesNotInclude(request.headers, 'X-Forwarded-Proto');
   }
 
   @Test()
@@ -80,9 +80,9 @@ class TrustProxyInterceptorSuite {
     assert.strictEqual(request.context.connection.ip, 'blue');
     assert.strictEqual(request.context.connection.host, 'google.com');
     assert.strictEqual(request.context.connection.httpProtocol, 'https');
-    assert(!request.headers.has('X-Forwarded-For'));
-    assert(!request.headers.has('X-Forwarded-Proto'));
-    assert(!request.headers.has('X-Forwarded-Host'));
+    assert.doesNotInclude(request.headers, 'X-Forwarded-For');
+    assert.doesNotInclude(request.headers, 'X-Forwarded-Proto');
+    assert.doesNotInclude(request.headers, 'X-Forwarded-Host');
   }
 
   @Test()
@@ -103,6 +103,6 @@ class TrustProxyInterceptorSuite {
     });
 
     assert.strictEqual(request.context.connection.ip, 'blue');
-    assert(!request.headers.has('X-Forwarded-For'));
+    assert.doesNotInclude(request.headers, 'X-Forwarded-For');
   }
 }

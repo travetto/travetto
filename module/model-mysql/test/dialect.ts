@@ -56,7 +56,7 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
       class: ParentModel,
       fields: [{ child: { age: 1 } }]
     });
-    assert(mysqlCreateIndexSql.includes("(CAST(`child`->>'$.age' AS DECIMAL))"));
+    assert.includes(mysqlCreateIndexSql, "(CAST(`child`->>'$.age' AS DECIMAL))");
   }
 
   @Test()
@@ -72,14 +72,14 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
 
     const parsedIndexes = this.dialect.parseExistingIndexes(existingIndexRecords);
     assert.strictEqual(parsedIndexes.size, 1);
-    assert(parsedIndexes.has('idx_parentmodel_child_age'));
+    assert.includes(parsedIndexes, 'idx_parentmodel_child_age');
 
     const indexDefinition = parsedIndexes.get('idx_parentmodel_child_age')!;
-    assert(indexDefinition.includes('CREATE INDEX `idx_parentmodel_child_age` ON `parentmodel`'));
-    assert(indexDefinition.includes("(CAST(`child`->>'$.age' AS DECIMAL))"));
+    assert.includes(indexDefinition, 'CREATE INDEX `idx_parentmodel_child_age` ON `parentmodel`');
+    assert.includes(indexDefinition, "(CAST(`child`->>'$.age' AS DECIMAL))");
 
     const normalizedDefinition = this.dialect.normalizeIndexDefinition(indexDefinition);
-    assert(normalizedDefinition.length > 0);
+    assert.greaterThan(normalizedDefinition.length, 0);
   }
 
   @Test()
@@ -113,6 +113,6 @@ export class MysqlDialectSuite extends BaseSQLDialectSuite {
   async testMysqlUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert(createTableSql.includes('`id` CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY'));
+    assert.includes(createTableSql, '`id` CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY');
   }
 }

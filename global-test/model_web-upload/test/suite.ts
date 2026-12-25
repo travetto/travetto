@@ -250,7 +250,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
 
     const item = await this.request({ context: { httpMethod: 'GET', path: `/test/upload/${loc}` } });
     console.log(item);
-    assert(typeof item.body === 'string');
+    assert.typeOf(item.body, 'string');
     assert.strictEqual(item.body?.length, 26);
 
     const itemRanged = await this.request({
@@ -263,7 +263,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       }
     });
 
-    assert(typeof itemRanged.body === 'string');
+    assert.typeOf(itemRanged.body, 'string');
     assert.strictEqual(itemRanged.body, 'abcdefghij');
     assert.strictEqual(itemRanged.body?.length, 10);
 
@@ -277,7 +277,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
       }
     });
 
-    assert(typeof itemRanged2.body === 'string');
+    assert.typeOf(itemRanged2.body, 'string');
     assert.strictEqual(itemRanged2.body?.length, 3);
     assert.strictEqual(itemRanged2.body, 'xyz');
 
@@ -295,7 +295,7 @@ export abstract class ModelBlobWebUploadServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(itemRanged3.context.httpStatusCode, 400);
-    assert(typeof itemRanged3.body?.message === 'string');
-    assert(itemRanged3.body?.message.includes('out of range'));
+    assert.typeOf(itemRanged3.body?.message, 'string');
+    assert.includes(itemRanged3.body?.message, 'out of range');
   }
 }

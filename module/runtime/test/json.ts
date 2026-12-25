@@ -32,7 +32,7 @@ export class JSONUtilSuite {
         return value;
       }
     });
-    assert(obj.date instanceof Date);
+    assert.instanceOf(obj.date, Date);
     assert.strictEqual(obj.date.toISOString().split('T')[0], '2025-12-21');
 
     const obj2: { date: Date } = JSONUtil.fromUTF8(
@@ -41,7 +41,7 @@ export class JSONUtilSuite {
       }),
       { reviver: JSONUtil.TRANSMIT_REVIVER }
     );
-    assert(obj2.date instanceof Date);
+    assert.instanceOf(obj2.date, Date);
     assert.strictEqual(obj2.date.toISOString().split('T')[0], '2025-12-21');
   }
 
@@ -55,7 +55,7 @@ export class JSONUtilSuite {
   async encodeBase64JSONComplex() {
     const data = { items: [1, 2, 3], nested: { key: 'value' } };
     const encoded = JSONUtil.toBase64(data);
-    assert(typeof encoded === 'string');
+    assert.typeOf(encoded, 'string');
     // Verify it can be decoded back
     const decoded: typeof data = JSONUtil.fromBase64(encoded!);
     assert.deepStrictEqual(decoded, data);

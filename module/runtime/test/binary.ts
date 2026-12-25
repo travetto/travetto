@@ -22,8 +22,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryStream>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryContainer>()));
     assert(BinaryUtil.isBinaryTypeReference(toConcrete<BinaryType>()));
-    assert(!BinaryUtil.isBinaryTypeReference(String));
-    assert(!BinaryUtil.isBinaryTypeReference(Number));
+    assert.notOk(BinaryUtil.isBinaryTypeReference(String));
+    assert.notOk(BinaryUtil.isBinaryTypeReference(Number));
   }
 
   @Test()
@@ -33,8 +33,8 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryArray(new Uint16Array(5)));
     assert(BinaryUtil.isBinaryArray(new Uint32Array(5)));
     assert(BinaryUtil.isBinaryArray(new ArrayBuffer(5)));
-    assert(!BinaryUtil.isBinaryArray([1, 2, 3]));
-    assert(!BinaryUtil.isBinaryArray('hello'));
+    assert.notOk(BinaryUtil.isBinaryArray([1, 2, 3]));
+    assert.notOk(BinaryUtil.isBinaryArray('hello'));
   }
 
   @Test()
@@ -52,14 +52,14 @@ export class BinaryUtilTest {
     };
     assert(BinaryUtil.isBinaryStream(asyncIter));
 
-    assert(!BinaryUtil.isBinaryStream(Buffer.alloc(5)));
+    assert.notOk(BinaryUtil.isBinaryStream(Buffer.alloc(5)));
   }
 
   @Test()
   verifyIsBinaryContainer() {
     assert(BinaryUtil.isBinaryContainer(new Blob([])));
     assert(BinaryUtil.isBinaryContainer(new File([], 'test.txt')));
-    assert(!BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
+    assert.notOk(BinaryUtil.isBinaryContainer(Buffer.alloc(5)));
   }
 
   @Test()
@@ -67,9 +67,9 @@ export class BinaryUtilTest {
     assert(BinaryUtil.isBinaryType(Buffer.alloc(5)));
     assert(BinaryUtil.isBinaryType(new Readable()));
     assert(BinaryUtil.isBinaryType(new Blob([])));
-    assert(!BinaryUtil.isBinaryType(null));
-    assert(!BinaryUtil.isBinaryType(undefined));
-    assert(!BinaryUtil.isBinaryType('string'));
+    assert.notOk(BinaryUtil.isBinaryType(null));
+    assert.notOk(BinaryUtil.isBinaryType(undefined));
+    assert.notOk(BinaryUtil.isBinaryType('string'));
   }
 
   @Test()
@@ -103,7 +103,7 @@ export class BinaryUtilTest {
   async verifyToBinaryArray() {
     // Array
     const arr = await BinaryUtil.toBinaryArray(new Uint8Array([1, 2]));
-    assert(arr instanceof Uint8Array);
+    assert.instanceOf(arr, Uint8Array);
     assert.strictEqual(arr[0], 1);
 
     // Stream
@@ -115,7 +115,7 @@ export class BinaryUtilTest {
     // Blob
     const blob = new Blob([new Uint8Array([5, 6])]);
     const arr3 = await BinaryUtil.toBinaryArray(blob);
-    assert(arr3 instanceof ArrayBuffer);
+    assert.instanceOf(arr3, ArrayBuffer);
     const view = new Uint8Array(arr3);
     assert.strictEqual(view[0], 5);
   }
@@ -133,13 +133,13 @@ export class BinaryUtilTest {
     // Buffer
     const buf = Buffer.from('hello');
     const r1 = BinaryUtil.toReadableStream(buf);
-    assert(r1 instanceof ReadableStream);
+    assert.instanceOf(r1, ReadableStream);
     assert.strictEqual((await buffer(r1)).toString(), 'hello');
 
     // Blob
     const blob = new Blob(['world']);
     const r2 = BinaryUtil.toReadableStream(blob);
-    assert(r2 instanceof ReadableStream);
+    assert.instanceOf(r2, ReadableStream);
     assert.strictEqual((await buffer(r2)).toString(), 'world');
 
     // ReadableStream
@@ -150,7 +150,7 @@ export class BinaryUtilTest {
       }
     });
     const r3 = BinaryUtil.toReadableStream(rs);
-    assert(r3 instanceof ReadableStream);
+    assert.instanceOf(r3, ReadableStream);
     assert.strictEqual((await buffer(r3)).toString(), 'A');
   }
 
@@ -158,7 +158,7 @@ export class BinaryUtilTest {
   async verifyToBinaryStream() {
     const input = Buffer.from('test');
     const stream = BinaryUtil.toBinaryStream(input);
-    assert(stream instanceof ReadableStream);
+    assert.instanceOf(stream, ReadableStream);
 
     const stream2 = Readable.from('test2');
     assert.strictEqual(BinaryUtil.toBinaryStream(stream2), stream2);
@@ -217,7 +217,7 @@ export class BinaryUtilTest {
 
     // Function returning promise
     const v4 = BinaryUtil.toSynchronous(async () => Buffer.from('test4'));
-    assert(v4 instanceof Readable);
+    assert.instanceOf(v4, Readable);
     assert.strictEqual((await buffer(v4)).toString(), 'test4');
   }
 }

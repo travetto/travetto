@@ -83,11 +83,11 @@ class LlmSupportExecuteTest {
     assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
-    assert(gitignore.includes('node_modules/'));
-    assert(gitignore.includes('dist/'));
-    assert(gitignore.includes('.trv/'));
-    assert(gitignore.includes('*.tsbuildinfo'));
-    assert(gitignore.includes('local.yml'));
+    assert.includes(gitignore, 'node_modules/');
+    assert.includes(gitignore, 'dist/');
+    assert.includes(gitignore, '.trv/');
+    assert.includes(gitignore, '*.tsbuildinfo');
+    assert.includes(gitignore, 'local.yml');
 
     const pkgRaw: {
       name?: string;
@@ -135,8 +135,8 @@ class LlmSupportExecuteTest {
     assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
-    assert(gitignore.includes('dist/'));
-    assert(gitignore.includes('.trv/'));
+    assert.includes(gitignore, 'dist/');
+    assert.includes(gitignore, '.trv/');
 
     const rootPkgRaw: {
       name?: string;
@@ -237,7 +237,7 @@ class LlmSupportExecuteTest {
     });
 
     assert.strictEqual(output.warnings.length, 1);
-    assert(output.warnings[0].includes('unknown-op'));
+    assert.includes(output.warnings[0], 'unknown-op');
   }
 
   @Test()
@@ -378,14 +378,14 @@ class LlmSupportExecuteTest {
       'excluded-log-config'
     ]);
 
-    assert(!missing.includes('workflow-gcp-deploy'));
-    assert(!missing.includes('workflow-cloudfront-deploy'));
-    assert(!missing.includes('create-web-interceptor'));
-    assert(!missing.includes('cache-enhancements'));
-    assert(!missing.includes('enable-file-upload'));
-    assert(!missing.includes('enable-auth-session'));
-    assert(!missing.includes('enable-linting'));
-    assert(missing.includes('excluded-log-config'));
+    assert.doesNotInclude(missing, 'workflow-gcp-deploy');
+    assert.doesNotInclude(missing, 'workflow-cloudfront-deploy');
+    assert.doesNotInclude(missing, 'create-web-interceptor');
+    assert.doesNotInclude(missing, 'cache-enhancements');
+    assert.doesNotInclude(missing, 'enable-file-upload');
+    assert.doesNotInclude(missing, 'enable-auth-session');
+    assert.doesNotInclude(missing, 'enable-linting');
+    assert.includes(missing, 'excluded-log-config');
   }
 
   @Test()
@@ -416,7 +416,7 @@ class LlmSupportExecuteTest {
     ]);
 
     const pkg = await loader.readUTF8('package.json');
-    assert(pkg.includes('trv lint:register'));
+    assert.includes(pkg, 'trv lint:register');
   }
 
   @Test()

@@ -74,7 +74,7 @@ class CompressInterceptorSuite {
       requestHeaders: { 'Accept-Encoding': 'gzip' }
     });
     assert(BinaryUtil.isBinaryArray(response.body));
-    assert(response.body.byteLength < 50000);
+    assert.lessThan(response.body.byteLength, 50000);
   }
 
   @Test()
@@ -117,7 +117,7 @@ class CompressInterceptorSuite {
     const body = response.body;
     assert(body);
     assert(BinaryUtil.isBinaryArray(body));
-    assert(body.byteLength < 50000);
+    assert.lessThan(body.byteLength, 50000);
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 
@@ -134,7 +134,7 @@ class CompressInterceptorSuite {
     const body = response.body;
     assert(body);
     assert(BinaryUtil.isBinaryArray(body));
-    assert(body.byteLength < 50000);
+    assert.lessThan(body.byteLength, 50000);
 
     assert.doesNotThrow(() => gunzipSync(body));
 
@@ -151,7 +151,7 @@ class CompressInterceptorSuite {
     const body = response.body;
     assert(body);
     assert(BinaryUtil.isBinaryArray(body));
-    assert(body.byteLength < 50000);
+    assert.lessThan(body.byteLength, 50000);
 
     assert.doesNotThrow(() => inflateSync(body));
 
@@ -168,7 +168,7 @@ class CompressInterceptorSuite {
     const body = response.body;
     assert(body);
     assert(BinaryUtil.isBinaryArray(body));
-    assert(body.byteLength < 50000);
+    assert.lessThan(body.byteLength, 50000);
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 

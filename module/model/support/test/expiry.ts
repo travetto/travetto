@@ -41,10 +41,10 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     const expiry = ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id));
-    assert(!expiry.expired);
+    assert.notOk(expiry.expired);
   }
 
   @Test()
@@ -57,7 +57,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     await this.wait(200);
 
@@ -74,7 +74,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     await this.wait(200);
 
@@ -90,11 +90,11 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     await this.wait(50);
 
-    assert(!ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
+    assert.notOk(ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
 
     await service.updatePartial(ExpiryUser, {
       id: result.id,
@@ -116,7 +116,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     await this.wait(200);
 
@@ -139,7 +139,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert(result instanceof ExpiryUser);
+    assert.instanceOf(result, ExpiryUser);
 
     const targetExpiry = this.timeFromNow(-100);
     const updated = await service.updatePartial(ExpiryUser, {
@@ -147,7 +147,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       expiresAt: targetExpiry
     });
 
-    assert(updated instanceof ExpiryUser);
+    assert.instanceOf(updated, ExpiryUser);
     assert.strictEqual(updated.id, result.id);
     assert.strictEqual(updated.expiresAt?.getTime(), targetExpiry.getTime());
 

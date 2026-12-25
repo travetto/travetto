@@ -99,13 +99,13 @@ export abstract class CacheServiceSuite {
     let start = Date.now();
     let res = await service.basic(10);
     let diff = Date.now() - start;
-    assert(diff > 75);
+    assert.greaterThan(diff, 75);
     assert.strictEqual(res, 20);
 
     start = Date.now();
     res = await service.basic(10);
     diff = Date.now() - start;
-    assert(diff < 100 + this.baseLatency);
+    assert.lessThan(diff, 100 + this.baseLatency);
     assert.strictEqual(res, 20);
   }
 
@@ -116,7 +116,7 @@ export abstract class CacheServiceSuite {
     let start = Date.now();
     let res = await service.agesQuickly(10);
     let diff = Date.now() - start;
-    assert(diff > 75);
+    assert.greaterThan(diff, 75);
     assert.strictEqual(res, 30);
 
     await timers.setTimeout(510);
@@ -124,7 +124,7 @@ export abstract class CacheServiceSuite {
     start = Date.now();
     res = await service.agesQuickly(10);
     diff = Date.now() - start;
-    assert(diff > 75);
+    assert.greaterThan(diff, 75);
     assert.strictEqual(res, 30);
   }
 
@@ -135,7 +135,7 @@ export abstract class CacheServiceSuite {
     let start = Date.now();
     let res = await service.ageExtension(10);
     let diff = Date.now() - start;
-    assert(diff > 75);
+    assert.greaterThan(diff, 75);
     assert.strictEqual(res, 30);
 
     for (let i = 0; i < 2; i += 1) {
@@ -144,7 +144,7 @@ export abstract class CacheServiceSuite {
       start = Date.now();
       res = await service.ageExtension(10);
       diff = Date.now() - start;
-      assert(diff < 100 + this.baseLatency);
+      assert.lessThan(diff, 100 + this.baseLatency);
       assert.strictEqual(res, 30);
     }
 
@@ -152,7 +152,7 @@ export abstract class CacheServiceSuite {
     start = Date.now();
     res = await service.ageExtension(10);
     diff = Date.now() - start;
-    assert(diff > 75);
+    assert.greaterThan(diff, 75);
     assert.strictEqual(res, 30);
   }
 
@@ -188,9 +188,9 @@ export abstract class CacheServiceSuite {
     const service = this.testService;
 
     const user = await service.getUser('200');
-    assert(user instanceof User);
+    assert.instanceOf(user, User);
     const user2 = await service.getUser('200');
-    assert(user2 instanceof User);
+    assert.instanceOf(user2, User);
     assert.notStrictEqual(user, user2);
   }
 

@@ -64,7 +64,7 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, {}).visit(),
         (error: unknown) => {
-          assert.ok(error instanceof Error);
+          assert.instanceOf(error, Error);
           assert.match(error.message, /Duplicate package detected: @test\/shared/);
           assert.match(error.message, /1\.0\.0 at node_modules\/@test\/dep-a\/node_modules\/@test\/shared/);
           assert.match(error.message, /2\.0\.0 at node_modules\/@test\/dep-b\/node_modules\/@test\/shared/);
@@ -121,7 +121,7 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, { '@test/shared': workspaceSharedDirectory, '@test/consumer': consumerDirectory }).visit(),
         (error: unknown) => {
-          assert.ok(error instanceof Error);
+          assert.instanceOf(error, Error);
           assert.match(error.message, /Duplicate package detected: @test\/shared/);
           assert.match(error.message, /1\.0\.0 at packages\/shared/);
           assert.match(error.message, /0\.9\.0 at packages\/consumer\/node_modules\/@test\/shared/);

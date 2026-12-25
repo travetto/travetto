@@ -374,8 +374,8 @@ class BigIntWebTest extends BaseWebSuite {
     assert(response.body);
 
     // BigInt values are serialized as strings with 'n' suffix in JSON
-    assert(typeof response.body.id === 'bigint');
-    assert(typeof response.body.value === 'bigint');
+    assert.typeOf(response.body.id, 'bigint');
+    assert.typeOf(response.body.value, 'bigint');
     assert.strictEqual(response.body.id, 123n);
     assert.strictEqual(response.body.value, 456n);
   }

@@ -106,7 +106,7 @@ class DiTest2 {
     // assert(inst.db.dbConfig === undefined);
 
     assert(inst.db.dbConfig);
-    assert.ok(!inst.db.dbConfig.temp);
+    assert.notOk(inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
   }
@@ -155,7 +155,7 @@ class DiTest2 {
   @Test('abstract inheritance')
   async absTract() {
     const types = DependencyRegistryIndex.getCandidates(BasePattern);
-    assert(types.length > 0);
+    assert.greaterThan(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(SpecificPattern);
     assert.strictEqual(spec.length, 1);
@@ -164,25 +164,25 @@ class DiTest2 {
 
     const specInst = await DependencyRegistryIndex.getInstance(SpecificPattern);
 
-    assert(specInst instanceof SpecificPattern);
+    assert.instanceOf(specInst, SpecificPattern);
   }
 
   @Test('interface injection')
   async intInjection() {
     const BaseTypeTarget = toConcrete<BaseType>();
     const types = DependencyRegistryIndex.getCandidates(BaseTypeTarget);
-    assert(types.length > 0);
+    assert.greaterThan(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(InterfaceType);
-    assert(spec.length > 0);
+    assert.greaterThan(spec.length, 0);
 
     assert.strictEqual(types[0], spec[0]);
 
     const specInst = await DependencyRegistryIndex.getInstance(BaseTypeTarget);
-    assert(specInst instanceof InterfaceType);
+    assert.instanceOf(specInst, InterfaceType);
 
     const customInst = await DependencyRegistryIndex.getInstance(BaseTypeTarget, CustomInterfaceSymbol);
-    assert(customInst instanceof InterfaceType);
+    assert.instanceOf(customInst, InterfaceType);
   }
 
   @Test('overridden via subclass')
@@ -225,6 +225,6 @@ class DiTest2 {
   @Test('Setter')
   async testSetter() {
     const inst = await DependencyRegistryIndex.getInstance(SetterInject);
-    assert(inst._prop instanceof LooseResolutionClass);
+    assert.instanceOf(inst._prop, LooseResolutionClass);
   }
 }

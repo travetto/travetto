@@ -36,7 +36,7 @@ declare module 'node:assert' {
    */
   export function instanceOf<T>(
     value: unknown,
-    expectedConstructor: abstract new (...args: never[]) => T,
+    expectedConstructor: abstract new (...args: never) => T,
     message?: string
   ): asserts value is T;
 

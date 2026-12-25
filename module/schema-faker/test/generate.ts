@@ -76,11 +76,11 @@ class DataGenerationSuite {
 
     assert.ok(user);
 
-    assert(user instanceof User);
+    assert.instanceOf(user, User);
 
     assert.ok(user.address);
 
-    assert(user.address instanceof Address);
+    assert.instanceOf(user.address, Address);
   }
 
   @Test()
@@ -101,7 +101,7 @@ class DataGenerationSuite {
   @Test('Verify UUID generator')
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
-    assert(typeof instance.uuidField === 'string');
+    assert.typeOf(instance.uuidField, 'string');
     assert.strictEqual(instance.uuidField.length, 32);
     assert.match(instance.uuidField, CommonRegex.uuid);
   }

@@ -59,7 +59,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     );
 
     assert.strictEqual(todo1v2.id, todo1.id);
-    assert(todo1v2.version > todo1.version);
+    assert.greaterThan(todo1v2.version, todo1.version);
 
     await assert.rejects(
       () =>
@@ -108,7 +108,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     const fulfilled = results.filter(x => x.status === 'fulfilled');
 
     for (const el of rejected) {
-      assert(el.reason instanceof NotFoundError);
+      assert.instanceOf(el.reason, NotFoundError);
     }
     assert.strictEqual(fulfilled.length, 1);
     assert.strictEqual(rejected.length, todo1v.length - 1);
@@ -125,7 +125,7 @@ export abstract class ModelQueryCrudSuite extends BaseModelSuite<ModelQueryCrudS
     const results2 = await Promise.allSettled(promises2.map(x => svc.updateByQuery(Todo, x, { where: { version: todo2.version + 1 } })));
     for (const el of results2) {
       assert.strictEqual(el.status, 'rejected');
-      assert(el.reason instanceof NotFoundError);
+      assert.instanceOf(el.reason, NotFoundError);
     }
   }
 

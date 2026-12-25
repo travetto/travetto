@@ -118,8 +118,8 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
     assert.strictEqual(suggestedEntities.length, 2);
     assert.strictEqual(suggestedEntities[0].name, 'Bo');
     assert.strictEqual(suggestedEntities[1].name, 'Bob');
-    assert(suggestedEntities[0] instanceof Person);
-    assert(suggestedEntities[1] instanceof Person);
+    assert.instanceOf(suggestedEntities[0], Person);
+    assert.instanceOf(suggestedEntities[1], Person);
   }
 
   @Test('Verify suggestion on string arrays')
@@ -135,7 +135,7 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
 
     const suggestedEntities = await service.suggestByQuery(WithNestedLists, 'tags', 'ap');
     assert.strictEqual(suggestedEntities.length, 1);
-    assert(suggestedEntities[0] instanceof WithNestedLists);
+    assert.instanceOf(suggestedEntities[0], WithNestedLists);
     assert(suggestedEntities[0].tags?.includes('apple'));
 
     // Case-sensitive mismatch on array
@@ -161,7 +161,7 @@ export abstract class ModelQuerySuggestSuite extends BaseModelSuite<ModelQuerySu
 
     const suggestedEntities = await service.suggestByQuery(WithNestedNestedLists, 'sub.names', 'al');
     assert.strictEqual(suggestedEntities.length, 1);
-    assert(suggestedEntities[0] instanceof WithNestedNestedLists);
+    assert.instanceOf(suggestedEntities[0], WithNestedNestedLists);
     assert(suggestedEntities[0].sub?.names?.includes('alex'));
   }
 }
