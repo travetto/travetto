@@ -21,8 +21,6 @@ export interface ConsoleEvent {
   module: string;
   /** The module path  for the source file*/
   modulePath: string;
-  /** The computed scope for the console. statement.  */
-  scope?: string;
   /** Arguments passed to the console call*/
   args: unknown[];
 }
