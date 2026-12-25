@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Inject } from '@travetto/di';
 import type { MemoryModelService } from '@travetto/model-memory';

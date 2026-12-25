@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { TimeUtil } from '@travetto/runtime';

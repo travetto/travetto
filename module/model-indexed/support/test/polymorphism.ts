@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Model, NotFoundError, SubTypeNotSupportedError } from '@travetto/model';
 import { Discriminated } from '@travetto/schema';

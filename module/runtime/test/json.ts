@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { AsyncIterableHelper, CodecUtil, JSONUtil } from '@travetto/runtime';
 import { Suite, Test, TestFixtures } from '@travetto/test';

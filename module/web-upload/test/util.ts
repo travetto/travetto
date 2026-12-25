@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import { PassThrough } from 'node:stream';

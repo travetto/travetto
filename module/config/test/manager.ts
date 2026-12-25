@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Config, type ConfigSource, ConfigurationService, MemoryConfigSource } from '@travetto/config';
 import { DependencyRegistryIndex, InjectableFactory } from '@travetto/di';

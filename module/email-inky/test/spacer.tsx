@@ -1,6 +1,6 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Spacer } from '@travetto/email-inky';
 import { Suite, Test } from '@travetto/test';

@@ -1,4 +1,4 @@
-import { AssertionError } from 'node:assert';
+import { AssertionError } from 'node:assert/strict';
 import util from 'node:util';
 
 import { TypedObject, type UnknownRecord } from '@travetto/runtime';

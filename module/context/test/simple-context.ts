@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import asyncHooks from 'node:async_hooks';
 import timers from 'node:timers/promises';
 

@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { type AuthContext, AuthenticationError } from '@travetto/auth';
 import type { SessionContext, SessionService } from '@travetto/auth-session';

@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';

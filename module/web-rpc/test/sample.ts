@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { type BinaryArray, BinaryUtil, CodecUtil, JSONUtil, RuntimeError, Util } from '@travetto/runtime';
 import { Specifier } from '@travetto/schema';

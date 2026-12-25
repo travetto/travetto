@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import type { AuthConfig, AuthContext } from '@travetto/auth';

@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { CliCommand, CliModuleFlag, CliParseUtil, HELP_FLAG } from '@travetto/cli';
 import { Registry } from '@travetto/registry';

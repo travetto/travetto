@@ -165,7 +165,7 @@ class MyTest {
 Tests use Node.js built-in `assert` module. The framework's compiler transformer enhances assert calls to provide detailed failure messages automatically.
 
 ```ts
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 // Basic assertions
 assert(value === expected);
@@ -174,7 +174,7 @@ assert(result !== undefined);
 
 // Equality
 assert(user.age === 30);
-assert.equal(config.name, 'Oscar');
+assert.strictEqual(config.name, 'Oscar');
 assert.deepStrictEqual(result.props.child, { name: [1, 2, 3] });
 
 // Throws
@@ -210,7 +210,7 @@ checkArgs(result: ParsedArgs, expected: Record<string, unknown>) {
 Simple tests with no external dependencies:
 
 ```ts
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { Suite, Test } from '@travetto/test';
 
 @Suite()
@@ -228,7 +228,7 @@ export class UtilTest {
 Tests that need the DI/registry system initialized:
 
 ```ts
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { Suite, Test, BeforeAll } from '@travetto/test';
 import { Registry } from '@travetto/registry';
 import { DependencyRegistryIndex } from '@travetto/di';
@@ -253,7 +253,7 @@ class ServiceTest {
 When tests need `@Inject()` fields populated automatically:
 
 ```ts
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { Suite, Test } from '@travetto/test';
 import { Inject } from '@travetto/di';
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
@@ -472,7 +472,7 @@ When creating a new reusable test suite (e.g., for a new model contract):
 Place in `module/<name>/support/test/<feature>.ts`:
 
 ```ts
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { Test } from '@travetto/test';
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
@@ -594,7 +594,7 @@ async validateInput() {
 1. **One suite per file** — each test file typically contains one `@Suite()` class, sometimes more for closely related scenarios.
 2. **Descriptive test names** — use `@Test('description')` or rely on method names that read as behavior descriptions.
 3. **Async by default** — all test methods should be `async`, even if synchronous, for consistency.
-4. **Import assert from node** — always `import assert from 'node:assert'`, never from other sources.
+4. **Import assert from node** — always `import assert from 'node:assert/strict'`, never from other sources.
 5. **Registry init** — if tests involve DI, schema, or model registries, call `await Registry.init()` in `@BeforeAll()`.
 6. **Schema `from()`** — use `MyModel.from({...})` to construct schema-bound objects in tests.
 7. **Clean up after yourself** — shared suites use `@ModelSuite` for automatic cleanup; standalone tests should manually clean up resources.

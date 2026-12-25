@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Max, Min, Schema } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';

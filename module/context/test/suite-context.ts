@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { type AsyncContext, AsyncContextValue, WithAsyncContext } from '@travetto/context';
 import { Inject } from '@travetto/di';

@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { AuthenticationError, type Authorizer, type Principal } from '@travetto/auth';
 import { Suite, Test } from '@travetto/test';

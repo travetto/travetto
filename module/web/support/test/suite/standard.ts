@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { isRecord } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';

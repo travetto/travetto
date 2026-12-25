@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { isUint8Array } from 'node:util/types';
 
 import { AsyncIterableHelper, type BinaryStream, CodecUtil, castTo, RuntimeError, BinaryUtil } from '@travetto/runtime';

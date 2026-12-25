@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Model, type ModelType } from '@travetto/model';
 import { type ModelQuery, type Query, QueryVerifier } from '@travetto/model-query';

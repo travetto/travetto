@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { Schema, SchemaRegistryIndex, type ValidationResultError, Validator } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';

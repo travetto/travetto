@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { EmailCompileUtil } from '@travetto/email-compiler';
 import { Suite, Test, TestFixtures } from '@travetto/test';

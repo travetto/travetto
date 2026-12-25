@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 
 import { DataUtil } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
