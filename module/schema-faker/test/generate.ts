@@ -103,7 +103,7 @@ class DataGenerationSuite {
     const instance = SchemaFaker.generate(UuidClass);
     assert(typeof instance.uuidField === 'string');
     assert.strictEqual(instance.uuidField.length, 32);
-    assert(CommonRegex.uuid.test(instance.uuidField));
+    assert.match(instance.uuidField, CommonRegex.uuid);
   }
 
   @Test('Verify lastName matches lastName generator instead of firstName')

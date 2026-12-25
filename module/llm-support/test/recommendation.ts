@@ -88,7 +88,7 @@ class LlmSupportRecommendationTest {
 
     for (const op of ops) {
       assert(op.id.length > 0);
-      assert(idPattern.test(op.id), `Operation id should be kebab-case: '${op.id}'`);
+      assert.match(op.id, idPattern, `Operation id should be kebab-case: '${op.id}'`);
       assert(!ids.has(op.id), `Duplicate operation id '${op.id}'`);
       ids.add(op.id);
 
