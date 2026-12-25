@@ -18,7 +18,6 @@ export const ShellCommands: Record<'win32' | 'posix', ShellCommandProvider> = {
       ['@echo', 'off'],
       ...text.map((line, i) => ['echo', `"${shellEscape(line)}"`, i === 0 ? '>' : '>>', file])
     ],
-    copy: (sourceFile, destinationFile) => ['copy', sourceFile, destinationFile],
     copyRecursive: (sourceDirectory, destinationDirectory, inclusive) => [
       'xcopy',
       '/y',
@@ -46,7 +45,6 @@ export const ShellCommands: Record<'win32' | 'posix', ShellCommandProvider> = {
       ...text.map((line, i) => ['echo', `"${shellEscape(line)}"`, i === 0 ? '>' : '>>', file]),
       ...(mode ? [['chmod', mode, file]] : [])
     ],
-    copy: (sourceFile, destinationFile) => ['cp', sourceFile, destinationFile],
     copyRecursive: (sourceDirectory, destinationDirectory, inclusive) => [
       'cp',
       '-r',
