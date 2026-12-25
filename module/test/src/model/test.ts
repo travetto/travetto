@@ -3,7 +3,7 @@ import type { Class, ConsoleEvent, TimeSpan, UnknownRecord } from '@travetto/run
 import type { Skip, TestCore } from './common.ts';
 
 export type ThrowableError = string | RegExp | Class<Error> | ((error: Error | string) => boolean | void | undefined);
-export type TestLog = Omit<ConsoleEvent, 'args' | 'scope'> & { message: string };
+export type TestLog = Omit<ConsoleEvent, 'args'> & { message: string };
 
 export type TestDiffSource = Record<
   string,

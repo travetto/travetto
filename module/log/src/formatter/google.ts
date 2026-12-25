@@ -30,7 +30,7 @@ export class GoogleLogFormatter implements LogFormatter {
     return JSONUtil.toUTF8({
       context,
       'logging.googleapis.com/sourceLocation': { file: `${event.module}/${event.modulePath}`, line: event.line },
-      'logging.googleapis.com/labels': { module: event.module, scope: event.scope },
+      'logging.googleapis.com/labels': { module: event.module },
       severity: event.level,
       message: LogFormatUtil.getLogMessage(event),
       timestamp: event.timestamp,

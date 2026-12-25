@@ -19,7 +19,7 @@ export class ConsoleCapture implements ConsoleListener {
     return this;
   }
 
-  log({ args, scope: _, ...rest }: ConsoleEvent): void {
+  log({ args, ...rest }: ConsoleEvent): void {
     this.out.push({
       ...rest,
       message: args.map(arg => (typeof arg === 'string' ? arg : util.inspect(arg, false, 5))).join(' ')
