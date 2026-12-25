@@ -45,10 +45,6 @@ export class ModelConfig<T extends ModelType = ModelType> {
    */
   indices?: Record<string, IndexConfig>;
   /**
-   * Vendor specific extras
-   */
-  extra?: object;
-  /**
    * Expiry field
    */
   expiresAt?: string;

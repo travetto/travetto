@@ -2,7 +2,6 @@ import type { RegistryAdapter } from '@travetto/registry';
 import { type Class, RuntimeError, castTo } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
-import type { ModelId, ModelType } from '../types/model.ts';
 import { ModelIdSource } from './model-id.ts';
 import type { ModelConfig } from './types.ts';
 
@@ -100,9 +99,5 @@ export class ModelRegistryAdapter implements RegistryAdapter<ModelConfig> {
 
   get(): ModelConfig {
     return this.#config;
-  }
-
-  ensureId<T extends ModelType>(item: T): ModelId {
-    return this.idSource.getOrSet(item);
   }
 }
