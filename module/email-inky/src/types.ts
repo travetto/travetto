@@ -1,8 +1,6 @@
 import type { JSXElement, ValidHtmlTags } from '../support/jsx-runtime.ts';
 import type { c, JSXElementByFn } from './components.ts';
 
-export type Wrapper = Record<string, (count: string) => string>;
-
 export type RenderState<T extends JSXElement, C> = {
   node: T;
   props: T['props'];
