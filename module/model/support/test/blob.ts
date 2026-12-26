@@ -1,7 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
-import { SkipUnless, Suite, Test, TestFixtures } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test, TestFixtures } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
@@ -81,15 +79,15 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     const retrieved = await service.getBlob(id);
     const content = await retrieved.text();
-    assert(content.startsWith('abc'));
-    assert(content.endsWith('xyz'));
+    assert.ok(content.startsWith('abc'));
+    assert.ok(content.endsWith('xyz'));
 
     const partial = await service.getBlob(id, { start: 10, end: 20 });
-    assert.strictEqual(partial.size, 11);
+    assert.hasSize(partial, 11);
     const partialMeta = BinaryMetadataUtil.read(partial)!;
     const subContent = await partial.text();
     const range = BinaryMetadataUtil.enforceRange({ start: 10, end: 20 }, partialMeta);
-    assert.strictEqual(subContent.length, range.end - range.start + 1);
+    assert.hasSize(subContent, range.end - range.start + 1);
 
     const og = await this.fixture.readUTF8('/text.txt');
 
@@ -99,19 +97,19 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     const partialUnboundedMeta = BinaryMetadataUtil.read(partialUnbounded)!;
     const subContent2 = await partialUnbounded.text();
     const range2 = BinaryMetadataUtil.enforceRange({ start: 10 }, partialUnboundedMeta);
-    assert.strictEqual(subContent2.length, range2.end - range2.start + 1);
-    assert(subContent2.startsWith('klm'));
-    assert(subContent2.endsWith('xyz'));
+    assert.hasSize(subContent2, range2.end - range2.start + 1);
+    assert.ok(subContent2.startsWith('klm'));
+    assert.ok(subContent2.endsWith('xyz'));
 
     const partialSingle = await service.getBlob(id, { start: 10, end: 10 });
     const subContent3 = await partialSingle.text();
-    assert.strictEqual(subContent3.length, 1);
+    assert.hasSize(subContent3, 1);
     assert.strictEqual(subContent3, 'k');
 
     const partialOverBounded = await service.getBlob(id, { start: 20, end: 40 });
     const subContent4 = await partialOverBounded.text();
-    assert.strictEqual(subContent4.length, 6);
-    assert(subContent4.endsWith('xyz'));
+    assert.hasSize(subContent4, 6);
+    assert.ok(subContent4.endsWith('xyz'));
 
     await assert.rejects(() => service.getBlob(id, { start: -10, end: 10 }));
     await assert.rejects(() => service.getBlob(id, { start: 30, end: 37 }));
@@ -129,7 +127,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     assert.strictEqual('text/yaml', savedMeta.contentType);
     assert.strictEqual(buffer.byteLength, savedMeta.size);
     assert.strictEqual('asset.yml', savedMeta.filename);
-    assert(!!savedMeta.hash);
+    assert.ok(!!savedMeta.hash);
   }
 
   @Test()
@@ -164,7 +162,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
       contentType: 'image/jpeg'
     });
 
-    assert(writable);
+    assert.exists(writable);
 
     const response = await fetch(writable, {
       method: 'PUT',
@@ -173,7 +171,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     console.error(await response.text());
 
-    assert(response.ok);
+    assert.ok(response.ok);
 
     await service.updateBlobMetadata('largeFile/one', {
       contentType: 'image/jpeg',
@@ -184,7 +182,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     const found = await service.getBlob('largeFile/one');
     const foundMeta = BinaryMetadataUtil.read(found);
-    assert.strictEqual(found.size, bytes.byteLength);
+    assert.hasSize(found, bytes.byteLength);
     assert.strictEqual(found.type, 'image/jpeg');
     assert.strictEqual(foundMeta.title, 'orange');
     assert.strictEqual(foundMeta.filename, 'gary');

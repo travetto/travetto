@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { Inject, InjectableFactory } from '@travetto/di';
 import { Model, type ModelCrudSupport, Transient } from '@travetto/model';
 import { type Class, type UnknownRecord, castTo, RuntimeError } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 import { ModelSuite } from '@travetto/model/support/test/suite.ts';

@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { OpenapiVisitor } from '@travetto/openapi';
 import { Registry } from '@travetto/registry';
 import { BinaryUtil } from '@travetto/runtime';
 import { IsPrivate } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 import { Controller, ControllerVisitUtil, Delete, Get, Head, Patch, Post, Put, QueryParam } from '@travetto/web';
 
 import { TestUser } from './model.ts';
@@ -88,24 +86,24 @@ class GenerateSuite {
   @Test()
   async verifyGeneral() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config);
-    assert.strictEqual(Object.keys(config.paths).length, 9);
-    assert(Object.keys(config.components.schemas).length >= 2);
+    assert.exists(config);
+    assert.hasSize(Object.keys(config.paths), 9);
+    assert.greaterThanOrEqual(Object.keys(config.components.schemas).length, 2);
   }
 
   @Test()
   async verifyGetUser() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/user'].get);
+    assert.ok(config.paths['/test/user'].get);
     assert.strictEqual(config.paths['/test/user'].get.parameters?.length, 1);
 
     const param = config.paths['/test/user'].get.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.name, 'name');
     assert.strictEqual(param.in, 'query');
 
-    assert(config.paths['/test/user'].get.responses?.['200']);
+    assert.ok(config.paths['/test/user'].get.responses?.['200']);
     assert.deepStrictEqual(config.paths['/test/user'].get.responses['200'], {
       content: {
         'application/json': {
@@ -119,16 +117,16 @@ class GenerateSuite {
   @Test()
   async verifyGetUsers() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/users'].get);
+    assert.ok(config.paths['/test/users'].get);
     assert.strictEqual(config.paths['/test/users'].get.parameters?.length, 1);
 
     const param = config.paths['/test/users'].get.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.name, 'name');
     assert.strictEqual(param.in, 'query');
 
-    assert(config.paths['/test/users'].get.responses?.['200']);
+    assert.ok(config.paths['/test/users'].get.responses?.['200']);
     assert.deepStrictEqual(config.paths['/test/users'].get.responses['200'], {
       content: {
         'application/json': {
@@ -142,10 +140,10 @@ class GenerateSuite {
   @Test()
   async verifyPutNames() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/names'].put);
+    assert.ok(config.paths['/test/names'].put);
     assert.strictEqual(config.paths['/test/names'].put.parameters?.length, 1);
 
-    assert(config.paths['/test/names'].put.responses?.['200']);
+    assert.ok(config.paths['/test/names'].put.responses?.['200']);
     assert.deepStrictEqual(config.paths['/test/names'].put.responses['200'], {
       content: {
         'application/json': {
@@ -156,8 +154,8 @@ class GenerateSuite {
     });
 
     const param = config.paths['/test/names'].put.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.in, 'query');
     assert.strictEqual(param.name, 'names');
 
@@ -167,8 +165,8 @@ class GenerateSuite {
   @Test()
   async verifyPatchWho() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/who'].patch);
-    assert(config.paths['/test/who'].patch.responses?.['200']);
+    assert.ok(config.paths['/test/who'].patch);
+    assert.ok(config.paths['/test/who'].patch.responses?.['200']);
     assert.deepStrictEqual(config.paths['/test/who'].patch.responses['200'], {
       content: {
         'application/json': {
@@ -179,7 +177,7 @@ class GenerateSuite {
     });
 
     assert.strictEqual(config.paths['/test/who'].patch.parameters?.length, 0);
-    assert(config.paths['/test/who'].patch.requestBody);
+    assert.ok(config.paths['/test/who'].patch.requestBody);
 
     assert.deepStrictEqual(config.paths['/test/who'].patch.requestBody, {
       content: {
@@ -211,19 +209,19 @@ class GenerateSuite {
   @Test()
   async verifyDeleteOne() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/{id}'].delete);
-    assert(config.paths['/test/{id}'].delete.responses?.['201']);
+    assert.ok(config.paths['/test/{id}'].delete);
+    assert.ok(config.paths['/test/{id}'].delete.responses?.['201']);
     assert.deepStrictEqual(config.paths['/test/{id}'].delete.responses['201'], {
       content: {},
       description: ''
     });
 
     assert.strictEqual(config.paths['/test/{id}'].delete.parameters?.length, 1);
-    assert(!config.paths['/test/{id}'].delete.requestBody);
+    assert.notOk(config.paths['/test/{id}'].delete.requestBody);
 
     const param = config.paths['/test/{id}'].delete.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
     assert.deepStrictEqual(param.schema, { type: 'string' });
@@ -232,40 +230,40 @@ class GenerateSuite {
   @Test()
   async verifyDeleteAll() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/all/{id}'].delete);
-    assert(config.paths['/test/all/{id}'].delete.responses?.['201']);
+    assert.ok(config.paths['/test/all/{id}'].delete);
+    assert.ok(config.paths['/test/all/{id}'].delete.responses?.['201']);
     assert.deepStrictEqual(config.paths['/test/all/{id}'].delete.responses['201'], {
       content: {},
       description: ''
     });
 
     assert.strictEqual(config.paths['/test/all/{id}'].delete.parameters?.length, 4);
-    assert(!config.paths['/test/all/{id}'].delete.requestBody);
+    assert.notOk(config.paths['/test/all/{id}'].delete.requestBody);
 
     const param = config.paths['/test/all/{id}'].delete.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
     assert.deepStrictEqual(param.schema, { type: 'string' });
 
     const param2 = config.paths['/test/all/{id}'].delete.parameters?.[1];
-    assert('name' in param2);
-    assert(param2.required);
+    assert.hasProperty(param2, 'name');
+    assert.ok(param2.required);
     assert.strictEqual(param2.in, 'query');
     assert.strictEqual(param2.name, 'age');
     assert.deepStrictEqual(param2.schema, { type: 'number' });
 
     const param3 = config.paths['/test/all/{id}'].delete.parameters?.[2];
-    assert('name' in param3);
-    assert(param3.required);
+    assert.hasProperty(param3, 'name');
+    assert.ok(param3.required);
     assert.strictEqual(param3.in, 'query');
     assert.strictEqual(param3.name, 'name');
     assert.deepStrictEqual(param3.schema, { type: 'string' });
 
     const param4 = config.paths['/test/all/{id}'].delete.parameters?.[3];
-    assert('name' in param4);
-    assert(param4.required);
+    assert.hasProperty(param4, 'name');
+    assert.ok(param4.required);
     assert.strictEqual(param4.in, 'query');
     assert.strictEqual(param4.name, 'salary');
     assert.deepStrictEqual(param4.schema, { type: 'number' });
@@ -274,40 +272,40 @@ class GenerateSuite {
   @Test()
   async verifyHeadAll() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/all/{id}'].head);
-    assert(config.paths['/test/all/{id}'].head.responses?.['201']);
+    assert.ok(config.paths['/test/all/{id}'].head);
+    assert.ok(config.paths['/test/all/{id}'].head.responses?.['201']);
     assert.deepStrictEqual(config.paths['/test/all/{id}'].head.responses['201'], {
       content: {},
       description: ''
     });
 
     assert.strictEqual(config.paths['/test/all/{id}'].head.parameters?.length, 4);
-    assert(!config.paths['/test/all/{id}'].head.requestBody);
+    assert.notOk(config.paths['/test/all/{id}'].head.requestBody);
 
     const param = config.paths['/test/all/{id}'].head.parameters?.[0];
-    assert('name' in param);
-    assert(param.required);
+    assert.hasProperty(param, 'name');
+    assert.ok(param.required);
     assert.strictEqual(param.in, 'path');
     assert.strictEqual(param.name, 'id');
     assert.deepStrictEqual(param.schema, { type: 'string' });
 
     const param2 = config.paths['/test/all/{id}'].head.parameters?.[1];
-    assert('name' in param2);
-    assert(!param2.required);
+    assert.hasProperty(param2, 'name');
+    assert.notOk(param2.required);
     assert.strictEqual(param2.in, 'query');
     assert.strictEqual(param2.name, 'age');
     assert.deepStrictEqual(param2.schema, { type: 'number' });
 
     const param3 = config.paths['/test/all/{id}'].head.parameters?.[2];
-    assert('name' in param3);
-    assert(!param3.required);
+    assert.hasProperty(param3, 'name');
+    assert.notOk(param3.required);
     assert.strictEqual(param3.in, 'query');
     assert.strictEqual(param3.name, 'name');
     assert.deepStrictEqual(param3.schema, { type: 'string' });
 
     const param4 = config.paths['/test/all/{id}'].head.parameters?.[3];
-    assert('name' in param4);
-    assert(!param4.required);
+    assert.hasProperty(param4, 'name');
+    assert.notOk(param4.required);
     assert.strictEqual(param4.in, 'query');
     assert.strictEqual(param4.name, 'salary');
     assert.deepStrictEqual(param4.schema, { type: 'number' });
@@ -316,8 +314,8 @@ class GenerateSuite {
   @Test()
   async verifyDownload() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/download'].get);
-    assert(config.paths['/test/download'].get.responses?.['200']);
+    assert.ok(config.paths['/test/download'].get);
+    assert.ok(config.paths['/test/download'].get.responses?.['200']);
     assert.deepStrictEqual(config.paths['/test/download'].get.responses['200'], {
       content: {
         'application/octet-stream': { schema: { type: 'string', format: 'binary' } }
@@ -326,9 +324,9 @@ class GenerateSuite {
     });
 
     const param = config.paths['/test/download'].get.parameters?.[0];
-    assert(param);
-    assert('name' in param);
-    assert(!param.required);
+    assert.exists(param);
+    assert.hasProperty(param, 'name');
+    assert.notOk(param.required);
     assert.strictEqual(param.in, 'query');
     assert.strictEqual(param.name, 'size');
     assert.deepStrictEqual(param.schema, { type: 'number' });
@@ -337,22 +335,22 @@ class GenerateSuite {
   @Test()
   async verifyUndocumented() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(!config.paths['/test/random']);
+    assert.notOk(config.paths['/test/random']);
   }
 
   @Test()
   async querySchema() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
 
-    assert(config.paths['/test/user-search']);
-    assert(config.paths['/test/user-search'].get);
-    assert(config.paths['/test/user-search'].get.parameters);
-    assert.strictEqual(config.paths['/test/user-search'].get.parameters.length, 2);
-    assert('in' in config.paths['/test/user-search'].get.parameters[0]);
+    assert.ok(config.paths['/test/user-search']);
+    assert.ok(config.paths['/test/user-search'].get);
+    assert.ok(config.paths['/test/user-search'].get.parameters);
+    assert.hasSize(config.paths['/test/user-search'].get.parameters, 2);
+    assert.hasProperty(config.paths['/test/user-search'].get.parameters[0], 'in');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[0].name, 'name');
 
-    assert('in' in config.paths['/test/user-search'].get.parameters[1]);
+    assert.hasProperty(config.paths['/test/user-search'].get.parameters[1], 'in');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[1].in, 'query');
     assert.strictEqual(config.paths['/test/user-search'].get.parameters[1].name, 'age');
   }
@@ -361,8 +359,8 @@ class GenerateSuite {
   async bodySchema() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
 
-    assert(config.paths['/test/user-search']);
-    assert(config.paths['/test/user-search'].post);
+    assert.ok(config.paths['/test/user-search']);
+    assert.ok(config.paths['/test/user-search'].post);
     assert.deepStrictEqual(config.paths['/test/user-search'].post.requestBody, {
       content: {
         'application/json': {
@@ -378,15 +376,15 @@ class GenerateSuite {
   @Test()
   async querySchemaPrefix() {
     const config = await ControllerVisitUtil.visit(new OpenapiVisitor({}));
-    assert(config.paths['/test/user-search-prefix']);
-    assert(config.paths['/test/user-search-prefix'].get);
-    assert(config.paths['/test/user-search-prefix'].get.parameters);
-    assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters.length, 2);
-    assert('in' in config.paths['/test/user-search-prefix'].get.parameters[0]);
+    assert.ok(config.paths['/test/user-search-prefix']);
+    assert.ok(config.paths['/test/user-search-prefix'].get);
+    assert.ok(config.paths['/test/user-search-prefix'].get.parameters);
+    assert.hasSize(config.paths['/test/user-search-prefix'].get.parameters, 2);
+    assert.hasProperty(config.paths['/test/user-search-prefix'].get.parameters[0], 'in');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].in, 'query');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[0].name, 'search.name');
 
-    assert('in' in config.paths['/test/user-search-prefix'].get.parameters[1]);
+    assert.hasProperty(config.paths['/test/user-search-prefix'].get.parameters[1], 'in');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[1].in, 'query');
     assert.strictEqual(config.paths['/test/user-search-prefix'].get.parameters[1].name, 'search.age');
   }

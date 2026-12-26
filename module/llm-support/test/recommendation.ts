@@ -1,6 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { getUnimplementedOperations } from '../src/execute.ts';
 import { EXCLUDED_OPERATION_IDS, getValidOperationIds, recommend, recommendOperations } from '../src/recommendation.ts';
@@ -15,7 +13,7 @@ class LlmSupportRecommendationTest {
     const ids = new Set(output.map(item => item.id));
 
     for (const excludedId of EXCLUDED_OPERATION_IDS) {
-      assert(!ids.has(excludedId));
+      assert.doesNotInclude(ids, excludedId);
     }
   }
 
@@ -25,7 +23,7 @@ class LlmSupportRecommendationTest {
     const ids = new Set(output.map(item => item.id));
 
     for (const excludedId of EXCLUDED_OPERATION_IDS) {
-      assert(ids.has(excludedId));
+      assert.includes(ids, excludedId);
     }
   }
 
@@ -33,7 +31,7 @@ class LlmSupportRecommendationTest {
   async supportsCategoryFiltering() {
     const output = await recommend({ categories: ['email'] });
 
-    assert(output.operations.length > 0);
+    assert.greaterThan(output.operations.length, 0);
     for (const op of output.operations) {
       assert.strictEqual(op.category, 'email');
     }
@@ -43,16 +41,16 @@ class LlmSupportRecommendationTest {
   async returnsSnippetsForSelectedOperations() {
     const output = await recommend({ categories: ['email'] });
 
-    assert(output.snippets.length > 0);
-    assert(output.snippets.some(item => item.capabilityTags.includes('email')));
+    assert.greaterThan(output.snippets.length, 0);
+    assert.ok(output.snippets.some(item => item.capabilityTags.includes('email')));
   }
 
   @Test()
   async filtersSnippetsByTag() {
     const output = await recommend({ snippetTags: ['cloudfront'] });
 
-    assert(output.snippets.length > 0);
-    assert(output.snippets.every(item => item.capabilityTags.includes('cloudfront')));
+    assert.greaterThan(output.snippets.length, 0);
+    assert.ok(output.snippets.every(item => item.capabilityTags.includes('cloudfront')));
   }
 
   @Test()
@@ -62,7 +60,7 @@ class LlmSupportRecommendationTest {
 
     for (const snippet of snippets) {
       for (const operationId of snippet.operationIds ?? []) {
-        assert(validIds.has(operationId), `Unknown operation id '${operationId}' in snippet '${snippet.sourceId}'`);
+        assert.includes(validIds, operationId, `Unknown operation id '${operationId}' in snippet '${snippet.sourceId}'`);
       }
     }
   }
@@ -72,11 +70,11 @@ class LlmSupportRecommendationTest {
     const ids = new Set<string>();
 
     for (const workflow of WORKFLOWS) {
-      assert(workflow.id.length > 0);
-      assert(!ids.has(workflow.id), `Duplicate workflow id '${workflow.id}'`);
+      assert.greaterThan(workflow.id.length, 0);
+      assert.doesNotInclude(ids, workflow.id, `Duplicate workflow id '${workflow.id}'`);
       ids.add(workflow.id);
-      assert(workflow.commandDiscoveryRule.includes('cli:schema'));
-      assert(workflow.recommendedModules.length > 0);
+      assert.includes(workflow.commandDiscoveryRule, 'cli:schema');
+      assert.greaterThan(workflow.recommendedModules.length, 0);
     }
   }
 
@@ -87,22 +85,22 @@ class LlmSupportRecommendationTest {
     const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
     for (const op of ops) {
-      assert(op.id.length > 0);
+      assert.greaterThan(op.id.length, 0);
       assert.match(op.id, idPattern, `Operation id should be kebab-case: '${op.id}'`);
-      assert(!ids.has(op.id), `Duplicate operation id '${op.id}'`);
+      assert.doesNotInclude(ids, op.id, `Duplicate operation id '${op.id}'`);
       ids.add(op.id);
 
-      assert(op.title.length > 0, `Operation '${op.id}' is missing title`);
-      assert(op.summary.length > 0, `Operation '${op.id}' is missing summary`);
+      assert.greaterThan(op.title.length, 0, `Operation '${op.id}' is missing title`);
+      assert.greaterThan(op.summary.length, 0, `Operation '${op.id}' is missing summary`);
 
       const moduleNames = [...op.requiredModules, ...op.optionalModules];
       const duplicateModules = moduleNames.filter((item, idx, arr) => arr.indexOf(item) !== idx);
-      assert.strictEqual(duplicateModules.length, 0, `Operation '${op.id}' has duplicate modules`);
-      assert(
+      assert.hasSize(duplicateModules, 0, `Operation '${op.id}' has duplicate modules`);
+      assert.ok(
         op.requiredModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto required module`
       );
-      assert(
+      assert.ok(
         op.optionalModules.every(item => item.startsWith('@travetto/')),
         `Operation '${op.id}' has non-travetto optional module`
       );
@@ -114,17 +112,17 @@ class LlmSupportRecommendationTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert.strictEqual(missing.length, 0, `Missing executors for operations: ${missing.join(', ')}`);
+    assert.hasSize(missing, 0, `Missing executors for operations: ${missing.join(', ')}`);
   }
 
   @Test()
   async includesReleaseAndPipelineOperations() {
     const ids = new Set(recommendOperations({ includeExcluded: false }).map(item => item.id));
 
-    assert(ids.has('openapi-spec-pipeline'));
-    assert(ids.has('openapi-client-generation'));
-    assert(ids.has('aws-lambda-package-and-deploy'));
-    assert(ids.has('pack-docker-release'));
-    assert(ids.has('repo-version-release'));
+    assert.includes(ids, 'openapi-spec-pipeline');
+    assert.includes(ids, 'openapi-client-generation');
+    assert.includes(ids, 'aws-lambda-package-and-deploy');
+    assert.includes(ids, 'pack-docker-release');
+    assert.includes(ids, 'repo-version-release');
   }
 }

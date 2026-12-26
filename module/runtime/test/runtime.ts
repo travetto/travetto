@@ -1,57 +1,54 @@
-import assert from 'node:assert/strict';
-
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class RuntimeIndexTests {
   @Test()
   testFind() {
     const files = RuntimeIndex.find({ folder: f => f === 'test' });
-    assert(files.some(x => x.outputFile.endsWith('test/runtime.js')));
+    assert.ok(files.some(x => x.outputFile.endsWith('test/runtime.js')));
   }
 
   @Test()
   async testModuleExpression() {
     const found = RuntimeIndex.getModuleList('workspace');
-    assert(found.size >= 1);
-    assert(found.has('@travetto/runtime'));
+    assert.greaterThanOrEqual(found.size, 1);
+    assert.includes(found, '@travetto/runtime');
 
     let found2 = RuntimeIndex.getModuleList('all');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '*');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     found2 = RuntimeIndex.getModuleList('workspace', '@travetto/*');
-    assert(found2.size > 1);
-    assert(found2.has('@travetto/runtime'));
-    assert(found2.has('@travetto/manifest'));
+    assert.greaterThan(found2.size, 1);
+    assert.includes(found2, '@travetto/runtime');
+    assert.includes(found2, '@travetto/manifest');
 
     let found3 = RuntimeIndex.getModuleList('workspace', '-@travetto/runtime');
-    assert.strictEqual(found3.size, found.size - 1);
-    assert(!found3.has('@travetto/runtime'));
+    assert.hasSize(found3, found.size - 1);
+    assert.doesNotInclude(found3, '@travetto/runtime');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/runtime');
-    assert.strictEqual(found3.size, found2.size - 1);
-    assert(!found3.has('@travetto/runtime'));
-    assert(found3.has('@travetto/manifest'));
+    assert.hasSize(found3, found2.size - 1);
+    assert.doesNotInclude(found3, '@travetto/runtime');
+    assert.includes(found3, '@travetto/manifest');
 
     found3 = RuntimeIndex.getModuleList('workspace', '*,-@travetto/*');
-    assert(!found3.size);
-    assert(!found3.has('@travetto/runtime'));
-    assert(!found3.has('@travetto/manifest'));
+    assert.notOk(found3.size);
+    assert.doesNotInclude(found3, '@travetto/runtime');
+    assert.doesNotInclude(found3, '@travetto/manifest');
   }
 
   @Test()
   async testImportFromWorkspaceRootSupport() {
     if (Runtime.workspace.mono) {
       const loaded = await Runtime.importFrom<{ hook?: unknown }>('@travetto/mono-repo/support/doc.angular.ts');
-      assert(typeof loaded.hook === 'function');
+      assert.typeOf(loaded.hook, 'function');
     }
   }
 }
@@ -64,25 +61,25 @@ class RuntimeSingletonTests {
   testRegisteredSingleton() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const registered = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert(registered);
-    assert(registered.startsWith('file://'));
-    assert(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
+    assert.exists(registered);
+    assert.ok(registered.startsWith('file://'));
+    assert.ok(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
   }
 
   @Test()
   async testDuplicateModuleImportThrows() {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const previous = globalRegistry[RUNTIME_INDEX_SYMBOL];
-    assert(previous);
+    assert.exists(previous);
     const duplicateUrl = `${previous}?duplicate=1`;
 
     try {
       await assert.rejects(
         () => import(duplicateUrl),
         (error: unknown) => {
-          assert(error instanceof Error);
-          assert(error.message.includes(previous));
-          assert(error.message.includes(duplicateUrl));
+          assert.instanceOf(error, Error);
+          assert.includes(error.message, previous);
+          assert.includes(error.message, duplicateUrl);
           return true;
         }
       );

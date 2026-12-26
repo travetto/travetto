@@ -1,13 +1,10 @@
-import assert from 'node:assert/strict';
-
 import { Model, type ModelType } from '@travetto/model';
 import { type ModelQuery, type Query, QueryVerifier } from '@travetto/model-query';
 import { QueryLanguageParser } from '@travetto/model-query-language';
 import { Registry } from '@travetto/registry';
 import { type Class, castTo } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 @Schema()
 class Preferences {
   size: number;
@@ -201,6 +198,6 @@ export class VerifyTest {
     assert.deepStrictEqual(errorList, []);
 
     QueryVerifier.processSortClause(state, User, { $score: 2 });
-    assert.ok(errorList.length > 0);
+    assert.greaterThan(errorList.length, 0);
   }
 }

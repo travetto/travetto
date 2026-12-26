@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { OpenApiService } from '@travetto/openapi';
 import { Registry } from '@travetto/registry';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import './validate-source/user-controller.ts';
 import './validate-source/relationship-controller.ts';
@@ -22,7 +20,7 @@ class OpenApiSuite {
       ['/relationship/{name}', '/relationship', '/relationship/{id}', '/user/{name}', '/user/age/{age}', '/user', '/user/{id}'].toSorted()
     );
 
-    assert(spec.components?.schemas?.Paging);
+    assert.exists(spec.components?.schemas?.Paging);
 
     assert.deepStrictEqual(
       // @ts-expect-error

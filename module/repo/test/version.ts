@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
 import { CliModuleUtil } from '@travetto/cli';
 import type { IndexedModule, Package } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { PackageManager } from '../support/bin/package-manager.ts';
 

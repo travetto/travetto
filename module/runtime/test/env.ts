@@ -1,8 +1,5 @@
-import assert from 'node:assert/strict';
-
 import { EnvProp } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class EnvTest {
   @Test()
@@ -77,11 +74,11 @@ class EnvTest {
   verifyPresence() {
     process.env.FOUND = 'y';
 
-    assert(new EnvProp('FOUND').isSet);
+    assert.ok(new EnvProp('FOUND').isSet);
 
     delete process.env.FOUND;
 
-    assert(!new EnvProp('FOUND').isSet);
+    assert.notOk(new EnvProp('FOUND').isSet);
   }
 
   @Test()
@@ -89,20 +86,20 @@ class EnvTest {
     for (const val of ['yes', 1, 'TRUE', 'On', true]) {
       process.env.FOUND = `${val}`;
 
-      assert(new EnvProp('FOUND').isTrue);
-      assert(!new EnvProp('FOUND').isFalse);
+      assert.ok(new EnvProp('FOUND').isTrue);
+      assert.notOk(new EnvProp('FOUND').isFalse);
     }
 
     for (const val of ['no', 0, 'FALSE', 'Off', false]) {
       process.env.found = `${val}`;
 
-      assert(!new EnvProp('found').isTrue);
-      assert(new EnvProp('found').isFalse);
+      assert.notOk(new EnvProp('found').isTrue);
+      assert.ok(new EnvProp('found').isFalse);
     }
 
     delete process.env.FOUND;
-    assert(!new EnvProp('FOUND').isTrue);
-    assert(!new EnvProp('FOUND').isFalse);
+    assert.notOk(new EnvProp('FOUND').isTrue);
+    assert.notOk(new EnvProp('FOUND').isFalse);
   }
 
   @Test()

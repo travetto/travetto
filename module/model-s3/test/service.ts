@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict';
-
 import { S3 } from '@aws-sdk/client-s3';
 
 import { S3ModelConfig, S3ModelService } from '@travetto/model-s3';
 import { BinaryMetadataUtil, BinaryUtil, castTo } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
 import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';
@@ -73,10 +71,10 @@ class S3BlobSuite extends ModelBlobSuite {
     const blob = await service.getBlob(hash);
     const resolved = await BinaryMetadataUtil.hash(blob);
     const blobBytes = await blob.bytes();
-    assert(buffer.byteLength > 0);
-    assert(blobBytes.byteLength > 0);
+    assert.greaterThan(buffer.byteLength, 0);
+    assert.greaterThan(blobBytes.byteLength, 0);
     assert.strictEqual(buffer.byteLength, blobBytes.byteLength, 'Size mismatch');
-    assert(buffer.equals(blobBytes), 'Content mismatch');
+    assert.ok(buffer.equals(blobBytes), 'Content mismatch');
     assert.strictEqual(resolved, hash);
   }
 
@@ -128,7 +126,7 @@ class S3BlobSuite extends ModelBlobSuite {
 
     // 7. getBlobReadUrl with omitted/default (returns 1h signed URL)
     const readSignedUrl = await customService.getBlobReadUrl('test-path/file.txt');
-    assert(readSignedUrl.includes('test-path/file.txt?'));
-    assert(readSignedUrl.includes('X-Amz-Expires=3600'));
+    assert.includes(readSignedUrl, 'test-path/file.txt?');
+    assert.includes(readSignedUrl, 'X-Amz-Expires=3600');
   }
 }

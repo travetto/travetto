@@ -1,9 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { MongoModelConfig } from '@travetto/model-mongo';
 import { Registry } from '@travetto/registry';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class MongoConfigSuite {
   @Test()
@@ -11,12 +8,12 @@ class MongoConfigSuite {
     await Registry.init();
 
     const config = new MongoModelConfig();
-    assert(config);
+    assert.exists(config);
 
     config.connectionString = 'mongodb+srv://user:password@hostname.com:3000/namespace';
     await config.finalizeConfig();
 
-    assert(config.srvRecord);
+    assert.exists(config.srvRecord);
     assert.strictEqual(config.username, 'user');
     assert.strictEqual(config.password, 'password');
     assert.deepStrictEqual(config.hosts, ['hostname.com']);
@@ -29,12 +26,12 @@ class MongoConfigSuite {
     await Registry.init();
 
     const config = new MongoModelConfig();
-    assert(config);
+    assert.exists(config);
 
     config.connectionString = 'mongodb+srv://user:password@hostname.com:3000/namespace';
     config.srvRecord = false;
     await config.finalizeConfig();
 
-    assert(!config.srvRecord);
+    assert.notOk(config.srvRecord);
   }
 }

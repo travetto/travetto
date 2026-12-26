@@ -1,4 +1,4 @@
-const ASSERT_SOURCES = new Set(['node:assert', 'node:assert/strict', 'assert', 'assert/strict']);
+const ASSERT_SOURCES = new Set(['node:assert', 'node:assert/strict', 'assert', 'assert/strict', '@travetto/test']);
 
 const OPERATOR_TO_METHOD: Record<string, string> = {
   '===': 'strictEqual',

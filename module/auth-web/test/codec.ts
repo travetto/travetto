@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-
 import { type AuthContextInterceptor, CommonPrincipalCodecSymbol, type JWTPrincipalCodec, type WebAuthConfig } from '@travetto/auth-web';
 import { Inject } from '@travetto/di';
 import { JSONUtil } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WebResponse } from '@travetto/web';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
@@ -32,7 +30,7 @@ export class CodecTest {
       }
     });
 
-    assert(response.headers.has('Authorization'));
+    assert.includes(response.headers, 'Authorization');
   }
 
   @Test()
@@ -42,7 +40,7 @@ export class CodecTest {
 
     await this.interceptor.codec.encode(response, undefined);
 
-    assert(!response.headers.has('Authorization'));
+    assert.doesNotInclude(response.headers, 'Authorization');
   }
 
   @Test()

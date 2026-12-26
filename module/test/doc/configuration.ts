@@ -1,7 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
-
+import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 @Suite()
 class ConfiguredSuite {
   supportsFeature = false;
@@ -9,13 +6,13 @@ class ConfiguredSuite {
   @Test()
   @SkipIf(() => true)
   async skippedDirectly() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipUnless((instance: ConfiguredSuite) => instance.supportsFeature)
   async skippedViaPredicate() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()

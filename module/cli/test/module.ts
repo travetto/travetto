@@ -1,6 +1,4 @@
-import assert from 'node:assert/strict';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { CliModuleUtil } from '../src/module.ts';
 import { CliScmUtil } from '../src/scm.ts';

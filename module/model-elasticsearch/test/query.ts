@@ -1,11 +1,9 @@
-import assert from 'node:assert/strict';
-
 import { Model } from '@travetto/model';
 import type { WhereClause } from '@travetto/model-query';
 import { Registry } from '@travetto/registry';
 import { isPlainRecord } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchQueryUtil } from '@travetto/model-elasticsearch/src/internal/query.ts';
 
@@ -90,22 +88,22 @@ export class QueryTest {
 
     out = ElasticsearchQueryUtil.extractWhereQuery(WhereType, qry);
 
-    assert(isBool(out));
+    assert.ok(isBool(out));
 
     if (isBool(out)) {
-      assert.ok(out.bool);
+      assert.exists(out.bool);
 
-      assert.ok(out.bool.must[0]);
+      assert.exists(out.bool.must[0]);
 
-      assert.ok(out.bool.must[0].nested);
+      assert.exists(out.bool.must[0].nested);
 
       assert.strictEqual(out.bool.must[0].nested.path, 'a');
 
-      assert(out.bool.must[0].nested.query);
+      assert.exists(out.bool.must[0].nested.query);
 
-      assert.ok(out.bool.must[0].nested.query.term);
+      assert.exists(out.bool.must[0].nested.query.term);
 
-      assert.ok(out.bool.must[0].nested.query.term['a.b.c']);
+      assert.exists(out.bool.must[0].nested.query.term['a.b.c']);
 
       assert.strictEqual(out.bool.must[0].nested.query.term['a.b.c'], 5);
     }
@@ -117,10 +115,10 @@ export class QueryTest {
       $and: [{ id: { $in: ['a'.repeat(24), 'b'.repeat(24), 'c'.repeat(24)] } }]
     });
 
-    assert(isBool(out));
+    assert.ok(isBool(out));
 
     if (isBool(out)) {
-      assert(!!out.bool.must[0].ids.values);
+      assert.ok(!!out.bool.must[0].ids.values);
     }
   }
 
@@ -132,9 +130,9 @@ export class QueryTest {
       }
     });
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
     assert.strictEqual(out.regexp.name.value, 'google.$');
     assert.strictEqual(out.regexp.name.case_insensitive, false);
   }
@@ -147,9 +145,9 @@ export class QueryTest {
       }
     });
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
 
-    assert(isRegexp(out));
+    assert.ok(isRegexp(out));
     assert.strictEqual(out.regexp.name.value, 'google.$');
     assert.strictEqual(out.regexp.name.case_insensitive, true);
   }

@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -7,7 +6,7 @@ import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { ImportManager } from '../src/importer.ts';
 import { SimpleResolver } from '../src/resolver/service.ts';
@@ -105,9 +104,9 @@ export class TransformerResolverSuite {
 
       const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
       const printed = api.printer.printFile(updatedSourceFile);
-      assert.ok(printed.includes('../helper.js'));
-      assert.ok(printed.includes('./sibling.js'));
-      assert.ok(printed.includes('@test/ext/src/shared.js'));
+      assert.includes(printed, '../helper.js');
+      assert.includes(printed, './sibling.js');
+      assert.includes(printed, '@test/ext/src/shared.js');
     } finally {
       snapshot?.dispose();
       api.close();
@@ -211,9 +210,9 @@ export class TransformerResolverSuite {
 
       importManager.importFromResolved(resolvedType);
       const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
-      assert.ok(updatedSourceFile);
+      assert.exists(updatedSourceFile);
       const printed = api.printer.printFile(updatedSourceFile);
-      assert.ok(printed.includes('@test/ext/src/token.js'));
+      assert.includes(printed, '@test/ext/src/token.js');
     } finally {
       snapshot?.dispose();
       api.close();

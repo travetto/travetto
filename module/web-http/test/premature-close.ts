@@ -1,8 +1,7 @@
-import assert from 'node:assert/strict';
 import http from 'node:http';
 import { Readable } from 'node:stream';
 
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WebResponse } from '@travetto/web';
 
 import { WebHttpUtil } from '../src/http.ts';
@@ -36,7 +35,7 @@ export class PrematureCloseTest {
     });
 
     const address = serverHandle.target.address();
-    assert(typeof address === 'object' && address !== null);
+    assert.ok(typeof address === 'object' && address !== null);
     const resolvedPort = address.port;
 
     // Send a request and abruptly destroy the client connection mid-stream

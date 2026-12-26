@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { type ModelCrudSupport, NotFoundError } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 import { Doctor, Engineer, Firefighter, Worker } from '@travetto/model/support/test/polymorphism.ts';
@@ -40,7 +38,7 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     assert.strictEqual(await svc.countByQuery(Doctor, { where: { name: 'bob' } }), 1);
     assert.strictEqual(await svc.countByQuery(Engineer, { where: { name: 'bob' } }), 0);
 
-    assert((await svc.getByQuery(Worker, { where: { name: 'bob' } })) instanceof Doctor);
+    assert.instanceOf(await svc.getByQuery(Worker, { where: { name: 'bob' } }), Doctor);
     await assert.rejects(() => svc.getByQuery(Firefighter, { where: { name: 'bob' } }), NotFoundError);
   }
 
@@ -88,7 +86,7 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     assert.strictEqual((await svc.suggestByQuery(Worker, 'name', '')).length, 4);
     assert.strictEqual((await svc.suggestValuesByQuery(Worker, 'name', '')).length, 4);
     assert.strictEqual((await svc.suggestByQuery(Worker, 'name', 'r')).length, 1);
-    assert((await svc.suggestByQuery(Worker, 'name', 'r'))[0] instanceof Firefighter);
+    assert.instanceOf((await svc.suggestByQuery(Worker, 'name', 'r'))[0], Firefighter);
     assert.strictEqual((await svc.suggestByQuery(Doctor, 'name', 'r')).length, 0);
     assert.strictEqual((await svc.suggestByQuery(Firefighter, 'name', 'r')).length, 1);
 

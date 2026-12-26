@@ -1,9 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Registry } from '@travetto/registry';
 import { Discriminated, Schema } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Schema()
 @Discriminated('flavor')
 abstract class CustomBase {
@@ -32,7 +29,7 @@ class CustomSubtypeSuite {
   async simpleTest() {
     await Registry.init();
 
-    assert(true);
+    assert.ok(true);
 
     assert.strictEqual(
       Vanilla.from({
@@ -63,28 +60,28 @@ class CustomSubtypeSuite {
       );
     });
 
-    assert(
+    assert.ok(
       CustomBase.from({
         flavor: 'extra_chocolate',
         beans: 20
       }) instanceof ExtraChocolate
     );
 
-    assert(
+    assert.ok(
       CustomBase.from({
         flavor: 'chocolate',
         beans: 20
       }) instanceof Chocolate
     );
 
-    assert(
+    assert.ok(
       Chocolate.from({
         flavor: 'chocolate',
         beans: 20
       }) instanceof Chocolate
     );
 
-    assert(
+    assert.ok(
       Chocolate.from({
         flavor: 'extra_chocolate',
         beans: 20

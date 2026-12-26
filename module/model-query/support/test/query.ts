@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { type ModelCrudSupport, NotFoundError } from '@travetto/model';
 import { TimeUtil } from '@travetto/runtime';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
@@ -41,7 +39,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
     assert.strictEqual(none, 3);
 
     const noneIds = await svc.query(Person, { where: { id: { $ne: people[0].id } } });
-    assert(noneIds.every(x => x.id !== people[0].id));
+    assert.ok(noneIds.every(x => x.id !== people[0].id));
   }
 
   @Test('verify word boundary')
@@ -63,13 +61,13 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
     );
 
     const results = await service.query(Person, { where: { name: { $regex: /\bomb.*/i } } });
-    assert.strictEqual(results.length, 4);
+    assert.hasSize(results, 4);
 
     const results2 = await service.query(Person, { where: { name: { $regex: /\b.?mbo.*/i } } });
-    assert.strictEqual(results2.length, 0);
+    assert.hasSize(results2, 0);
 
     const results3 = await service.query(Person, { where: { name: { $regex: /\bomb.*/ } } });
-    assert.strictEqual(results3.length, 0);
+    assert.hasSize(results3, 0);
   }
 
   @Test('verify query one behavior')
@@ -121,7 +119,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(single.length, 1);
+    assert.hasSize(single, 1);
 
     const multi = await svc.query(SimpleList, {
       where: {
@@ -130,7 +128,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(multi.length, 2);
+    assert.hasSize(multi, 2);
 
     const multiIntersect = await svc.query(SimpleList, {
       where: {
@@ -139,7 +137,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(multiIntersect.length, 2);
+    assert.hasSize(multiIntersect, 2);
 
     const none = await svc.query(SimpleList, {
       where: {
@@ -148,7 +146,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(none.length, 0);
+    assert.hasSize(none, 0);
 
     const ids = await svc.query(SimpleList, {
       where: {
@@ -157,7 +155,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(ids.length, 2);
+    assert.hasSize(ids, 2);
 
     const idNin = await svc.query(SimpleList, {
       where: {
@@ -166,7 +164,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(idNin.length, 2);
+    assert.hasSize(idNin, 2);
   }
 
   @Test('Verify list intersection queries')
@@ -195,7 +193,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(singleMatch.length, 1);
+    assert.hasSize(singleMatch, 1);
 
     const intersectionMatch = await service.query(SimpleList, {
       where: {
@@ -204,7 +202,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(intersectionMatch.length, 3);
+    assert.hasSize(intersectionMatch, 3);
 
     const disjointIntersectionMatch = await service.query(SimpleList, {
       where: {
@@ -213,7 +211,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(disjointIntersectionMatch.length, 2);
+    assert.hasSize(disjointIntersectionMatch, 2);
 
     const noIntersectionMatch = await service.query(SimpleList, {
       where: {
@@ -222,7 +220,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(noIntersectionMatch.length, 0);
+    assert.hasSize(noIntersectionMatch, 0);
   }
 
   @Test('verify all operators')
@@ -236,7 +234,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
     ]);
 
     const results = await service.query(Names, {});
-    assert.strictEqual(results.length, 3);
+    assert.hasSize(results, 3);
 
     const results2 = await service.query(Names, {
       where: {
@@ -246,7 +244,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(results2.length, 1);
+    assert.hasSize(results2, 1);
 
     const results3 = await service.query(Names, {
       where: {
@@ -256,7 +254,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(results3.length, 2);
+    assert.hasSize(results3, 2);
 
     const results4 = await service.query(Names, {
       where: {
@@ -266,7 +264,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(results4.length, 2);
+    assert.hasSize(results4, 2);
 
     const results5 = await service.query(Names, {
       where: {
@@ -276,7 +274,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(results5.length, 3);
+    assert.hasSize(results5, 3);
   }
 
   @Test('verify sorting')
@@ -304,7 +302,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       ]
     });
-    assert(all[0].age >= all[1].age);
+    assert.greaterThanOrEqual(all[0].age, all[1].age);
   }
 
   @Test('Test within')
@@ -342,7 +340,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(result.length, 25);
+    assert.hasSize(result, 25);
 
     const rad = await svc.query(Location, {
       limit: 100,
@@ -354,8 +352,8 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert(rad.length < 25);
-    assert(rad.length > 0);
+    assert.lessThan(rad.length, 25);
+    assert.greaterThan(rad.length, 0);
   }
 
   @Test()
@@ -394,7 +392,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
       }
     });
 
-    assert.strictEqual(out2.length, 1);
+    assert.hasSize(out2, 1);
   }
 
   @Test()
@@ -581,21 +579,21 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         sections: { ingredients: { name: 'garlic' } }
       }
     });
-    assert.strictEqual(matchSingle.length, 2);
+    assert.hasSize(matchSingle, 2);
 
     const matchIn = await service.query(Recipe, {
       where: {
         sections: { ingredients: { name: { $in: ['onion', 'salt'] } } }
       }
     });
-    assert.strictEqual(matchIn.length, 2);
+    assert.hasSize(matchIn, 2);
 
     const matchNotEqual = await service.query(Recipe, {
       where: {
         sections: { ingredients: { name: { $ne: 'garlic' } } }
       }
     });
-    assert.strictEqual(matchNotEqual.length, 1);
+    assert.hasSize(matchNotEqual, 1);
   }
 
   @Test('Verify array of objects property queries')
@@ -629,7 +627,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(inResults.length, 2);
+    assert.hasSize(inResults, 2);
 
     const eqResults = await service.query(Note, {
       where: {
@@ -638,7 +636,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(eqResults.length, 1);
+    assert.hasSize(eqResults, 1);
   }
 
   @Test('Verify nested object array property queries')
@@ -668,7 +666,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(inResults.length, 2);
+    assert.hasSize(inResults, 2);
 
     const eqResults = await service.query(PersonFamily, {
       where: {
@@ -679,7 +677,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(eqResults.length, 1);
+    assert.hasSize(eqResults, 1);
 
     const neResults = await service.query(PersonFamily, {
       where: {
@@ -692,7 +690,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(neResults.length, 2);
+    assert.hasSize(neResults, 2);
 
     const ninResults = await service.query(PersonFamily, {
       where: {
@@ -705,7 +703,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(ninResults.length, 2);
+    assert.hasSize(ninResults, 2);
 
     const allResults = await service.query(PersonFamily, {
       where: {
@@ -718,7 +716,7 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(allResults.length, 1);
+    assert.hasSize(allResults, 1);
 
     const existsResults = await service.query(PersonFamily, {
       where: {
@@ -731,6 +729,6 @@ export abstract class ModelQuerySuite extends BaseModelSuite<ModelQuerySupport &
         }
       }
     });
-    assert.strictEqual(existsResults.length, 3);
+    assert.hasSize(existsResults, 3);
   }
 }

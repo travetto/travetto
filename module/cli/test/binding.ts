@@ -1,5 +1,3 @@
-import assert from 'node:assert/strict';
-
 import {
   CliCommand,
   CliCommandRegistryAdapter,
@@ -11,8 +9,7 @@ import {
 } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 /**
  * My command
  */
@@ -113,7 +110,7 @@ class SchemaBindingSuite {
     assert.strictEqual(entity.age, 20);
 
     CliCommandSchemaUtil.bindInput(entity, await get('--age', '20', '-g', 'red'));
-    assert(Number.isNaN(entity.age));
+    assert.ok(Number.isNaN(entity.age));
 
     process.env.COLOR_EO = '100';
 
@@ -129,17 +126,17 @@ class SchemaBindingSuite {
     assert.strictEqual(color.description, 'My color');
     assert.strictEqual(color.required?.active, false);
     assert.strictEqual(color.type, String);
-    assert(color.aliases?.includes('env.COLOR_EO'));
-    assert(color.aliases?.includes('-l'));
-    assert(color.aliases?.includes('--color'));
+    assert.ok(color.aliases?.includes('env.COLOR_EO'));
+    assert.ok(color.aliases?.includes('-l'));
+    assert.ok(color.aliases?.includes('--color'));
     assert.deepStrictEqual(color.enum?.values?.toSorted(), ['blue', 'green']);
 
     const age = schema.fields.age;
     assert.strictEqual(age.description, 'My age');
     assert.strictEqual(age.required?.active, false);
     assert.strictEqual(age.type, Number);
-    assert(age.aliases?.includes('-g'));
-    assert(age.aliases?.includes('--age'));
+    assert.ok(age.aliases?.includes('-g'));
+    assert.ok(age.aliases?.includes('--age'));
   }
 
   @Test()

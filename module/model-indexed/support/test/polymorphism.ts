@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
-
 import { Model, NotFoundError, SubTypeNotSupportedError } from '@travetto/model';
 import { Discriminated } from '@travetto/schema';
-import { SkipUnless, Suite, Test } from '@travetto/test';
+import { assert, SkipUnless, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
@@ -59,16 +57,16 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
       name: 'rob'
     });
 
-    assert(result instanceof IndexedFirefighter);
+    assert.instanceOf(result, IndexedFirefighter);
 
     try {
       const res2 = await service.getByIndex(IndexedFirefighter, workerNameIndex, {
         age: now,
         name: 'rob'
       });
-      assert(res2 instanceof IndexedFirefighter); // If service allows for get by subtype
+      assert.ok(res2 instanceof IndexedFirefighter); // If service allows for get by subtype
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError); // If it does not
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError); // If it does not
     }
   }
 
@@ -101,7 +99,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         name: 'rob'
       });
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
     }
 
     try {
@@ -110,7 +108,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         name: 'bob'
       });
     } catch (err) {
-      assert(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
+      assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError);
     }
   }
 }
