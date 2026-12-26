@@ -4,14 +4,14 @@ import { AssertCapture } from '@travetto/test/src/assert/capture.ts';
 import { AssertCheck } from '@travetto/test/src/assert/check.ts';
 
 @Suite()
-class AssertProxySuite {
+class AssertSuite {
   @Test()
   capturesPassingAssertions() {
     const collect = AssertCapture.collector({
-      class: AssertProxySuite,
-      classId: 'test:assert-proxy#AssertProxySuite',
+      class: AssertSuite,
+      classId: 'test:assert#AssertSuite',
       methodName: 'capturesPassingAssertions',
-      import: '@travetto/test/test/assert-proxy.ts',
+      import: '@travetto/test/test/assert.ts',
       lineStart: 1,
       lineBodyStart: 1,
       lineEnd: 1
@@ -27,17 +27,17 @@ class AssertProxySuite {
     assert.strictEqual(captured[1].operator, 'strictEqual');
     assert.strictEqual(captured[2].operator, 'deepStrictEqual');
     assert.ok(captured[1].text.includes('assert.strictEqual(1, 1)'));
-    assert.ok(captured[1].import.endsWith('test/assert-proxy.ts'));
+    assert.ok(captured[1].import.endsWith('test/assert.ts'));
     assert.ok(captured[1].line > 0);
   }
 
   @Test()
   capturesFailingAssertionAndDeduplicates() {
     const testConfig = {
-      class: AssertProxySuite,
-      classId: 'test:assert-proxy#AssertProxySuite',
+      class: AssertSuite,
+      classId: 'test:assert#AssertSuite',
       methodName: 'capturesFailingAssertionAndDeduplicates',
-      import: '@travetto/test/test/assert-proxy.ts',
+      import: '@travetto/test/test/assert.ts',
       lineStart: 1,
       lineBodyStart: 1,
       lineEnd: 1
@@ -70,10 +70,10 @@ class AssertProxySuite {
   @Test()
   async capturesAsyncAssertions() {
     const collect = AssertCapture.collector({
-      class: AssertProxySuite,
-      classId: 'test:assert-proxy#AssertProxySuite',
+      class: AssertSuite,
+      classId: 'test:assert#AssertSuite',
       methodName: 'capturesAsyncAssertions',
-      import: '@travetto/test/test/assert-proxy.ts',
+      import: '@travetto/test/test/assert.ts',
       lineStart: 1,
       lineBodyStart: 1,
       lineEnd: 1
@@ -93,10 +93,10 @@ class AssertProxySuite {
   @Test()
   supportsCustomAssertExtensions() {
     const collect = AssertCapture.collector({
-      class: AssertProxySuite,
-      classId: 'test:assert-proxy#AssertProxySuite',
+      class: AssertSuite,
+      classId: 'test:assert#AssertSuite',
       methodName: 'supportsCustomAssertExtensions',
-      import: '@travetto/test/test/assert-proxy.ts',
+      import: '@travetto/test/test/assert.ts',
       lineStart: 1,
       lineBodyStart: 1,
       lineEnd: 1
