@@ -107,3 +107,12 @@ Re-export `toPosix` from `module/manifest/index.ts` and remove `export { default
 
 - **Upside:** Eliminates the custom `node:path` wrapper, removes the awkward `@travetto/manifest` vs `@travetto/runtime` import question, and consolidates 3 duplicate `toPosix` definitions into one helper.
 - **Downside:** On Windows, forgetting `toPosix(...)` at a new `Map`-key or specifier boundary becomes a silent bug—whereas the wrapper handled it automatically for any path built through `path.*`. A Windows CI check is strongly recommended to guard against regressions.
+
+## Follow-Up: Path Field Naming
+
+As a separate rename PR after this one, align `IndexedFile` and related types with `IndexedModule` so absolute vs. module-relative POSIX paths are obvious from the field name:
+
+- **Absolute (OS-native capable, `*Path`):** `sourcePath`, `outputPath`, `sourceFilePath` (from `sourceFile`), `outputFilePath` (from `outputFile`)
+- **Module-relative (always POSIX):** `sourceFolder`, `outputFolder`, `moduleFile` (from `relativeFile`, matching `CompilerState`)
+
+This also removes the naming collision between string file paths and TypeScript's `ts.SourceFile`.
