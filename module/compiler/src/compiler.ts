@@ -252,15 +252,15 @@ export class Compiler {
 
     for await (const result of this.#state.compileAffectedFiles(files)) {
       const nodeModuleSeparator = 'node_modules/';
-      const nodeModuleIndex = result.sourceFile.lastIndexOf(nodeModuleSeparator);
+      const nodeModuleIndex = result.sourceFilePath.lastIndexOf(nodeModuleSeparator);
       const importName =
-        nodeModuleIndex >= 0 ? result.sourceFile.substring(nodeModuleIndex + nodeModuleSeparator.length) : result.sourceFile;
+        nodeModuleIndex >= 0 ? result.sourceFilePath.substring(nodeModuleIndex + nodeModuleSeparator.length) : result.sourceFilePath;
 
       if (result.diagnostics.length) {
         this.#writeDiagnostics(result.diagnostics);
       }
 
-      yield { file: importName, sourceFile: result.sourceFile, i: (index += 1), total: files.length, duration: result.duration };
+      yield { file: importName, sourceFilePath: result.sourceFilePath, i: (index += 1), total: files.length, duration: result.duration };
       if (this.#shutdownSignal.aborted) {
         break;
       }
@@ -273,22 +273,22 @@ export class Compiler {
   #resolveWatchEvents(events: WorkspaceChangeEvent[]): CompilerWatchEvent[] {
     const resolved: CompilerWatchEvent[] = [];
     for (const event of events) {
-      if (this.#state.isCompilerFile(event.sourceFile)) {
+      if (this.#state.isCompilerFile(event.sourceFilePath)) {
         throw new CompilerReset('Compiler files changed');
       }
-      if (!ManifestModuleUtil.isSourceType(event.sourceFile)) {
+      if (!ManifestModuleUtil.isSourceType(event.sourceFilePath)) {
         continue;
       }
       let action = event.action;
-      let entry = this.#state.getBySource(event.sourceFile);
+      let entry = this.#state.getBySource(event.sourceFilePath);
       if (!entry && action !== 'delete') {
-        entry = this.#state.registerArbitraryFile(event.sourceFile);
+        entry = this.#state.registerArbitraryFile(event.sourceFilePath);
         if (entry) {
           action = 'create';
         }
       }
       if (entry) {
-        resolved.push({ action, file: entry.sourceFile, entry, moduleFile: entry.moduleFile });
+        resolved.push({ action, file: entry.sourceFilePath, entry, moduleFile: entry.moduleFile });
       }
     }
     return resolved;
@@ -306,9 +306,9 @@ export class Compiler {
       this.#state.updateManifestInMemory(events);
       for (const event of events) {
         if (event.action === 'delete') {
-          this.#state.removeSource(event.entry.sourceFile);
+          this.#state.removeSource(event.entry.sourceFilePath);
         } else {
-          this.#state.resetSource(event.entry.sourceFile);
+          this.#state.resetSource(event.entry.sourceFilePath);
         }
       }
       const diagnostics = await this.#state.checkAllFiles();
@@ -324,18 +324,18 @@ export class Compiler {
     const createOrUpdateEvents = events.filter(event => event.action !== 'delete');
     for (const event of createOrUpdateEvents) {
       if (event.action === 'update') {
-        this.#state.resetSource(event.entry.sourceFile);
+        this.#state.resetSource(event.entry.sourceFilePath);
       }
     }
-    const affected = new Set(createOrUpdateEvents.map(event => event.entry.sourceFile));
+    const affected = new Set(createOrUpdateEvents.map(event => event.entry.sourceFilePath));
 
     for (const deleteEvent of deleteEvents) {
-      this.#state.getImporters(deleteEvent.entry.sourceFile).forEach(importer => affected.add(importer));
-      if (this.#state.removeSource(deleteEvent.entry.sourceFile)) {
-        debug(`Removed ${deleteEvent.entry.sourceFile}, ${deleteEvent.entry.outputFile}`);
+      this.#state.getImporters(deleteEvent.entry.sourceFilePath).forEach(importer => affected.add(importer));
+      if (this.#state.removeSource(deleteEvent.entry.sourceFilePath)) {
+        debug(`Removed ${deleteEvent.entry.sourceFilePath}, ${deleteEvent.entry.outputFilePath}`);
       }
     }
-    deleteEvents.forEach(deleteEvent => affected.delete(deleteEvent.entry.sourceFile));
+    deleteEvents.forEach(deleteEvent => affected.delete(deleteEvent.entry.sourceFilePath));
 
     for await (const result of this.#state.compileAffectedFiles([...affected])) {
       if (result.diagnostics.length) {
@@ -371,15 +371,15 @@ export class Compiler {
 
       if (deleteEvents.length) {
         for (const deleteEvent of deleteEvents) {
-          if (this.#state.removeSource(deleteEvent.sourceFile, deleteEvent.outputFile)) {
-            debug(`Purging deleted output ${deleteEvent.sourceFile}`);
+          if (this.#state.removeSource(deleteEvent.sourceFilePath, deleteEvent.outputFilePath)) {
+            debug(`Purging deleted output ${deleteEvent.sourceFilePath}`);
           }
         }
       }
 
       const metrics: CompileEmitEvent[] = [];
-      const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFile));
-      const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFile);
+      const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
+      const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
         for await (const event of this.emit(changedFiles)) {

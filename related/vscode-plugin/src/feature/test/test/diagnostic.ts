@@ -38,7 +38,7 @@ export class DiagnosticManager {
       if ('error' in test && test.error) {
         const firstLine = test.error.message.split(/\n/).shift();
         Workspace.resolveManifestIndexFileFromFile(file);
-        const { outputFile } = Workspace.workspaceIndex.getFromSource(file) ?? {};
+        const { outputFilePath: outputFile } = Workspace.workspaceIndex.getFromSource(file) ?? {};
         if (outputFile && firstLine && (!firstLine.startsWith('Cannot find module') || !firstLine.includes(outputFile))) {
           results.push(DiagnosticManager.build(test, firstLine, test.lineStart));
         }

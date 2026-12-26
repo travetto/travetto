@@ -62,8 +62,8 @@ export class TestImpactGraph {
       for (const match of content.matchAll(IMPORT_REGEX)) {
         const specifier = match[1] ?? match[2];
         const target = specifier ? this.#resolveSameModuleTarget(moduleName, outputFile, specifier) : undefined;
-        if (target && target.sourceFile !== sourceFile) {
-          imported.add(target.sourceFile);
+        if (target && target.sourceFilePath !== sourceFile) {
+          imported.add(target.sourceFilePath);
         }
       }
       moduleImports.set(sourceFile, imported);
@@ -81,7 +81,7 @@ export class TestImpactGraph {
       module: module => module.name === moduleName && !!module.workspace,
       file: file => file.role !== 'doc' && SOURCE_TYPES.has(file.type)
     });
-    await Promise.all(entries.map(file => this.#indexOutputFile(moduleName, file.sourceFile, file.outputFile)));
+    await Promise.all(entries.map(file => this.#indexOutputFile(moduleName, file.sourceFilePath, file.outputFilePath)));
   }
 
   async #getSameModuleImpacted(moduleName: string, sourceFile: string, excludedImport?: string): Promise<string[]> {
@@ -142,9 +142,9 @@ export class TestImpactGraph {
    * Handle a compiled output change event and return the prioritized impacted test runs to queue
    */
   async onOutputChange(event: OutputChangeEvent): Promise<TestRun[]> {
-    const { module: moduleName, relativeFile, outputFile } = event;
-    const entry = this.#index.getEntry(outputFile);
-    const resolvedRelative = entry?.relativeFile ?? relativeFile;
+    const { module: moduleName, moduleFile, outputFilePath } = event;
+    const entry = this.#index.getEntry(outputFilePath);
+    const resolvedRelative = entry?.moduleFile ?? moduleFile;
     if (
       !resolvedRelative ||
       !SOURCE_TYPES.has(ManifestModuleUtil.getFileType(resolvedRelative)) ||
@@ -154,14 +154,14 @@ export class TestImpactGraph {
     }
 
     const moduleInfo = this.#index.getModule(moduleName);
-    const sourceFile = entry?.sourceFile ?? (moduleInfo ? path.resolve(moduleInfo.sourcePath, resolvedRelative) : outputFile);
+    const sourceFile = entry?.sourceFilePath ?? (moduleInfo ? path.resolve(moduleInfo.sourcePath, resolvedRelative) : outputFilePath);
     const entryImport = entry?.import ?? event.import;
 
     await this.#ensureModuleIndexed(moduleName);
     RunUtil.resetFile(sourceFile);
 
-    if (event.action !== 'delete' && outputFile) {
-      await this.#indexOutputFile(moduleName, sourceFile, outputFile);
+    if (event.action !== 'delete' && outputFilePath) {
+      await this.#indexOutputFile(moduleName, sourceFile, outputFilePath);
     }
 
     const folder = ManifestModuleUtil.getFolderKey(resolvedRelative);

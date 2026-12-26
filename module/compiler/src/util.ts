@@ -92,18 +92,18 @@ export class CompilerUtil {
       file: file => ManifestModuleUtil.isSourceType(file.type),
       sourceOnly: false
     })) {
-      if (!index.getModule(entry.module)?.workspace || entry.outputFile === entry.sourceFile) {
+      if (!index.getModule(entry.module)?.workspace || entry.outputFilePath === entry.sourceFilePath) {
         continue;
       }
-      expectedByModule.getOrInsert(entry.module, new Set()).add(entry.outputFile);
+      expectedByModule.getOrInsert(entry.module, new Set()).add(entry.outputFilePath);
       const [sourceStat, outputStat] = await Promise.all([
-        fs.stat(entry.sourceFile, { throwIfNoEntry: false }),
-        fs.stat(entry.outputFile, { throwIfNoEntry: false })
+        fs.stat(entry.sourceFilePath, { throwIfNoEntry: false }),
+        fs.stat(entry.outputFilePath, { throwIfNoEntry: false })
       ]);
       if (!outputStat) {
-        out.push({ type: 'create', sourceFile: entry.sourceFile, outputFile: entry.outputFile });
+        out.push({ type: 'create', sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath });
       } else if (sourceStat && getNewestTimestamp(sourceStat) > getNewestTimestamp(outputStat)) {
-        out.push({ type: 'update', sourceFile: entry.sourceFile, outputFile: entry.outputFile });
+        out.push({ type: 'update', sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath });
       }
     }
 
@@ -121,12 +121,12 @@ export class CompilerUtil {
           if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(file))) {
             continue;
           }
-          const outputFile = toPosix(path.resolve(scanRoot, file));
-          if (!expected?.has(outputFile)) {
+          const outputFilePath = toPosix(path.resolve(scanRoot, file));
+          if (!expected?.has(outputFilePath)) {
             out.push({
               type: 'delete',
-              sourceFile: toPosix(path.resolve(indexedModule.sourcePath, file)),
-              outputFile
+              sourceFilePath: toPosix(path.resolve(indexedModule.sourcePath, file)),
+              outputFilePath
             });
           }
         }

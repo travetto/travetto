@@ -148,11 +148,11 @@ export class Workspace {
         this.reloadManifest();
       }
 
-      resolved ??= this.workspaceIndex.getFromImport(imp)?.sourceFile;
+      resolved ??= this.workspaceIndex.getFromImport(imp)?.sourceFilePath;
 
       if (!resolved && fileType === 'unknown') {
         for (const suffix of SUFFIXES) {
-          resolved ??= this.workspaceIndex.getFromImport(`${imp}${suffix}`)?.sourceFile;
+          resolved ??= this.workspaceIndex.getFromImport(`${imp}${suffix}`)?.sourceFilePath;
         }
       }
     }

@@ -443,42 +443,42 @@ class ManifestIndexCommandTests {
       assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
 
       // Publishable outputs map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFile, path.join(appSourcePath, 'dist/index.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFile, path.join(appSourcePath, 'dist/src/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFilePath, path.join(appSourcePath, 'dist/index.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/service.js'));
       assert.strictEqual(
-        index.getFromImport('@test/app/support/cli.run.ts')?.outputFile,
+        index.getFromImport('@test/app/support/cli.run.ts')?.outputFilePath,
         path.join(appSourcePath, 'dist/support/cli.run.js')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFile,
+        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFilePath,
         path.join(appSourcePath, 'dist/support/transformer.sample.js')
       );
-      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFile, path.join(appSourcePath, 'dist/bin/tool.js'));
-      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFile, path.join(workspacePath, 'dist/src/entry.js'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFilePath, path.join(appSourcePath, 'dist/bin/tool.js'));
+      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFilePath, path.join(workspacePath, 'dist/src/entry.js'));
       assert.strictEqual(
-        index.getFromImport('@ext/compiled/src/service.js')?.outputFile,
+        index.getFromImport('@ext/compiled/src/service.js')?.outputFilePath,
         path.join(externalSourcePath, 'dist/src/service.js')
       );
 
       // Test/doc outputs also map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFile, path.join(appSourcePath, 'dist/test/service.js'));
-      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, 'dist/doc/example.js'));
-      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, 'dist/DOC.js'));
+      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/test/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFilePath, path.join(appSourcePath, 'dist/doc/example.js'));
+      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFilePath, path.join(appSourcePath, 'dist/DOC.js'));
 
       // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFile, path.join(appSourcePath, 'bin/cli.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFile, path.join(appSourcePath, 'dist/src/global.d.ts'));
-      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFile, path.join(appSourcePath, 'package.json'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFilePath, path.join(appSourcePath, 'bin/cli.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/global.d.ts'));
+      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFilePath, path.join(appSourcePath, 'package.json'));
       assert.strictEqual(
-        index.getFromImport('@test/app/resources/config.yml')?.outputFile,
+        index.getFromImport('@test/app/resources/config.yml')?.outputFilePath,
         path.join(appSourcePath, 'resources/config.yml')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/support/fixtures/data.json')?.outputFile,
+        index.getFromImport('@test/app/support/fixtures/data.json')?.outputFilePath,
         path.join(appSourcePath, 'support/fixtures/data.json')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFile,
+        index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFilePath,
         path.join(appSourcePath, 'test/fixtures/sample.txt')
       );
 
@@ -635,14 +635,14 @@ class ManifestIndexCommandTests {
       assert.strictEqual(appModule.outputFolder, 'module/app/build-out');
       assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'build-out'));
       assert.strictEqual(
-        index.getFromImport('@test/app/src/service.ts')?.outputFile,
+        index.getFromImport('@test/app/src/service.ts')?.outputFilePath,
         path.join(appSourcePath, 'build-out', 'src', 'service.js')
       );
 
       assert.strictEqual(externalModule.outputFolder, 'node_modules/@ext/compiled/dist');
       assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
       assert.strictEqual(
-        index.getFromImport('@ext/compiled/src/helper.js')?.outputFile,
+        index.getFromImport('@ext/compiled/src/helper.js')?.outputFilePath,
         path.join(externalSourcePath, 'dist', 'src', 'helper.js')
       );
     } finally {

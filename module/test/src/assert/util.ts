@@ -52,7 +52,7 @@ export class AssertUtil {
    * Read and cache a single 1-based source line for an indexed import
    */
   static readSourceLine(importName: string, line: number): string | undefined {
-    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFilePath : undefined;
     if (!sourceFile || line < 1) {
       return;
     }

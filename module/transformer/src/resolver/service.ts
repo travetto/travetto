@@ -55,7 +55,7 @@ export class SimpleResolver implements TransformResolver {
       const declaration = DeclarationUtil.getOptionalPrimaryDeclarationNode(symbol);
       const source = declaration?.getSourceFile().fileName;
       const moduleImport = source ? this.getFileImportName(source, true) : undefined;
-      const file = this.#manifestIndex.getFromImport(moduleImport ?? '')?.outputFile;
+      const file = this.#manifestIndex.getFromImport(moduleImport ?? '')?.outputFilePath;
       return {
         file,
         module: file ? moduleImport : undefined,

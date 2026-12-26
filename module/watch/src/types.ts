@@ -4,15 +4,15 @@ export type WorkspaceChangeEvent = {
   module: string;
   file: string;
   action: ChangeEventType;
-  sourceFile: string;
+  sourceFilePath: string;
   folder: ManifestModuleFolderType;
 };
 
 export type OutputChangeEvent = {
   module: string;
-  relativeFile: string;
+  moduleFile: string;
   action: ChangeEventType;
-  outputFile: string;
+  outputFilePath: string;
   import: string;
 };
 

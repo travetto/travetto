@@ -170,7 +170,7 @@ export class CompilerProgram {
     const workspacePaths: Record<string, string[]> = {};
     for (const module of this.#manifestIndex.getWorkspaceModules()) {
       const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const indexEntry = module.files.$index?.[0]?.sourceFile;
+      const indexEntry = module.files.$index?.[0]?.sourceFilePath;
       if (indexEntry) {
         workspacePaths[module.name] = [indexEntry];
       }

@@ -101,7 +101,7 @@ class $Runtime {
 
   /** Get source for function */
   getSourceFile(handle: Function): string {
-    return this.#idx.getFromImport(this.getImport(handle))?.sourceFile ?? undefined!;
+    return this.#idx.getFromImport(this.getImport(handle))?.sourceFilePath ?? undefined!;
   }
 
   /** Get import for function */
@@ -119,7 +119,7 @@ class $Runtime {
     if (!location) {
       throw new Error(`Unable to find ${location}, not in the manifest`);
     } else if (location.endsWith('.json')) {
-      location = this.#idx.getFromImport(location)?.sourceFile ?? location;
+      location = this.#idx.getFromImport(location)?.sourceFilePath ?? location;
       return fs.readFile(location).then(JSONUtil.fromBinaryArray<T>);
     }
 
@@ -142,7 +142,7 @@ class $Runtime {
       try {
         return await dynamicImport(location);
       } catch {
-        return import(pathToFileURL(entry.outputFile).href);
+        return import(pathToFileURL(entry.outputFilePath).href);
       }
     }
     // In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;

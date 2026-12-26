@@ -284,15 +284,15 @@ class CompilerStateTests {
       // Barrel re-export propagates breaking declaration changes to consumer
       await fs.promises.writeFile(leafFile, "export const count: string = 'invalid';", 'utf8');
       watchState.resetSource(leafFile);
-      const compiled: { sourceFile: string; diagnostics: number }[] = [];
+      const compiled: { sourceFilePath: string; diagnostics: number }[] = [];
       for await (const result of watchState.compileAffectedFiles([leafFile])) {
-        compiled.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
+        compiled.push({ sourceFilePath: result.sourceFilePath, diagnostics: result.diagnostics.length });
       }
       assert.deepStrictEqual(
-        compiled.map(item => item.sourceFile),
+        compiled.map(item => item.sourceFilePath),
         [leafFile, barrelFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFile === consumerFile)!.diagnostics > 0);
+      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
     } finally {
       buildState?.dispose();
       watchState?.dispose();
@@ -344,9 +344,9 @@ class CompilerStateTests {
       };
 
       state = await CompilerState.get(new ManifestIndex(manifest), true);
-      const failedResults: { sourceFile: string; diagnostics: number }[] = [];
+      const failedResults: { sourceFilePath: string; diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {
-        failedResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
+        failedResults.push({ sourceFilePath: result.sourceFilePath, diagnostics: result.diagnostics.length });
       }
       assert.hasSize(failedResults, 1);
       assert.strictEqual(failedResults[0].diagnostics, 1);
@@ -354,9 +354,9 @@ class CompilerStateTests {
 
       // Remove blocker and verify next compile recovers cleanly
       await fs.promises.rm(blockingOutput, { force: true });
-      const recoveredResults: { sourceFile: string; diagnostics: number }[] = [];
+      const recoveredResults: { sourceFilePath: string; diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {
-        recoveredResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
+        recoveredResults.push({ sourceFilePath: result.sourceFilePath, diagnostics: result.diagnostics.length });
       }
       assert.hasSize(recoveredResults, 1);
       assert.strictEqual(recoveredResults[0].diagnostics, 0);
@@ -405,7 +405,7 @@ class CompilerStateTests {
       state = await CompilerState.get(new ManifestIndex(manifest));
       const entry = state.registerArbitraryFile(toPosix(betaFile));
       assert.exists(entry);
-      const batch = [{ action: 'create' as const, file: entry.sourceFile, entry, moduleFile: entry.moduleFile }];
+      const batch = [{ action: 'create' as const, file: entry.sourceFilePath, entry, moduleFile: entry.moduleFile }];
       state.updateManifestInMemory(batch);
 
       // Should not throw even though manifest.json was missing on disk
@@ -531,16 +531,16 @@ class CompilerStateTests {
       // Now update leafFile and pass barrelFile BEFORE leafFile in the same batch
       await fs.promises.writeFile(leafFile, "export const count: string = 'bad';", 'utf8');
       state.resetSource(leafFile);
-      const compiled: { sourceFile: string; diagnostics: number }[] = [];
+      const compiled: { sourceFilePath: string; diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([barrelFile, leafFile])) {
-        compiled.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
+        compiled.push({ sourceFilePath: result.sourceFilePath, diagnostics: result.diagnostics.length });
       }
 
       assert.deepStrictEqual(
-        compiled.map(item => item.sourceFile),
+        compiled.map(item => item.sourceFilePath),
         [barrelFile, leafFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFile === consumerFile)!.diagnostics > 0);
+      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -931,17 +931,17 @@ class CompilerStateTests {
       const delta = await CompilerUtil.computeStartupDelta(new ManifestIndex(manifest));
 
       assert.deepStrictEqual(
-        delta.filter(event => event.type === 'create').map(event => event.sourceFile),
+        delta.filter(event => event.type === 'create').map(event => event.sourceFilePath),
         [missingOutputSource]
       );
       assert.deepStrictEqual(
-        delta.filter(event => event.type === 'update').map(event => event.sourceFile),
+        delta.filter(event => event.type === 'update').map(event => event.sourceFilePath),
         [staleSource]
       );
       assert.deepStrictEqual(
         delta
           .filter(event => event.type === 'delete')
-          .map(event => event.outputFile)
+          .map(event => event.outputFilePath)
           .sort(),
         [orphanedTestOutput, orphanedOutput].sort()
       );

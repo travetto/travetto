@@ -56,17 +56,17 @@ export class DocCommand implements CliCommandShape {
       });
       await ExecUtil.getResult(subProcess, { catch: true });
     };
-    const isDocOutput = (relativeFile: string): boolean =>
-      relativeFile === 'DOC.js' || relativeFile.startsWith('doc/') || relativeFile.startsWith('support/');
+    const isDocOutput = (moduleFile: string): boolean =>
+      moduleFile === 'DOC.js' || moduleFile.startsWith('doc/') || moduleFile.startsWith('support/');
 
     await Promise.all([
       new WorkspaceWatcher({
         signal: ShutdownManager.signal,
-        filter: event => event.sourceFile === this.input || event.folder === 'doc' || event.folder === 'support'
+        filter: event => event.sourceFilePath === this.input || event.folder === 'doc' || event.folder === 'support'
       }).watchBatch(runRender),
       new OutputWatcher({
         signal: ShutdownManager.signal,
-        filter: event => isDocOutput(event.relativeFile)
+        filter: event => isDocOutput(event.moduleFile)
       }).watchBatch(runRender)
     ]);
   }

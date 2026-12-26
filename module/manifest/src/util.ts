@@ -348,21 +348,21 @@ export class ManifestUtil {
   /**
    * Update manifest for a given module and relative file, with a specified action
    */
-  static updateManifest(manifest: ManifestRoot, moduleName: string, relativeFile: string, action: ChangeEventType): void {
+  static updateManifest(manifest: ManifestRoot, moduleName: string, moduleFile: string, action: ChangeEventType): void {
     if (action === 'update') {
       return; // Do nothing
     }
-    const folderKey = ManifestModuleUtil.getFolderKey(relativeFile);
-    const fileType = ManifestModuleUtil.getFileType(relativeFile);
-    const roleType = ManifestModuleUtil.getFileRole(relativeFile);
+    const folderKey = ManifestModuleUtil.getFolderKey(moduleFile);
+    const fileType = ManifestModuleUtil.getFileType(moduleFile);
+    const roleType = ManifestModuleUtil.getFileRole(moduleFile);
 
     const manifestModuleFiles = (manifest.modules[moduleName].files[folderKey] ??= []);
-    const idx = manifestModuleFiles.findIndex(indexedFile => indexedFile[0] === relativeFile);
+    const idx = manifestModuleFiles.findIndex(indexedFile => indexedFile[0] === moduleFile);
     const wrappedIdx = idx < 0 ? manifestModuleFiles.length : idx;
 
     switch (action) {
       case 'create':
-        manifestModuleFiles[wrappedIdx] = roleType ? [relativeFile, fileType, roleType] : [relativeFile, fileType];
+        manifestModuleFiles[wrappedIdx] = roleType ? [moduleFile, fileType, roleType] : [moduleFile, fileType];
         break;
       case 'delete':
         idx >= 0 && manifestModuleFiles.splice(idx, 1);

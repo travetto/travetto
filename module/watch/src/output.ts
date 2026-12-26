@@ -56,14 +56,14 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
     if (!file.startsWith(distPrefix)) {
       return undefined;
     }
-    const relativeFile = file.slice(distPrefix.length);
+    const moduleFile = file.slice(distPrefix.length);
 
     return {
       module: owner.name,
-      relativeFile,
+      moduleFile,
       action,
-      outputFile: file,
-      import: `${owner.name}/${relativeFile}`
+      outputFilePath: file,
+      import: `${owner.name}/${moduleFile}`
     };
   }
 

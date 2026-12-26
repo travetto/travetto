@@ -127,14 +127,14 @@ class WatchTests {
       const batch = await nextBatch(iterator);
       assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'build-status.json')), false);
 
-      const distEvent = batch.find(event => event.outputFile === distFile);
+      const distEvent = batch.find(event => event.outputFilePath === distFile);
       assert.exists(distEvent);
-      assert.strictEqual(distEvent.relativeFile, 'src/index.js');
+      assert.strictEqual(distEvent.moduleFile, 'src/index.js');
       assert.strictEqual(distEvent.import, 'output-app/src/index.js');
 
-      const testEvent = batch.find(event => event.outputFile === testFile);
+      const testEvent = batch.find(event => event.outputFilePath === testFile);
       assert.exists(testEvent);
-      assert.strictEqual(testEvent.relativeFile, 'test/sample.js');
+      assert.strictEqual(testEvent.moduleFile, 'test/sample.js');
       assert.strictEqual(testEvent.import, 'output-app/test/sample.js');
     } finally {
       await watcher.close();

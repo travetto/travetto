@@ -65,7 +65,7 @@ export class PackOperation {
       RuntimeIndex.resolveFileImport(config.rollupConfiguration)
     ];
 
-    const entryPointFile = path.relative(cwd, RuntimeIndex.getFromImport(config.entryPoint)!.outputFile);
+    const entryPointFile = path.relative(cwd, RuntimeIndex.getFromImport(config.entryPoint)!.outputFilePath);
 
     const env = {
       ...Object.fromEntries(

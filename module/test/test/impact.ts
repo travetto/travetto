@@ -76,10 +76,10 @@ const SUITE_SOURCE = "import { Suite } from '@travetto/test';\n@Suite()\nclass E
 
 async function writeFilePair(index: ManifestIndex, importName: string, source: string, compiled: string): Promise<void> {
   const entry = index.getFromImport(importName)!;
-  await fs.mkdir(path.dirname(entry.sourceFile), { recursive: true });
-  await fs.writeFile(entry.sourceFile, source, 'utf8');
-  await fs.mkdir(path.dirname(entry.outputFile), { recursive: true });
-  await fs.writeFile(entry.outputFile, compiled, 'utf8');
+  await fs.mkdir(path.dirname(entry.sourceFilePath), { recursive: true });
+  await fs.writeFile(entry.sourceFilePath, source, 'utf8');
+  await fs.mkdir(path.dirname(entry.outputFilePath), { recursive: true });
+  await fs.writeFile(entry.outputFilePath, compiled, 'utf8');
 }
 
 function recordSuite(summary: CumulativeSummaryConsumer, importName: string, status: 'passed' | 'failed', duration: number): void {
@@ -149,9 +149,9 @@ const change = (index: ManifestIndex, action: 'update' | 'delete', importName: s
   const entry = index.getFromImport(importName)!;
   return {
     action,
-    relativeFile: entry.relativeFile,
+    moduleFile: entry.moduleFile,
     import: importName.replace(/\.ts$/, '.js'),
-    outputFile: entry.outputFile,
+    outputFilePath: entry.outputFilePath,
     module: entry.module
   };
 };

@@ -36,8 +36,8 @@ export class EmailCompileCommand implements CliCommandShape {
       const { WorkspaceWatcher } = await import('@travetto/watch');
       await new WorkspaceWatcher({
         signal: ShutdownManager.signal,
-        filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFile)
-      }).watch(event => EmailCompiler.spawnCompile(event.sourceFile));
+        filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFilePath)
+      }).watch(event => EmailCompiler.spawnCompile(event.sourceFilePath));
     }
   }
 }

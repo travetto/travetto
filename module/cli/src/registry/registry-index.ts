@@ -51,9 +51,9 @@ export class CliCommandRegistryIndex implements RegistryIndex {
         module: module =>
           (!Runtime.production || module.production) && (!isMonoRoot || !module.internal || module.name === Runtime.main.name),
         folder: folder => folder === 'support',
-        file: file => file.role === 'std' && CLI_FILE_REGEX.test(file.sourceFile)
+        file: file => file.role === 'std' && CLI_FILE_REGEX.test(file.sourceFilePath)
       })) {
-        all.set(getName(entry.sourceFile), entry.import);
+        all.set(getName(entry.sourceFilePath), entry.import);
       }
       this.#fileMapping = all;
     }

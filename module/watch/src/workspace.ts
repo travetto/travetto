@@ -66,17 +66,17 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
         continue;
       }
 
-      const relativeFile = file.slice(owner.sourcePath.length + 1);
-      if (!ManifestModuleUtil.isValidModuleFile(relativeFile, !!owner.main)) {
+      const moduleFile = file.slice(owner.sourcePath.length + 1);
+      if (!ManifestModuleUtil.isValidModuleFile(moduleFile, !!owner.main)) {
         continue;
       }
 
-      const folder = ManifestModuleUtil.getFolderKey(relativeFile);
+      const folder = ManifestModuleUtil.getFolderKey(moduleFile);
       if (action === 'create' || action === 'delete') {
-        ManifestUtil.updateManifest(this.#manifestIndex.manifest, owner.name, relativeFile, action);
+        ManifestUtil.updateManifest(this.#manifestIndex.manifest, owner.name, moduleFile, action);
         manifestDirty = true;
       }
-      emitted.push({ module: owner.name, file: relativeFile, action, sourceFile: file, folder });
+      emitted.push({ module: owner.name, file: moduleFile, action, sourceFilePath: file, folder });
     }
 
     if (rebuildManifest) {

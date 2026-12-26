@@ -75,15 +75,15 @@ export class ManifestIndex {
     const outputPath = toPosix(path.resolve(this.#manifest.workspace.path, module.outputFolder));
     return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
-      const sourceFile = toPosix(path.resolve(sourcePath, file));
-      const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, outputPath, folder, file, type);
+      const sourceFilePath = toPosix(path.resolve(sourcePath, file));
+      const outputFilePath = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, outputPath, folder, file, type);
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
         id = ManifestModuleUtil.withoutSourceExtension(id);
       }
 
-      return { id, type, sourceFile, outputFile, import: moduleImport, role, relativeFile: file, module: module.name };
+      return { id, type, sourceFilePath, outputFilePath, import: moduleImport, role, moduleFile: file, module: module.name };
     });
   }
 
@@ -113,8 +113,8 @@ export class ManifestIndex {
     for (const module of this.#modules) {
       for (const files of Object.values(module.files ?? {})) {
         for (const entry of files) {
-          this.#outputToEntry.set(entry.outputFile, entry);
-          this.#sourceToEntry.set(entry.sourceFile, entry);
+          this.#outputToEntry.set(entry.outputFilePath, entry);
+          this.#sourceToEntry.set(entry.sourceFilePath, entry);
           this.#importToEntry.set(entry.import, entry);
           this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
           this.#importToEntry.set(ManifestModuleUtil.withOutputExtension(entry.import), entry);
@@ -186,7 +186,7 @@ export class ManifestIndex {
    * Resolve import
    */
   resolveFileImport(name: string): string {
-    return this.getFromImport(name)?.outputFile ?? name;
+    return this.getFromImport(name)?.outputFilePath ?? name;
   }
 
   /**
@@ -305,7 +305,7 @@ export class ManifestIndex {
    */
   getSourceFile(importFile: string | [string, string]): string {
     importFile = Array.isArray(importFile) ? importFile.join('/') : importFile;
-    return this.getFromImport(importFile)?.sourceFile ?? importFile;
+    return this.getFromImport(importFile)?.sourceFilePath ?? importFile;
   }
 
   /**

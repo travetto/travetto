@@ -48,9 +48,9 @@ export type IndexedFile = {
   id: string;
   import: string;
   module: string;
-  sourceFile: string;
-  outputFile: string;
-  relativeFile: string;
+  sourceFilePath: string;
+  outputFilePath: string;
+  moduleFile: string;
   role: ManifestModuleRole;
   type: ManifestModuleFileType;
 };

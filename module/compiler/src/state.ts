@@ -44,7 +44,7 @@ export class CompilerState {
   #dependenciesPromise?: Promise<void>;
 
   #readFile(sourceFile: string): string | undefined {
-    const location = this.#sourceToEntry.get(sourceFile)?.sourceFile ?? sourceFile;
+    const location = this.#sourceToEntry.get(sourceFile)?.sourceFilePath ?? sourceFile;
     try {
       return fs.readFileSync(location, 'utf8');
     } catch {}
@@ -116,10 +116,10 @@ export class CompilerState {
 
   #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
     if (type === 'typings') {
-      return entry.outputFile;
+      return entry.outputFilePath;
     }
     const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFile)}${extension}`;
+    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${extension}`;
   }
   #resolveWorkspaceDependency(
     specifierText: string,
@@ -135,8 +135,8 @@ export class CompilerState {
       }
     } else {
       const indexed = this.#manifestIndex.getFromImport(specifierText) ?? this.#manifestIndex.getFromImport(`${specifierText}/index`);
-      if (indexed && this.#sourceToEntry.has(indexed.sourceFile)) {
-        return indexed.sourceFile;
+      if (indexed && this.#sourceToEntry.has(indexed.sourceFilePath)) {
+        return indexed.sourceFilePath;
       }
     }
     const resolved = program.getResolvedModuleFromModuleSpecifier(specifierNode, tsSourceFile.fileName);
@@ -205,7 +205,7 @@ export class CompilerState {
 
   async compileSourceFile(sourceFile: string, needsNewProgram = false): Promise<CompilerDiagnosticItem[] | undefined> {
     const entry = this.#sourceToEntry.get(sourceFile);
-    const output = entry?.outputFile;
+    const output = entry?.outputFilePath;
     if (!output || !entry) {
       return;
     }
@@ -219,7 +219,7 @@ export class CompilerState {
         }
         break;
       case 'typings': {
-        const { outputLocation } = CompilerUtil.resolveEmittedFilePath(entry.outputFile, output);
+        const { outputLocation } = CompilerUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }
@@ -284,7 +284,7 @@ export class CompilerState {
 
   async *compileAffectedFiles(
     changedFiles: string[]
-  ): AsyncGenerator<{ sourceFile: string; diagnostics: CompilerDiagnosticItem[]; duration: number }> {
+  ): AsyncGenerator<{ sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }> {
     const queue = new Set<string>(changedFiles);
     for (const failedFile of this.#failures.keys()) {
       queue.add(failedFile);
@@ -306,7 +306,7 @@ export class CompilerState {
       const type = ManifestModuleUtil.getFileType(moduleFile);
       if (type !== 'ts' && type !== 'typings') {
         const diagnostics = (await this.compileSourceFile(file)) ?? [];
-        yield { sourceFile: file, diagnostics, duration: Date.now() - start };
+        yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
       } else {
         const declarationFile = this.#watch && entry ? this.#getDeclarationFile(file, entry, type) : undefined;
         const previousDeclaration = declarationFile ? this.#readFile(declarationFile) : undefined;
@@ -314,7 +314,7 @@ export class CompilerState {
         if (type === 'ts') {
           needsNewProgram = false;
         }
-        yield { sourceFile: file, diagnostics, duration: Date.now() - start };
+        yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
 
         const declarationChanged = !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
         if (declarationChanged || propagatedDeclarationChanges.has(file)) {
@@ -435,8 +435,8 @@ export class CompilerState {
     );
 
     const entry: CompileStateEntry = {
-      sourceFile,
-      outputFile,
+      sourceFilePath: sourceFile,
+      outputFilePath: outputFile,
       module,
       import: `${module.name}/${moduleFile}`,
       moduleFile
@@ -478,7 +478,7 @@ export class CompilerState {
 
     this.#updateFileDependencies(sourceFile);
 
-    const targetOutput = entry?.outputFile ?? outputFile;
+    const targetOutput = entry?.outputFilePath ?? outputFile;
     if (!targetOutput) {
       return false;
     }

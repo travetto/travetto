@@ -75,16 +75,16 @@ export class ManifestModuleUtil {
     sourcePath: string,
     outputPath: string,
     folder: ManifestModuleFolderType,
-    relativeFile: string,
+    moduleFile: string,
     fileType: ManifestModuleFileType
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
     const isEmitted = isSource || fileType === 'typings';
-    const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
+    const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return toPosix(path.resolve(outputPath, outputRelative));
     }
-    return toPosix(path.resolve(sourcePath, relativeFile));
+    return toPosix(path.resolve(sourcePath, moduleFile));
   }
 
   /**

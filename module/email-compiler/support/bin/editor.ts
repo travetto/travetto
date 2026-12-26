@@ -91,8 +91,8 @@ export class EditorService {
     const { WorkspaceWatcher } = await import('@travetto/watch');
     await new WorkspaceWatcher({
       signal: ShutdownManager.signal,
-      filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFile)
-    }).watch(async ({ sourceFile: file }) => {
+      filter: event => event.action !== 'delete' && EmailCompileUtil.isTemplateFile(event.sourceFilePath)
+    }).watch(async ({ sourceFilePath: file }) => {
       if (await EmailCompiler.spawnCompile(file)) {
         await this.#response(
           this.#renderFile(file),

@@ -43,10 +43,10 @@ export class TestConsumerRegistryIndex implements RegistryIndex {
   async #init(): Promise<void> {
     const allFiles = RuntimeIndex.find({
       module: module => module.name === '@travetto/test',
-      file: file => file.relativeFile.startsWith('src/consumer/types/')
+      file: file => file.moduleFile.startsWith('src/consumer/types/')
     });
     for (const file of allFiles) {
-      await import(file.outputFile);
+      await import(file.outputFilePath);
     }
     for (const cls of this.store.getClasses()) {
       this.store.finalize(cls);
