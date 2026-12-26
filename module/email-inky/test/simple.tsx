@@ -1,9 +1,7 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
-import assert from 'node:assert/strict';
-
 import { HLine, SUMMARY_STYLE, Summary, Title, Wrapper } from '@travetto/email-inky';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { renderJSX } from './util.ts';
 

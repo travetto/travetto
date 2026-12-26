@@ -25,9 +25,7 @@ A simple example would be:
 
 **Code: Example Test Suite**
 ```typescript
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 @Suite()
 class SimpleTest {
@@ -59,9 +57,7 @@ Test execution can be customized using additional decorators on individual test 
 
 **Code: Configured Test Execution**
 ```typescript
-import assert from 'node:assert';
-
-import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
+import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 
 @Suite()
 class ConfiguredSuite {
@@ -70,7 +66,7 @@ class ConfiguredSuite {
   @Test()
   @SkipIf(() => true)
   async skippedDirectly() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()

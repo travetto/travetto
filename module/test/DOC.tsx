@@ -40,11 +40,14 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Assertions">
-      Tests use {d.library('Node')}'s built-in {d.library('NodeAssert')} library for assertions. Refer to the {d.library('NodeAssert')}{' '}
-      documentation for equality, truthiness, {d.method('throws')}, {d.method('rejects')}, and error-matching APIs. When using{' '}
-      {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit methods (such as{' '}
-      {d.method('assert.strictEqual')}, {d.method('assert.notStrictEqual')}, and {d.method('assert.match')}) over raw {d.method('assert()')}{' '}
-      / {d.method('assert.ok()')} calls where an equivalent exists.
+      Tests should import {d.method('assert')} from {d.module('Test')}, which wraps selected {d.library('NodeAssert')} methods (such as{' '}
+      {d.method('ok')}, {d.method('strictEqual')}, {d.method('deepStrictEqual')}, {d.method('throws')}, {d.method('rejects')}, and{' '}
+      {d.method('match')}) with TAP assertion capture and adds Travetto helpers ({d.method('exists')}, {d.method('notOk')},{' '}
+      {d.method('hasProperty')}, {d.method('doesNotHaveProperty')}, {d.method('instanceOf')}, {d.method('includes')},{' '}
+      {d.method('doesNotInclude')}, {d.method('hasSize')}, {d.method('isEmpty')}, {d.method('isNotEmpty')}, {d.method('greaterThan')},{' '}
+      {d.method('lessThan')}, {d.method('greaterThanOrEqual')}, {d.method('lessThanOrEqual')}, {d.method('inRange')}, and{' '}
+      {d.method('typeOf')}). When using {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit
+      methods over raw {d.method('assert()')} / {d.method('assert.ok()')} calls where an equivalent exists.
     </c.Section>
     <c.Section title="Running Tests">
       To run the tests you can either call the {d.module('Cli')} by invoking

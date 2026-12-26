@@ -138,11 +138,9 @@ Now the tests should be defined at `test/service.ts`
 
 **Code: Test bed**
 ```typescript
-import assert from 'node:assert';
-
 import { Inject } from '@travetto/di';
 import { MongoModelConfig, MongoModelService } from '@travetto/model-mongo';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 import { ModelSuite } from '@travetto/model/support/test/suite.ts';

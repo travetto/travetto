@@ -100,6 +100,15 @@ const preferExplicitAssertRule = {
             if (local?.type === 'Identifier' && typeof local.name === 'string') {
               assertIdentifiers.add(local.name);
             }
+          } else if (
+            specifier.type === 'ImportSpecifier' &&
+            source.value === '@travetto/test' &&
+            (specifier.imported as AstNode | undefined)?.name === 'assert'
+          ) {
+            const local = specifier.local as AstNode | undefined;
+            if (local?.type === 'Identifier' && typeof local.name === 'string') {
+              assertIdentifiers.add(local.name);
+            }
           }
         }
       },
