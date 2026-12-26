@@ -1,5 +1,6 @@
 import { AssertionError } from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { isPromise } from 'node:util/types';
 
 import type { Assertion, TestConfig } from '../model/test.ts';
 import { AssertUtil } from './util.ts';
@@ -30,6 +31,73 @@ class $AssertCapture {
    */
   isCaptured(error: Error): boolean {
     return this.#capturedErrors.has(error);
+  }
+
+  /**
+   * Capture the caller source location relative to `boundary` when listeners are attached
+   */
+  capturePosition(boundary: Function): { import: string; line: number } | undefined {
+    if (!this.hasListeners()) {
+      return undefined;
+    }
+    const holder = new Error();
+    Error.captureStackTrace(holder, boundary);
+    return AssertUtil.getPositionOfError(holder);
+  }
+
+  /**
+   * Evaluate a condition, recording the assertion outcome and throwing on failure
+   */
+  check(condition: boolean, operator: string, stackStartFn: Function, createError: () => AssertionError): void {
+    const position = this.capturePosition(stackStartFn);
+    if (!condition) {
+      const error = createError();
+      if (position) {
+        this.record(operator, position, error);
+      }
+      throw error;
+    }
+    if (position) {
+      this.record(operator, position);
+    }
+  }
+
+  /**
+   * Wrap an external assertion function (e.g. from `node:assert/strict`) to capture its outcomes
+   */
+  wrap<T extends Function>(operator: string, target: T, thisArg: unknown): T {
+    const wrapped = (...args: unknown[]): unknown => {
+      const position = this.capturePosition(wrapped);
+      try {
+        const result = target.apply(thisArg, args);
+        if (isPromise(result)) {
+          return result.then(
+            value => {
+              if (position) {
+                this.record(operator, position);
+              }
+              return value;
+            },
+            error => {
+              if (position) {
+                this.record(operator, position, error);
+              }
+              throw error;
+            }
+          );
+        }
+        if (position) {
+          this.record(operator, position);
+        }
+        return result;
+      } catch (error) {
+        if (position) {
+          this.record(operator, position, error);
+        }
+        throw error;
+      }
+    };
+    return wrapped as unknown as T;
   }
 
   /**
