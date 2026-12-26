@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 import {
   type ManifestContext,
@@ -7,7 +8,7 @@ import {
   ManifestModuleUtil,
   ManifestUtil,
   PackageUtil,
-  path
+  toPosix
 } from '@travetto/manifest';
 
 import type { StartupDeltaEvent } from './types.ts';
@@ -120,11 +121,11 @@ export class CompilerUtil {
           if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(file))) {
             continue;
           }
-          const outputFile = path.resolve(scanRoot, file);
+          const outputFile = toPosix(path.resolve(scanRoot, file));
           if (!expected?.has(outputFile)) {
             out.push({
               type: 'delete',
-              sourceFile: path.resolve(indexedModule.sourcePath, file),
+              sourceFile: toPosix(path.resolve(indexedModule.sourcePath, file)),
               outputFile
             });
           }

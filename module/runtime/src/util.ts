@@ -1,6 +1,7 @@
+import path from 'node:path';
 import timers from 'node:timers/promises';
 
-import { path } from '@travetto/manifest';
+import { toPosix } from '@travetto/manifest';
 
 type StackFrame = { message: string; filename: string; line: number; column: number };
 
@@ -121,7 +122,7 @@ export class Util {
         const { filename, line, column } = match.groups;
         return {
           message: frameText.split(match[0])[0].trim(),
-          filename: path.normalize(filename),
+          filename: toPosix(path.normalize(filename)),
           line: line ? parseInt(line, 10) : 1,
           column: column ? parseInt(column, 10) : 1
         };

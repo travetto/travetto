@@ -1,10 +1,11 @@
 import { statSync } from 'node:fs';
+import path from 'node:path';
 
 import { getManifestContext } from './context.ts';
 import { ManifestFileUtil } from './file.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
-import path from './path.ts';
+import { toPosix } from './path.ts';
 import type { ChangeEventType } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestRoot } from './types/manifest.ts';
@@ -227,7 +228,7 @@ export class ManifestUtil {
     const manifest: ManifestRoot = ManifestFileUtil.readAsJsonSync(file);
     // Support packaged environments by resolving portable production workspace path
     if (manifest.workspace.path === '$$PRODUCTION$$') {
-      manifest.workspace.path = path.resolve();
+      manifest.workspace.path = toPosix(path.resolve());
     }
     return manifest;
   }

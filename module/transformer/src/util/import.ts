@@ -1,6 +1,8 @@
+import path from 'node:path';
+
 import * as ts from 'typescript/ast';
 
-import { ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { ManifestModuleUtil, PackageUtil, toPosix } from '@travetto/manifest';
 
 import type { Import } from '../types/shared.ts';
 
@@ -16,7 +18,7 @@ export class ImportUtil {
       base = path.dirname(base);
     }
     if (base && file.startsWith('.')) {
-      return path.resolve(base, file);
+      return toPosix(path.resolve(base, file));
     }
     try {
       return PackageUtil.resolveImport(file, base);
@@ -30,7 +32,7 @@ export class ImportUtil {
    */
   static collectImports(source: ts.SourceFile): Map<string, Import> {
     // TODO: Replace with manifest reverse lookup
-    const base = path.toPosix(source.fileName);
+    const base = toPosix(source.fileName);
 
     const imports = new Map<string, Import>();
 

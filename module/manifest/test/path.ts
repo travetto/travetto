@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import winPath from 'node:path/win32';
 
-import { getManifestContext, ManifestModuleUtil, ManifestUtil, path as path2 } from '@travetto/manifest';
+import { getManifestContext, ManifestModuleUtil, ManifestUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class PathTests {
@@ -17,20 +17,17 @@ class PathTests {
   @Test()
   verifyPathExt() {
     for (const file of ['C:\\user\\home\\sample.2.docx', 'C:/user/home/sample.2.docx', '/user/home/sample.2.docx']) {
-      assert.strictEqual(path.basename(file), 'sample.2.docx');
-      assert.strictEqual(path.extname(file), '.docx');
-      assert.strictEqual(path.basename(file, path.extname(file)), 'sample.2');
-      assert.strictEqual(path.basename(file), path2.basename(file));
-      assert.strictEqual(path.extname(file), path2.extname(file));
-      assert.strictEqual(path.basename(file, path.extname(file)), path2.basename(file, path2.extname(file)));
+      const normalized = toPosix(file);
+      assert.strictEqual(path.basename(normalized), 'sample.2.docx');
+      assert.strictEqual(path.extname(normalized), '.docx');
+      assert.strictEqual(path.basename(normalized, path.extname(normalized)), 'sample.2');
     }
   }
 
   @Test()
   verifyWin32Paths() {
-    const winResolve = (...args: string[]): string => path2.toPosix(winPath.resolve(path.resolve(), ...args.map(path2.toPosix)));
-    const winJoin = (root: string, ...args: string[]): string =>
-      path2.toPosix(winPath.join(path2.toPosix(root), ...args.map(path2.toPosix)));
+    const winResolve = (...args: string[]): string => toPosix(winPath.resolve(path.resolve(), ...args.map(toPosix)));
+    const winJoin = (root: string, ...args: string[]): string => toPosix(winPath.join(toPosix(root), ...args.map(toPosix)));
 
     assert.strictEqual(winResolve('C:\\Docs\\Bob', 'orange\\red.png'), 'C:/Docs/Bob/orange/red.png');
     assert.strictEqual(winResolve('C:\\Docs\\Bob', 'orange/red.png'), 'C:/Docs/Bob/orange/red.png');
@@ -80,9 +77,9 @@ class PathTests {
   async verifyLockfileWorkspaceBoundary() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ctx-test-'));
     try {
-      const monoRoot = path2.toPosix(path.resolve(tempDirectory, 'mono'));
-      const standaloneDirectory = path2.toPosix(path.resolve(monoRoot, 'related', 'standalone'));
-      const nestedDirectory = path2.toPosix(path.resolve(monoRoot, 'module', 'member'));
+      const monoRoot = toPosix(path.resolve(tempDirectory, 'mono'));
+      const standaloneDirectory = toPosix(path.resolve(monoRoot, 'related', 'standalone'));
+      const nestedDirectory = toPosix(path.resolve(monoRoot, 'module', 'member'));
 
       await fs.promises.mkdir(path.join(standaloneDirectory, 'src'), { recursive: true });
       await fs.promises.mkdir(path.join(nestedDirectory, 'src'), { recursive: true });

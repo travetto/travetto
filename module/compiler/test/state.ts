@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
 import * as tss from 'typescript/sync';
 
-import { ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot, ManifestUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { TransformerManager } from '@travetto/transformer';
 
@@ -105,16 +106,16 @@ class CompilerStateTests {
 
   @Test()
   async verifyInPlaceDistAndTestEmit() {
-    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
     let state: CompilerState | undefined;
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.mkdir(path.join(tempDirectory, 'test'), { recursive: true });
       await fs.promises.mkdir(path.join(tempDirectory, 'bin'), { recursive: true });
 
-      const sourceFile = path.toPosix(path.join(tempDirectory, 'src/alpha.ts'));
-      const testFile = path.toPosix(path.join(tempDirectory, 'test/alpha.ts'));
-      const binFile = path.toPosix(path.join(tempDirectory, 'bin/cli.js'));
+      const sourceFile = toPosix(path.join(tempDirectory, 'src/alpha.ts'));
+      const testFile = toPosix(path.join(tempDirectory, 'test/alpha.ts'));
+      const binFile = toPosix(path.join(tempDirectory, 'bin/cli.js'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -180,11 +181,11 @@ class CompilerStateTests {
       await fs.promises.mkdir(applicationSourceDirectory, { recursive: true });
       await fs.promises.mkdir(librarySourceDirectory, { recursive: true });
 
-      const leafFile = path.toPosix(path.join(applicationSourceDirectory, 'leaf.ts'));
-      const barrelFile = path.toPosix(path.join(applicationSourceDirectory, 'barrel.ts'));
-      const consumerFile = path.toPosix(path.join(applicationSourceDirectory, 'consumer.ts'));
-      const externalHelperFile = path.toPosix(path.join(librarySourceDirectory, 'helper.ts'));
-      const externalInternalFile = path.toPosix(path.join(librarySourceDirectory, 'internal.ts'));
+      const leafFile = toPosix(path.join(applicationSourceDirectory, 'leaf.ts'));
+      const barrelFile = toPosix(path.join(applicationSourceDirectory, 'barrel.ts'));
+      const consumerFile = toPosix(path.join(applicationSourceDirectory, 'consumer.ts'));
+      const externalHelperFile = toPosix(path.join(librarySourceDirectory, 'helper.ts'));
+      const externalInternalFile = toPosix(path.join(librarySourceDirectory, 'internal.ts'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -216,7 +217,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: toPosix(tempDirectory), mono: false, manager: 'npm' },
         build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -306,7 +307,7 @@ class CompilerStateTests {
     try {
       const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
-      const alphaFile = path.toPosix(path.join(srcDir, 'alpha.ts'));
+      const alphaFile = toPosix(path.join(srcDir, 'alpha.ts'));
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -321,7 +322,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: toPosix(tempDirectory), mono: false, manager: 'npm' },
         build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -379,7 +380,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: toPosix(tempDirectory), mono: false, manager: 'npm' },
         build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -402,7 +403,7 @@ class CompilerStateTests {
       };
 
       state = await CompilerState.get(new ManifestIndex(manifest));
-      const entry = state.registerArbitraryFile(path.toPosix(betaFile));
+      const entry = state.registerArbitraryFile(toPosix(betaFile));
       assert.exists(entry);
       const batch = [{ action: 'create' as const, file: entry.sourceFile, entry, moduleFile: entry.moduleFile }];
       state.updateManifestInMemory(batch);
@@ -429,7 +430,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: toPosix(tempDirectory), mono: false, manager: 'npm' },
         build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -470,9 +471,9 @@ class CompilerStateTests {
       const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
 
-      const leafFile = path.toPosix(path.join(sourceDirectory, 'leaf.ts'));
-      const barrelFile = path.toPosix(path.join(sourceDirectory, 'barrel.ts'));
-      const consumerFile = path.toPosix(path.join(sourceDirectory, 'consumer.ts'));
+      const leafFile = toPosix(path.join(sourceDirectory, 'leaf.ts'));
+      const barrelFile = toPosix(path.join(sourceDirectory, 'barrel.ts'));
+      const consumerFile = toPosix(path.join(sourceDirectory, 'consumer.ts'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -494,7 +495,7 @@ class CompilerStateTests {
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
+        workspace: { name: 'test-app', path: toPosix(tempDirectory), mono: false, manager: 'npm' },
         build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' },
         modules: {
@@ -569,15 +570,15 @@ class CompilerStateTests {
 
   @Test()
   async verifyUntouchedSourceFilePreservesIdentity() {
-    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'identity-test-'))));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'identity-test-'))));
     let state: CompilerState | undefined;
     try {
       const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
 
-      const plainFile = path.toPosix(path.join(sourceDirectory, 'plain.ts'));
-      const helperFile = path.toPosix(path.join(sourceDirectory, 'helper.ts'));
-      const consumerFile = path.toPosix(path.join(sourceDirectory, 'consumer.ts'));
+      const plainFile = toPosix(path.join(sourceDirectory, 'plain.ts'));
+      const helperFile = toPosix(path.join(sourceDirectory, 'helper.ts'));
+      const consumerFile = toPosix(path.join(sourceDirectory, 'consumer.ts'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -660,14 +661,14 @@ class CompilerStateTests {
 
   @Test()
   async verifyForceProgramRefreshWithoutNotifications() {
-    const tempDirectory = path.toPosix(
+    const tempDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'force-refresh-test-')))
     );
     let state: CompilerState | undefined;
     try {
       const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
-      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
+      const alphaFile = toPosix(path.join(sourceDirectory, 'alpha.ts'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -725,14 +726,14 @@ class CompilerStateTests {
 
   @Test()
   async verifyTsgoProcessCrashRecovery() {
-    const tempDirectory = path.toPosix(
+    const tempDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'crash-recovery-test-')))
     );
     let compilerProgram: CompilerProgram | undefined;
     try {
       const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
-      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
+      const alphaFile = toPosix(path.join(sourceDirectory, 'alpha.ts'));
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
@@ -804,7 +805,7 @@ class CompilerStateTests {
       api.close();
     }
 
-    const tempDirectory = path.toPosix(
+    const tempDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'no-emit-override-test-')))
     );
     let compilerProgram: CompilerProgram | undefined;
@@ -851,7 +852,7 @@ class CompilerStateTests {
 
   @Test()
   async verifyComputeStartupDelta() {
-    const tempDirectory = path.toPosix(
+    const tempDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'startup-delta-test-')))
     );
     try {

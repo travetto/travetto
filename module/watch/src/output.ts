@@ -1,6 +1,8 @@
+import path from 'node:path';
+
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
 import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';

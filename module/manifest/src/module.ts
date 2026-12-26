@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 import { PackageModuleVisitor } from './dependencies.ts';
-import path from './path.ts';
+import { toPosix } from './path.ts';
 import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRole } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
@@ -81,9 +82,9 @@ export class ManifestModuleUtil {
     const isEmitted = isSource || fileType === 'typings';
     const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
-      return path.resolve(outputPath, outputRelative);
+      return toPosix(path.resolve(outputPath, outputRelative));
     }
-    return path.resolve(sourcePath, relativeFile);
+    return toPosix(path.resolve(sourcePath, relativeFile));
   }
 
   /**
@@ -108,7 +109,7 @@ export class ManifestModuleUtil {
 
     const out: string[] = [];
 
-    const exclude = new Set([path.resolve(ctx.workspace.path, ctx.build.toolFolder)]);
+    const exclude = new Set([toPosix(path.resolve(ctx.workspace.path, ctx.build.toolFolder))]);
 
     const stack: [string, number][] = [[folder, 0]];
     while (stack.length) {
@@ -258,7 +259,7 @@ export class ManifestModuleUtil {
 
     const scanned = await this.scanFolder(ctx, sourcePath, !!module.main);
     if (module.state.travetto && scanned.some(file => this.getFileType(file) === 'ts')) {
-      const outputFolder = path.relative(sourcePath, outputPath) || module.outputFolder;
+      const outputFolder = toPosix(path.relative(sourcePath, outputPath)) || module.outputFolder;
       throw new Error(
         `External Travetto package "${module.name}@${module.version}" (${module.sourceFolder}) ships raw TypeScript source without a precompiled "${outputFolder}/" directory. Build and publish precompiled outputs (${outputFolder}/) or upgrade to a compatible package version.`
       );

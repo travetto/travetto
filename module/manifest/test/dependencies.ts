@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
-import { getManifestContext, PackageModuleVisitor, PackageUtil, path } from '@travetto/manifest';
+import { getManifestContext, PackageModuleVisitor, PackageUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
@@ -12,7 +13,7 @@ async function writePackageJson(directory: string, content: Record<string, unkno
 class PackageDependencyTests {
   @Test()
   async verifyNestedVersionConflictThrows() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-nested-')))
     );
     try {
@@ -77,7 +78,7 @@ class PackageDependencyTests {
 
   @Test()
   async verifyWorkspaceVsInstalledCopyThrows() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-workspace-')))
     );
     try {
@@ -134,7 +135,7 @@ class PackageDependencyTests {
 
   @Test()
   async verifySymlinkedIdenticalTargetDeduplicatesCleanly() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-symlink-')))
     );
     try {

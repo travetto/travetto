@@ -1,7 +1,9 @@
+import path from 'node:path';
+
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestModuleUtil, toPosix } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
 import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
@@ -207,7 +209,7 @@ export class CompilerEmitUtil {
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
       outputFileName: path.basename(outputLocation),
       sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
-      relativeSourcePath: path.toPosix(path.relative(workspacePath, sourcePath))
+      relativeSourcePath: toPosix(path.relative(workspacePath, sourcePath))
     });
 
     const resolved = resolvePath(outputFile);

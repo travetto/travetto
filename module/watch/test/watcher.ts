@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
-import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, path } from '@travetto/manifest';
+import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { BaseWatcher, OutputWatcher, WorkspaceWatcher } from '@travetto/watch';
 
@@ -30,7 +31,7 @@ class WatchTests {
 
   @Test()
   async verifyWorkspaceWatcherUpdatesManifestAndIgnoresBuildDirs() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'workspace-watcher-test-')))
     );
     const watcher = new WorkspaceWatcher({
@@ -94,7 +95,7 @@ class WatchTests {
 
   @Test()
   async verifyDebouncedOutputWatcher() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'output-watcher-test-')))
     );
     const context: ManifestContext = {

@@ -1,7 +1,9 @@
+import path from 'node:path';
+
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 
-import { type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestModuleUtil, PackageUtil, toPosix } from '@travetto/manifest';
 
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
@@ -53,7 +55,7 @@ export class ImportManager {
     const targetEntry = this.#resolver.getFileImport(file);
 
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
-      const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
+      const relative = toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);

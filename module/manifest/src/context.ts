@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { PackageUtil } from './package.ts';
+import { toPosix } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { type NodePackageManager, PACKAGE_MANAGERS, type Package } from './types/package.ts';
 
@@ -9,7 +10,6 @@ export const DEFAULT_OUTPUT_FOLDER = 'dist';
 
 type Pkg = Package & { path: string };
 
-const toPosix = (location: string): string => location.replaceAll('\\', '/');
 const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: toPosix(path.dirname(file)) });
 
 /** Find package */

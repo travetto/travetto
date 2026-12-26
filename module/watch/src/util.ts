@@ -1,6 +1,6 @@
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { type ChangeEventType, type IndexedModule, path } from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, toPosix } from '@travetto/manifest';
 
 /**
  * Coalesce a file change action into a pending change map
@@ -26,7 +26,7 @@ export function coalesceChange(coalesced: Map<string, ChangeEventType>, file: st
 export function coalesceParcelEvents(events: ParcelEvent[]): Map<string, ChangeEventType> {
   const coalesced = new Map<string, ChangeEventType>();
   for (const event of events) {
-    coalesceChange(coalesced, path.toPosix(event.path), event.type);
+    coalesceChange(coalesced, toPosix(event.path), event.type);
   }
   return coalesced;
 }

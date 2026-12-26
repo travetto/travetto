@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
-import { getManifestContext, PackageUtil, path } from '@travetto/manifest';
+import { getManifestContext, PackageUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 
 import { PackageModuleVisitor } from '../src/dependencies.ts';
@@ -10,7 +11,7 @@ import { PackageModuleVisitor } from '../src/dependencies.ts';
 class PackageResolutionTests {
   @Test()
   async verifyNestedDependencyResolutionFromParentRoot() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-package-test-')))
     );
     try {
@@ -44,7 +45,7 @@ class PackageResolutionTests {
       );
       await fs.promises.writeFile(path.join(hiddenExportsDirectory, 'only.js'), 'export default 2;\n');
 
-      const resolvedImport = path.toPosix(PackageUtil.resolveImport('sample-dep/package.json', rootDirectory));
+      const resolvedImport = toPosix(PackageUtil.resolveImport('sample-dep/package.json', rootDirectory));
       assert.strictEqual(resolvedImport, path.join(dependencyDirectory, 'package.json'));
 
       assert.strictEqual(PackageUtil.resolvePackagePath('sample-dep', rootDirectory), dependencyDirectory);
@@ -58,7 +59,7 @@ class PackageResolutionTests {
 
   @Test()
   async verifyPackageModuleVisitorResolvesNestedDependencies() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-visitor-test-')))
     );
     try {
@@ -110,7 +111,7 @@ class PackageResolutionTests {
 
   @Test()
   async verifyPnpmWorkspaceDetectionAndTrvModuleResolution() {
-    const temporaryDirectory = path.toPosix(
+    const temporaryDirectory = toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-pnpm-ctx-')))
     );
     const previousModule = process.env.TRV_MODULE;

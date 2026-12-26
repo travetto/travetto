@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
 import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { path } from '@travetto/manifest';
+import { toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { AstPatcher } from '@travetto/transformer';
 
@@ -13,7 +14,7 @@ import { AstPatcher } from '@travetto/transformer';
 export class AstPatcherSuite {
   @Test('Verify patchAndTranspile emits JS and composed source map')
   async verifyPatchAndTranspileEmitsJsAndComposedSourceMap(): Promise<void> {
-    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ast-patcher-test-'))));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ast-patcher-test-'))));
     const sourceFilePath = path.join(tempDirectory, 'src', 'sample.ts');
     const sourceText = ['export class Sample {', '  compute(input: number): number {', '    return input + 1;', '  }', '}'].join('\n');
 

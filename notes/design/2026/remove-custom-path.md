@@ -17,6 +17,7 @@ Remove the custom `node:path` wrapper in `module/manifest/src/path.ts` and use `
 
 ## Current Inventory
 
+- **Hidden auto-rewriter (removed):** `module/runtime/support/transformer.rewrite-path-import.ts` (`PathImportTransformer`) silently rewrote every `import path from 'node:path'` / `'path'` across all modules depending on `@travetto/runtime` into `import path from '@travetto/manifest/src/path.ts'`.
 - **Unused wrapper members:** `toNative`, `native`, `matchesGlob`, `sep` (0 references across `module/`).
 - **Duplicated `toPosix` definitions (3):**
   - `module/manifest/src/path.ts`
