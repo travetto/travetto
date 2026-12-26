@@ -42,7 +42,7 @@ export class Assert {
       this.exists,
       () =>
         new AssertionError({
-          message: message ?? `Expected value to exist, received ${`${value}`}`,
+          message: message ?? `Expected value to exist, received ${String(value)}`,
           actual: value,
           expected: 'non-nullish value',
           operator: 'exists',
@@ -61,7 +61,7 @@ export class Assert {
       this.notOk,
       () =>
         new AssertionError({
-          message: message ?? `Expected falsy value, received ${`${value}`}`,
+          message: message ?? `Expected falsy value, received ${String(value)}`,
           actual: value,
           expected: false,
           operator: 'notOk',
@@ -80,7 +80,7 @@ export class Assert {
       this.hasProperty,
       () =>
         new AssertionError({
-          message: message ?? `Expected object to have property ${`${property}`}`,
+          message: message ?? `Expected object to have property ${String(property)}`,
           actual: value,
           expected: property,
           operator: 'hasProperty',
@@ -99,7 +99,7 @@ export class Assert {
       this.doesNotHaveProperty,
       () =>
         new AssertionError({
-          message: message ?? `Expected object not to have property ${`${property}`}`,
+          message: message ?? `Expected object not to have property ${String(property)}`,
           actual: value,
           expected: property,
           operator: 'doesNotHaveProperty',
@@ -140,7 +140,7 @@ export class Assert {
       this.includes,
       () =>
         new AssertionError({
-          message: message ?? `Expected value to include ${`${needle}`}`,
+          message: message ?? `Expected value to include ${String(needle)}`,
           actual: haystack,
           expected: needle,
           operator: 'includes',
@@ -162,7 +162,7 @@ export class Assert {
       this.doesNotInclude,
       () =>
         new AssertionError({
-          message: message ?? `Expected value not to include ${`${needle}`}`,
+          message: message ?? `Expected value not to include ${String(needle)}`,
           actual: haystack,
           expected: needle,
           operator: 'doesNotInclude',
@@ -347,5 +347,5 @@ export class Assert {
   }
 }
 
-export const assert = Assert;
+export const assert: typeof Assert = Assert;
 export { AssertionError };
