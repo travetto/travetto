@@ -1,7 +1,5 @@
-import assert from 'node:assert';
-
 import { isRecord } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import './controller.ts'; // Ensure imported
 import { BaseWebSuite } from './base.ts';
@@ -83,14 +81,14 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
   async testRegex() {
     const response = await this.request({ context: { httpMethod: 'PATCH', path: '/test/regexp/super-poodle-party' } });
     assert.deepStrictEqual(response.body, { path: 'poodle' });
-    assert(response.headers.has('ETag'));
+    assert.includes(response.headers, 'ETag');
   }
 
   @Test()
   async testBuffer() {
     const response = await this.request({ context: { httpMethod: 'GET', path: '/test/buffer' } });
     assert.strictEqual(response.body, 'hello');
-    assert(response.headers.has('ETag'));
+    assert.includes(response.headers, 'ETag');
   }
 
   @Test()
@@ -98,7 +96,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
     try {
       const response = await this.request({ context: { httpMethod: 'GET', path: '/test/stream' } });
       assert.strictEqual(response.body, 'hello');
-      assert(!response.headers.has('ETag'));
+      assert.doesNotInclude(response.headers, 'ETag');
     } catch (err) {
       console.error(err);
       throw err;
@@ -136,7 +134,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
     const response = await this.request<{ ip: string | undefined }>({
       context: { httpMethod: 'GET', path: '/test/ip', connection: { ip: '::1' } }
     });
-    assert(response.body?.ip === '127.0.0.1' || response.body?.ip === '::1');
+    assert.ok(response.body?.ip === '127.0.0.1' || response.body?.ip === '::1');
 
     const { body: ret2 } = await this.request<{ ip: string | undefined }>({
       context: { httpMethod: 'GET', path: '/test/ip' },
@@ -160,7 +158,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         context: { httpMethod: 'GET', path: '/test/json' },
         headers: { 'Accept-Encoding': 'gzip;q=1' }
       });
-      assert(!response.headers.has('Content-Encoding'));
+      assert.doesNotInclude(response.headers, 'Content-Encoding');
       assert.deepStrictEqual(response.body, { json: true });
     }
     for (const encoding of ['gzip', 'br', 'deflate']) {
@@ -171,11 +169,11 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
       const value = response.headers.get('Content-Encoding');
       assert.strictEqual(value, encoding);
 
-      assert(response.body);
-      assert(isRecord(response.body));
-      assert('json' in response.body);
-      assert(typeof response.body.json === 'string');
-      assert(response.body.json.startsWith('0123456789'));
+      assert.exists(response.body);
+      assert.ok(isRecord(response.body));
+      assert.hasProperty(response.body, 'json');
+      assert.typeOf(response.body.json, 'string');
+      assert.ok(response.body.json.startsWith('0123456789'));
     }
 
     {
@@ -183,7 +181,7 @@ export abstract class StandardWebServerSuite extends BaseWebSuite {
         { context: { httpMethod: 'GET', path: '/test/json/large/50000' }, headers: { 'Accept-Encoding': 'orange' } },
         false
       );
-      assert(!('content-encoding' in headers));
+      assert.doesNotHaveProperty(headers, 'content-encoding');
       // assert(status === 406);
     }
   }

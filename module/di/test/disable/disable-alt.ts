@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex, InjectionError } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { MyCustomClass3, MyCustomClass4 } from './types.ts';
 
@@ -17,6 +15,6 @@ class AltDisableSuite {
   async allowDisableOverride() {
     await Registry.init();
     await assert.rejects(() => DependencyRegistryIndex.getInstance(MyCustomClass4), InjectionError);
-    assert(await DependencyRegistryIndex.getInstance(MyCustomClass3));
+    assert.ok(await DependencyRegistryIndex.getInstance(MyCustomClass3));
   }
 }

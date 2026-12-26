@@ -1,9 +1,7 @@
-import assert from 'node:assert';
-
 import { Registry } from '@travetto/registry';
 import { asFull, castTo } from '@travetto/runtime';
 import { SchemaRegistryIndex, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
-import { BeforeAll, ShouldThrow, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, ShouldThrow, Suite, Test } from '@travetto/test';
 
 import { Accessors } from './models/binding.ts';
 import {
@@ -52,10 +50,10 @@ class Validation {
       await SchemaValidator.validate(Response, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       console.warn('Validation Failed', { error: err });
-      assert(findError(err.details.errors, 'url', 'not a valid url'));
-      assert(findError(err.details.errors, 'timestamp', 'is required'));
+      assert.ok(findError(err.details.errors, 'url', 'not a valid url'));
+      assert.ok(findError(err.details.errors, 'timestamp', 'is required'));
     }
   }
 
@@ -73,11 +71,11 @@ class Validation {
       await SchemaValidator.validate(Parent, res);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert(err instanceof ValidationResultError);
-      assert(findError(err.details.errors, 'responses', 'required'));
-      assert(findError(err.details.errors, 'response.pandaState', 'TIRED'));
-      assert(findError(err.details.errors, 'response.url', 'not a valid url'));
-      assert(findError(err.details.errors, 'response.timestamp', 'is required'));
+      assert.instanceOf(err, ValidationResultError);
+      assert.ok(findError(err.details.errors, 'responses', 'required'));
+      assert.ok(findError(err.details.errors, 'response.pandaState', 'TIRED'));
+      assert.ok(findError(err.details.errors, 'response.url', 'not a valid url'));
+      assert.ok(findError(err.details.errors, 'response.timestamp', 'is required'));
     }
   }
 
@@ -131,9 +129,9 @@ class Validation {
 
     try {
       await SchemaValidator.validate(CustomValidated, obj);
-      assert(false);
+      assert.ok(false);
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].path, 'age1');
       assert.strictEqual(err.details.errors[0].kind, 'custom');
       assert.strictEqual(err.details.errors[0].message, 'age1 + age2 cannot be even');
@@ -216,9 +214,9 @@ class Validation {
   @Test()
   async verifyMultipleNested() {
     const fields = SchemaRegistryIndex.get(SubClassC).getFields();
-    assert('c' in fields);
-    assert('b' in fields);
-    assert('a' in fields);
+    assert.hasProperty(fields, 'c');
+    assert.hasProperty(fields, 'b');
+    assert.hasProperty(fields, 'a');
   }
 
   @Test()
@@ -240,18 +238,18 @@ class Validation {
       ]
     });
 
-    assert(item.all);
-    assert.strictEqual(item.all.length, 3);
-    assert(item.all[0] instanceof SubClassB);
-    assert(item.all[1] instanceof SubClassC);
-    assert(item.all[2] instanceof ParentClassA);
+    assert.ok(item.all);
+    assert.hasSize(item.all, 3);
+    assert.instanceOf(item.all[0], SubClassB);
+    assert.instanceOf(item.all[1], SubClassC);
+    assert.instanceOf(item.all[2], ParentClassA);
 
     await assert.rejects(() => SchemaValidator.validate(AllAs, item));
 
     try {
       await SchemaValidator.validate(AllAs, item);
     } catch (err) {
-      assert(err instanceof ValidationResultError);
+      assert.instanceOf(err, ValidationResultError);
       assert.strictEqual(err.details.errors[0].path, 'all[0].b');
       assert.strictEqual(err.details.errors[0].message, 'all[0].b is required');
       assert.strictEqual(err.details.errors[1].path, 'all[1].b');
@@ -354,7 +352,7 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(AllAs, item),
       err => {
-        assert(err instanceof ValidationResultError);
+        assert.instanceOf(err, ValidationResultError);
         assert.strictEqual(err.details.errors[0].path, 'all[0].b');
         assert.strictEqual(err.details.errors[0].message, 'all[0].b is required');
         assert.strictEqual(err.details.errors[1].path, 'all[1].b');
@@ -371,8 +369,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(Accessors, asFull({})),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 2);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 2);
         assert.strictEqual(err.details.errors[0].path, 'color');
         assert.strictEqual(err.details.errors[0].message, 'color is required');
         assert.strictEqual(err.details.errors[1].path, 'area');
@@ -389,8 +387,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(TemplateLit, asFull({})),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'age');
         assert.strictEqual(err.details.errors[0].message, 'age is required');
         return true;
@@ -401,10 +399,10 @@ class Validation {
       await assert.rejects(
         () => SchemaValidator.validate(TemplateLit, castTo({ age })),
         err => {
-          assert(err instanceof ValidationResultError);
-          assert.strictEqual(err.details.errors.length, 1);
+          assert.instanceOf(err, ValidationResultError);
+          assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'age');
-          assert(err.details.errors[0].message.startsWith('age must match'));
+          assert.ok(err.details.errors[0].message.startsWith('age must match'));
           return true;
         }
       );
@@ -421,10 +419,10 @@ class Validation {
       await assert.rejects(
         () => SchemaValidator.validate(TemplateLit, castTo({ age: '19-ys', heights })),
         err => {
-          assert(err instanceof ValidationResultError);
-          assert.strictEqual(err.details.errors.length, 1);
+          assert.instanceOf(err, ValidationResultError);
+          assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'heights[0]');
-          assert(err.details.errors[0].message.startsWith('heights[0] must match'));
+          assert.ok(err.details.errors[0].message.startsWith('heights[0] must match'));
           return true;
         }
       );
@@ -442,10 +440,10 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(RangeSchema, { value: 9 }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
-        assert(err.details.errors[0].message.includes('is less than (10)'));
+        assert.includes(err.details.errors[0].message, 'is less than (10)');
         return true;
       }
     );
@@ -453,10 +451,10 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(RangeSchema, { value: 101 }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
-        assert(err.details.errors[0].message.includes('is greater than (100)'));
+        assert.includes(err.details.errors[0].message, 'is greater than (100)');
         return true;
       }
     );
@@ -475,8 +473,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: 42 })),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -486,8 +484,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntSchema, castTo({ value: '42' })),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -498,8 +496,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntSchema, castTo({})),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;
@@ -519,8 +517,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntOptionalSchema, castTo({ value: 42 })),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'type');
         return true;
@@ -541,11 +539,11 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9n }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert(err.details.errors[0].message.includes('is less than'));
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );
@@ -554,11 +552,11 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 101n }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'max');
-        assert(err.details.errors[0].message.includes('is greater than'));
+        assert.includes(err.details.errors[0].message, 'is greater than');
         return true;
       }
     );
@@ -567,8 +565,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntRangeSchema, { value: 9007199254740991n }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'max');
         return true;
@@ -578,8 +576,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntRangeSchema, { value: -10n }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'value');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -598,11 +596,11 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [0, 5, -1] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert(err.details.errors[0].message.includes('is less than'));
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );
@@ -610,8 +608,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [-10, 5, 10] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[0]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -622,8 +620,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(NumberArrayMinMaxSchema, { values: [] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;
@@ -642,11 +640,11 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [0n, 5n, -1n] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[2]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
-        assert(err.details.errors[0].message.includes('is less than'));
+        assert.includes(err.details.errors[0].message, 'is less than');
         return true;
       }
     );
@@ -654,8 +652,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [-10n, 5n, 10n] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values[0]');
         assert.strictEqual(err.details.errors[0].kind, 'min');
         return true;
@@ -669,8 +667,8 @@ class Validation {
     await assert.rejects(
       () => SchemaValidator.validate(BigIntArrayMinMaxSchema, { values: [] }),
       err => {
-        assert(err instanceof ValidationResultError);
-        assert.strictEqual(err.details.errors.length, 1);
+        assert.instanceOf(err, ValidationResultError);
+        assert.hasSize(err.details.errors, 1);
         assert.strictEqual(err.details.errors[0].path, 'values');
         assert.strictEqual(err.details.errors[0].kind, 'required');
         return true;

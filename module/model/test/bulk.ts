@@ -1,5 +1,3 @@
-import assert from 'node:assert';
-
 import {
   type BulkOperation,
   type BulkOperationSource,
@@ -19,8 +17,7 @@ import {
 import { Registry } from '@travetto/registry';
 import { castTo, type Class } from '@travetto/runtime';
 import { DiscriminatorField, Schema, Text, ValidationResultError } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Model()
 class BulkItem {
   id: string;
@@ -61,9 +58,9 @@ export class ModelBulkUtilSuite {
       { insert: BulkItem.from({ name: 'second' }) }
     ]);
 
-    assert.strictEqual(result.insertedIds.size, 2);
-    assert(result.insertedIds.get(0));
-    assert(result.insertedIds.get(1));
+    assert.hasSize(result.insertedIds, 2);
+    assert.ok(result.insertedIds.get(0));
+    assert.ok(result.insertedIds.get(1));
     assert.strictEqual(result.operations[0].insert?.id, result.insertedIds.get(0));
     assert.strictEqual(result.operations[1].insert?.id, result.insertedIds.get(1));
     assert.notStrictEqual(result.insertedIds.get(0), result.insertedIds.get(1));
@@ -75,7 +72,7 @@ export class ModelBulkUtilSuite {
     const specificIdentifier = '0123456789abcdef0123456789abcdef';
     const result = await ModelBulkUtil.preStore(BulkItem, [{ insert: BulkItem.from({ id: specificIdentifier, name: 'explicit' }) }]);
 
-    assert.strictEqual(result.insertedIds.size, 1);
+    assert.hasSize(result.insertedIds, 1);
     assert.strictEqual(result.insertedIds.get(0), specificIdentifier);
     assert.strictEqual(result.operations[0].insert?.id, specificIdentifier);
   }
@@ -88,7 +85,7 @@ export class ModelBulkUtilSuite {
       { update: BulkItem.from({ id: specificIdentifier, name: 'valid-update' }) }
     ]);
 
-    assert.strictEqual(validResult.updatedIds.size, 1);
+    assert.hasSize(validResult.updatedIds, 1);
     assert.strictEqual(validResult.updatedIds.get(0), specificIdentifier);
 
     await assert.rejects(
@@ -106,12 +103,12 @@ export class ModelBulkUtilSuite {
       { upsert: BulkItem.from({ id: existingIdentifier, name: 'existing-item' }) }
     ]);
 
-    assert.strictEqual(result.upsertedIds.size, 1);
-    assert(result.upsertedIds.has(0));
-    assert(!result.upsertedIds.has(1));
+    assert.hasSize(result.upsertedIds, 1);
+    assert.includes(result.upsertedIds, 0);
+    assert.doesNotInclude(result.upsertedIds, 1);
 
-    assert.strictEqual(result.existingUpsertedIds.size, 1);
-    assert(!result.existingUpsertedIds.has(0));
+    assert.hasSize(result.existingUpsertedIds, 1);
+    assert.doesNotInclude(result.existingUpsertedIds, 0);
     assert.strictEqual(result.existingUpsertedIds.get(1), existingIdentifier);
   }
 
@@ -121,7 +118,7 @@ export class ModelBulkUtilSuite {
     const targetIdentifier = '0123456789abcdef0123456789abcdef';
     const result = await ModelBulkUtil.preStore(BulkItem, [{ delete: BulkItem.from({ id: targetIdentifier, name: 'to-delete' }) }]);
 
-    assert.strictEqual(result.deletedIds.size, 1);
+    assert.hasSize(result.deletedIds, 1);
     assert.strictEqual(result.deletedIds.get(0), targetIdentifier);
 
     await assert.rejects(
@@ -145,9 +142,9 @@ export class ModelBulkUtilSuite {
       { delete: BulkItem.from({ id: deleteIdentifier, name: 'deleted' }) }
     ]);
 
-    assert(result.insertedIds.has(0));
+    assert.includes(result.insertedIds, 0);
     assert.strictEqual(result.updatedIds.get(1), updateIdentifier);
-    assert(result.upsertedIds.has(2));
+    assert.includes(result.upsertedIds, 2);
     assert.strictEqual(result.existingUpsertedIds.get(3), existingUpsertIdentifier);
     assert.strictEqual(result.deletedIds.get(4), deleteIdentifier);
   }
@@ -208,9 +205,9 @@ export class ModelBulkUtilSuite {
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BulkItem, objects(), 2));
 
-    assert.strictEqual(batches.length, 2);
-    assert.strictEqual(batches[0].length, 2);
-    assert.strictEqual(batches[1].length, 1);
+    assert.hasSize(batches, 2);
+    assert.hasSize(batches[0], 2);
+    assert.hasSize(batches[1], 1);
     assert.strictEqual(batches[0][0].upsert?.name, 'Alice');
     assert.strictEqual(batches[0][0].upsert?.age, 30);
     assert.strictEqual(batches[0][1].upsert?.name, 'Bob');
@@ -219,7 +216,7 @@ export class ModelBulkUtilSuite {
     assert.strictEqual(batches[1][0].upsert?.age, 40);
 
     assert.strictEqual(response.counts.upsert, 3);
-    assert.strictEqual(response.insertedIds.size, 3);
+    assert.hasSize(response.insertedIds, 3);
     assert.strictEqual(response.insertedIds.get(0), 'id-0');
     assert.strictEqual(response.insertedIds.get(1), 'id-1');
     assert.strictEqual(response.insertedIds.get(2), 'id-0');
@@ -257,11 +254,11 @@ export class ModelBulkUtilSuite {
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BaseWorker, workers()));
 
-    assert.strictEqual(batches.length, 1);
-    assert.strictEqual(batches[0].length, 2);
-    assert(batches[0][0].upsert instanceof SpecialistWorker);
+    assert.hasSize(batches, 1);
+    assert.hasSize(batches[0], 2);
+    assert.instanceOf(batches[0][0].upsert, SpecialistWorker);
     assert.strictEqual((batches[0][0].upsert as SpecialistWorker).specialty, 'Cardiology');
-    assert(batches[0][1].upsert instanceof SpecialistWorker);
+    assert.instanceOf(batches[0][1].upsert, SpecialistWorker);
     assert.strictEqual((batches[0][1].upsert as SpecialistWorker).specialty, 'Neurology');
     assert.strictEqual(response.counts.upsert, 2);
   }
@@ -292,7 +289,7 @@ export class ModelBulkUtilSuite {
     ];
 
     const response = await ModelBulkUtil.collect(mockService.mutateBulk(BulkItem, items, 2));
-    assert.strictEqual(batches.length, 2);
+    assert.hasSize(batches, 2);
     assert.strictEqual(batches[0][0].upsert?.name, 'Alpha');
     assert.strictEqual(batches[0][1].upsert?.name, 'Beta');
     assert.strictEqual(batches[1][0].upsert?.name, 'Gamma');
@@ -300,7 +297,7 @@ export class ModelBulkUtilSuite {
 
     // Also verify preStore directly with raw items
     const prepped = await ModelBulkUtil.preStore(BulkItem, items);
-    assert.strictEqual(prepped.operations.length, 3);
+    assert.hasSize(prepped.operations, 3);
     assert.strictEqual(prepped.operations[0].upsert?.name, 'Alpha');
     assert.strictEqual(prepped.operations[1].upsert?.name, 'Beta');
     assert.strictEqual(prepped.operations[2].upsert?.name, 'Gamma');
@@ -339,7 +336,7 @@ export class ModelBulkUtilSuite {
       }
     });
 
-    assert.strictEqual(response.errors.length, 3);
+    assert.hasSize(response.errors, 3);
     assert.strictEqual(response.errors[0].index, 1);
     assert.strictEqual(response.errors[1].index, 2);
     assert.strictEqual(response.errors[2].idx, 3);
@@ -375,7 +372,7 @@ export class ModelBulkUtilSuite {
           }
         }),
       (error: unknown) => {
-        assert(error instanceof BulkProcessError);
+        assert.instanceOf(error, BulkProcessError);
         assert.strictEqual(error.details?.errors?.length, 1);
         assert.strictEqual(error.details?.errors?.[0]?.idx, 3);
         return true;
@@ -419,7 +416,7 @@ export class ModelBulkUtilSuite {
       streamedBatches.push(batch);
     }
 
-    assert.strictEqual(streamedBatches.length, 3);
+    assert.hasSize(streamedBatches, 3);
     assert.strictEqual(streamedBatches[0].index, 0);
     assert.strictEqual(streamedBatches[1].index, 1);
     assert.strictEqual(streamedBatches[2].index, 2);
@@ -429,7 +426,7 @@ export class ModelBulkUtilSuite {
 
     const unified = await ModelBulkUtil.collect(mockService.mutateBulk(BulkItem, items, 2));
     assert.strictEqual(unified.counts.insert, 5);
-    assert.strictEqual(unified.insertedIds.size, 5);
+    assert.hasSize(unified.insertedIds, 5);
     assert.strictEqual(unified.insertedIds.get(0), 'stream-id-0');
     assert.strictEqual(unified.insertedIds.get(4), 'stream-id-0');
   }
@@ -498,7 +495,7 @@ export class ModelBulkUtilSuite {
       batches.push(batch);
     }
 
-    assert.strictEqual(batches.length, 2);
+    assert.hasSize(batches, 2);
     assert.strictEqual(batches[0].index, 0);
     assert.strictEqual(batches[1].index, 1);
     assert.strictEqual(batches[0].counts.insert, 1);
@@ -517,7 +514,7 @@ export class ModelBulkUtilSuite {
 
     assert.strictEqual(collected.counts.insert, 1);
     assert.strictEqual(collected.counts.upsert, 1);
-    assert.strictEqual(collected.insertedIds.size, 2);
+    assert.hasSize(collected.insertedIds, 2);
     assert.strictEqual(collected.insertedIds.has(0), true);
     assert.strictEqual(collected.insertedIds.has(1), true);
   }

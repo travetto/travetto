@@ -1,10 +1,8 @@
-import assert from 'node:assert';
 import asyncHooks from 'node:async_hooks';
 import timers from 'node:timers/promises';
 
 import { AsyncContext, AsyncContextValue, WithAsyncContext } from '@travetto/context';
-import { BeforeEach, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeEach, Suite, Test } from '@travetto/test';
 @Suite()
 class VerifyContext {
   context: AsyncContext;
@@ -56,7 +54,7 @@ class VerifyContext {
         }
       });
 
-    assert.strictEqual(attempts.length, 10);
+    assert.hasSize(attempts, 10);
 
     await Promise.all(attempts.map(x => this.context.run(x)));
   }

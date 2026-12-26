@@ -1,9 +1,7 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { BinaryUtil, CodecUtil } from '@travetto/runtime';
-import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { BodyInterceptor, WebBodyUtil, WebError, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()
@@ -84,7 +82,7 @@ class BodyInterceptorSuite {
 
     const responseBuffer = await BinaryUtil.toBinaryArray(WebBodyUtil.toBinaryMessage(response).body!);
     assert.strictEqual(responseBuffer.byteLength, 1000);
-    assert(!BinaryUtil.binaryArrayToBuffer(responseBuffer).some(x => x !== 65));
+    assert.notOk(BinaryUtil.binaryArrayToBuffer(responseBuffer).some(x => x !== 65));
   }
 
   @Test()

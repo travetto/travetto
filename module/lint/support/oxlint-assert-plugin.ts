@@ -1,4 +1,4 @@
-const ASSERT_SOURCES = new Set(['node:assert', 'node:assert/strict', 'assert', 'assert/strict']);
+const ASSERT_SOURCES = new Set(['node:assert', 'node:assert/strict', 'assert', 'assert/strict', '@travetto/test']);
 
 const OPERATOR_TO_METHOD: Record<string, string> = {
   '===': 'strictEqual',
@@ -96,6 +96,15 @@ const preferExplicitAssertRule = {
         const specifiers = (node.specifiers as AstNode[] | undefined) ?? [];
         for (const specifier of specifiers) {
           if (specifier.type === 'ImportDefaultSpecifier' || specifier.type === 'ImportNamespaceSpecifier') {
+            const local = specifier.local as AstNode | undefined;
+            if (local?.type === 'Identifier' && typeof local.name === 'string') {
+              assertIdentifiers.add(local.name);
+            }
+          } else if (
+            specifier.type === 'ImportSpecifier' &&
+            source.value === '@travetto/test' &&
+            (specifier.imported as AstNode | undefined)?.name === 'assert'
+          ) {
             const local = specifier.local as AstNode | undefined;
             if (local?.type === 'Identifier' && typeof local.name === 'string') {
               assertIdentifiers.add(local.name);

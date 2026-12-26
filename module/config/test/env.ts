@@ -1,9 +1,7 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { Env } from '@travetto/runtime';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { TestConfig } from './shared.ts';
 

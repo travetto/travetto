@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { AuthenticationError, type Authorizer, type Principal } from '@travetto/auth';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 const USERS: Record<string, Principal> = {
   a: {
     id: 'a',

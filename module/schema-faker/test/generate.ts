@@ -1,12 +1,9 @@
-import assert from 'node:assert';
-
 import { faker } from '@faker-js/faker';
 
 import { Registry } from '@travetto/registry';
 import { CommonRegex, Field, Max, Min, Precision, Schema, Uuid } from '@travetto/schema';
 import { SchemaFaker } from '@travetto/schema-faker';
-import { BeforeAll, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 @Schema()
 class Tag {
   id: string;
@@ -74,22 +71,22 @@ class DataGenerationSuite {
   verifyValueGen() {
     const user = SchemaFaker.generate(User);
 
-    assert.ok(user);
+    assert.exists(user);
 
-    assert(user instanceof User);
+    assert.instanceOf(user, User);
 
-    assert.ok(user.address);
+    assert.exists(user.address);
 
-    assert(user.address instanceof Address);
+    assert.instanceOf(user.address, Address);
   }
 
   @Test()
   verifyNumberGen() {
     const user = SchemaFaker.generate(UserScore);
-    assert(user.score >= -10);
-    assert(user.score <= 100);
+    assert.greaterThanOrEqual(user.score, -10);
+    assert.lessThanOrEqual(user.score, 100);
     const scoreText = `${user.score}`;
-    assert(!scoreText.includes('.') || scoreText.split('.')[1].length < 3);
+    assert.ok(!scoreText.includes('.') || scoreText.split('.')[1].length < 3);
   }
 
   @Test('Verify field custom generator')
@@ -101,8 +98,8 @@ class DataGenerationSuite {
   @Test('Verify UUID generator')
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
-    assert(typeof instance.uuidField === 'string');
-    assert.strictEqual(instance.uuidField.length, 32);
+    assert.typeOf(instance.uuidField, 'string');
+    assert.hasSize(instance.uuidField, 32);
     assert.match(instance.uuidField, CommonRegex.uuid);
   }
 

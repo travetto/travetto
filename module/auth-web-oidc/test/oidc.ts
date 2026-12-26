@@ -1,10 +1,8 @@
-import assert from 'node:assert';
-
 import * as client from 'openid-client';
 
 import { AuthenticationError } from '@travetto/auth';
 import { OidcAuthenticator, type OidcAuthenticatorOptions } from '@travetto/auth-web-oidc';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { type WebFilterContext, WebRequest, WebResponse } from '@travetto/web';
 
 function createContext(
@@ -98,21 +96,21 @@ class OidcAuthenticatorSuite {
       assert.strictEqual(response.context.httpStatusCode, 302);
 
       const location = response.headers.get('Location');
-      assert(location);
+      assert.ok(location);
       const parsedLocation = new URL(location);
       assert.strictEqual(parsedLocation.origin + parsedLocation.pathname, 'https://issuer.example.com/authorize');
       assert.strictEqual(parsedLocation.searchParams.get('client_id'), 'client-id');
       assert.strictEqual(parsedLocation.searchParams.get('scope'), 'openid email');
       assert.strictEqual(parsedLocation.searchParams.get('code_challenge_method'), 'S256');
-      assert(parsedLocation.searchParams.get('state'));
-      assert(parsedLocation.searchParams.get('nonce'));
+      assert.ok(parsedLocation.searchParams.get('state'));
+      assert.ok(parsedLocation.searchParams.get('nonce'));
 
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
-      assert(setCookie.includes('trv_oidc_state='));
-      assert(setCookie.includes('httponly'));
-      assert(setCookie.includes('samesite=lax'));
-      assert(setCookie.includes('trv_oidc_state.sig='));
+      assert.ok(setCookie);
+      assert.includes(setCookie, 'trv_oidc_state=');
+      assert.includes(setCookie, 'httponly');
+      assert.includes(setCookie, 'samesite=lax');
+      assert.includes(setCookie, 'trv_oidc_state.sig=');
 
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
@@ -142,7 +140,7 @@ class OidcAuthenticatorSuite {
         createContext({}, undefined, { Referer: 'https://app.example.com/recipes' })
       );
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])
@@ -177,7 +175,7 @@ class OidcAuthenticatorSuite {
 
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie?.includes('secure'));
+      assert.ok(setCookie?.includes('secure'));
     } finally {
       restoreFetch();
     }
@@ -191,7 +189,7 @@ class OidcAuthenticatorSuite {
       const authenticator = createAuthenticator({ stateMaxAgeSeconds: 60 });
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])
@@ -212,7 +210,7 @@ class OidcAuthenticatorSuite {
       const authenticator = createAuthenticator();
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert(setCookie);
+      assert.ok(setCookie);
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
         .map(header => header.split(';')[0])
@@ -222,9 +220,9 @@ class OidcAuthenticatorSuite {
       await assert.rejects(
         () => authenticator.authenticate({}, callbackContext),
         error => {
-          assert(error instanceof AuthenticationError);
+          assert.instanceOf(error, AuthenticationError);
           assert.strictEqual(error.category, 'authentication');
-          assert(error.cause instanceof client.ClientError);
+          assert.instanceOf(error.cause, client.ClientError);
           return true;
         }
       );

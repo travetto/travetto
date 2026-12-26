@@ -1,11 +1,10 @@
-import assert from 'node:assert';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
 import { Compiler } from '../src/compiler.ts';
@@ -165,7 +164,7 @@ class CompilerTscAlignmentTests {
 
       assert.strictEqual(result, false);
       assert.strictEqual(process.exitCode, 1);
-      assert.ok(output.includes('error TS2322:'), `Expected TS2322 diagnostic in output:\n${output}`);
+      assert.includes(output, 'error TS2322:', `Expected TS2322 diagnostic in output:\n${output}`);
       assert.strictEqual(await fs.promises.readFile(existingOutput, 'utf8'), 'export const existing = true;\n');
       assert.strictEqual(fs.existsSync(orphanOutput), true);
       assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context)), false);
@@ -278,7 +277,7 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(state.getTotalErrorCount(), 3);
 
       const formatted = CompilerEmitUtil.formatDiagnosticsForDisplay(diagnostics, state.getFormatDiagnosticsHost(), false);
-      assert.ok(formatted.includes('error TS2322:'), `Expected TS2322 in formatted output:\n${formatted}`);
+      assert.includes(formatted, 'error TS2322:', `Expected TS2322 in formatted output:\n${formatted}`);
       assert.doesNotMatch(formatted, /^\d{4}-\d{2}-\d{2}T/, `Expected no ISO timestamp prefix:\n${formatted}`);
     } finally {
       state?.dispose();
@@ -353,7 +352,7 @@ class CompilerTscAlignmentTests {
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 2;\n', 'utf8');
 
       await watchPromise;
-      assert.ok(seenFiles.includes('src/kept.ts'));
+      assert.includes(seenFiles, 'src/kept.ts');
       assert.ok(!seenFiles.some(file => file.includes('excluded.ts')), `Unexpected excluded event: ${seenFiles.join(', ')}`);
       assert.ok(!seenFiles.some(file => file.includes('ignored.ts')), `Unexpected ignored event: ${seenFiles.join(', ')}`);
     } finally {

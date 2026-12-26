@@ -1,10 +1,7 @@
-import assert from 'node:assert';
-
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
-
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 @Schema()
 export class OptionalAsUnion {
   name: string;
@@ -61,17 +58,17 @@ class EdgeCases {
   @Test()
   async testEmpty() {
     const fields = SchemaRegistryIndex.get(WithEmptyObject).getFields();
-    assert(fields);
-    assert('empty' in fields);
+    assert.exists(fields);
+    assert.hasProperty(fields, 'empty');
     assert.strictEqual(fields.empty.type, Object);
   }
 
   @Test()
   async testSingle() {
     const fields = SchemaRegistryIndex.get(SingleField).getFields();
-    assert(fields);
-    assert('single' in fields);
-    assert(isClass(fields.single.type));
+    assert.exists(fields);
+    assert.hasProperty(fields, 'single');
+    assert.ok(isClass(fields.single.type));
     assert.notStrictEqual(fields.single.type, Object);
     assert.strictEqual(SchemaRegistryIndex.get(fields.single.type).getFields().field.type, Number);
   }

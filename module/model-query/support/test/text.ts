@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import type { ModelCrudSupport } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
@@ -47,7 +45,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { title: { $text: 'PostgreSQL' } },
       sort: [{ $score: -1 }]
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
   }
 
@@ -62,10 +60,10 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       },
       sort: [{ $score: -1 }]
     });
-    assert.strictEqual(results.length, 2);
+    assert.hasSize(results, 2);
     const titles = new Set(results.map(article => article.title));
-    assert(titles.has('PostgreSQL Relational Database Guide'));
-    assert(titles.has('Modern Document Storage'));
+    assert.includes(titles, 'PostgreSQL Relational Database Guide');
+    assert.includes(titles, 'Modern Document Storage');
   }
 
   @Test('Verify quoted phrase search')
@@ -77,7 +75,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { content: { $text: '"inverted index"' } },
       sort: [{ $score: -1 }]
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'Elasticsearch Search Engine Architecture');
   }
 
@@ -90,7 +88,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
       where: { title: { $text: 'database -PostgreSQL' } },
       sort: [{ $score: -1 }]
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'Database Benchmarking');
   }
 
@@ -102,12 +100,12 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const allLucene = await service.query(Article, {
       where: { content: { $text: 'Lucene' } }
     });
-    assert.strictEqual(allLucene.length, 1);
+    assert.hasSize(allLucene, 1);
 
     const publishedLucene = await service.query(Article, {
       where: { content: { $text: 'Lucene' }, status: 'published' }
     });
-    assert.strictEqual(publishedLucene.length, 0);
+    assert.hasSize(publishedLucene, 0);
   }
 
   @Test('Verify count by text')
@@ -134,7 +132,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const results = await service.query(Article, {
       where: { title: { $text: 'database -"Relational Database"' } }
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'Database Benchmarking');
   }
 
@@ -146,7 +144,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const results = await service.query(Article, {
       where: { title: { $text: 'PostgreSQL Guide' } }
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
   }
 
@@ -160,7 +158,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
         $and: [{ title: { $text: 'PostgreSQL' } }, { content: { $text: 'optimization' } }]
       }
     });
-    assert.strictEqual(results.length, 1);
+    assert.hasSize(results, 1);
     assert.strictEqual(results[0].title, 'PostgreSQL Relational Database Guide');
 
     const noResults = await service.query(Article, {
@@ -168,7 +166,7 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
         $and: [{ title: { $text: 'PostgreSQL' } }, { content: { $text: 'Lucene' } }]
       }
     });
-    assert.strictEqual(noResults.length, 0);
+    assert.hasSize(noResults, 0);
   }
 
   @Test('Verify word stemming', { skip: (instance: unknown) => !castTo<ModelQueryTextSuite>(instance).supportsStemming })
@@ -179,12 +177,12 @@ export abstract class ModelQueryTextSuite extends BaseModelSuite<ModelQuerySuppo
     const pluralResults = await service.query(Article, {
       where: { title: { $text: 'databases' } }
     });
-    assert.strictEqual(pluralResults.length, 2);
+    assert.hasSize(pluralResults, 2);
 
     const stemmedResults = await service.query(Article, {
       where: { content: { $text: 'optimize' } }
     });
-    assert.strictEqual(stemmedResults.length, 1);
+    assert.hasSize(stemmedResults, 1);
     assert.strictEqual(stemmedResults[0].title, 'PostgreSQL Relational Database Guide');
   }
 }

@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import type { Any, Class } from '@travetto/runtime';
 import { SchemaValidator } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import {
   handleMcpRequest,
@@ -29,13 +27,13 @@ class LlmSupportMcpTest {
       method: 'initialize'
     });
 
-    assert(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
-    assert(result.capabilities?.tools);
+    assert.exists(result.capabilities?.tools);
     assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
-    assert(result.instructions?.includes('llm_support_recommend'));
-    assert(result.instructions?.includes('runLlmSupportFlow'));
+    assert.ok(result.instructions?.includes('llm_support_recommend'));
+    assert.ok(result.instructions?.includes('runLlmSupportFlow'));
   }
 
   @Test()
@@ -46,14 +44,14 @@ class LlmSupportMcpTest {
       method: 'tools/list'
     });
 
-    assert(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolsListResultSchema, response.result);
     const tools = result.tools;
     const names = tools.map(item => item.name);
-    assert(names.includes('llm_support_recommend'));
-    assert(names.includes('llm_support_plan'));
-    assert(names.includes('llm_support_execute'));
+    assert.includes(names, 'llm_support_recommend');
+    assert.includes(names, 'llm_support_plan');
+    assert.includes(names, 'llm_support_execute');
   }
 
   @Test()
@@ -68,12 +66,12 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
-    assert(structured?.operations?.length);
-    assert(structured?.operations?.every(item => item.category === 'web'));
+    assert.ok(structured?.operations?.length);
+    assert.ok(structured?.operations?.every(item => item.category === 'web'));
   }
 
   @Test()
@@ -84,9 +82,9 @@ class LlmSupportMcpTest {
       method: 'unknown/method'
     });
 
-    assert(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert(response.error);
+    assert.exists(response.error);
     assert.strictEqual(response.error?.code, -32601);
   }
 
@@ -105,10 +103,10 @@ class LlmSupportMcpTest {
       }
     });
 
-    assert(output);
+    assert.exists(output);
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
-    assert(response.error);
+    assert.exists(response.error);
     assert.strictEqual(response.error?.code, -32000);
-    assert((response.error?.message ?? '').length > 0);
+    assert.greaterThan((response.error?.message ?? '').length, 0);
   }
 }

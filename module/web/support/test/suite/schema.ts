@@ -1,7 +1,5 @@
-import assert from 'node:assert';
-
 import { Schema, SchemaRegistryIndex, type ValidationResultError, Validator } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, Get, type HttpMethod, PathParam, Post, QueryParam, WebResponse } from '@travetto/web';
 
 import { BaseWebSuite } from './base.ts';
@@ -220,7 +218,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     assert.strictEqual(response1.context.httpStatusCode, 400);
     assert.match(response1.body?.message ?? '', /Validation errors have occurred/);
     console.error(response1.body);
-    assert(response1.body?.details.errors[0].path.startsWith('user2'));
+    assert.ok(response1.body?.details.errors[0].path.startsWith('user2'));
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { user3: user } } },
@@ -229,8 +227,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
     assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
-    assert(response2.body?.details.errors[0].path);
-    assert(!response2.body?.details.errors[0].path.startsWith('user'));
+    assert.ok(response2.body?.details.errors[0].path);
+    assert.notOk(response2.body?.details.errors[0].path.startsWith('user'));
 
     const response3 = await this.request<User>({
       context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { ...user, user2: user } }
@@ -253,8 +251,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
 
     assert.strictEqual(response4.context.httpStatusCode, 400);
     assert.match(response4.body?.message ?? '', /Validation errors have occurred/);
-    assert(response4.body?.details.errors[0].path);
-    assert(!response4.body?.details.errors[0].path.startsWith('user2.age'));
+    assert.ok(response4.body?.details.errors[0].path);
+    assert.notOk(response4.body?.details.errors[0].path.startsWith('user2.age'));
   }
 
   @Test()
@@ -284,7 +282,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
   @Test()
   async verifyShapeClass() {
     const responseType = getEndpointResponse('/classShape/:shape', 'GET');
-    assert(SchemaRegistryIndex.has(responseType?.type));
+    assert.ok(SchemaRegistryIndex.has(responseType?.type));
   }
 
   @Test()

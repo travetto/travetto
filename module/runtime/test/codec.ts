@@ -1,9 +1,7 @@
-import assert from 'node:assert';
 import { isUint8Array } from 'node:util/types';
 
 import { AsyncIterableHelper, type BinaryStream, CodecUtil, castTo, RuntimeError, BinaryUtil } from '@travetto/runtime';
-import { Suite, Test, TestFixtures } from '@travetto/test';
-
+import { assert, Suite, Test, TestFixtures } from '@travetto/test';
 const addNewline = (input: string) => `${input}\n`;
 type Person = { name: string; age: string; city: string };
 type Paper = { id: string; title: string; score: string };
@@ -103,15 +101,15 @@ export class CodecUtilTest {
   @Test()
   verifyReadChunk() {
     const b1 = CodecUtil.readChunk('hello', 'latin1');
-    assert(isUint8Array(b1));
+    assert.ok(isUint8Array(b1));
     assert.strictEqual(new TextDecoder('latin1').decode(b1), 'hello');
 
     const b2 = CodecUtil.readChunk(Buffer.from('world'));
-    assert(Buffer.isBuffer(b2));
+    assert.ok(Buffer.isBuffer(b2));
     assert.strictEqual(b2.toString(), 'world');
 
     const b3 = CodecUtil.readChunk(123);
-    assert(isUint8Array(b3));
+    assert.ok(isUint8Array(b3));
     assert.strictEqual(new TextDecoder('utf8').decode(b3), '123');
   }
 
@@ -143,7 +141,7 @@ export class CodecUtilTest {
       .flatMap(CodecUtil.fromCSV<Person>())
       .toArray();
 
-    assert.strictEqual(records.length, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { name: 'Alice', age: '30', city: 'Seattle' });
     assert.deepStrictEqual(records[1], { name: 'Bob', age: '25', city: 'New York, NY' });
     assert.deepStrictEqual(records[2], { name: 'Charlie "Chuck"', age: '40', city: 'Chicago' });
@@ -156,7 +154,7 @@ export class CodecUtilTest {
       .flatMap(CodecUtil.fromCSV<Paper>())
       .toArray();
 
-    assert.strictEqual(records.length, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { id: '1', title: 'Alpha', score: '95' });
     assert.deepStrictEqual(records[1], { id: '2', title: 'Beta', score: '88' });
     assert.deepStrictEqual(records[2], { id: '3', title: 'Gamma', score: '100' });
@@ -169,14 +167,14 @@ export class CodecUtilTest {
     );
     const records = lines.flatMap(CodecUtil.toLines()).flatMap<Person>(CodecUtil.fromCSV());
 
-    assert.strictEqual(records.length, 3);
+    assert.hasSize(records, 3);
     assert.deepStrictEqual(records[0], { name: 'Alice', age: '30', city: 'Seattle' });
     assert.deepStrictEqual(records[1], { name: 'Bob', age: '25', city: 'New York, NY' });
     assert.deepStrictEqual(records[2], { name: 'Charlie', age: '40', city: 'Chicago' });
 
     const defaultRecords = lines.flatMap(CodecUtil.toLines()).flatMap<object>(CodecUtil.fromCSV());
 
-    assert.strictEqual(defaultRecords.length, 3);
+    assert.hasSize(defaultRecords, 3);
     assert.deepStrictEqual(defaultRecords[0], { name: 'Alice', age: '30', city: 'Seattle' });
   }
 }

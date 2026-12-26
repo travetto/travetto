@@ -1,9 +1,6 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { ShouldThrow, Suite, Test } from '@travetto/test';
-
+import { assert, ShouldThrow, Suite, Test } from '@travetto/test';
 @Suite('cycle')
 class CycleTest {
   @Test()

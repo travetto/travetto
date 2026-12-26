@@ -1,9 +1,7 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
-import assert from 'node:assert';
-
 import { BlockGrid, Column, Row } from '@travetto/email-inky';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { renderJSX } from './util.ts';
 

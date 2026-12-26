@@ -1,9 +1,7 @@
-import assert from 'node:assert';
-
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Method, Schema, SchemaRegistryIndex } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { GenericArray } from './models/generic.ts';
 
@@ -55,28 +53,28 @@ class GenericInstantiationSuite {
   @Test()
   async testGenericInstantiation() {
     const fields = SchemaRegistryIndex.get(GenericContainer).getFields();
-    assert(fields.value);
-    assert(isClass(fields.value.type));
+    assert.exists(fields.value);
+    assert.ok(isClass(fields.value.type));
 
     const valueConfig = SchemaRegistryIndex.get(fields.value.type).getFields();
-    assert(valueConfig.items);
-    assert(valueConfig.items.array);
+    assert.exists(valueConfig.items);
+    assert.ok(valueConfig.items.array);
     assert.strictEqual(valueConfig.items.type, GenericItem);
   }
 
   @Test()
   async testInnerTypePropertyResolution() {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getItems');
-    assert(method.returnType);
-    assert(method.returnType.array);
+    assert.exists(method.returnType);
+    assert.ok(method.returnType.array);
     assert.strictEqual(method.returnType.type, GenericItem);
   }
 
   @Test()
   async testGenericClass() {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getArray');
-    assert(method.returnType);
-    assert(isClass(method.returnType.type));
+    assert.exists(method.returnType);
+    assert.ok(isClass(method.returnType.type));
     assert.notStrictEqual(method.returnType.type, GenericArray);
     assert.strictEqual(Object.getPrototypeOf(method.returnType.type), GenericArray);
     const children = SchemaRegistryIndex.get(method.returnType.type);

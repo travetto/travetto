@@ -1,11 +1,10 @@
-import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import * as tss from 'typescript/sync';
 
 import { ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { TransformerManager } from '@travetto/transformer';
 
 import { CompilerEmitUtil } from '../src/emit.ts';
@@ -48,14 +47,14 @@ class CompilerStateTests {
     try {
       const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
-      assert(state.getBySource(alphaSource));
+      assert.exists(state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);
 
       const removed = await state.removeSource(alphaSource);
       assert.strictEqual(removed, true);
-      assert(!state.getBySource(alphaSource));
+      assert.notOk(state.getBySource(alphaSource));
       assert.strictEqual(state.hasErrors(), false);
       assert.strictEqual(state.hasErrors(alphaSource), false);
       assert.strictEqual(state.failureCount, 0);
@@ -160,9 +159,9 @@ class CompilerStateTests {
       const distDts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
       const testJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/test/alpha.js'), 'utf8');
 
-      assert.ok(distJs.includes('export const alpha = 1;'));
-      assert.ok(distDts.includes('export declare const alpha: number;'));
-      assert.ok(testJs.includes('../src/alpha.js'));
+      assert.includes(distJs, 'export const alpha = 1;');
+      assert.includes(distDts, 'export declare const alpha: number;');
+      assert.includes(testJs, '../src/alpha.js');
       assert.strictEqual(await fs.promises.readFile(binFile, 'utf8'), "console.log('cli');\n");
     } finally {
       state?.dispose();
@@ -348,7 +347,7 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         failedResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
       }
-      assert.strictEqual(failedResults.length, 1);
+      assert.hasSize(failedResults, 1);
       assert.strictEqual(failedResults[0].diagnostics, 1);
       assert.strictEqual(state.hasErrors(alphaFile), true);
 
@@ -358,7 +357,7 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         recoveredResults.push({ sourceFile: result.sourceFile, diagnostics: result.diagnostics.length });
       }
-      assert.strictEqual(recoveredResults.length, 1);
+      assert.hasSize(recoveredResults, 1);
       assert.strictEqual(recoveredResults[0].diagnostics, 0);
       assert.strictEqual(state.hasErrors(alphaFile), false);
     } finally {
@@ -404,7 +403,7 @@ class CompilerStateTests {
 
       state = await CompilerState.get(new ManifestIndex(manifest));
       const entry = state.registerArbitraryFile(path.toPosix(betaFile));
-      assert.ok(entry);
+      assert.exists(entry);
       const batch = [{ action: 'create' as const, file: entry.sourceFile, entry, moduleFile: entry.moduleFile }];
       state.updateManifestInMemory(batch);
 
@@ -713,11 +712,11 @@ class CompilerStateTests {
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         refreshedResults.push({ diagnostics: result.diagnostics.length });
       }
-      assert.strictEqual(refreshedResults.length, 1);
-      assert.ok(refreshedResults[0].diagnostics > 0);
+      assert.hasSize(refreshedResults, 1);
+      assert.greaterThan(refreshedResults[0].diagnostics, 0);
 
       const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
-      assert.ok(emittedOutput.includes('bad'));
+      assert.includes(emittedOutput, 'bad');
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -767,7 +766,7 @@ class CompilerStateTests {
 
       compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
       const initialProgram = await compilerProgram.getProgram(() => [alphaFile]);
-      assert.strictEqual(initialProgram.getSemanticDiagnostics(alphaFile).length, 0);
+      assert.hasSize(initialProgram.getSemanticDiagnostics(alphaFile), 0);
 
       // Kill underlying tsgo child process to simulate an unexpected RPC disconnect
       const client = Reflect.get(compilerProgram.api, 'client');
@@ -785,8 +784,8 @@ class CompilerStateTests {
 
       // Subsequent getProgram(true) should seamlessly recover a fresh session
       const recoveredProgram = await compilerProgram.getProgram(() => [alphaFile], true);
-      assert.strictEqual(recoveredProgram.getSemanticDiagnostics(alphaFile).length, 0);
-      assert.ok(recoveredProgram.getSourceFile(alphaFile)?.text.includes('count: number = 1'));
+      assert.hasSize(recoveredProgram.getSemanticDiagnostics(alphaFile), 0);
+      assert.includes(recoveredProgram.getSourceFile(alphaFile)?.text, 'count: number = 1');
     } finally {
       compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

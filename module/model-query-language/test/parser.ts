@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { QueryLanguageParser, QueryLanguageTokenizer } from '@travetto/model-query-language';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 type UserType<R = string> = { user: { address: { state: String; city: string }; role: R } };
 
 @Suite('Query String Tests')
@@ -164,26 +161,26 @@ export class QueryStringTest {
   async parseRegex() {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /^admin/');
     assert.deepStrictEqual(parsed, { user: { role: { $regex: /^admin/ } } });
-    assert(parsed.user!.role!.$regex instanceof RegExp);
+    assert.instanceOf(parsed.user!.role!.$regex, RegExp);
     assert.strictEqual(parsed.user!.role!.$regex.toString(), '/^admin/');
 
     const res2 = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>("user.role ~ 'admin'");
     assert.deepStrictEqual(res2, { user: { role: { $regex: /^admin/ } } });
-    assert(res2.user!.role!.$regex instanceof RegExp);
+    assert.instanceOf(res2.user!.role!.$regex, RegExp);
     assert.strictEqual(res2.user!.role!.$regex.toString(), '/^admin/');
   }
 
   @Test('Parse Regex with flags')
   async parseRegexWithFlags() {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /\badmin\b/i');
-    assert(parsed.user!.role!.$regex instanceof RegExp);
+    assert.instanceOf(parsed.user!.role!.$regex, RegExp);
     assert.strictEqual(parsed.user!.role!.$regex.toString(), '/\badmin\b/i');
   }
 
   @Test('Parse Regex with word boundaries')
   async parseRegexWithWordBoundaries() {
     const parsed = QueryLanguageParser.parseToQuery<UserType<{ $regex: RegExp }>>('user.role ~ /\badmin\b/i');
-    assert(parsed.user!.role!.$regex instanceof RegExp);
+    assert.instanceOf(parsed.user!.role!.$regex, RegExp);
     assert.strictEqual(parsed.user!.role!.$regex.toString(), '/\badmin\b/i');
   }
 

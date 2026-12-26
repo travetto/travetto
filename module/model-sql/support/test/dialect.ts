@@ -1,10 +1,8 @@
-import assert from 'node:assert';
-
 import { Model, type ModelType, TransientField } from '@travetto/model';
 import { Registry } from '@travetto/registry';
 import type { Class } from '@travetto/runtime';
 import { DiscriminatorField, Required, Schema, Uuid } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import type { AbstractANSI99Dialect } from '../../src/dialect.ts';
 import { SQLModelSchemaUtil } from '../../src/schema.ts';
@@ -89,27 +87,27 @@ export abstract class BaseSQLDialectSuite {
     const simpleSQL = dialect.getCreateTableSQL(simpleContext);
 
     const requiredLine = simpleSQL.split('\n').find(line => line.includes(`${quote}requiredField${quote}`));
-    assert(requiredLine?.includes('NOT NULL'));
+    assert.ok(requiredLine?.includes('NOT NULL'));
 
     const optionalLine = simpleSQL.split('\n').find(line => line.includes(`${quote}optionalField${quote}`));
     if (optionalLine) {
-      assert(!optionalLine.includes('NOT NULL'));
+      assert.doesNotInclude(optionalLine, 'NOT NULL');
     }
 
     const transientLine = simpleSQL.split('\n').find(line => line.includes(`${quote}transientField${quote}`));
     if (transientLine) {
-      assert(!transientLine.includes('NOT NULL'));
+      assert.doesNotInclude(transientLine, 'NOT NULL');
     }
 
     const polyContext = getTableContext(BasePolymorphic);
     const polySQL = dialect.getCreateTableSQL(polyContext);
 
     const sharedRequiredLine = polySQL.split('\n').find(line => line.includes(`${quote}sharedRequired${quote}`));
-    assert(sharedRequiredLine?.includes('NOT NULL'));
+    assert.ok(sharedRequiredLine?.includes('NOT NULL'));
 
     const subTypeLine = polySQL.split('\n').find(line => line.includes(`${quote}subTypeAOnlyRequired${quote}`));
     if (subTypeLine) {
-      assert(!subTypeLine.includes('NOT NULL'));
+      assert.doesNotInclude(subTypeLine, 'NOT NULL');
     }
   }
 
@@ -142,10 +140,10 @@ export abstract class BaseSQLDialectSuite {
 
     const expectedIdType = dialect.getColumnType(simpleContext.simpleFields.get('id')!);
     const idLine = simpleSQL.split('\n').find(line => line.includes(`${quote}id${quote}`));
-    assert(idLine?.includes(expectedIdType));
+    assert.ok(idLine?.includes(expectedIdType));
 
     const expectedUuidType = dialect.getColumnType(simpleContext.simpleFields.get('uuidField')!);
     const uuidLine = simpleSQL.split('\n').find(line => line.includes(`${quote}uuidField${quote}`));
-    assert(uuidLine?.includes(expectedUuidType));
+    assert.ok(uuidLine?.includes(expectedUuidType));
   }
 }

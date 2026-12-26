@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { EmailCompileUtil } from '@travetto/email-compiler';
-import { Suite, Test, TestFixtures } from '@travetto/test';
-
+import { assert, Suite, Test, TestFixtures } from '@travetto/test';
 @Suite()
 class StyleUtilTest {
   fixture = new TestFixtures();
@@ -14,9 +11,9 @@ class StyleUtilTest {
 
     const output = await EmailCompileUtil.inlineCss(html, css);
 
-    assert(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
-    assert(output.includes('style="font-size: 16px;"') || output.includes('style="font-size:16px;"'));
-    assert(!output.includes('<style>'));
+    assert.ok(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
+    assert.ok(output.includes('style="font-size: 16px;"') || output.includes('style="font-size:16px;"'));
+    assert.doesNotInclude(output, '<style>');
   }
 
   @Test('Verify Media Queries Preserved in Head')
@@ -27,7 +24,7 @@ class StyleUtilTest {
     const output = await EmailCompileUtil.inlineCss(html, css);
 
     assert.match(output, /<head>.*<style>.*@media \(max-width: 600px\).*<\/style>.*<\/head>/s);
-    assert(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
+    assert.ok(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
   }
 
   @Test('Verify Full Compilation with Styles')
@@ -42,8 +39,8 @@ class StyleUtilTest {
 
     assert.strictEqual(compiled.subject, 'Subject Line');
     assert.strictEqual(compiled.text, 'Plain text content');
-    assert(compiled.html.includes('style="color: green;"') || compiled.html.includes('style="color:green;"'));
-    assert(compiled.html.includes('@media screen'));
+    assert.ok(compiled.html.includes('style="color: green;"') || compiled.html.includes('style="color:green;"'));
+    assert.includes(compiled.html, '@media screen');
     assert.match(compiled.html, /<head>.*<style>.*@media screen.*<\/style>.*<\/head>/s);
   }
 }

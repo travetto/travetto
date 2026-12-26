@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { DataUtil } from '@travetto/schema';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 class DataUtilTests {
   @Test()
@@ -13,19 +10,19 @@ class DataUtilTests {
 
   @Test()
   testCoerceBooleanType() {
-    assert(!DataUtil.coerceType(false, Boolean));
-    assert(!DataUtil.coerceType('false', Boolean));
-    assert(!DataUtil.coerceType('off', Boolean));
-    assert(!DataUtil.coerceType('no', Boolean));
-    assert(!DataUtil.coerceType('0', Boolean));
-    assert(DataUtil.coerceType('1', Boolean));
-    assert(DataUtil.coerceType(true, Boolean));
-    assert(DataUtil.coerceType('yes', Boolean));
-    assert(DataUtil.coerceType('on', Boolean));
-    assert(DataUtil.coerceType('true', Boolean));
+    assert.notOk(DataUtil.coerceType(false, Boolean));
+    assert.notOk(DataUtil.coerceType('false', Boolean));
+    assert.notOk(DataUtil.coerceType('off', Boolean));
+    assert.notOk(DataUtil.coerceType('no', Boolean));
+    assert.notOk(DataUtil.coerceType('0', Boolean));
+    assert.ok(DataUtil.coerceType('1', Boolean));
+    assert.ok(DataUtil.coerceType(true, Boolean));
+    assert.ok(DataUtil.coerceType('yes', Boolean));
+    assert.ok(DataUtil.coerceType('on', Boolean));
+    assert.ok(DataUtil.coerceType('true', Boolean));
     assert.throws(() => DataUtil.coerceType('trueE', Boolean));
     assert.doesNotThrow(() => DataUtil.coerceType('trueE', Boolean, false));
-    assert(!DataUtil.coerceType('trueE', Boolean, false));
+    assert.notOk(DataUtil.coerceType('trueE', Boolean, false));
   }
 
   @Test()
@@ -36,7 +33,7 @@ class DataUtilTests {
     assert.strictEqual(DataUtil.coerceType('20.323', Number), 20.323);
     assert.throws(() => DataUtil.coerceType('trueE', Number));
     assert.doesNotThrow(() => DataUtil.coerceType('trueE', Number, false));
-    assert(Number.isNaN(DataUtil.coerceType('trueE', Number, false)));
+    assert.ok(Number.isNaN(DataUtil.coerceType('trueE', Number, false)));
   }
 
   @Test()
@@ -58,7 +55,7 @@ class DataUtilTests {
     assert.strictEqual(DataUtil.coerceType('2018-01-01', Date).toString(), new Date('2018-01-01').toString());
     assert.throws(() => DataUtil.coerceType('a', Date));
     assert.doesNotThrow(() => DataUtil.coerceType('a', Date, false));
-    assert(Number.isNaN(DataUtil.coerceType('a', Date, false).getTime()));
+    assert.ok(Number.isNaN(DataUtil.coerceType('a', Date, false).getTime()));
 
     const obj = { toDate: () => new Date(10) };
     assert.strictEqual(DataUtil.coerceType(obj, Date).getTime(), 10);
@@ -77,7 +74,7 @@ class DataUtilTests {
   @Test()
   testMerge() {
     assert.strictEqual(DataUtil.deepAssign({ a: 1, b: 2 }, { a: 5 }).a, 5);
-    assert(typeof DataUtil.deepAssign({ a: 1, b: () => {} }, { a: 5, c: 10 }).b !== 'number');
+    assert.ok(typeof DataUtil.deepAssign({ a: 1, b: () => {} }, { a: 5, c: 10 }).b !== 'number');
     assert.deepStrictEqual(DataUtil.deepAssign({ a: 1, b: () => {}, d: [1, 2, 3] }, { a: 5, c: 10, d: [1, 5, 6, 7] }).d, [1, 5, 6, 7]);
 
     const right = {
@@ -115,7 +112,7 @@ class DataUtilTests {
     assert.strictEqual(DataUtil.deepAssign({ a: 1 }, { a: '5' }, 'coerce').a, 5);
     assert.strictEqual(DataUtil.deepAssign({ a: '1' }, { a: 5 }, 'coerce').a, '5');
     // @ts-expect-error
-    assert(Number.isNaN(DataUtil.deepAssign({ a: 1 }, { a: true }, 'coerce').a));
+    assert.ok(Number.isNaN(DataUtil.deepAssign({ a: 1 }, { a: true }, 'coerce').a));
     // @ts-expect-error
     assert.strictEqual(DataUtil.deepAssign({ a: true }, { a: null }, 'coerce').a, null);
     // @ts-expect-error
@@ -177,45 +174,45 @@ class DataUtilTests {
 
   @Test()
   verifySimple() {
-    assert(DataUtil.isSimpleValue(5));
-    assert(DataUtil.isSimpleValue(Number(5)));
-    assert(DataUtil.isSimpleValue(Boolean(5)));
-    assert(DataUtil.isSimpleValue(Function));
-    assert(DataUtil.isSimpleValue(() => {}));
-    assert(DataUtil.isSimpleValue(class {}));
-    assert(!DataUtil.isSimpleValue(new (class {})()));
+    assert.ok(DataUtil.isSimpleValue(5));
+    assert.ok(DataUtil.isSimpleValue(Number(5)));
+    assert.ok(DataUtil.isSimpleValue(Boolean(5)));
+    assert.ok(DataUtil.isSimpleValue(Function));
+    assert.ok(DataUtil.isSimpleValue(() => {}));
+    assert.ok(DataUtil.isSimpleValue(class {}));
+    assert.notOk(DataUtil.isSimpleValue(new (class {})()));
   }
 
   @Test()
   testPrimitive() {
     for (const v of [1, '1', true, false, 0.0, /ab/g, new Date()]) {
-      assert(DataUtil.isPrimitive(v));
+      assert.ok(DataUtil.isPrimitive(v));
     }
 
     for (const v of [[], {}, () => {}, new (class {})(), null, undefined]) {
-      assert(!DataUtil.isPrimitive(v));
+      assert.notOk(DataUtil.isPrimitive(v));
     }
   }
 
   @Test()
   verifyPrimitive() {
-    assert(DataUtil.isPrimitive(5));
-    assert(DataUtil.isPrimitive(new String('5')));
-    assert(DataUtil.isPrimitive(String('5')));
-    assert(DataUtil.isPrimitive('5'));
-    assert(DataUtil.isPrimitive(new Number(5)));
-    assert(DataUtil.isPrimitive(Number(5)));
+    assert.ok(DataUtil.isPrimitive(5));
+    assert.ok(DataUtil.isPrimitive(new String('5')));
+    assert.ok(DataUtil.isPrimitive(String('5')));
+    assert.ok(DataUtil.isPrimitive('5'));
+    assert.ok(DataUtil.isPrimitive(new Number(5)));
+    assert.ok(DataUtil.isPrimitive(Number(5)));
 
-    assert(DataUtil.isPrimitive(false));
-    assert(DataUtil.isPrimitive(new Boolean('true')));
-    assert(DataUtil.isPrimitive(Boolean('false')));
+    assert.ok(DataUtil.isPrimitive(false));
+    assert.ok(DataUtil.isPrimitive(new Boolean('true')));
+    assert.ok(DataUtil.isPrimitive(Boolean('false')));
 
-    assert(DataUtil.isPrimitive(new Date()));
-    assert(DataUtil.isPrimitive(/./));
+    assert.ok(DataUtil.isPrimitive(new Date()));
+    assert.ok(DataUtil.isPrimitive(/./));
     // biome-ignore lint/complexity/useRegexLiterals: Testing fully constructed vs literal Regexes
-    assert(DataUtil.isPrimitive(new RegExp('.')));
-    assert(!DataUtil.isPrimitive(Function));
-    assert(!DataUtil.isPrimitive(class {}));
-    assert(!DataUtil.isPrimitive(new (class {})()));
+    assert.ok(DataUtil.isPrimitive(new RegExp('.')));
+    assert.notOk(DataUtil.isPrimitive(Function));
+    assert.notOk(DataUtil.isPrimitive(class {}));
+    assert.notOk(DataUtil.isPrimitive(new (class {})()));
   }
 }

@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import createDebug from 'debug';
 
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { debug } from '../src/log.ts';
 

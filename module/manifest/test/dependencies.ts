@@ -1,10 +1,8 @@
-import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { getManifestContext, PackageModuleVisitor, PackageUtil, path } from '@travetto/manifest';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
   await fs.promises.writeFile(path.join(directory, 'package.json'), JSON.stringify(content, undefined, 2));
@@ -64,7 +62,7 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, {}).visit(),
         (error: unknown) => {
-          assert.ok(error instanceof Error);
+          assert.instanceOf(error, Error);
           assert.match(error.message, /Duplicate package detected: @test\/shared/);
           assert.match(error.message, /1\.0\.0 at node_modules\/@test\/dep-a\/node_modules\/@test\/shared/);
           assert.match(error.message, /2\.0\.0 at node_modules\/@test\/dep-b\/node_modules\/@test\/shared/);
@@ -121,7 +119,7 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, { '@test/shared': workspaceSharedDirectory, '@test/consumer': consumerDirectory }).visit(),
         (error: unknown) => {
-          assert.ok(error instanceof Error);
+          assert.instanceOf(error, Error);
           assert.match(error.message, /Duplicate package detected: @test\/shared/);
           assert.match(error.message, /1\.0\.0 at packages\/shared/);
           assert.match(error.message, /0\.9\.0 at packages\/consumer\/node_modules\/@test\/shared/);

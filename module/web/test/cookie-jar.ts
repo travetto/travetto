@@ -1,6 +1,4 @@
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { CookieJar } from '@travetto/web';
 
 @Suite()
@@ -13,7 +11,7 @@ class CookieJarSuite {
     assert.strictEqual(jar.get('age'), '20, gonzo');
     assert.strictEqual(jar.get('height'), '30');
     assert.strictEqual(jar.get('auth'), '10000000xx');
-    assert(jar.has('random!!!'));
+    assert.includes(jar, 'random!!!');
   }
 
   @Test()
@@ -21,17 +19,17 @@ class CookieJarSuite {
     const jar = new CookieJar({}, ['test']);
     jar.set({ name: 'test', value: 'green' });
 
-    assert(jar.has('test'));
-    assert(!jar.has('test.sig'));
+    assert.includes(jar, 'test');
+    assert.doesNotInclude(jar, 'test.sig');
 
     const reload = new CookieJar({}, ['test']);
     await reload.import(jar.getAll());
 
-    assert(reload.has('test'));
-    assert(!reload.has('test.sig'));
+    assert.includes(reload, 'test');
+    assert.doesNotInclude(reload, 'test.sig');
 
     const output = await jar.exportSetCookieHeader();
-    assert(output.find(x => x.includes('test.sig')));
+    assert.ok(output.find(x => x.includes('test.sig')));
   }
 
   @Test()
@@ -40,19 +38,19 @@ class CookieJarSuite {
     jar.set({ name: 'test', value: 'green' });
     jar.set({ name: 'test2', value: 'green', signed: false });
 
-    assert(!jar.has('test', { signed: false }));
-    assert(jar.has('test', { signed: true }));
-    assert(jar.has('test'));
+    assert.notOk(jar.has('test', { signed: false }));
+    assert.ok(jar.has('test', { signed: true }));
+    assert.includes(jar, 'test');
 
-    assert(jar.has('test2', { signed: false }));
-    assert(!jar.has('test2', { signed: true }));
-    assert(!jar.has('test2'));
+    assert.ok(jar.has('test2', { signed: false }));
+    assert.notOk(jar.has('test2', { signed: true }));
+    assert.doesNotInclude(jar, 'test2');
 
     const unsigned = new CookieJar();
     unsigned.set({ name: 'test', value: 'green' });
-    assert(unsigned.has('test', { signed: false }));
-    assert(unsigned.has('test'));
-    assert(!unsigned.has('test', { signed: true }));
+    assert.ok(unsigned.has('test', { signed: false }));
+    assert.includes(unsigned, 'test');
+    assert.notOk(unsigned.has('test', { signed: true }));
   }
 
   @Test()

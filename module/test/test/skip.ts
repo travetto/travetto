@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { hasFunction } from '@travetto/runtime';
-import { SkipIf, SkipUnless, Suite, Test } from '@travetto/test';
-
+import { assert, SkipIf, SkipUnless, Suite, Test } from '@travetto/test';
 @Suite()
 class SkipMethodSuite {
   shouldSkip = true;
@@ -11,49 +8,49 @@ class SkipMethodSuite {
   @Test()
   @SkipIf((instance: SkipMethodSuite) => instance.shouldSkip)
   skippedSync() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipIf(async (instance: SkipMethodSuite) => instance.shouldSkip)
   async skippedAsync() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipIf((instance: SkipMethodSuite) => instance.shouldNotSkip)
   notSkippedSync() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()
   @SkipIf(async (instance: SkipMethodSuite) => instance.shouldNotSkip)
   async notSkippedAsync() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()
   @SkipUnless((instance: SkipMethodSuite) => instance.shouldNotSkip)
   skippedUnlessSync() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipUnless(async (instance: SkipMethodSuite) => instance.shouldNotSkip)
   async skippedUnlessAsync() {
-    assert(false);
+    assert.ok(false);
   }
 
   @Test()
   @SkipUnless((instance: SkipMethodSuite) => instance.shouldSkip)
   notSkippedUnlessSync() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()
   @SkipUnless(async (instance: SkipMethodSuite) => instance.shouldSkip)
   async notSkippedUnlessAsync() {
-    assert(true);
+    assert.ok(true);
   }
 }
 
@@ -62,7 +59,7 @@ class SkipMethodSuite {
 class SkippedSuite {
   @Test()
   testShouldNotRun() {
-    assert(false);
+    assert.ok(false);
   }
 }
 
@@ -71,7 +68,7 @@ class SkippedSuite {
 class SkippedUnlessSuite {
   @Test()
   testShouldNotRun() {
-    assert(false);
+    assert.ok(false);
   }
 }
 
@@ -84,7 +81,7 @@ class SuiteWithFeature {
   @Test()
   @SkipUnless(hasFeature)
   shouldRun() {
-    assert(true);
+    assert.ok(true);
   }
 }
 
@@ -93,7 +90,7 @@ class SuiteWithoutFeature {
   @Test()
   @SkipUnless(hasFeature)
   shouldBeSkipped() {
-    assert(false);
+    assert.ok(false);
   }
 }
 
@@ -101,7 +98,7 @@ class SuiteWithoutFeature {
 abstract class AbstractBaseSuite {
   @Test()
   inheritedTest() {
-    assert(true);
+    assert.ok(true);
   }
 }
 
@@ -109,6 +106,6 @@ abstract class AbstractBaseSuite {
 class ConcreteChildSuite extends AbstractBaseSuite {
   @Test()
   childTest() {
-    assert(true);
+    assert.ok(true);
   }
 }

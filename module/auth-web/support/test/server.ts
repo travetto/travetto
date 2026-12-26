@@ -1,9 +1,8 @@
-import assert from 'node:assert';
 import timers from 'node:timers/promises';
 
 import { type AuthConfig, type AuthContext, AuthenticationError, type Authenticator } from '@travetto/auth';
 import { DependencyRegistryIndex, Inject, InjectableFactory } from '@travetto/di';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { Controller, type Cookie, CookieJar, Get, Post, type WebHeaders, WebResponse } from '@travetto/web';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
@@ -137,7 +136,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       },
       false
     );
-    assert(headers.getSetCookie().length);
+    assert.ok(headers.getSetCookie().length);
     assert.strictEqual(statusCode, 201);
   }
 
@@ -175,7 +174,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     );
     assert.strictEqual(statusCode, 201);
     const cookie = await this.getCookieHeader(headers);
-    assert(cookie);
+    assert.ok(cookie);
 
     const {
       context: { httpStatusCode: lastStatus }
@@ -284,7 +283,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     );
     assert.strictEqual(statusCode, 201);
     const cookie = await this.getCookieHeader(headers);
-    assert(cookie);
+    assert.ok(cookie);
 
     const {
       body,
@@ -297,7 +296,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert.strictEqual(lastStatus, 200);
-    assert(typeof body === 'string');
+    assert.typeOf(body, 'string');
 
     const codec = await DependencyRegistryIndex.getInstance(JWTPrincipalCodec, CommonPrincipalCodecSymbol);
     await assert.doesNotReject(() => codec.verify(body));
@@ -324,10 +323,10 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
 
     const start = Date.now();
     const cookie = await this.getCookieHeader(headers);
-    assert(cookie);
+    assert.ok(cookie);
 
     const expires = await this.getCookieExpires(headers);
-    assert(expires);
+    assert.ok(expires);
 
     const {
       headers: selfHeaders,
@@ -343,7 +342,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert.strictEqual(lastStatus, 200);
 
     const used = Date.now() - start;
-    assert(used < 1000);
+    assert.lessThan(used, 1000);
     await timers.setTimeout(Math.max(0, 1100 - used));
 
     const {
@@ -357,13 +356,13 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert.strictEqual(lastStatus2, 200);
-    assert(await this.getCookie(selfHeadersRenew));
+    assert.ok(await this.getCookie(selfHeadersRenew));
 
     const expiresRenew = await this.getCookieExpires(selfHeadersRenew);
-    assert(expiresRenew);
+    assert.ok(expiresRenew);
 
     const delta = expiresRenew.getTime() - expires.getTime();
-    assert(delta < 1800);
-    assert(delta > 500);
+    assert.lessThan(delta, 1800);
+    assert.greaterThan(delta, 500);
   }
 }

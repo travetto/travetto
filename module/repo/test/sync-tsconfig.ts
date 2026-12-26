@@ -1,9 +1,8 @@
-import assert from 'node:assert';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { syncTsconfigs } from '../support/bin/sync-tsconfig.ts';
 
@@ -72,7 +71,7 @@ class RepoSyncTsconfigTests {
       const firstResult = await syncTsconfigs(demoDirectory);
 
       assert.strictEqual(firstResult.total, 4);
-      assert.strictEqual(firstResult.written.length, 4);
+      assert.hasSize(firstResult.written, 4);
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.solution.json'), 'utf8')) as {
         files: string[];
@@ -99,7 +98,7 @@ class RepoSyncTsconfigTests {
 
       const secondResult = await syncTsconfigs(demoDirectory);
       assert.strictEqual(secondResult.total, 4);
-      assert.strictEqual(secondResult.written.length, 0);
+      assert.hasSize(secondResult.written, 0);
     } finally {
       if (originalModule === undefined) {
         delete process.env.TRV_MODULE;

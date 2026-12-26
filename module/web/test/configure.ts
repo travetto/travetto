@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, Get, PathParam } from '@travetto/web';
 
 /**
@@ -28,14 +26,14 @@ export class ConfigureTest {
   @Test()
   async verifyConfiguration() {
     const config = ControllerRegistryIndex.getConfig(TestController);
-    assert.ok(config);
+    assert.exists(config);
 
     assert.strictEqual(config.class, TestController);
     assert.strictEqual(config.basePath, '/test');
     const schema = SchemaRegistryIndex.getConfig(TestController);
     assert.match(schema.description ?? '', /.*Fun.*/);
 
-    assert.strictEqual(config.endpoints.length, 1);
+    assert.hasSize(config.endpoints, 1);
 
     const ep = config.endpoints[0];
     const { parameters: params } = SchemaRegistryIndex.get(ep.class).getMethod(ep.methodName);
@@ -46,7 +44,7 @@ export class ConfigureTest {
     const endpointSchema = SchemaRegistryIndex.get(TestController).getMethod(ep.methodName);
     assert.strictEqual(endpointSchema.description, 'Get user by name');
 
-    assert.strictEqual(ep.parameters.length, 1);
+    assert.hasSize(ep.parameters, 1);
 
     assert.strictEqual(params[0].name, 'name');
     assert.strictEqual(params[0].description, 'User name as a number');

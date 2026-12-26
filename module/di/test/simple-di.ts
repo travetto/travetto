@@ -1,9 +1,7 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex, InjectionError } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { toConcrete } from '@travetto/runtime';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { DbConfig } from './config.ts';
 import {
@@ -40,12 +38,12 @@ class DiTest {
     await Registry.init();
     let inst = await DependencyRegistryIndex.getInstance(ServiceInherit);
     inst.doWork();
-    assert.ok(inst.db);
+    assert.exists(inst.db);
     assert.strictEqual(inst.age, 30);
 
     inst = await DependencyRegistryIndex.getInstance(ServiceInherit, ServiceInheritSymbol2);
     inst.doWork();
-    assert.ok(inst.db);
+    assert.exists(inst.db);
     assert.strictEqual(inst.age, 31);
 
     assert.strictEqual(inst.db.altConfig, undefined);
@@ -75,7 +73,7 @@ class DiTest2 {
     assert.strictEqual(30, 30);
 
     const inst = await DependencyRegistryIndex.getInstance(ServiceInherit);
-    assert.ok(inst.db);
+    assert.exists(inst.db);
 
     inst.doWork();
 
@@ -96,32 +94,32 @@ class DiTest2 {
 
   @Test('factory')
   async factory() {
-    assert(true);
+    assert.ok(true);
     const inst = await DependencyRegistryIndex.getInstance(ServiceInherit, CustomServiceInheritSymbol);
 
-    assert(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.age, 11);
 
     // assert(inst.db.dbConfig === undefined);
 
-    assert(inst.db.dbConfig);
-    assert.ok(!inst.db.dbConfig.temp);
+    assert.exists(inst.db.dbConfig);
+    assert.notOk(inst.db.dbConfig.temp);
 
     assert.strictEqual(inst.db.dbConfig.empty.age, 10);
   }
 
   @Test('factory with auto-wire after')
   async factory2() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(Database, CustomDatabaseSymbol);
 
-    assert(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
-    assert.ok(inst.dbConfig);
+    assert.exists(inst.dbConfig);
 
     assert.strictEqual(inst.dbConfig.temp, 'any');
 
@@ -130,24 +128,24 @@ class DiTest2 {
 
   @Test('factory with auto-wire after')
   async factory3() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(Database);
 
-    assert(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.altConfig, undefined);
 
-    assert.ok(inst.dbConfig);
+    assert.exists(inst.dbConfig);
   }
 
   @Test('factory with auto-wire after')
   async factory4() {
-    assert(true);
+    assert.ok(true);
 
     const inst = await DependencyRegistryIndex.getInstance(DbConfig, CustomEmptySymbol);
 
-    assert(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.empty.age, 10);
   }
@@ -155,49 +153,49 @@ class DiTest2 {
   @Test('abstract inheritance')
   async absTract() {
     const types = DependencyRegistryIndex.getCandidates(BasePattern);
-    assert(types.length > 0);
+    assert.greaterThan(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(SpecificPattern);
-    assert.strictEqual(spec.length, 1);
+    assert.hasSize(spec, 1);
 
     assert.strictEqual(types[0], spec[0]);
 
     const specInst = await DependencyRegistryIndex.getInstance(SpecificPattern);
 
-    assert(specInst instanceof SpecificPattern);
+    assert.instanceOf(specInst, SpecificPattern);
   }
 
   @Test('interface injection')
   async intInjection() {
     const BaseTypeTarget = toConcrete<BaseType>();
     const types = DependencyRegistryIndex.getCandidates(BaseTypeTarget);
-    assert(types.length > 0);
+    assert.greaterThan(types.length, 0);
 
     const spec = DependencyRegistryIndex.getCandidates(InterfaceType);
-    assert(spec.length > 0);
+    assert.greaterThan(spec.length, 0);
 
     assert.strictEqual(types[0], spec[0]);
 
     const specInst = await DependencyRegistryIndex.getInstance(BaseTypeTarget);
-    assert(specInst instanceof InterfaceType);
+    assert.instanceOf(specInst, InterfaceType);
 
     const customInst = await DependencyRegistryIndex.getInstance(BaseTypeTarget, CustomInterfaceSymbol);
-    assert(customInst instanceof InterfaceType);
+    assert.instanceOf(customInst, InterfaceType);
   }
 
   @Test('overridden via subclass')
   async subclassVerification() {
     const types = DependencyRegistryIndex.getCandidates(UsableMainClass);
-    assert.strictEqual(types.length, 2);
+    assert.hasSize(types, 2);
 
     const spec = DependencyRegistryIndex.getCandidates(UsableSubClass);
-    assert.strictEqual(spec.length, 1);
+    assert.hasSize(spec, 1);
 
     const specInst = await DependencyRegistryIndex.getInstance(UsableSubClass);
     assert.strictEqual(specInst.constructor, UsableSubClass);
 
     const specSpec = DependencyRegistryIndex.getCandidates(UsableSubSubClass);
-    assert.strictEqual(specSpec.length, 2);
+    assert.hasSize(specSpec, 2);
 
     await assert.rejects(() => DependencyRegistryIndex.getInstance(UsableSubSubClass), /Multiple candidate/i);
   }
@@ -205,7 +203,7 @@ class DiTest2 {
   @Test('loose resolution')
   async looseResolution() {
     const types = DependencyRegistryIndex.getCandidates(LooseResolutionClass);
-    assert.strictEqual(types.length, 2);
+    assert.hasSize(types, 2);
 
     const inst = await DependencyRegistryIndex.getInstance(LooseResolutionClass);
 
@@ -225,6 +223,6 @@ class DiTest2 {
   @Test('Setter')
   async testSetter() {
     const inst = await DependencyRegistryIndex.getInstance(SetterInject);
-    assert(inst._prop instanceof LooseResolutionClass);
+    assert.instanceOf(inst._prop, LooseResolutionClass);
   }
 }

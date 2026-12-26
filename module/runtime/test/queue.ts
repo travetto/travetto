@@ -1,8 +1,5 @@
-import assert from 'node:assert';
-
 import { AsyncQueue } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
-
+import { assert, Suite, Test } from '@travetto/test';
 @Suite()
 export class WorkSetTest {
   @Test()

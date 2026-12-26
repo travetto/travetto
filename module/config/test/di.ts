@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import { DependencyRegistryIndex, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 import { CustomEmptySymbol, DbConfig, Empty } from './di-config.ts';
 
@@ -29,7 +27,7 @@ class DiConfigSuite {
     await Registry.init();
     const inst = await DependencyRegistryIndex.getInstance(DbConfig, CustomEmptySymbol);
 
-    assert(inst);
+    assert.exists(inst);
 
     assert.strictEqual(inst.empty.age, 10);
   }

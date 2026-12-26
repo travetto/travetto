@@ -1,6 +1,4 @@
-import assert from 'node:assert';
-
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 import { WebResponse } from '@travetto/web';
 import { ConnectResponse } from '@travetto/web-connect';
 

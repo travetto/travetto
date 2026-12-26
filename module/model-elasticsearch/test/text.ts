@@ -1,8 +1,6 @@
-import assert from 'node:assert';
-
 import { Registry } from '@travetto/registry';
 import { LongText, Schema, Text } from '@travetto/schema';
-import { BeforeAll, Suite, Test } from '@travetto/test';
+import { assert, BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchSchemaUtil } from '@travetto/model-elasticsearch/src/internal/schema.ts';
 
@@ -26,17 +24,17 @@ class TextTestSuite {
   async validateTextSchema() {
     const schema = ElasticsearchSchemaUtil.generateSingleMapping(TextAble);
 
-    assert(schema.properties);
-    assert(schema.properties.bio);
+    assert.exists(schema.properties);
+    assert.exists(schema.properties.bio);
     assert.strictEqual(schema.properties.bio.type, 'keyword');
-    assert(schema.properties.bio.fields);
-    assert(schema.properties.bio.fields.text);
+    assert.exists(schema.properties.bio.fields);
+    assert.exists(schema.properties.bio.fields.text);
     assert.strictEqual(schema.properties.bio.fields.text.type, 'text');
 
-    assert(schema.properties.messages);
+    assert.exists(schema.properties.messages);
     assert.strictEqual(schema.properties.messages.type, 'keyword');
-    assert(schema.properties.messages.fields);
-    assert(schema.properties.messages.fields.text);
+    assert.exists(schema.properties.messages.fields);
+    assert.exists(schema.properties.messages.fields.text);
     assert.strictEqual(schema.properties.messages.fields.text.type, 'text');
   }
 }

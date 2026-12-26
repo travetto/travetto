@@ -12,6 +12,43 @@ export class AssertUtil {
   static #sourceLineCache = new Map<string, string[]>();
 
   /**
+   * Check whether a string, array, or Set/Map-like container holds `needle`
+   */
+  static hasValue(haystack: string | readonly unknown[] | { has(value: unknown): boolean }, needle: unknown): boolean {
+    if (typeof haystack === 'string') {
+      return typeof needle === 'string' && haystack.includes(needle);
+    }
+    if (Array.isArray(haystack)) {
+      return haystack.includes(needle);
+    }
+    if (haystack && typeof haystack === 'object' && 'has' in haystack && typeof haystack.has === 'function') {
+      return haystack.has(needle);
+    }
+    return false;
+  }
+
+  /**
+   * Determine the size/length of a string, array, Set, Map, or array-like object (optionally falling back to key count)
+   */
+  static getSize(value: unknown, allowObjectKeys = false): number | undefined {
+    if (typeof value === 'string' || Array.isArray(value)) {
+      return value.length;
+    }
+    if (value && typeof value === 'object') {
+      if ('size' in value && typeof value.size === 'number') {
+        return value.size;
+      }
+      if ('length' in value && typeof value.length === 'number') {
+        return value.length;
+      }
+      if (allowObjectKeys) {
+        return Object.keys(value).length;
+      }
+    }
+    return undefined;
+  }
+
+  /**
    * Read and cache a single 1-based source line for an indexed import
    */
   static readSourceLine(importName: string, line: number): string | undefined {

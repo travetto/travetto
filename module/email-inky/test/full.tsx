@@ -1,10 +1,8 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
-import assert from 'node:assert';
-
 import { Container, If, InkyTemplate, prepare, Summary, Title, Unless, Value } from '@travetto/email-inky';
 import { Runtime } from '@travetto/runtime';
-import { Suite, Test } from '@travetto/test';
+import { assert, Suite, Test } from '@travetto/test';
 
 @Suite('InkyTemplate')
 class ContainerTest {
@@ -23,11 +21,11 @@ class ContainerTest {
       module: Runtime.main.name
     });
 
-    assert(input);
+    assert.ok(input);
 
     assert.strictEqual((await module.subject()).trim(), 'My Title');
 
-    assert((await module.html()).includes('My Summary'));
+    assert.includes(await module.html(), 'My Summary');
 
     assert.match(await module.html(), /<head>.*<title>My Title<\/title>.*?<\/head>/gms);
     assert.match(await module.html(), /<body>\s*<span id="summary".*?My Summary<\/span>/gms);
