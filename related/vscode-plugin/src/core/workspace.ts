@@ -29,7 +29,7 @@ export class Workspace {
   static #context: vscode.ExtensionContext;
   static #manifestContext: ManifestContext;
   static #workspaceIndex: ManifestIndex;
-  static #importToFile: Record<string, string | undefined> = {};
+  static #importToFilePath: Record<string, string | undefined> = {};
 
   static readonly folder: vscode.WorkspaceFolder;
 
@@ -131,7 +131,7 @@ export class Workspace {
    * Try to get file location from import, relying on manifest
    */
   static resolveManifestFileFromImport(imp: string): string | undefined {
-    let resolved = this.#importToFile[imp];
+    let resolved = this.#importToFilePath[imp];
 
     // Special provision for local files
     if (!resolved && imp.startsWith(this.moduleName)) {
@@ -157,7 +157,7 @@ export class Workspace {
       }
     }
 
-    return (this.#importToFile[imp] = resolved);
+    return (this.#importToFilePath[imp] = resolved);
   }
 
   /** Resolve a package command without requiring a built manifest */
