@@ -29,9 +29,9 @@ class RepoPublishTests {
       for (const moduleFolder of moduleFolders) {
         const module = { sourcePath: path.resolve(Runtime.workspace.path, moduleFolder) } as IndexedModule;
         const packedFiles = await PackageManager.validatePackedTarball(module);
-        assert.ok(packedFiles.some(file => file === 'dist/index.js'));
-        assert.ok(packedFiles.some(file => file === 'dist/index.d.ts'));
-        assert.ok(packedFiles.some(file => file === 'dist/index.js.map'));
+        assert.some(packedFiles, file => file === 'dist/index.js');
+        assert.some(packedFiles, file => file === 'dist/index.d.ts');
+        assert.some(packedFiles, file => file === 'dist/index.js.map');
         assert.notOk(packedFiles.some(file => file.startsWith('src/') || file.startsWith('test/') || file.endsWith('.d.ts.map')));
       }
     } finally {

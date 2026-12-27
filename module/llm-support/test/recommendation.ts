@@ -42,7 +42,7 @@ class LlmSupportRecommendationTest {
     const output = await recommend({ categories: ['email'] });
 
     assert.greaterThan(output.snippets.length, 0);
-    assert.ok(output.snippets.some(item => item.capabilityTags.includes('email')));
+    assert.some(output.snippets, item => item.capabilityTags.includes('email'));
   }
 
   @Test()

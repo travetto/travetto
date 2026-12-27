@@ -239,6 +239,44 @@ export class Assert {
   }
 
   /**
+   * Assert that at least one item in `items` matches `predicate`
+   */
+  static some<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      Iterator.from(items).some(predicate),
+      'some',
+      this.some,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected at least one item to match predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'some',
+          stackStartFn: this.some
+        })
+    );
+  }
+
+  /**
+   * Assert that every item in `items` matches `predicate`
+   */
+  static every<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      Iterator.from(items).every(predicate),
+      'every',
+      this.every,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected every item to match predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'every',
+          stackStartFn: this.every
+        })
+    );
+  }
+
+  /**
    * Assert that `actual` is strictly greater than `expected`
    */
   static greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void {

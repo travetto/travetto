@@ -119,6 +119,12 @@ class AssertSuite {
     assert.startsWith('hello world', 'hello');
     assert.endsWith('hello world', 'world');
 
+    assert.some([1, 2, 3], value => value > 2);
+    assert.some(new Set(['alpha', 'beta']), value => value.startsWith('b'));
+    assert.every([2, 4, 6], value => value % 2 === 0);
+    assert.every(new Set(['alpha', 'apricot']), value => value.startsWith('a'));
+    assert.every([], () => false);
+
     assert.greaterThan(5, 2);
     assert.greaterThan(5n, 2n);
     assert.lessThan(2, 5);
@@ -173,6 +179,9 @@ class AssertSuite {
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
     assert.throws(() => assert.startsWith('hello world', 'world'), AssertionError);
     assert.throws(() => assert.endsWith('hello world', 'hello'), AssertionError);
+    assert.throws(() => assert.some([1, 2, 3], value => value > 5), AssertionError);
+    assert.throws(() => assert.some([], () => true), AssertionError);
+    assert.throws(() => assert.every([1, 2, 3], value => value % 2 === 0), AssertionError);
     assert.throws(() => assert.greaterThan(2, 2), AssertionError);
     assert.throws(() => assert.lessThan(2, 2), AssertionError);
     assert.throws(() => assert.greaterThanOrEqual(1, 2), AssertionError);
@@ -184,23 +193,25 @@ class AssertSuite {
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
-    assert.ok(captured.some(item => item.operator === 'exists'));
-    assert.ok(captured.some(item => item.operator === 'notOk'));
-    assert.ok(captured.some(item => item.operator === 'hasProperty'));
-    assert.ok(captured.some(item => item.operator === 'doesNotHaveProperty'));
-    assert.ok(captured.some(item => item.operator === 'instanceOf'));
-    assert.ok(captured.some(item => item.operator === 'includes'));
-    assert.ok(captured.some(item => item.operator === 'doesNotInclude'));
-    assert.ok(captured.some(item => item.operator === 'startsWith'));
-    assert.ok(captured.some(item => item.operator === 'endsWith'));
-    assert.ok(captured.some(item => item.operator === 'greaterThan'));
-    assert.ok(captured.some(item => item.operator === 'lessThan'));
-    assert.ok(captured.some(item => item.operator === 'greaterThanOrEqual'));
-    assert.ok(captured.some(item => item.operator === 'lessThanOrEqual'));
-    assert.ok(captured.some(item => item.operator === 'isEmpty'));
-    assert.ok(captured.some(item => item.operator === 'isNotEmpty'));
-    assert.ok(captured.some(item => item.operator === 'hasSize'));
-    assert.ok(captured.some(item => item.operator === 'inRange'));
-    assert.ok(captured.some(item => item.operator === 'typeOf'));
+    assert.some(captured, item => item.operator === 'exists');
+    assert.some(captured, item => item.operator === 'notOk');
+    assert.some(captured, item => item.operator === 'hasProperty');
+    assert.some(captured, item => item.operator === 'doesNotHaveProperty');
+    assert.some(captured, item => item.operator === 'instanceOf');
+    assert.some(captured, item => item.operator === 'includes');
+    assert.some(captured, item => item.operator === 'doesNotInclude');
+    assert.some(captured, item => item.operator === 'startsWith');
+    assert.some(captured, item => item.operator === 'endsWith');
+    assert.some(captured, item => item.operator === 'some');
+    assert.some(captured, item => item.operator === 'every');
+    assert.some(captured, item => item.operator === 'greaterThan');
+    assert.some(captured, item => item.operator === 'lessThan');
+    assert.some(captured, item => item.operator === 'greaterThanOrEqual');
+    assert.some(captured, item => item.operator === 'lessThanOrEqual');
+    assert.some(captured, item => item.operator === 'isEmpty');
+    assert.some(captured, item => item.operator === 'isNotEmpty');
+    assert.some(captured, item => item.operator === 'hasSize');
+    assert.some(captured, item => item.operator === 'inRange');
+    assert.some(captured, item => item.operator === 'typeOf');
   }
 }

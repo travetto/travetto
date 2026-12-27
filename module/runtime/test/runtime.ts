@@ -6,7 +6,7 @@ class RuntimeIndexTests {
   @Test()
   testFind() {
     const files = RuntimeIndex.find({ folder: f => f === 'test' });
-    assert.ok(files.some(x => x.outputFilePath.endsWith('test/runtime.js')));
+    assert.some(files, x => x.outputFilePath.endsWith('test/runtime.js'));
   }
 
   @Test()
