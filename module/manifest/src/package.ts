@@ -47,9 +47,7 @@ export class PackageUtil {
         const resolved = path.toPosix(this.resolveImport(name, root));
         const marker = `/node_modules/${name}/`;
         const markerIndex = resolved.lastIndexOf(marker);
-        return markerIndex >= 0
-          ? resolved.slice(0, markerIndex + marker.length - 1)
-          : path.join(resolved.split(name)[0], name);
+        return markerIndex >= 0 ? resolved.slice(0, markerIndex + marker.length - 1) : path.join(resolved.split(name)[0], name);
       } catch {
         // When import lookup fails
         let folder = root ?? process.cwd();
