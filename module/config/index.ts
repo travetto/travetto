@@ -1,5 +1,3 @@
-export type {} from './src/trv.ts';
-
 export * from './src/decorator.ts';
 export * from './src/parser/json.ts';
 export * from './src/parser/properties.ts';

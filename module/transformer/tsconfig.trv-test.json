@@ -2,7 +2,7 @@
   "extends": "./tsconfig.trv.json",
   "compilerOptions": {
     "composite": false,
-    "noEmit": true,
+    "noEmit": false,
     "rootDir": "${configDir}",
     "outDir": "${configDir}/dist"
   },

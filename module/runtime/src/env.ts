@@ -52,6 +52,20 @@ export interface EnvData {
    */
   TRV_LOG_LEVEL: LogInput;
   /**
+   * Determines whether or not to augment console log information
+   * @default false
+   */
+  TRV_LOG_PLAIN: boolean;
+  /**
+   * Determines if we should log time when logging,
+   * @default ms
+   */
+  TRV_LOG_TIME: false | 'ms' | 's';
+  /**
+   * Configuration profiles
+   */
+  TRV_PROFILES: string[];
+  /**
    * Automatically run `trvc -b` before executing `trv` (defaults to `true` in CI and for `pack`, `pack:*`, `lint`, `lint:*`, and `test`; set `false` to opt out). Set to `false` for child processes after building.
    * @default false
    */

@@ -169,10 +169,7 @@ export class CompilerProgram {
 
     return {
       ...options,
-      noEmit: this.#noEmit,
-      sourceRoot: this.#manifest.workspace.path,
-      rootDir: this.#manifest.workspace.path,
-      outDir: options.outDir ?? path.resolve(this.#manifest.workspace.path, this.#manifest.build.outputFolder)
+      noEmit: this.#noEmit
     };
   }
 
