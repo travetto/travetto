@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
 import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';

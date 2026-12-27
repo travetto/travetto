@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 
-import { type ManifestIndex } from '@travetto/manifest';
+import { type ManifestIndex, path } from '@travetto/manifest';
 import { JSONUtil, RuntimeIndex } from '@travetto/runtime';
 
 import type { TestConsumerShape } from '../consumer/types.ts';

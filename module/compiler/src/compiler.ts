@@ -1,8 +1,7 @@
 import { setMaxListeners } from 'node:events';
 import { existsSync, watch as watchFs } from 'node:fs';
-import path from 'node:path';
 
-import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CommonUtil } from './common.ts';

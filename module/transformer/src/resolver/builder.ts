@@ -1,9 +1,7 @@
-import path from 'node:path';
-
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil } from '@travetto/manifest';
+import { ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { type TemplateLiteralPart, transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
