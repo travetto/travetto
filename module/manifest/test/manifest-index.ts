@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import {
   getManifestContext,
@@ -77,32 +76,32 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyResolvePackageCommandUsesPackageResolution() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-cmd-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-cmd-test-')))
     );
     try {
-      const workspacePath = nativePath.join(temporaryDirectory, 'ws');
-      const ownerPath = nativePath.join(workspacePath, 'module', 'owner');
-      const toolPath = nativePath.join(workspacePath, 'module', 'tool');
-      const stringDependencyPath = nativePath.join(ownerPath, 'node_modules', 'string-bin-pkg');
-      const storePackagePath = nativePath.join(workspacePath, 'node_modules', '.pnpm', 'ox-tool@1.0.0', 'node_modules', 'ox-tool');
-      const linkedDependencyPath = nativePath.join(ownerPath, 'node_modules', 'ox-tool');
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const ownerPath = path.join(workspacePath, 'module', 'owner');
+      const toolPath = path.join(workspacePath, 'module', 'tool');
+      const stringDependencyPath = path.join(ownerPath, 'node_modules', 'string-bin-pkg');
+      const storePackagePath = path.join(workspacePath, 'node_modules', '.pnpm', 'ox-tool@1.0.0', 'node_modules', 'ox-tool');
+      const linkedDependencyPath = path.join(ownerPath, 'node_modules', 'ox-tool');
 
       await fs.promises.mkdir(ownerPath, { recursive: true });
       await fs.promises.mkdir(toolPath, { recursive: true });
-      await fs.promises.mkdir(nativePath.join(stringDependencyPath, 'bin'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(storePackagePath, 'dist'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(storePackagePath, 'bin'), { recursive: true });
+      await fs.promises.mkdir(path.join(stringDependencyPath, 'bin'), { recursive: true });
+      await fs.promises.mkdir(path.join(storePackagePath, 'dist'), { recursive: true });
+      await fs.promises.mkdir(path.join(storePackagePath, 'bin'), { recursive: true });
 
       await fs.promises.writeFile(
-        nativePath.join(toolPath, 'package.json'),
+        path.join(toolPath, 'package.json'),
         JSON.stringify({ name: '@test/tool', version: '1.0.0', bin: { 'tool-cli': 'bin/tool-cli.js' } })
       );
       await fs.promises.writeFile(
-        nativePath.join(stringDependencyPath, 'package.json'),
+        path.join(stringDependencyPath, 'package.json'),
         JSON.stringify({ name: 'string-bin-pkg', version: '1.0.0', bin: 'bin/string-cli.js' })
       );
       await fs.promises.writeFile(
-        nativePath.join(storePackagePath, 'package.json'),
+        path.join(storePackagePath, 'package.json'),
         JSON.stringify({
           name: 'ox-tool',
           version: '1.0.0',
@@ -111,7 +110,7 @@ class ManifestIndexCommandTests {
           bin: { 'ox-tool': 'bin/ox-tool.js', 'ox-extra': 'bin/ox-extra.js' }
         })
       );
-      await fs.promises.writeFile(nativePath.join(storePackagePath, 'dist', 'index.js'), 'export default 1;\n');
+      await fs.promises.writeFile(path.join(storePackagePath, 'dist', 'index.js'), 'export default 1;\n');
       await fs.promises.symlink(storePackagePath, linkedDependencyPath, 'dir');
 
       const index = new ManifestIndex(buildTestManifest(workspacePath));
@@ -119,17 +118,17 @@ class ManifestIndexCommandTests {
       assert.exists(ownerModule);
 
       // Resolves from manifest module directly (explicit and default command)
-      assert.strictEqual(index.resolvePackageCommand('@test/tool', 'tool-cli'), nativePath.join(toolPath, 'bin', 'tool-cli.js'));
-      assert.strictEqual(index.resolvePackageCommand('@test/tool'), nativePath.join(toolPath, 'bin', 'tool-cli.js'));
+      assert.strictEqual(index.resolvePackageCommand('@test/tool', 'tool-cli'), path.join(toolPath, 'bin', 'tool-cli.js'));
+      assert.strictEqual(index.resolvePackageCommand('@test/tool'), path.join(toolPath, 'bin', 'tool-cli.js'));
 
       // Resolves unhoisted dependency via owner module (string bin + .pnpm-stored map bin)
       assert.strictEqual(
         index.resolvePackageCommand('string-bin-pkg', undefined, ownerModule),
-        nativePath.join(stringDependencyPath, 'bin', 'string-cli.js')
+        path.join(stringDependencyPath, 'bin', 'string-cli.js')
       );
       assert.strictEqual(
         index.resolvePackageCommand('ox-tool', 'ox-extra', '@test/owner'),
-        nativePath.join(storePackagePath, 'bin', 'ox-extra.js')
+        path.join(storePackagePath, 'bin', 'ox-extra.js')
       );
 
       // Throws when command does not exist in package bin
@@ -146,7 +145,7 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyStructuralManifestAndLocation() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-struct-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-struct-test-')))
     );
     try {
       assert.deepStrictEqual(ManifestModuleUtil.transformFile('src/service.ts'), ['src/service.ts', 'ts']);
@@ -159,7 +158,7 @@ class ManifestIndexCommandTests {
       };
       assert.strictEqual(
         ManifestUtil.getManifestLocation(singleManifest, '@test/main'),
-        nativePath.join(temporaryDirectory, '.trv', 'manifest.json')
+        path.join(temporaryDirectory, '.trv', 'manifest.json')
       );
 
       const monoManifest = buildTestManifest(temporaryDirectory);
@@ -172,14 +171,14 @@ class ManifestIndexCommandTests {
         src: [ManifestModuleUtil.transformFile('src/main.ts')]
       };
 
-      assert.strictEqual(ManifestUtil.getManifestLocation(monoManifest), nativePath.join(temporaryDirectory, '.trv', 'manifest.json'));
+      assert.strictEqual(ManifestUtil.getManifestLocation(monoManifest), path.join(temporaryDirectory, '.trv', 'manifest.json'));
       assert.strictEqual(
         ManifestUtil.getManifestLocation(monoManifest, 'test-workspace'),
-        nativePath.join(temporaryDirectory, '.trv', 'manifest.json')
+        path.join(temporaryDirectory, '.trv', 'manifest.json')
       );
       assert.strictEqual(
         ManifestUtil.getManifestLocation(monoManifest, '@test/owner'),
-        nativePath.join(temporaryDirectory, '.trv', 'manifests', '@test/owner.json')
+        path.join(temporaryDirectory, '.trv', 'manifests', '@test/owner.json')
       );
 
       const index = new ManifestIndex(monoManifest);
@@ -219,10 +218,10 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyExternalDistScanningAndFindSourceOnly() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-ext-dist-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-ext-dist-test-')))
     );
     const writeText = async (file: string, content = ''): Promise<void> => {
-      await fs.promises.mkdir(nativePath.dirname(file), { recursive: true });
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, content, 'utf8');
     };
     const makePackageModule = (name: string, sourceFolder: string, workspace = false): PackageModule => ({
@@ -232,7 +231,7 @@ class ManifestIndexCommandTests {
       workspace,
       production: true,
       sourceFolder,
-      outputFolder: nativePath.join(sourceFolder, 'dist'),
+      outputFolder: path.join(sourceFolder, 'dist'),
       state: {
         travetto: {},
         dependencies: new Set(),
@@ -243,38 +242,38 @@ class ManifestIndexCommandTests {
     });
 
     try {
-      const workspacePath = nativePath.join(temporaryDirectory, 'app');
-      const compiledExternalPath = nativePath.join(workspacePath, 'node_modules', '@ext', 'compiled');
-      const legacyExternalPath = nativePath.join(workspacePath, 'node_modules', '@ext', 'legacy');
-      const plainJsExternalPath = nativePath.join(workspacePath, 'node_modules', '@ext', 'plain-js');
-      const workspaceSourcePath = nativePath.join(workspacePath, 'src');
+      const workspacePath = path.join(temporaryDirectory, 'app');
+      const compiledExternalPath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
+      const legacyExternalPath = path.join(workspacePath, 'node_modules', '@ext', 'legacy');
+      const plainJsExternalPath = path.join(workspacePath, 'node_modules', '@ext', 'plain-js');
+      const workspaceSourcePath = path.join(workspacePath, 'src');
 
-      await writeText(nativePath.join(workspacePath, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }));
-      await writeText(nativePath.join(workspaceSourcePath, 'app.ts'), 'export const app = 1;\n');
+      await writeText(path.join(workspacePath, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }));
+      await writeText(path.join(workspaceSourcePath, 'app.ts'), 'export const app = 1;\n');
 
       // 1. Pre-compiled external package with dist/ and top-level assets (no src/)
-      await writeText(nativePath.join(compiledExternalPath, 'package.json'), JSON.stringify({ name: '@ext/compiled', version: '1.0.0' }));
-      await writeText(nativePath.join(compiledExternalPath, 'dist/index.js'), "export * from './src/service.js';\n");
-      await writeText(nativePath.join(compiledExternalPath, 'dist/index.js.map'), '{}');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/index.d.ts'), 'export {};\n');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/index.d.ts.map'), '{}');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/src/service.js'), 'export const service = 1;\n');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/src/service.js.map'), '{}');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/src/service.d.ts'), 'export declare const service = 1;\n');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/support/transformer.sample.js'), 'export const transformers = [];\n');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/support/transformer.sample.d.ts'), 'export {};\n');
-      await writeText(nativePath.join(compiledExternalPath, 'dist/support/cli.sample.js'), 'export const cli = 1;\n');
-      await writeText(nativePath.join(compiledExternalPath, 'bin/sample-cli.js'), '#!/usr/bin/env node\n');
-      await writeText(nativePath.join(compiledExternalPath, 'resources/config.yml'), 'key: value\n');
-      await writeText(nativePath.join(compiledExternalPath, 'support/fixtures/data.json'), '{}');
+      await writeText(path.join(compiledExternalPath, 'package.json'), JSON.stringify({ name: '@ext/compiled', version: '1.0.0' }));
+      await writeText(path.join(compiledExternalPath, 'dist/index.js'), "export * from './src/service.js';\n");
+      await writeText(path.join(compiledExternalPath, 'dist/index.js.map'), '{}');
+      await writeText(path.join(compiledExternalPath, 'dist/index.d.ts'), 'export {};\n');
+      await writeText(path.join(compiledExternalPath, 'dist/index.d.ts.map'), '{}');
+      await writeText(path.join(compiledExternalPath, 'dist/src/service.js'), 'export const service = 1;\n');
+      await writeText(path.join(compiledExternalPath, 'dist/src/service.js.map'), '{}');
+      await writeText(path.join(compiledExternalPath, 'dist/src/service.d.ts'), 'export declare const service = 1;\n');
+      await writeText(path.join(compiledExternalPath, 'dist/support/transformer.sample.js'), 'export const transformers = [];\n');
+      await writeText(path.join(compiledExternalPath, 'dist/support/transformer.sample.d.ts'), 'export {};\n');
+      await writeText(path.join(compiledExternalPath, 'dist/support/cli.sample.js'), 'export const cli = 1;\n');
+      await writeText(path.join(compiledExternalPath, 'bin/sample-cli.js'), '#!/usr/bin/env node\n');
+      await writeText(path.join(compiledExternalPath, 'resources/config.yml'), 'key: value\n');
+      await writeText(path.join(compiledExternalPath, 'support/fixtures/data.json'), '{}');
 
       // 2. Legacy external Travetto package shipping raw .ts without dist/
-      await writeText(nativePath.join(legacyExternalPath, 'package.json'), JSON.stringify({ name: '@ext/legacy', version: '1.0.0' }));
-      await writeText(nativePath.join(legacyExternalPath, 'src/legacy.ts'), 'export const legacy = 1;\n');
+      await writeText(path.join(legacyExternalPath, 'package.json'), JSON.stringify({ name: '@ext/legacy', version: '1.0.0' }));
+      await writeText(path.join(legacyExternalPath, 'src/legacy.ts'), 'export const legacy = 1;\n');
 
       // 3. External pure-.js Travetto package without dist/
-      await writeText(nativePath.join(plainJsExternalPath, 'package.json'), JSON.stringify({ name: '@ext/plain-js', version: '1.0.0' }));
-      await writeText(nativePath.join(plainJsExternalPath, 'src/plain.js'), 'export const plain = 1;\n');
+      await writeText(path.join(plainJsExternalPath, 'package.json'), JSON.stringify({ name: '@ext/plain-js', version: '1.0.0' }));
+      await writeText(path.join(plainJsExternalPath, 'src/plain.js'), 'export const plain = 1;\n');
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
@@ -353,17 +352,17 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyInPlaceOutputPathMapping() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-inplace-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-inplace-test-')))
     );
     const writeJson = async (file: string, content: Record<string, unknown>): Promise<void> => {
-      await fs.promises.mkdir(nativePath.dirname(file), { recursive: true });
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, JSON.stringify(content, undefined, 2), 'utf8');
     };
 
     try {
-      const workspacePath = nativePath.join(temporaryDirectory, 'ws');
-      const appSourcePath = nativePath.join(workspacePath, 'module', 'app');
-      const externalSourcePath = nativePath.join(workspacePath, 'node_modules', '@ext', 'compiled');
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const appSourcePath = path.join(workspacePath, 'module', 'app');
+      const externalSourcePath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
 
       const inPlaceManifest: ManifestRoot = {
         generated: Date.now(),
@@ -438,62 +437,62 @@ class ManifestIndexCommandTests {
       const rootModule = index.getModule('@test/root')!;
       const externalModule = index.getModule('@ext/compiled')!;
 
-      assert.strictEqual(appModule.outputPath, nativePath.join(appSourcePath, 'dist'));
-      assert.strictEqual(rootModule.outputPath, nativePath.join(workspacePath, 'dist'));
-      assert.strictEqual(externalModule.outputPath, nativePath.join(externalSourcePath, 'dist'));
+      assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'dist'));
+      assert.strictEqual(rootModule.outputPath, path.join(workspacePath, 'dist'));
+      assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
 
       // Publishable outputs map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/index.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/src/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFilePath, path.join(appSourcePath, 'dist/index.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/service.js'));
       assert.strictEqual(
         index.getFromImport('@test/app/support/cli.run.ts')?.outputFilePath,
-        nativePath.join(appSourcePath, 'dist/support/cli.run.js')
+        path.join(appSourcePath, 'dist/support/cli.run.js')
       );
       assert.strictEqual(
         index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFilePath,
-        nativePath.join(appSourcePath, 'dist/support/transformer.sample.js')
+        path.join(appSourcePath, 'dist/support/transformer.sample.js')
       );
-      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/bin/tool.js'));
-      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFilePath, nativePath.join(workspacePath, 'dist/src/entry.js'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFilePath, path.join(appSourcePath, 'dist/bin/tool.js'));
+      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFilePath, path.join(workspacePath, 'dist/src/entry.js'));
       assert.strictEqual(
         index.getFromImport('@ext/compiled/src/service.js')?.outputFilePath,
-        nativePath.join(externalSourcePath, 'dist/src/service.js')
+        path.join(externalSourcePath, 'dist/src/service.js')
       );
 
       // Test/doc outputs also map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/test/service.js'));
-      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/doc/example.js'));
-      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFilePath, nativePath.join(appSourcePath, 'dist/DOC.js'));
+      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/test/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFilePath, path.join(appSourcePath, 'dist/doc/example.js'));
+      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFilePath, path.join(appSourcePath, 'dist/DOC.js'));
 
       // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFilePath, nativePath.join(appSourcePath, 'bin/cli.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath, nativePath.join(appSourcePath, 'dist/src/global.d.ts'));
-      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFilePath, nativePath.join(appSourcePath, 'package.json'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFilePath, path.join(appSourcePath, 'bin/cli.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/global.d.ts'));
+      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFilePath, path.join(appSourcePath, 'package.json'));
       assert.strictEqual(
         index.getFromImport('@test/app/resources/config.yml')?.outputFilePath,
-        nativePath.join(appSourcePath, 'resources/config.yml')
+        path.join(appSourcePath, 'resources/config.yml')
       );
       assert.strictEqual(
         index.getFromImport('@test/app/support/fixtures/data.json')?.outputFilePath,
-        nativePath.join(appSourcePath, 'support/fixtures/data.json')
+        path.join(appSourcePath, 'support/fixtures/data.json')
       );
       assert.strictEqual(
         index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFilePath,
-        nativePath.join(appSourcePath, 'test/fixtures/sample.txt')
+        path.join(appSourcePath, 'test/fixtures/sample.txt')
       );
 
       // Reverse lookup via outputFile works for src and test outputs in dist/
-      assert.strictEqual(index.getEntry(nativePath.join(appSourcePath, 'dist/src/service.js'))?.import, '@test/app/src/service.ts');
-      assert.strictEqual(index.getEntry(nativePath.join(appSourcePath, 'dist/test/service.js'))?.import, '@test/app/test/service.ts');
+      assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/src/service.js'))?.import, '@test/app/src/service.ts');
+      assert.strictEqual(index.getEntry(path.join(appSourcePath, 'dist/test/service.js'))?.import, '@test/app/test/service.ts');
 
       // PackageModuleVisitor assigns in-place outputFolder
-      await writeJson(nativePath.join(workspacePath, 'package.json'), {
+      await writeJson(path.join(workspacePath, 'package.json'), {
         name: 'test-workspace',
         version: '1.0.0',
         type: 'module',
         workspaces: ['module/*']
       });
-      await writeJson(nativePath.join(appSourcePath, 'package.json'), {
+      await writeJson(path.join(appSourcePath, 'package.json'), {
         name: '@test/app',
         version: '1.0.0',
         type: 'module',
@@ -532,16 +531,16 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyDaemonlessEnsureManifest() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'ensure-manifest-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ensure-manifest-test-')))
     );
     try {
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(
-        nativePath.join(temporaryDirectory, 'package.json'),
+        path.join(temporaryDirectory, 'package.json'),
         JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
-      await fs.promises.writeFile(nativePath.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: temporaryDirectory, mono: false, manager: 'npm' },
@@ -551,7 +550,7 @@ class ManifestIndexCommandTests {
 
       const initial = await ManifestUtil.ensureManifest(context);
       assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context, context.main.name)), true);
-      assert.strictEqual(fs.existsSync(nativePath.join(temporaryDirectory, '.trv', 'external-modules.json')), true);
+      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'external-modules.json')), true);
       assert.strictEqual(
         initial.modules['test-app'].files.src?.some(([file]) => file === 'src/alpha.ts'),
         true
@@ -560,7 +559,7 @@ class ManifestIndexCommandTests {
       const second = await ManifestUtil.ensureManifest(context);
       assert.strictEqual(second.generated, initial.generated);
 
-      await fs.promises.writeFile(nativePath.join(temporaryDirectory, 'src', 'beta.ts'), 'export const beta = 2;\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'beta.ts'), 'export const beta = 2;\n', 'utf8');
       const updated = await ManifestUtil.ensureManifest(context);
       assert.notStrictEqual(updated.generated, initial.generated);
       assert.strictEqual(
@@ -577,20 +576,20 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyCustomOutputFolderFlowsToWorkspaceModulesOnly() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-custom-out-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-custom-out-test-')))
     );
     const writeFile = async (file: string, content: string): Promise<void> => {
-      await fs.promises.mkdir(nativePath.dirname(file), { recursive: true });
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, content, 'utf8');
     };
 
     try {
-      const workspacePath = nativePath.join(temporaryDirectory, 'ws');
-      const appSourcePath = nativePath.join(workspacePath, 'module', 'app');
-      const externalSourcePath = nativePath.join(workspacePath, 'node_modules', '@ext', 'compiled');
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const appSourcePath = path.join(workspacePath, 'module', 'app');
+      const externalSourcePath = path.join(workspacePath, 'node_modules', '@ext', 'compiled');
 
       await writeFile(
-        nativePath.join(workspacePath, 'package.json'),
+        path.join(workspacePath, 'package.json'),
         JSON.stringify({
           name: 'custom-out-workspace',
           version: '1.0.0',
@@ -600,7 +599,7 @@ class ManifestIndexCommandTests {
         })
       );
       await writeFile(
-        nativePath.join(appSourcePath, 'package.json'),
+        path.join(appSourcePath, 'package.json'),
         JSON.stringify({
           name: '@test/app',
           version: '1.0.0',
@@ -609,9 +608,9 @@ class ManifestIndexCommandTests {
           travetto: {}
         })
       );
-      await writeFile(nativePath.join(appSourcePath, 'src', 'service.ts'), 'export const service = 1;\n');
+      await writeFile(path.join(appSourcePath, 'src', 'service.ts'), 'export const service = 1;\n');
       await writeFile(
-        nativePath.join(externalSourcePath, 'package.json'),
+        path.join(externalSourcePath, 'package.json'),
         JSON.stringify({
           name: '@ext/compiled',
           version: '1.0.0',
@@ -619,7 +618,7 @@ class ManifestIndexCommandTests {
           travetto: {}
         })
       );
-      await writeFile(nativePath.join(externalSourcePath, 'dist', 'src', 'helper.js'), 'export const helper = 1;\n');
+      await writeFile(path.join(externalSourcePath, 'dist', 'src', 'helper.js'), 'export const helper = 1;\n');
 
       const context: ManifestContext = {
         workspace: { name: 'custom-out-workspace', path: workspacePath, mono: true, manager: 'npm' },
@@ -633,17 +632,17 @@ class ManifestIndexCommandTests {
       const externalModule = index.getModule('@ext/compiled')!;
 
       assert.strictEqual(appModule.outputFolder, 'module/app/build-out');
-      assert.strictEqual(appModule.outputPath, nativePath.join(appSourcePath, 'build-out'));
+      assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'build-out'));
       assert.strictEqual(
         index.getFromImport('@test/app/src/service.ts')?.outputFilePath,
-        nativePath.join(appSourcePath, 'build-out', 'src', 'service.js')
+        path.join(appSourcePath, 'build-out', 'src', 'service.js')
       );
 
       assert.strictEqual(externalModule.outputFolder, 'node_modules/@ext/compiled/dist');
-      assert.strictEqual(externalModule.outputPath, nativePath.join(externalSourcePath, 'dist'));
+      assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
       assert.strictEqual(
         index.getFromImport('@ext/compiled/src/helper.js')?.outputFilePath,
-        nativePath.join(externalSourcePath, 'dist', 'src', 'helper.js')
+        path.join(externalSourcePath, 'dist', 'src', 'helper.js')
       );
     } finally {
       ManifestModuleUtil.clearScanCache();
@@ -655,16 +654,16 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyEnsureManifestPreservesCustomOutputFolder() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-preserve-out-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-out-test-')))
     );
     const originalWorkingDirectory = process.cwd();
     const originalModule = process.env.TRV_MODULE;
     try {
       delete process.env.TRV_MODULE;
-      const packageJsonPath = nativePath.join(temporaryDirectory, 'package.json');
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'src'), { recursive: true });
+      const packageJsonPath = path.join(temporaryDirectory, 'package.json');
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(packageJsonPath, JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }), 'utf8');
-      await fs.promises.writeFile(nativePath.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
 
       process.chdir(temporaryDirectory);
 
@@ -720,21 +719,21 @@ class ManifestIndexCommandTests {
   @Test()
   async verifyEnsureManifestPreservesWorkspaceRootOutputFolderForSubmodule() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-preserve-root-out-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-root-out-test-')))
     );
     const originalWorkingDirectory = process.cwd();
     const originalModule = process.env.TRV_MODULE;
     const writeFile = async (file: string, content: string): Promise<void> => {
-      await fs.promises.mkdir(nativePath.dirname(file), { recursive: true });
+      await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, content, 'utf8');
     };
     try {
       delete process.env.TRV_MODULE;
-      const workspacePath = nativePath.join(temporaryDirectory, 'ws');
-      const submodulePath = nativePath.join(workspacePath, 'module', 'app');
+      const workspacePath = path.join(temporaryDirectory, 'ws');
+      const submodulePath = path.join(workspacePath, 'module', 'app');
 
       await writeFile(
-        nativePath.join(workspacePath, 'package.json'),
+        path.join(workspacePath, 'package.json'),
         JSON.stringify({
           name: 'preserve-root-out-workspace',
           version: '1.0.0',
@@ -743,7 +742,7 @@ class ManifestIndexCommandTests {
         })
       );
       await writeFile(
-        nativePath.join(submodulePath, 'package.json'),
+        path.join(submodulePath, 'package.json'),
         JSON.stringify({
           name: '@test/app',
           version: '1.0.0',
@@ -751,7 +750,7 @@ class ManifestIndexCommandTests {
           travetto: {}
         })
       );
-      await writeFile(nativePath.join(submodulePath, 'src', 'service.ts'), 'export const service = 1;\n');
+      await writeFile(path.join(submodulePath, 'src', 'service.ts'), 'export const service = 1;\n');
 
       // Seed only the workspace root .trv/manifest.json with custom build.outputFolder
       const rootContext: ManifestContext = {
@@ -805,13 +804,13 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyLookupTrieNestedPackageIsolation() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trie-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trie-test-'));
     try {
-      const cliDirectory = nativePath.join(tempDirectory, 'module', 'cli');
-      const nestedDirectory = nativePath.join(cliDirectory, 'nested-package', 'support');
+      const cliDirectory = path.join(tempDirectory, 'module', 'cli');
+      const nestedDirectory = path.join(cliDirectory, 'nested-package', 'support');
       await fs.promises.mkdir(nestedDirectory, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(cliDirectory, 'package.json'), '{}');
-      await fs.promises.writeFile(nativePath.join(nestedDirectory, 'package.json'), '{}');
+      await fs.promises.writeFile(path.join(cliDirectory, 'package.json'), '{}');
+      await fs.promises.writeFile(path.join(nestedDirectory, 'package.json'), '{}');
 
       const lookup = ManifestUtil.lookupTrie(
         [{ name: '@travetto/cli', sourceFolder: 'module/cli' }],
@@ -828,32 +827,32 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyLockfileWorkspaceBoundary() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'ctx-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ctx-test-'));
     try {
       const monoRoot = path.toPosix(path.resolve(tempDirectory, 'mono'));
       const standaloneDirectory = path.toPosix(path.resolve(monoRoot, 'related', 'standalone'));
       const nestedDirectory = path.toPosix(path.resolve(monoRoot, 'module', 'member'));
 
-      await fs.promises.mkdir(nativePath.join(standaloneDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(nestedDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(standaloneDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(nestedDirectory, 'src'), { recursive: true });
 
       await fs.promises.writeFile(
-        nativePath.join(monoRoot, 'package.json'),
+        path.join(monoRoot, 'package.json'),
         JSON.stringify({ name: 'mono-root', type: 'module', workspaces: ['module/*'] })
       );
       await fs.promises.writeFile(
-        nativePath.join(standaloneDirectory, 'package.json'),
+        path.join(standaloneDirectory, 'package.json'),
         JSON.stringify({ name: 'standalone-pkg', type: 'module' })
       );
-      await fs.promises.writeFile(nativePath.join(standaloneDirectory, 'package-lock.json'), '{}');
-      await fs.promises.writeFile(nativePath.join(nestedDirectory, 'package.json'), JSON.stringify({ name: 'member-pkg', type: 'module' }));
+      await fs.promises.writeFile(path.join(standaloneDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(nestedDirectory, 'package.json'), JSON.stringify({ name: 'member-pkg', type: 'module' }));
 
-      const standaloneContext = getManifestContext(nativePath.join(standaloneDirectory, 'src'));
+      const standaloneContext = getManifestContext(path.join(standaloneDirectory, 'src'));
       assert.strictEqual(standaloneContext.workspace.mono, false);
       assert.strictEqual(standaloneContext.workspace.path, standaloneDirectory);
       assert.strictEqual(standaloneContext.workspace.name, 'standalone-pkg');
 
-      const memberContext = getManifestContext(nativePath.join(nestedDirectory, 'src'));
+      const memberContext = getManifestContext(path.join(nestedDirectory, 'src'));
       assert.strictEqual(memberContext.workspace.mono, true);
       assert.strictEqual(memberContext.workspace.path, monoRoot);
       assert.strictEqual(memberContext.main.name, 'member-pkg');

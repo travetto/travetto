@@ -1,4 +1,3 @@
-import nativePath from 'node:path';
 
 import * as ts from 'typescript/ast';
 
@@ -15,7 +14,7 @@ export class ImportUtil {
    */
   static optionalResolve(file: string, base?: string): string {
     if (base && ManifestModuleUtil.getFileType(base) === 'ts') {
-      base = nativePath.dirname(base);
+      base = path.dirname(base);
     }
     if (base && file.startsWith('.')) {
       return path.resolve(base, file);

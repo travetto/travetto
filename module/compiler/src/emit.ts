@@ -1,4 +1,3 @@
-import nativePath from 'node:path';
 
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
@@ -207,7 +206,7 @@ export class CompilerEmitUtil {
     }
 
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
-      outputFileName: nativePath.basename(outputLocation),
+      outputFileName: path.basename(outputLocation),
       sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
       relativeSourcePath: path.relative(workspacePath, sourcePath)
     });
@@ -218,7 +217,7 @@ export class CompilerEmitUtil {
     const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(resolved.outputLocation));
     let outputText = patched.outputText;
     if (patched.sourceMapText) {
-      const mapFileName = `${nativePath.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
+      const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
       outputs.push({
         outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
         text: patched.sourceMapText

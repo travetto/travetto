@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { AsyncQueue } from '@travetto/runtime';
@@ -76,9 +75,9 @@ const SUITE_SOURCE = "import { Suite } from '@travetto/test';\n@Suite()\nclass E
 
 async function writeFilePair(index: ManifestIndex, importName: string, source: string, compiled: string): Promise<void> {
   const entry = index.getFromImport(importName)!;
-  await fs.mkdir(nativePath.dirname(entry.sourceFilePath), { recursive: true });
+  await fs.mkdir(path.dirname(entry.sourceFilePath), { recursive: true });
   await fs.writeFile(entry.sourceFilePath, source, 'utf8');
-  await fs.mkdir(nativePath.dirname(entry.outputFilePath), { recursive: true });
+  await fs.mkdir(path.dirname(entry.outputFilePath), { recursive: true });
   await fs.writeFile(entry.outputFilePath, compiled, 'utf8');
 }
 
@@ -160,7 +159,7 @@ const change = (index: ManifestIndex, action: 'update' | 'delete', importName: s
 class TestImpactGraphSuite {
   @Test()
   async verifyLazySameModuleNarrowingExclusionsAndDiffing() {
-    const tempDirectory = await fs.mkdtemp(nativePath.join(os.tmpdir(), 'test-impact-lazy-'));
+    const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-impact-lazy-'));
     try {
       const index = new ManifestIndex(buildManifest(path.toPosix(tempDirectory)));
       const summary = new CumulativeSummaryConsumer({ onEvent: (): void => {} });
@@ -240,7 +239,7 @@ class TestImpactGraphSuite {
 
   @Test()
   async verifyDirectParentFallbackDownstreamCapAndPrependOrder() {
-    const tempDirectory = await fs.mkdtemp(nativePath.join(os.tmpdir(), 'test-impact-downstream-'));
+    const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-impact-downstream-'));
     try {
       const manifest = buildManifest(path.toPosix(tempDirectory));
       const extraFast = Array.from(

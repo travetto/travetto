@@ -1,7 +1,6 @@
 import { execSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import nativePath from 'node:path';
 
 import { ManifestFileUtil } from './file.ts';
 import { path } from './path.ts';
@@ -42,7 +41,7 @@ export class PackageUtil {
    */
   static resolvePackagePath(name: string, root?: string): string {
     try {
-      return path.toPosix(nativePath.dirname(this.resolveImport(`${name}/package.json`, root)));
+      return path.toPosix(path.dirname(this.resolveImport(`${name}/package.json`, root)));
     } catch {
       try {
         const resolved = path.toPosix(this.resolveImport(name, root));
@@ -50,7 +49,7 @@ export class PackageUtil {
         const markerIndex = resolved.lastIndexOf(marker);
         return markerIndex >= 0
           ? resolved.slice(0, markerIndex + marker.length - 1)
-          : path.toPosix(nativePath.join(resolved.split(name)[0], name));
+          : path.toPosix(path.join(resolved.split(name)[0], name));
       } catch {
         // When import lookup fails
         let folder = root ?? process.cwd();
@@ -58,10 +57,10 @@ export class PackageUtil {
         while (folder !== previous) {
           const pkg = path.resolve(folder, 'node_modules', name, 'package.json');
           if (existsSync(pkg)) {
-            return path.toPosix(nativePath.dirname(pkg));
+            return path.toPosix(path.dirname(pkg));
           }
           previous = folder;
-          folder = nativePath.dirname(folder);
+          folder = path.dirname(folder);
         }
       }
     }

@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
@@ -65,7 +64,7 @@ function makeSuiteAfterEvent(importName: string, duration: number, className = '
 class TestDurationCacheSuite {
   @Test()
   async verifyPerSuitePersistenceTrendSmoothingAndSlowestFirstSorting() {
-    const tempDirectory = await fs.mkdtemp(nativePath.join(os.tmpdir(), 'test-duration-cache-'));
+    const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-duration-cache-'));
     try {
       const workspacePath = path.toPosix(tempDirectory);
       const manifest = buildManifest(workspacePath);

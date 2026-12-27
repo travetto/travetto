@@ -1,4 +1,3 @@
-import nativePath from 'node:path';
 
 import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
@@ -51,7 +50,7 @@ export class PackageModuleVisitor {
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
     const outputFolder = path.toPosix(
-      nativePath.join(sourceFolder, isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER))
+      path.join(sourceFolder, isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER))
     );
     const value = (this.#cache[sourcePath] ??= {
       main,

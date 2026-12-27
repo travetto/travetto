@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import nativePath from 'node:path';
 
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
@@ -52,7 +51,7 @@ export class CompilerState {
   }
 
   #writeFile(location: string, text: string): void {
-    fs.mkdirSync(nativePath.dirname(location), { recursive: true });
+    fs.mkdirSync(path.dirname(location), { recursive: true });
     fs.writeFileSync(location, text, 'utf8');
   }
   #fileExists(location: string): boolean {
@@ -129,7 +128,7 @@ export class CompilerState {
     program: tss.Program
   ): string | undefined {
     if (specifierText.startsWith('.')) {
-      const candidate = path.resolve(nativePath.dirname(sourceFile), specifierText);
+      const candidate = path.resolve(path.dirname(sourceFile), specifierText);
       if (this.#sourceToEntry.has(candidate)) {
         return candidate;
       }

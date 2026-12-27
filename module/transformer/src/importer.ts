@@ -41,7 +41,7 @@ export class ImportManager {
       if (name) {
         return factory.createIdentifier(name);
       } else {
-        const key = nativePath.basename(file, nativePath.extname(file)).replace(/\W+/g, '_');
+        const key = path.basename(file, nativePath.extname(file)).replace(/\W+/g, '_');
         const suffix = (this.#idx[key] = (this.#idx[key] ?? -1) + 1);
         return factory.createIdentifier(`Δ${key}${suffix ? suffix : ''}`);
       }
@@ -55,7 +55,7 @@ export class ImportManager {
     const targetEntry = this.#resolver.getFileImport(file);
 
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
-      const relative = path.relative(nativePath.dirname(this.#sourceEntry.outputFilePath), targetEntry.outputFilePath);
+      const relative = path.relative(path.dirname(this.#sourceEntry.outputFilePath), targetEntry.outputFilePath);
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);

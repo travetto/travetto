@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import * as tss from 'typescript/sync';
 
@@ -106,19 +105,19 @@ class CompilerStateTests {
 
   @Test()
   async verifyInPlaceDistAndTestEmit() {
-    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'inplace-emit-test-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
     let state: CompilerState | undefined;
     try {
-      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(tempDirectory, 'test'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(tempDirectory, 'bin'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'test'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'bin'), { recursive: true });
 
-      const sourceFile = path.toPosix(nativePath.join(tempDirectory, 'src/alpha.ts'));
-      const testFile = path.toPosix(nativePath.join(tempDirectory, 'test/alpha.ts'));
-      const binFile = path.toPosix(nativePath.join(tempDirectory, 'bin/cli.js'));
+      const sourceFile = path.toPosix(path.join(tempDirectory, 'src/alpha.ts'));
+      const testFile = path.toPosix(path.join(tempDirectory, 'test/alpha.ts'));
+      const binFile = path.toPosix(path.join(tempDirectory, 'bin/cli.js'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
         'utf8'
       );
@@ -156,9 +155,9 @@ class CompilerStateTests {
         assert.deepStrictEqual(result.diagnostics, []);
       }
 
-      const distJs = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
-      const distDts = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
-      const testJs = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/test/alpha.js'), 'utf8');
+      const distJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
+      const distDts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.d.ts'), 'utf8');
+      const testJs = await fs.promises.readFile(path.join(tempDirectory, 'dist/test/alpha.js'), 'utf8');
 
       assert.includes(distJs, 'export const alpha = 1;');
       assert.includes(distDts, 'export declare const alpha: number;');
@@ -172,23 +171,23 @@ class CompilerStateTests {
 
   @Test()
   async verifyWorkspaceScopedLazyDependencyTracking() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'dep-tracking-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'dep-tracking-test-'));
     let buildState: CompilerState | undefined;
     let watchState: CompilerState | undefined;
     try {
-      const applicationSourceDirectory = nativePath.join(tempDirectory, 'src');
-      const librarySourceDirectory = nativePath.join(tempDirectory, 'node_modules', 'ext-lib', 'src');
+      const applicationSourceDirectory = path.join(tempDirectory, 'src');
+      const librarySourceDirectory = path.join(tempDirectory, 'node_modules', 'ext-lib', 'src');
       await fs.promises.mkdir(applicationSourceDirectory, { recursive: true });
       await fs.promises.mkdir(librarySourceDirectory, { recursive: true });
 
-      const leafFile = path.toPosix(nativePath.join(applicationSourceDirectory, 'leaf.ts'));
-      const barrelFile = path.toPosix(nativePath.join(applicationSourceDirectory, 'barrel.ts'));
-      const consumerFile = path.toPosix(nativePath.join(applicationSourceDirectory, 'consumer.ts'));
-      const externalHelperFile = path.toPosix(nativePath.join(librarySourceDirectory, 'helper.ts'));
-      const externalInternalFile = path.toPosix(nativePath.join(librarySourceDirectory, 'internal.ts'));
+      const leafFile = path.toPosix(path.join(applicationSourceDirectory, 'leaf.ts'));
+      const barrelFile = path.toPosix(path.join(applicationSourceDirectory, 'barrel.ts'));
+      const consumerFile = path.toPosix(path.join(applicationSourceDirectory, 'consumer.ts'));
+      const externalHelperFile = path.toPosix(path.join(librarySourceDirectory, 'helper.ts'));
+      const externalInternalFile = path.toPosix(path.join(librarySourceDirectory, 'internal.ts'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -302,22 +301,22 @@ class CompilerStateTests {
 
   @Test()
   async verifyTypeScriptEmitExceptionRecovery() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'emit-recovery-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'emit-recovery-test-'));
     let state: CompilerState | undefined;
     try {
-      const srcDir = nativePath.join(tempDirectory, 'src');
+      const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
-      const alphaFile = path.toPosix(nativePath.join(srcDir, 'alpha.ts'));
+      const alphaFile = path.toPosix(path.join(srcDir, 'alpha.ts'));
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({ compilerOptions: { target: 'ES2022' } }),
         'utf8'
       );
 
       // Block output directory creation with a regular file so program.emit throws
-      const blockingOutput = nativePath.join(tempDirectory, 'dist');
-      await fs.promises.mkdir(nativePath.dirname(blockingOutput), { recursive: true });
+      const blockingOutput = path.join(tempDirectory, 'dist');
+      await fs.promises.mkdir(path.dirname(blockingOutput), { recursive: true });
       await fs.promises.writeFile(blockingOutput, 'blocker', 'utf8');
 
       const manifest: ManifestRoot = {
@@ -369,13 +368,13 @@ class CompilerStateTests {
 
   @Test()
   async verifyMissingBatchManifestFallback() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-fallback-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-fallback-test-'));
     let state: CompilerState | undefined;
     try {
-      const srcDir = nativePath.join(tempDirectory, 'src');
+      const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
-      const betaFile = nativePath.join(srcDir, 'beta.ts');
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
+      const betaFile = path.join(srcDir, 'beta.ts');
       await fs.promises.writeFile(betaFile, 'export const b = 2;', 'utf8');
 
       const manifest: ManifestRoot = {
@@ -420,13 +419,13 @@ class CompilerStateTests {
 
   @Test()
   async verifyHasManifestOnDisk() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'has-manifest-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'has-manifest-test-'));
     let state: CompilerState | undefined;
     try {
-      const srcDir = nativePath.join(tempDirectory, 'src');
+      const srcDir = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(srcDir, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
-      await fs.promises.writeFile(nativePath.join(srcDir, 'beta.ts'), 'export const b = 2;', 'utf8');
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'test-app', version: '1.0.0' }), 'utf8');
+      await fs.promises.writeFile(path.join(srcDir, 'beta.ts'), 'export const b = 2;', 'utf8');
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
@@ -465,18 +464,18 @@ class CompilerStateTests {
 
   @Test()
   async verifyTransitiveBarrelPropagationWhenBarrelCompiledFirst() {
-    const tempDirectory = await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'barrel-order-test-'));
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'barrel-order-test-'));
     let state: CompilerState | undefined;
     try {
-      const sourceDirectory = nativePath.join(tempDirectory, 'src');
+      const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
 
-      const leafFile = path.toPosix(nativePath.join(sourceDirectory, 'leaf.ts'));
-      const barrelFile = path.toPosix(nativePath.join(sourceDirectory, 'barrel.ts'));
-      const consumerFile = path.toPosix(nativePath.join(sourceDirectory, 'consumer.ts'));
+      const leafFile = path.toPosix(path.join(sourceDirectory, 'leaf.ts'));
+      const barrelFile = path.toPosix(path.join(sourceDirectory, 'barrel.ts'));
+      const consumerFile = path.toPosix(path.join(sourceDirectory, 'consumer.ts'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -570,18 +569,18 @@ class CompilerStateTests {
 
   @Test()
   async verifyUntouchedSourceFilePreservesIdentity() {
-    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'identity-test-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'identity-test-'))));
     let state: CompilerState | undefined;
     try {
-      const sourceDirectory = nativePath.join(tempDirectory, 'src');
+      const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
 
-      const plainFile = path.toPosix(nativePath.join(sourceDirectory, 'plain.ts'));
-      const helperFile = path.toPosix(nativePath.join(sourceDirectory, 'helper.ts'));
-      const consumerFile = path.toPosix(nativePath.join(sourceDirectory, 'consumer.ts'));
+      const plainFile = path.toPosix(path.join(sourceDirectory, 'plain.ts'));
+      const helperFile = path.toPosix(path.join(sourceDirectory, 'helper.ts'));
+      const consumerFile = path.toPosix(path.join(sourceDirectory, 'consumer.ts'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -648,8 +647,8 @@ class CompilerStateTests {
         assert.deepStrictEqual(result.diagnostics, []);
       }
 
-      const plainOutput = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/src/plain.js'), 'utf8');
-      const consumerOutput = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/src/consumer.js'), 'utf8');
+      const plainOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/plain.js'), 'utf8');
+      const consumerOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/consumer.js'), 'utf8');
       assert.notStrictEqual(plainOutput.indexOf('export const answer = 42;'), -1);
       assert.notStrictEqual(consumerOutput.indexOf('./helper.js'), -1);
       assert.strictEqual(consumerOutput.indexOf('type { Item }'), -1);
@@ -662,16 +661,16 @@ class CompilerStateTests {
   @Test()
   async verifyForceProgramRefreshWithoutNotifications() {
     const tempDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'force-refresh-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'force-refresh-test-')))
     );
     let state: CompilerState | undefined;
     try {
-      const sourceDirectory = nativePath.join(tempDirectory, 'src');
+      const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
-      const alphaFile = path.toPosix(nativePath.join(sourceDirectory, 'alpha.ts'));
+      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
         'utf8'
       );
@@ -716,7 +715,7 @@ class CompilerStateTests {
       assert.hasSize(refreshedResults, 1);
       assert.greaterThan(refreshedResults[0].diagnostics, 0);
 
-      const emittedOutput = await fs.promises.readFile(nativePath.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
+      const emittedOutput = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/alpha.js'), 'utf8');
       assert.includes(emittedOutput, 'bad');
     } finally {
       state?.dispose();
@@ -727,16 +726,16 @@ class CompilerStateTests {
   @Test()
   async verifyTsgoProcessCrashRecovery() {
     const tempDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'crash-recovery-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'crash-recovery-test-')))
     );
     let compilerProgram: CompilerProgram | undefined;
     try {
-      const sourceDirectory = nativePath.join(tempDirectory, 'src');
+      const sourceDirectory = path.join(tempDirectory, 'src');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
-      const alphaFile = path.toPosix(nativePath.join(sourceDirectory, 'alpha.ts'));
+      const alphaFile = path.toPosix(path.join(sourceDirectory, 'alpha.ts'));
 
       await fs.promises.writeFile(
-        nativePath.join(tempDirectory, 'tsconfig.json'),
+        path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
         'utf8'
       );
@@ -806,13 +805,13 @@ class CompilerStateTests {
     }
 
     const tempDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'no-emit-override-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'no-emit-override-test-')))
     );
     let compilerProgram: CompilerProgram | undefined;
     try {
-      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
-      await fs.promises.writeFile(nativePath.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ extends: tsconfigTrvPath }), 'utf8');
-      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;', 'utf8');
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ extends: tsconfigTrvPath }), 'utf8');
+      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;', 'utf8');
 
       const manifest: ManifestRoot = {
         generated: Date.now(),
@@ -853,29 +852,29 @@ class CompilerStateTests {
   @Test()
   async verifyComputeStartupDelta() {
     const tempDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'startup-delta-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'startup-delta-test-')))
     );
     try {
-      const sourceDirectory = nativePath.join(tempDirectory, 'src');
-      const outputModuleRoot = nativePath.join(tempDirectory, 'dist');
-      const outputSourceDirectory = nativePath.join(outputModuleRoot, 'src');
-      const outputTestDirectory = nativePath.join(outputModuleRoot, 'test');
+      const sourceDirectory = path.join(tempDirectory, 'src');
+      const outputModuleRoot = path.join(tempDirectory, 'dist');
+      const outputSourceDirectory = path.join(outputModuleRoot, 'src');
+      const outputTestDirectory = path.join(outputModuleRoot, 'test');
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
       await fs.promises.mkdir(outputSourceDirectory, { recursive: true });
       await fs.promises.mkdir(outputTestDirectory, { recursive: true });
 
-      const freshSource = nativePath.join(sourceDirectory, 'fresh.ts');
-      const staleSource = nativePath.join(sourceDirectory, 'stale.ts');
-      const missingOutputSource = nativePath.join(sourceDirectory, 'missing.ts');
-      const orphanedOutput = nativePath.join(outputSourceDirectory, 'orphaned.js');
-      const orphanedTestOutput = nativePath.join(outputTestDirectory, 'orphaned-test.js');
+      const freshSource = path.join(sourceDirectory, 'fresh.ts');
+      const staleSource = path.join(sourceDirectory, 'stale.ts');
+      const missingOutputSource = path.join(sourceDirectory, 'missing.ts');
+      const orphanedOutput = path.join(outputSourceDirectory, 'orphaned.js');
+      const orphanedTestOutput = path.join(outputTestDirectory, 'orphaned-test.js');
 
       await fs.promises.writeFile(freshSource, 'export const fresh = 1;', 'utf8');
       await fs.promises.writeFile(staleSource, 'export const stale = 1;', 'utf8');
       await fs.promises.writeFile(missingOutputSource, 'export const missing = 1;', 'utf8');
 
-      const freshOutput = nativePath.join(outputSourceDirectory, 'fresh.js');
-      const staleOutput = nativePath.join(outputSourceDirectory, 'stale.js');
+      const freshOutput = path.join(outputSourceDirectory, 'fresh.js');
+      const staleOutput = path.join(outputSourceDirectory, 'stale.js');
       await fs.promises.writeFile(freshOutput, 'export const fresh = 1;', 'utf8');
       await fs.promises.writeFile(staleOutput, 'export const stale = 1;', 'utf8');
       await fs.promises.writeFile(orphanedOutput, 'export const orphaned = 1;', 'utf8');

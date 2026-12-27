@@ -1,5 +1,4 @@
 import { existsSync, readFileSync } from 'node:fs';
-import nativePath from 'node:path';
 
 import { PackageUtil } from './package.ts';
 import { path } from './path.ts';
@@ -10,7 +9,7 @@ export const DEFAULT_OUTPUT_FOLDER = 'dist';
 
 type Pkg = Package & { path: string };
 
-const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: path.toPosix(nativePath.dirname(file)) });
+const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: path.toPosix(path.dirname(file)) });
 
 /** Find package */
 function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
@@ -22,7 +21,7 @@ function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
   do {
     pkg && packages.push(pkg);
     previous = folder;
-    folder = nativePath.dirname(folder);
+    folder = path.dirname(folder);
     const folderPkg = path.resolve(folder, 'package.json');
     pkg = existsSync(folderPkg) ? readPackage(folderPkg) : pkg;
   } while (

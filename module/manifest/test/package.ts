@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import { getManifestContext, PackageUtil, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
@@ -12,30 +11,30 @@ class PackageResolutionTests {
   @Test()
   async verifyNestedDependencyResolutionFromParentRoot() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-package-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-package-test-')))
     );
     try {
-      const rootDirectory = nativePath.join(temporaryDirectory, 'a');
-      const dependencyDirectory = nativePath.join(rootDirectory, 'node_modules', 'sample-dep');
-      const scopedDependencyDirectory = nativePath.join(rootDirectory, 'node_modules', '@scope', 'nested-dep');
-      const hiddenExportsDirectory = nativePath.join(rootDirectory, 'node_modules', 'hidden-exports-dep');
+      const rootDirectory = path.join(temporaryDirectory, 'a');
+      const dependencyDirectory = path.join(rootDirectory, 'node_modules', 'sample-dep');
+      const scopedDependencyDirectory = path.join(rootDirectory, 'node_modules', '@scope', 'nested-dep');
+      const hiddenExportsDirectory = path.join(rootDirectory, 'node_modules', 'hidden-exports-dep');
 
       await fs.promises.mkdir(dependencyDirectory, { recursive: true });
       await fs.promises.mkdir(scopedDependencyDirectory, { recursive: true });
       await fs.promises.mkdir(hiddenExportsDirectory, { recursive: true });
 
-      await fs.promises.writeFile(nativePath.join(rootDirectory, 'package.json'), JSON.stringify({ name: 'root-a', type: 'module' }));
+      await fs.promises.writeFile(path.join(rootDirectory, 'package.json'), JSON.stringify({ name: 'root-a', type: 'module' }));
       await fs.promises.writeFile(
-        nativePath.join(dependencyDirectory, 'package.json'),
+        path.join(dependencyDirectory, 'package.json'),
         JSON.stringify({ name: 'sample-dep', version: '1.0.0', type: 'module', main: './index.js' })
       );
-      await fs.promises.writeFile(nativePath.join(dependencyDirectory, 'index.js'), 'export default 1;\n');
+      await fs.promises.writeFile(path.join(dependencyDirectory, 'index.js'), 'export default 1;\n');
       await fs.promises.writeFile(
-        nativePath.join(scopedDependencyDirectory, 'package.json'),
+        path.join(scopedDependencyDirectory, 'package.json'),
         JSON.stringify({ name: '@scope/nested-dep', version: '1.0.0', type: 'module' })
       );
       await fs.promises.writeFile(
-        nativePath.join(hiddenExportsDirectory, 'package.json'),
+        path.join(hiddenExportsDirectory, 'package.json'),
         JSON.stringify({
           name: 'hidden-exports-dep',
           version: '1.0.0',
@@ -43,10 +42,10 @@ class PackageResolutionTests {
           exports: { './only': './only.js' }
         })
       );
-      await fs.promises.writeFile(nativePath.join(hiddenExportsDirectory, 'only.js'), 'export default 2;\n');
+      await fs.promises.writeFile(path.join(hiddenExportsDirectory, 'only.js'), 'export default 2;\n');
 
       const resolvedImport = path.toPosix(PackageUtil.resolveImport('sample-dep/package.json', rootDirectory));
-      assert.strictEqual(resolvedImport, nativePath.join(dependencyDirectory, 'package.json'));
+      assert.strictEqual(resolvedImport, path.join(dependencyDirectory, 'package.json'));
 
       assert.strictEqual(PackageUtil.resolvePackagePath('sample-dep', rootDirectory), dependencyDirectory);
       assert.strictEqual(PackageUtil.resolvePackagePath('@scope/nested-dep', rootDirectory), scopedDependencyDirectory);
@@ -60,17 +59,17 @@ class PackageResolutionTests {
   @Test()
   async verifyPackageModuleVisitorResolvesNestedDependencies() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-visitor-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-visitor-test-')))
     );
     try {
-      const rootDirectory = nativePath.join(temporaryDirectory, 'a');
-      const firstDependencyDirectory = nativePath.join(rootDirectory, 'node_modules', '@test', 'dep-a');
-      const secondDependencyDirectory = nativePath.join(firstDependencyDirectory, 'node_modules', '@test', 'dep-b');
+      const rootDirectory = path.join(temporaryDirectory, 'a');
+      const firstDependencyDirectory = path.join(rootDirectory, 'node_modules', '@test', 'dep-a');
+      const secondDependencyDirectory = path.join(firstDependencyDirectory, 'node_modules', '@test', 'dep-b');
 
       await fs.promises.mkdir(secondDependencyDirectory, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(rootDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(rootDirectory, 'package-lock.json'), '{}');
       await fs.promises.writeFile(
-        nativePath.join(rootDirectory, 'package.json'),
+        path.join(rootDirectory, 'package.json'),
         JSON.stringify({
           name: 'root-app',
           version: '1.0.0',
@@ -79,7 +78,7 @@ class PackageResolutionTests {
         })
       );
       await fs.promises.writeFile(
-        nativePath.join(firstDependencyDirectory, 'package.json'),
+        path.join(firstDependencyDirectory, 'package.json'),
         JSON.stringify({
           name: '@test/dep-a',
           version: '1.0.0',
@@ -89,7 +88,7 @@ class PackageResolutionTests {
         })
       );
       await fs.promises.writeFile(
-        nativePath.join(secondDependencyDirectory, 'package.json'),
+        path.join(secondDependencyDirectory, 'package.json'),
         JSON.stringify({
           name: '@test/dep-b',
           version: '1.0.0',
@@ -112,34 +111,34 @@ class PackageResolutionTests {
   @Test()
   async verifyPnpmWorkspaceDetectionAndTrvModuleResolution() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-pnpm-ctx-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-pnpm-ctx-')))
     );
     const previousModule = process.env.TRV_MODULE;
     try {
-      const workspaceRoot = nativePath.join(temporaryDirectory, 'mono');
-      const packageDirectory = nativePath.join(workspaceRoot, 'packages', 'alpha');
-      const otherDirectory = nativePath.join(workspaceRoot, 'apps', 'web');
+      const workspaceRoot = path.join(temporaryDirectory, 'mono');
+      const packageDirectory = path.join(workspaceRoot, 'packages', 'alpha');
+      const otherDirectory = path.join(workspaceRoot, 'apps', 'web');
 
-      await fs.promises.mkdir(nativePath.join(packageDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(otherDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(packageDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(otherDirectory, 'src'), { recursive: true });
 
       await fs.promises.writeFile(
-        nativePath.join(workspaceRoot, 'package.json'),
+        path.join(workspaceRoot, 'package.json'),
         JSON.stringify({ name: 'pnpm-mono-root', type: 'module', private: true })
       );
-      await fs.promises.writeFile(nativePath.join(workspaceRoot, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n  - apps/web\n");
-      await fs.promises.writeFile(nativePath.join(workspaceRoot, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+      await fs.promises.writeFile(path.join(workspaceRoot, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n  - apps/web\n");
+      await fs.promises.writeFile(path.join(workspaceRoot, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
       await fs.promises.writeFile(
-        nativePath.join(packageDirectory, 'package.json'),
+        path.join(packageDirectory, 'package.json'),
         JSON.stringify({ name: '@scope/alpha', version: '1.0.0', type: 'module' })
       );
       await fs.promises.writeFile(
-        nativePath.join(otherDirectory, 'package.json'),
+        path.join(otherDirectory, 'package.json'),
         JSON.stringify({ name: '@scope/web', version: '1.0.0', type: 'module' })
       );
-      await fs.promises.mkdir(nativePath.join(workspaceRoot, '.trv', 'output'), { recursive: true });
+      await fs.promises.mkdir(path.join(workspaceRoot, '.trv', 'output'), { recursive: true });
       await fs.promises.writeFile(
-        nativePath.join(workspaceRoot, '.trv', 'output', 'workspaces.json'),
+        path.join(workspaceRoot, '.trv', 'output', 'workspaces.json'),
         JSON.stringify([
           { name: '@scope/alpha', path: packageDirectory },
           { name: '@scope/web', path: otherDirectory }
@@ -147,7 +146,7 @@ class PackageResolutionTests {
       );
 
       delete process.env.TRV_MODULE;
-      const memberContext = getManifestContext(nativePath.join(packageDirectory, 'src'));
+      const memberContext = getManifestContext(path.join(packageDirectory, 'src'));
       assert.strictEqual(memberContext.workspace.mono, true);
       assert.strictEqual(memberContext.workspace.manager, 'pnpm');
       assert.strictEqual(memberContext.workspace.path, workspaceRoot);

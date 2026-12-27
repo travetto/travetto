@@ -1,12 +1,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import { getManifestContext, PackageModuleVisitor, PackageUtil, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
-  await fs.promises.writeFile(nativePath.join(directory, 'package.json'), JSON.stringify(content, undefined, 2));
+  await fs.promises.writeFile(path.join(directory, 'package.json'), JSON.stringify(content, undefined, 2));
 }
 
 @Suite()
@@ -14,17 +13,17 @@ class PackageDependencyTests {
   @Test()
   async verifyNestedVersionConflictThrows() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-dup-nested-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-nested-')))
     );
     try {
-      const rootDirectory = nativePath.join(temporaryDirectory, 'app');
-      const firstParentDirectory = nativePath.join(rootDirectory, 'node_modules', '@test', 'dep-a');
-      const secondParentDirectory = nativePath.join(rootDirectory, 'node_modules', '@test', 'dep-b');
-      const firstSharedDirectory = nativePath.join(firstParentDirectory, 'node_modules', '@test', 'shared');
-      const secondSharedDirectory = nativePath.join(secondParentDirectory, 'node_modules', '@test', 'shared');
+      const rootDirectory = path.join(temporaryDirectory, 'app');
+      const firstParentDirectory = path.join(rootDirectory, 'node_modules', '@test', 'dep-a');
+      const secondParentDirectory = path.join(rootDirectory, 'node_modules', '@test', 'dep-b');
+      const firstSharedDirectory = path.join(firstParentDirectory, 'node_modules', '@test', 'shared');
+      const secondSharedDirectory = path.join(secondParentDirectory, 'node_modules', '@test', 'shared');
 
       await fs.promises.mkdir(rootDirectory, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(rootDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(rootDirectory, 'package-lock.json'), '{}');
 
       await writePackageJson(rootDirectory, {
         name: 'root-app',
@@ -79,16 +78,16 @@ class PackageDependencyTests {
   @Test()
   async verifyWorkspaceVsInstalledCopyThrows() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-dup-workspace-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-workspace-')))
     );
     try {
-      const rootDirectory = nativePath.join(temporaryDirectory, 'ws');
-      const workspaceSharedDirectory = nativePath.join(rootDirectory, 'packages', 'shared');
-      const consumerDirectory = nativePath.join(rootDirectory, 'packages', 'consumer');
-      const installedSharedDirectory = nativePath.join(consumerDirectory, 'node_modules', '@test', 'shared');
+      const rootDirectory = path.join(temporaryDirectory, 'ws');
+      const workspaceSharedDirectory = path.join(rootDirectory, 'packages', 'shared');
+      const consumerDirectory = path.join(rootDirectory, 'packages', 'consumer');
+      const installedSharedDirectory = path.join(consumerDirectory, 'node_modules', '@test', 'shared');
 
       await fs.promises.mkdir(rootDirectory, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(rootDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(rootDirectory, 'package-lock.json'), '{}');
 
       await writePackageJson(rootDirectory, {
         name: 'workspace-root',
@@ -136,16 +135,16 @@ class PackageDependencyTests {
   @Test()
   async verifySymlinkedIdenticalTargetDeduplicatesCleanly() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'manifest-dup-symlink-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-symlink-')))
     );
     try {
-      const rootDirectory = nativePath.join(temporaryDirectory, 'ws');
-      const appDirectory = nativePath.join(rootDirectory, 'module', 'app');
-      const dependencyDirectory = nativePath.join(rootDirectory, 'module', 'dep');
-      const sharedDirectory = nativePath.join(rootDirectory, 'module', 'shared');
+      const rootDirectory = path.join(temporaryDirectory, 'ws');
+      const appDirectory = path.join(rootDirectory, 'module', 'app');
+      const dependencyDirectory = path.join(rootDirectory, 'module', 'dep');
+      const sharedDirectory = path.join(rootDirectory, 'module', 'shared');
 
       await fs.promises.mkdir(rootDirectory, { recursive: true });
-      await fs.promises.writeFile(nativePath.join(rootDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(rootDirectory, 'package-lock.json'), '{}');
 
       await writePackageJson(rootDirectory, {
         name: 'workspace-root',
@@ -175,11 +174,11 @@ class PackageDependencyTests {
         travetto: {}
       });
 
-      const appSharedLink = nativePath.join(appDirectory, 'node_modules', '@test', 'shared');
-      const appDependencyLink = nativePath.join(appDirectory, 'node_modules', '@test', 'dep');
-      const dependencySharedLink = nativePath.join(dependencyDirectory, 'node_modules', '@test', 'shared');
-      await fs.promises.mkdir(nativePath.dirname(appSharedLink), { recursive: true });
-      await fs.promises.mkdir(nativePath.dirname(dependencySharedLink), { recursive: true });
+      const appSharedLink = path.join(appDirectory, 'node_modules', '@test', 'shared');
+      const appDependencyLink = path.join(appDirectory, 'node_modules', '@test', 'dep');
+      const dependencySharedLink = path.join(dependencyDirectory, 'node_modules', '@test', 'shared');
+      await fs.promises.mkdir(path.dirname(appSharedLink), { recursive: true });
+      await fs.promises.mkdir(path.dirname(dependencySharedLink), { recursive: true });
       await fs.promises.symlink(sharedDirectory, appSharedLink, 'dir');
       await fs.promises.symlink(dependencyDirectory, appDependencyLink, 'dir');
       await fs.promises.symlink(sharedDirectory, dependencySharedLink, 'dir');

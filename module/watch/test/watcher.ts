@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import nativePath from 'node:path';
 
 import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
@@ -32,7 +31,7 @@ class WatchTests {
   @Test()
   async verifyWorkspaceWatcherUpdatesManifestAndIgnoresBuildDirs() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'workspace-watcher-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'workspace-watcher-test-')))
     );
     const watcher = new WorkspaceWatcher({
       context: {
@@ -43,10 +42,10 @@ class WatchTests {
     });
 
     try {
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'resources'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'dist'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'resources'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'dist'), { recursive: true });
       await fs.promises.writeFile(
-        nativePath.join(temporaryDirectory, 'package.json'),
+        path.join(temporaryDirectory, 'package.json'),
         JSON.stringify({ name: 'watch-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
@@ -55,8 +54,8 @@ class WatchTests {
       const iterator = watcher[Symbol.asyncIterator]();
 
       // Write to ignored dist/ first, then create a valid resource file
-      await fs.promises.writeFile(nativePath.join(temporaryDirectory, 'dist', 'ignored.js'), 'export {};\n', 'utf8');
-      await fs.promises.writeFile(nativePath.join(temporaryDirectory, 'resources', 'config.yml'), 'enabled: true\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'dist', 'ignored.js'), 'export {};\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'resources', 'config.yml'), 'enabled: true\n', 'utf8');
 
       const createdBatch = await nextBatch(iterator);
       assert.strictEqual(
@@ -68,19 +67,19 @@ class WatchTests {
       assert.strictEqual(resourceCreate.action, 'create');
       assert.strictEqual(resourceCreate.folder, 'resources');
 
-      const afterCreate = ManifestUtil.readManifestSync(nativePath.join(temporaryDirectory, '.trv', 'manifest.json'));
+      const afterCreate = ManifestUtil.readManifestSync(path.join(temporaryDirectory, '.trv', 'manifest.json'));
       assert.strictEqual(
         afterCreate.modules['watch-app'].files.resources?.some(([file]) => file === 'resources/config.yml'),
         true
       );
 
-      await fs.promises.rm(nativePath.join(temporaryDirectory, 'resources', 'config.yml'));
+      await fs.promises.rm(path.join(temporaryDirectory, 'resources', 'config.yml'));
       const deletedBatch = await nextBatch(iterator);
       const resourceDelete = deletedBatch.find(event => event.file === 'resources/config.yml');
       assert.exists(resourceDelete);
       assert.strictEqual(resourceDelete.action, 'delete');
 
-      const afterDelete = ManifestUtil.readManifestSync(nativePath.join(temporaryDirectory, '.trv', 'manifest.json'));
+      const afterDelete = ManifestUtil.readManifestSync(path.join(temporaryDirectory, '.trv', 'manifest.json'));
       assert.strictEqual(
         afterDelete.modules['watch-app'].files.resources?.some(([file]) => file === 'resources/config.yml'),
         false
@@ -96,7 +95,7 @@ class WatchTests {
   @Test()
   async verifyDebouncedOutputWatcher() {
     const temporaryDirectory = path.toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'output-watcher-test-')))
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'output-watcher-test-')))
     );
     const context: ManifestContext = {
       workspace: { name: 'output-app', path: temporaryDirectory, mono: false, manager: 'npm' },
@@ -106,10 +105,10 @@ class WatchTests {
     const watcher = new OutputWatcher({ context, debounceMs: 100 });
 
     try {
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'dist', 'src'), { recursive: true });
-      await fs.promises.mkdir(nativePath.join(temporaryDirectory, 'dist', 'test'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'dist', 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(temporaryDirectory, 'dist', 'test'), { recursive: true });
       await fs.promises.writeFile(
-        nativePath.join(temporaryDirectory, 'package.json'),
+        path.join(temporaryDirectory, 'package.json'),
         JSON.stringify({ name: 'output-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
@@ -117,15 +116,15 @@ class WatchTests {
       await watcher.start();
       const iterator = watcher[Symbol.asyncIterator]();
 
-      const distFile = path.toPosix(nativePath.join(temporaryDirectory, 'dist', 'src', 'index.js'));
-      const testFile = path.toPosix(nativePath.join(temporaryDirectory, 'dist', 'test', 'sample.js'));
+      const distFile = path.join(temporaryDirectory, 'dist', 'src', 'index.js');
+      const testFile = path.join(temporaryDirectory, 'dist', 'test', 'sample.js');
 
       await fs.promises.writeFile(distFile, 'export const v = 1;\n', 'utf8');
       await fs.promises.writeFile(distFile, 'export const v = 2;\n', 'utf8');
       await fs.promises.writeFile(testFile, 'export const t = 1;\n', 'utf8');
 
       const batch = await nextBatch(iterator);
-      assert.strictEqual(fs.existsSync(nativePath.join(temporaryDirectory, '.trv', 'build-status.json')), false);
+      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'build-status.json')), false);
 
       const distEvent = batch.find(event => event.outputFilePath === distFile);
       assert.exists(distEvent);
