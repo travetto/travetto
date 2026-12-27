@@ -1,5 +1,7 @@
 import nodeAssert, { AssertionError } from 'node:assert/strict';
 
+import type { Class } from '@travetto/runtime';
+
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
 
@@ -111,7 +113,7 @@ export class Assert {
   /**
    * Assert that `value` is an instance of `expectedConstructor`
    */
-  static instanceOf<T>(value: unknown, expectedConstructor: abstract new (...args: never[]) => T, message?: string): asserts value is T {
+  static instanceOf<T>(value: unknown, expectedConstructor: Class<T>, message?: string): asserts value is T {
     AssertCapture.check(
       value instanceof expectedConstructor,
       'instanceOf',
