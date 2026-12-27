@@ -1,12 +1,12 @@
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+import { ManifestIndex, ManifestModuleUtil, ManifestUtil, toPosix } from '@travetto/manifest';
 
 import { BaseWatcher } from './base.ts';
 import type { WorkspaceChangeEvent, WorkspaceWatcherOptions } from './types.ts';
 import { coalesceParcelEvents, findOwningModule } from './util.ts';
 
-const PACKAGE_META_PATTERN = /(^|\/)(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
+const PACKAGE_META_PATTERN = /(^|[/\\])(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
 const WORKSPACE_IGNORES = ['dist', 'node_modules', '.trv', '.git', '**/dist/**', '**/node_modules/**', '**/.trv/**', '**/.git/**'];
 
 /**
@@ -66,7 +66,7 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
         continue;
       }
 
-      const moduleFile = file.slice(owner.sourcePath.length + 1);
+      const moduleFile = toPosix(file.slice(owner.sourcePath.length + 1));
       if (!ManifestModuleUtil.isValidModuleFile(moduleFile, !!owner.main)) {
         continue;
       }
