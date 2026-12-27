@@ -1,4 +1,4 @@
-import { default as prismJs } from 'prismjs';
+import { default as rawPrismJs } from 'prismjs';
 import 'prismjs/plugins/normalize-whitespace/prism-normalize-whitespace.js';
 import 'prismjs/components/prism-typescript.js';
 import 'prismjs/components/prism-javascript.js';
@@ -10,6 +10,20 @@ import 'prismjs/components/prism-json.js';
 import 'prismjs/components/prism-sql.js';
 import 'prismjs/components/prism-properties.js';
 import 'prismjs/components/prism-bash.js';
+
+interface PrismModule {
+  languages: Record<string, object>;
+  plugins: Record<
+    string,
+    {
+      setDefaults(config: Record<string, unknown>): void;
+      normalize(text: string, config?: unknown): string;
+    }
+  >;
+  highlight(text: string, grammar: object, language: string): string;
+}
+
+const prismJs = rawPrismJs as unknown as PrismModule;
 
 prismJs.plugins.NormalizeWhitespace.setDefaults({
   'remove-trailing': true,
