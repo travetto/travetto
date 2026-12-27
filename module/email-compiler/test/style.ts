@@ -12,8 +12,8 @@ class StyleUtilTest {
 
     const output = await EmailCompileUtil.inlineCss(html, css);
 
-    assert.ok(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
-    assert.ok(output.includes('style="font-size: 16px;"') || output.includes('style="font-size:16px;"'));
+    assert.match(output, /style="color: ?red;"/);
+    assert.match(output, /style="font-size: ?16px;"/);
     assert.doesNotInclude(output, '<style>');
   }
 
@@ -25,7 +25,7 @@ class StyleUtilTest {
     const output = await EmailCompileUtil.inlineCss(html, css);
 
     assert.match(output, /<head>.*<style>.*@media \(max-width: 600px\).*<\/style>.*<\/head>/s);
-    assert.ok(output.includes('style="color: red;"') || output.includes('style="color:red;"'));
+    assert.match(output, /style="color: ?red;"/);
   }
 
   @Test('Verify Full Compilation with Styles')
@@ -40,7 +40,7 @@ class StyleUtilTest {
 
     assert.strictEqual(compiled.subject, 'Subject Line');
     assert.strictEqual(compiled.text, 'Plain text content');
-    assert.ok(compiled.html.includes('style="color: green;"') || compiled.html.includes('style="color:green;"'));
+    assert.match(compiled.html, /style="color: ?green;"/);
     assert.includes(compiled.html, '@media screen');
     assert.match(compiled.html, /<head>.*<style>.*@media screen.*<\/style>.*<\/head>/s);
   }
