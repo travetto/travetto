@@ -53,7 +53,7 @@
     "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "find-my-way": "^9.10.2"
+    "find-my-way": "^9.11.0"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",
