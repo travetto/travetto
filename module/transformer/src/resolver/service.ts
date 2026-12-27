@@ -1,9 +1,7 @@
-import path from 'node:path';
-
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, toPosix } from '@travetto/manifest';
+import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -69,7 +67,7 @@ export class SimpleResolver implements TransformResolver {
    * Resolve an import for a file
    */
   getFileImport(file: string): IndexedFile | undefined {
-    let sourceFile = toPosix(file);
+    let sourceFile = path.toPosix(file);
     const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {

@@ -1,8 +1,8 @@
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
-import { toPosix } from './path.ts';
+import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { PackageModule } from './types/manifest.ts';
 import type { Package, PackageDependencyType } from './types/package.ts';
@@ -38,7 +38,7 @@ export class PackageModuleVisitor {
   #ctx: ManifestContext;
 
   constructor(ctx: ManifestContext, workspaceModules: Record<string, string>) {
-    this.#mainSourcePath = toPosix(path.resolve(ctx.workspace.path, ctx.main.folder));
+    this.#mainSourcePath = path.resolve(ctx.workspace.path, ctx.main.folder);
     this.#ctx = ctx;
     this.#workspaceModules = workspaceModules;
   }
@@ -50,8 +50,8 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
-    const outputFolder = toPosix(
-      path.join(sourceFolder, isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER))
+    const outputFolder = path.toPosix(
+      nativePath.join(sourceFolder, isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER))
     );
     const value = (this.#cache[sourcePath] ??= {
       main,

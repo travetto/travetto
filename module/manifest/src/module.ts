@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import { PackageModuleVisitor } from './dependencies.ts';
-import { toPosix } from './path.ts';
+import { path } from './path.ts';
 import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRole } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
@@ -82,9 +82,9 @@ export class ManifestModuleUtil {
     const isEmitted = isSource || fileType === 'typings';
     const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
-      return toPosix(path.resolve(outputPath, outputRelative));
+      return path.resolve(outputPath, outputRelative);
     }
-    return toPosix(path.resolve(sourcePath, moduleFile));
+    return path.resolve(sourcePath, moduleFile);
   }
 
   /**
@@ -109,7 +109,7 @@ export class ManifestModuleUtil {
 
     const out: string[] = [];
 
-    const exclude = new Set([toPosix(path.resolve(ctx.workspace.path, ctx.build.toolFolder))]);
+    const exclude = new Set([path.resolve(ctx.workspace.path, ctx.build.toolFolder)]);
 
     const stack: [string, number][] = [[folder, 0]];
     while (stack.length) {
@@ -175,7 +175,7 @@ export class ManifestModuleUtil {
     } else if (this.isTypingsFile(moduleFile)) {
       return 'typings';
     } else {
-      const ext = path.extname(moduleFile);
+      const ext = nativePath.extname(moduleFile);
       return EXT_MAPPING[ext] ?? 'unknown';
     }
   }
@@ -259,7 +259,7 @@ export class ManifestModuleUtil {
 
     const scanned = await this.scanFolder(ctx, sourcePath, !!module.main);
     if (module.state.travetto && scanned.some(file => this.getFileType(file) === 'ts')) {
-      const outputFolder = toPosix(path.relative(sourcePath, outputPath)) || module.outputFolder;
+      const outputFolder = path.relative(sourcePath, outputPath) || module.outputFolder;
       throw new Error(
         `External Travetto package "${module.name}@${module.version}" (${module.sourceFolder}) ships raw TypeScript source without a precompiled "${outputFolder}/" directory. Build and publish precompiled outputs (${outputFolder}/) or upgrade to a compatible package version.`
       );

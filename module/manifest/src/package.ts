@@ -1,10 +1,10 @@
 import { execSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import { ManifestFileUtil } from './file.ts';
-import { toPosix } from './path.ts';
+import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { PACKAGE_MANAGERS, type Package, PackagePathSymbol, type PackageWorkspaceEntry } from './types/package.ts';
 
@@ -42,13 +42,15 @@ export class PackageUtil {
    */
   static resolvePackagePath(name: string, root?: string): string {
     try {
-      return toPosix(path.dirname(this.resolveImport(`${name}/package.json`, root)));
+      return path.toPosix(nativePath.dirname(this.resolveImport(`${name}/package.json`, root)));
     } catch {
       try {
-        const resolved = toPosix(this.resolveImport(name, root));
+        const resolved = path.toPosix(this.resolveImport(name, root));
         const marker = `/node_modules/${name}/`;
         const markerIndex = resolved.lastIndexOf(marker);
-        return markerIndex >= 0 ? resolved.slice(0, markerIndex + marker.length - 1) : toPosix(path.join(resolved.split(name)[0], name));
+        return markerIndex >= 0
+          ? resolved.slice(0, markerIndex + marker.length - 1)
+          : path.toPosix(nativePath.join(resolved.split(name)[0], name));
       } catch {
         // When import lookup fails
         let folder = root ?? process.cwd();
@@ -56,10 +58,10 @@ export class PackageUtil {
         while (folder !== previous) {
           const pkg = path.resolve(folder, 'node_modules', name, 'package.json');
           if (existsSync(pkg)) {
-            return toPosix(path.dirname(pkg));
+            return path.toPosix(nativePath.dirname(pkg));
           }
           previous = folder;
-          folder = path.dirname(folder);
+          folder = nativePath.dirname(folder);
         }
       }
     }
@@ -144,7 +146,7 @@ export class PackageUtil {
     });
     const out: PackageWorkspaceEntry[] = JSON.parse(text.trim());
     return out
-      .map(item => ({ name: item.name, path: toPosix(path.resolve(item.path)) }))
+      .map(item => ({ name: item.name, path: path.resolve(item.path) }))
       .filter(item => !!item.name && item.path !== ctx.workspace.path);
   }
 

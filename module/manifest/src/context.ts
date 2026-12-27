@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import { PackageUtil } from './package.ts';
-import { toPosix } from './path.ts';
+import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { type NodePackageManager, PACKAGE_MANAGERS, type Package } from './types/package.ts';
 
@@ -10,7 +10,7 @@ export const DEFAULT_OUTPUT_FOLDER = 'dist';
 
 type Pkg = Package & { path: string };
 
-const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: toPosix(path.dirname(file)) });
+const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: path.toPosix(nativePath.dirname(file)) });
 
 /** Find package */
 function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
@@ -22,7 +22,7 @@ function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
   do {
     pkg && packages.push(pkg);
     previous = folder;
-    folder = path.dirname(folder);
+    folder = nativePath.dirname(folder);
     const folderPkg = path.resolve(folder, 'package.json');
     pkg = existsSync(folderPkg) ? readPackage(folderPkg) : pkg;
   } while (
@@ -96,8 +96,8 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     manager: resolvePackageManager(workspace.path)
   };
   const buildContext: ManifestContext['build'] = {
-    outputFolder: toPosix(build.outputFolder ?? DEFAULT_OUTPUT_FOLDER),
-    toolFolder: toPosix(build.toolFolder ?? '.trv/tool')
+    outputFolder: path.toPosix(build.outputFolder ?? DEFAULT_OUTPUT_FOLDER),
+    toolFolder: path.toPosix(build.toolFolder ?? '.trv/tool')
   };
   const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });
 

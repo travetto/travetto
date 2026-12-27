@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, type ManifestIndex, type ManifestRoot, toPosix } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, type ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
@@ -42,8 +42,8 @@ export class CompilerProgram {
       return fallback;
     }
     const resolvedOutDir = path.resolve(workspacePath, outDir);
-    const relative = toPosix(path.relative(workspacePath, resolvedOutDir));
-    return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
+    const relative = path.relative(workspacePath, resolvedOutDir);
+    return !relative || relative.startsWith('..') || nativePath.isAbsolute(relative) ? fallback : relative;
   }
 
   /**

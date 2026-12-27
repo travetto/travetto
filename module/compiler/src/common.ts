@@ -1,7 +1,6 @@
-import path from 'node:path';
 import timers from 'node:timers/promises';
 
-import { type ManifestContext, toPosix } from '@travetto/manifest';
+import { type ManifestContext, path } from '@travetto/manifest';
 
 export class CommonUtil {
   /**
@@ -15,7 +14,7 @@ export class CommonUtil {
    * Resolve path for workspace, ensuring posix compliant slashes
    */
   static resolveWorkspace(ctx: ManifestContext, ...args: string[]): string {
-    return toPosix(path.resolve(ctx.workspace.path, ...args));
+    return path.resolve(ctx.workspace.path, ...args);
   }
 
   /**

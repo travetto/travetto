@@ -1,9 +1,9 @@
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, toPosix } from '@travetto/manifest';
+import { ManifestModuleUtil, path } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
 import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
@@ -207,9 +207,9 @@ export class CompilerEmitUtil {
     }
 
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
-      outputFileName: path.basename(outputLocation),
+      outputFileName: nativePath.basename(outputLocation),
       sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
-      relativeSourcePath: toPosix(path.relative(workspacePath, sourcePath))
+      relativeSourcePath: path.relative(workspacePath, sourcePath)
     });
 
     const resolved = resolvePath(outputFile);
@@ -218,7 +218,7 @@ export class CompilerEmitUtil {
     const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(resolved.outputLocation));
     let outputText = patched.outputText;
     if (patched.sourceMapText) {
-      const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
+      const mapFileName = `${nativePath.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
       outputs.push({
         outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
         text: patched.sourceMapText

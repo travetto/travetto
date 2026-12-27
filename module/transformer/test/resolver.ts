@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { ManifestIndex, type ManifestRoot, toPosix } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 
 import { ImportManager } from '../src/importer.ts';
@@ -62,20 +62,20 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
 export class TransformerResolverSuite {
   @Test('Verify same-package synthesized imports use relative paths while cross-package stay bare')
   async verifySamePackageSynthesizedImportsAreRelative(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-rel-')))
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'transformer-resolver-rel-')))
     );
-    const consumerFile = path.join(tempDirectory, 'module/app/src/nested/consumer.ts');
-    const siblingFile = path.join(tempDirectory, 'module/app/src/nested/sibling.ts');
-    const helperFile = path.join(tempDirectory, 'module/app/src/helper.ts');
-    const sharedFile = path.join(tempDirectory, 'module/ext/src/shared.ts');
+    const consumerFile = nativePath.join(tempDirectory, 'module/app/src/nested/consumer.ts');
+    const siblingFile = nativePath.join(tempDirectory, 'module/app/src/nested/sibling.ts');
+    const helperFile = nativePath.join(tempDirectory, 'module/app/src/helper.ts');
+    const sharedFile = nativePath.join(tempDirectory, 'module/ext/src/shared.ts');
 
     const api = new tss.API({ cwd: tempDirectory });
     let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
 
     try {
-      await fs.promises.mkdir(path.dirname(consumerFile), { recursive: true });
-      await fs.promises.mkdir(path.dirname(sharedFile), { recursive: true });
+      await fs.promises.mkdir(nativePath.dirname(consumerFile), { recursive: true });
+      await fs.promises.mkdir(nativePath.dirname(sharedFile), { recursive: true });
       await fs.promises.writeFile(consumerFile, 'export const consumer = 1;\n', 'utf8');
       await fs.promises.writeFile(siblingFile, 'export const sibling = 2;\n', 'utf8');
       await fs.promises.writeFile(helperFile, 'export const helper = 3;\n', 'utf8');
@@ -117,15 +117,15 @@ export class TransformerResolverSuite {
 
   @Test('Verify compiled .d.ts paths map back to canonical package imports while ambient .d.ts files return undefined')
   async verifyCompiledDeclarationMapsBackToPackageImport(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-dts-')))
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'transformer-resolver-dts-')))
     );
-    const dummyFile = path.join(tempDirectory, 'module/app/src/helper.ts');
+    const dummyFile = nativePath.join(tempDirectory, 'module/app/src/helper.ts');
     const api = new tss.API({ cwd: tempDirectory });
     let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
 
     try {
-      await fs.promises.mkdir(path.dirname(dummyFile), { recursive: true });
+      await fs.promises.mkdir(nativePath.dirname(dummyFile), { recursive: true });
       await fs.promises.writeFile(dummyFile, 'export const helper = 1;\n', 'utf8');
 
       snapshot = api.createSnapshot({
@@ -164,18 +164,18 @@ export class TransformerResolverSuite {
 
   @Test('Verify @concrete type resolved from compiled .d.ts produces package .js import')
   async verifyConcreteTypeFromCompiledDtsResolvesAndImports(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-concrete-')))
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'transformer-resolver-concrete-')))
     );
-    const declarationFile = path.join(tempDirectory, 'module/ext/dist/src/token.d.ts');
-    const useFile = path.join(tempDirectory, 'module/app/src/use.ts');
+    const declarationFile = nativePath.join(tempDirectory, 'module/ext/dist/src/token.d.ts');
+    const useFile = nativePath.join(tempDirectory, 'module/app/src/use.ts');
 
     const api = new tss.API({ cwd: tempDirectory });
     let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
 
     try {
-      await fs.promises.mkdir(path.dirname(declarationFile), { recursive: true });
-      await fs.promises.mkdir(path.dirname(useFile), { recursive: true });
+      await fs.promises.mkdir(nativePath.dirname(declarationFile), { recursive: true });
+      await fs.promises.mkdir(nativePath.dirname(useFile), { recursive: true });
       await fs.promises.writeFile(declarationFile, '/** @concrete */\nexport interface CustomToken {\n  value: string;\n}\n', 'utf8');
       await fs.promises.writeFile(
         useFile,

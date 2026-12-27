@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
+import nativePath from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil, toPosix } from '@travetto/manifest';
+import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
@@ -89,12 +89,12 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyMissingTsconfigThrowsTS5057() {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-missing-tsconfig-')))
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-missing-tsconfig-')))
     );
     let program: CompilerProgram | undefined;
     try {
-      const tsconfigPath = path.join(tempDirectory, 'tsconfig.json');
+      const tsconfigPath = nativePath.join(tempDirectory, 'tsconfig.json');
       assert.throws(() => CompilerProgram.readWorkspaceConfig(tempDirectory), /error TS5057: Cannot find a tsconfig\.json file/);
       assert.strictEqual(fs.existsSync(tsconfigPath), false);
 
@@ -110,20 +110,20 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyNoEmitChecksAllFilesWithoutWrites() {
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-no-emit-test-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-no-emit-test-'))));
     const originalWrite = process.stdout.write.bind(process.stdout);
     const originalExitCode = process.exitCode;
     let output = '';
     try {
-      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(path.join(tempDirectory, 'dist', 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'dist', 'src'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'package.json'),
+        nativePath.join(tempDirectory, 'package.json'),
         JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'tsconfig.json'),
+        nativePath.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -136,9 +136,9 @@ class CompilerTscAlignmentTests {
         'utf8'
       );
 
-      const sourceFile = path.join(tempDirectory, 'src', 'bad.ts');
-      const existingOutput = path.join(tempDirectory, 'dist', 'src', 'bad.js');
-      const orphanOutput = path.join(tempDirectory, 'dist', 'src', 'orphan.js');
+      const sourceFile = nativePath.join(tempDirectory, 'src', 'bad.ts');
+      const existingOutput = nativePath.join(tempDirectory, 'dist', 'src', 'bad.js');
+      const orphanOutput = nativePath.join(tempDirectory, 'dist', 'src', 'orphan.js');
       await fs.promises.writeFile(sourceFile, "export const value: number = 'oops';\n", 'utf8');
       await fs.promises.writeFile(existingOutput, 'export const existing = true;\n', 'utf8');
       await fs.promises.writeFile(orphanOutput, 'export const orphan = true;\n', 'utf8');
@@ -178,18 +178,18 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyCustomOutDirFlowsToManifestAndClearCaches() {
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-custom-outdir-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-custom-outdir-'))));
     const originalRole = process.env.TRV_ROLE;
     let state: CompilerState | undefined;
     try {
-      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'package.json'),
+        nativePath.join(tempDirectory, 'package.json'),
         JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'tsconfig.json'),
+        nativePath.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -201,7 +201,7 @@ class CompilerTscAlignmentTests {
         }),
         'utf8'
       );
-      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
 
       const config = CompilerProgram.readWorkspaceConfig(tempDirectory);
       assert.strictEqual(config.outputFolder, 'build-out');
@@ -226,9 +226,9 @@ class CompilerTscAlignmentTests {
       const diskManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestLocation, 'utf8'));
       assert.strictEqual(diskManifest.build.outputFolder, 'build-out');
 
-      const customOutputDir = path.join(tempDirectory, 'build-out');
+      const customOutputDir = nativePath.join(tempDirectory, 'build-out');
       await fs.promises.mkdir(customOutputDir, { recursive: true });
-      await fs.promises.writeFile(path.join(customOutputDir, 'alpha.js'), 'export const alpha = 1;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(customOutputDir, 'alpha.js'), 'export const alpha = 1;\n', 'utf8');
 
       delete process.env.TRV_ROLE;
       await CompilerUtil.clearCaches(context, true);
@@ -248,12 +248,12 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyTscDiagnosticsAndTotalErrorCount() {
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-diag-format-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-diag-format-'))));
     let state: CompilerState | undefined;
     try {
-      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'tsconfig.json'),
+        nativePath.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -264,11 +264,11 @@ class CompilerTscAlignmentTests {
         'utf8'
       );
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'src', 'one.ts'),
+        nativePath.join(tempDirectory, 'src', 'one.ts'),
         "export const first: number = 'a';\nexport const second: number = 'b';\n",
         'utf8'
       );
-      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'two.ts'), "export const third: number = 'c';\n", 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'two.ts'), "export const third: number = 'c';\n", 'utf8');
 
       const manifest = this.#createManifest(tempDirectory, ['src/one.ts', 'src/two.ts']);
       state = await CompilerState.get(new ManifestIndex(manifest), false, true);
@@ -294,19 +294,19 @@ class CompilerTscAlignmentTests {
     });
     assert.deepStrictEqual(normalized, ['**/out', '**/out/**', 'generated', 'generated/**', '**/ignore-me.ts']);
 
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-ignore-'))));
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-watch-ignore-'))));
     const controller = new AbortController();
     let watcher: WorkspaceWatcher | undefined;
     try {
-      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(path.join(tempDirectory, 'out'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'out'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'package.json'),
+        nativePath.join(tempDirectory, 'package.json'),
         JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'tsconfig.json'),
+        nativePath.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -320,7 +320,7 @@ class CompilerTscAlignmentTests {
         }),
         'utf8'
       );
-      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 1;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 1;\n', 'utf8');
 
       const config = CompilerProgram.readWorkspaceConfig(tempDirectory);
       assert.deepStrictEqual(config.watchOptions, {
@@ -347,10 +347,10 @@ class CompilerTscAlignmentTests {
         }
       });
 
-      await fs.promises.writeFile(path.join(tempDirectory, 'out', 'excluded.ts'), 'export const excluded = 1;\n', 'utf8');
-      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'ignored.ts'), 'export const ignored = 1;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'out', 'excluded.ts'), 'export const excluded = 1;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'ignored.ts'), 'export const ignored = 1;\n', 'utf8');
       await new Promise(resolve => setTimeout(resolve, 150));
-      await fs.promises.writeFile(path.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 2;\n', 'utf8');
+      await fs.promises.writeFile(nativePath.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 2;\n', 'utf8');
 
       await watchPromise;
       assert.includes(seenFiles, 'src/kept.ts');
@@ -365,19 +365,19 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyWatchSummaryLinesAndSignalExitCodes() {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-protocol-')))
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'trv-watch-protocol-')))
     );
     try {
-      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
-      await fs.promises.mkdir(path.join(tempDirectory, 'dist', 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(nativePath.join(tempDirectory, 'dist', 'src'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'package.json'),
+        nativePath.join(tempDirectory, 'package.json'),
         JSON.stringify({ name: 'test-app', version: '1.0.0', type: 'module' }),
         'utf8'
       );
       await fs.promises.writeFile(
-        path.join(tempDirectory, 'tsconfig.json'),
+        nativePath.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
           compilerOptions: {
             target: 'ES2022',
@@ -388,8 +388,8 @@ class CompilerTscAlignmentTests {
         }),
         'utf8'
       );
-      const sourceFile = path.join(tempDirectory, 'src', 'index.ts');
-      const outputFile = path.join(tempDirectory, 'dist', 'src', 'index.js');
+      const sourceFile = nativePath.join(tempDirectory, 'src', 'index.ts');
+      const outputFile = nativePath.join(tempDirectory, 'dist', 'src', 'index.js');
       await fs.promises.writeFile(sourceFile, 'export const ok = true;\n', 'utf8');
       await fs.promises.writeFile(outputFile, 'export const ok = true;\n', 'utf8');
 

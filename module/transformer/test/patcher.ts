@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { toPosix } from '@travetto/manifest';
+import { path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { AstPatcher } from '@travetto/transformer';
 
@@ -14,11 +14,11 @@ import { AstPatcher } from '@travetto/transformer';
 export class AstPatcherSuite {
   @Test('Verify patchAndTranspile emits JS and composed source map')
   async verifyPatchAndTranspileEmitsJsAndComposedSourceMap(): Promise<void> {
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ast-patcher-test-'))));
-    const sourceFilePath = path.join(tempDirectory, 'src', 'sample.ts');
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(nativePath.join(os.tmpdir(), 'ast-patcher-test-'))));
+    const sourceFilePath = nativePath.join(tempDirectory, 'src', 'sample.ts');
     const sourceText = ['export class Sample {', '  compute(input: number): number {', '    return input + 1;', '  }', '}'].join('\n');
 
-    await fs.promises.mkdir(path.dirname(sourceFilePath), { recursive: true });
+    await fs.promises.mkdir(nativePath.dirname(sourceFilePath), { recursive: true });
     await fs.promises.writeFile(sourceFilePath, sourceText, 'utf8');
 
     const compilerOptions: tss.RawCompilerOptions = {
@@ -99,7 +99,7 @@ export class AstPatcherSuite {
         line: generatedLineIndex + 1,
         column: generatedColumn
       });
-      assert.strictEqual(originalPosition.source, toPosix(sourceFilePath));
+      assert.strictEqual(originalPosition.source, path.toPosix(sourceFilePath));
       assert.strictEqual(originalPosition.line, 3);
     } finally {
       snapshot?.dispose();

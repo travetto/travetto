@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import path from 'node:path';
+import nativePath from 'node:path';
 
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
@@ -11,7 +11,7 @@ import {
   ManifestModuleUtil,
   type ManifestRoot,
   ManifestUtil,
-  toPosix
+  path
 } from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
@@ -52,7 +52,7 @@ export class CompilerState {
   }
 
   #writeFile(location: string, text: string): void {
-    fs.mkdirSync(path.dirname(location), { recursive: true });
+    fs.mkdirSync(nativePath.dirname(location), { recursive: true });
     fs.writeFileSync(location, text, 'utf8');
   }
   #fileExists(location: string): boolean {
@@ -129,7 +129,7 @@ export class CompilerState {
     program: tss.Program
   ): string | undefined {
     if (specifierText.startsWith('.')) {
-      const candidate = path.resolve(path.dirname(sourceFile), specifierText);
+      const candidate = path.resolve(nativePath.dirname(sourceFile), specifierText);
       if (this.#sourceToEntry.has(candidate)) {
         return candidate;
       }
@@ -423,9 +423,9 @@ export class CompilerState {
 
   registerInput(module: ManifestModule, moduleFile: string): CompileStateEntry {
     const relativeSource = `${module.sourceFolder || '.'}/${moduleFile}`;
-    const sourceFile = toPosix(path.resolve(this.#manifest.workspace.path, relativeSource));
-    const sourcePath = toPosix(path.resolve(this.#manifest.workspace.path, module.sourceFolder));
-    const outputPath = toPosix(path.resolve(this.#manifest.workspace.path, module.outputFolder));
+    const sourceFile = path.resolve(this.#manifest.workspace.path, relativeSource);
+    const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+    const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
     const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(
       sourcePath,
       outputPath,
@@ -500,7 +500,7 @@ export class CompilerState {
 
   realpath(sourceFile: string): string {
     try {
-      return toPosix(fs.realpathSync(sourceFile));
+      return path.toPosix(fs.realpathSync(sourceFile));
     } catch {
       return sourceFile;
     }
@@ -516,7 +516,7 @@ export class CompilerState {
     }
     const module = this.#manifestIndex.findModuleForArbitraryFile(file);
     if (module && this.#fileExists(file)) {
-      const moduleFile = toPosix(path.relative(path.resolve(this.#manifest.workspace.path, module.sourceFolder), file));
+      const moduleFile = path.relative(path.resolve(this.#manifest.workspace.path, module.sourceFolder), file);
       if (ManifestModuleUtil.isValidModuleFile(moduleFile, module.main) && ManifestModuleUtil.isSourceType(moduleFile)) {
         return this.registerInput(module, moduleFile);
       }
