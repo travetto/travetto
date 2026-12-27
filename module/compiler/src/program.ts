@@ -181,7 +181,7 @@ export class CompilerProgram {
       this.#api = new tss.API({ cwd: this.#manifest.workspace.path });
     }
     this.#compilerOptions ??= this.#initCompilerOptions();
-    this.#transformerManager ??= await TransformerManager.create(this.#manifestIndex);
+    this.#transformerManager ??= await TransformerManager.create();
   }
 
   #resetSession(): void {

@@ -635,7 +635,7 @@ class CompilerStateTests {
       const manifestIndex = new ManifestIndex(manifest);
       state = await CompilerState.get(manifestIndex, false);
       const program = await state.getProgram();
-      const transformerManager = await TransformerManager.create(manifestIndex);
+      const transformerManager = await TransformerManager.create();
       transformerManager.init(program.getProject().checker, program);
 
       const plainSourceFile = program.getSourceFile(plainFile)!;
