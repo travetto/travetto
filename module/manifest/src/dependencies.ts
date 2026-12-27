@@ -18,21 +18,18 @@ type VisitableNode = {
   parent?: PackageModule;
 };
 
-const STANDARD_ENTRYPOINT_REGEX = /^(?:index\.[cm]?[jt]sx?|(?:src|support)\/.+)$/;
-const IGNORED_TARGET_REGEX = /\.(?:d\.[cm]?ts|json)$/;
+const STANDARD_INDEX_FILES = new Set(['index.ts', 'index.tsx', 'index.js', 'index.mjs', 'index.cjs']);
 
-function collectEntryPointTargets(value: unknown, out: string[]): void {
+function collectEntryPoints(value: unknown): string[] {
   if (typeof value === 'string') {
-    if (!IGNORED_TARGET_REGEX.test(value) && !value.includes('*')) {
-      out.push(value);
-    }
-  } else if (value && typeof value === 'object') {
-    for (const [key, entry] of Object.entries(value)) {
-      if (key !== './package.json' && !key.includes('*')) {
-        collectEntryPointTargets(entry, out);
-      }
-    }
+    return [value];
   }
+  if (!value || typeof value !== 'object') {
+    return [];
+  }
+  return Object.entries(value)
+    .filter(([key]) => key !== './package.json' && !key.includes('*'))
+    .flatMap(([, entry]) => collectEntryPoints(entry));
 }
 
 /**
@@ -42,30 +39,22 @@ export class PackageModuleVisitor {
   static #warnedEntryPoints = new Set<string>();
 
   /**
-   * Warn once when a workspace package declares a main/exports entrypoint outside index.* or src/*
+   * Warn once when a workspace package declares a main/exports entrypoint outside index.*, src/*, or support/*
    */
   static warnNonStandardEntryPoints(pkg: Package, outputFolder: string): void {
-    const rawTargets: string[] = [];
-    if (typeof pkg.main === 'string') {
-      rawTargets.push(pkg.main);
-    }
-    if (pkg.exports) {
-      collectEntryPointTargets(pkg.exports, rawTargets);
-    }
+    const outputPrefix = `${path.toPosix(outputFolder)}/`;
+    const targets = new Set(collectEntryPoints([pkg.main, pkg.exports]));
 
-    const outputPrefix = `${path.toPosix(outputFolder).replace(/^[.]\/|\/+$/g, '')}/`;
-    const nonStandard = new Set<string>();
-    for (const rawTarget of rawTargets) {
-      let normalized = path.toPosix(rawTarget).replace(/^[.]\//, '');
-      if (outputPrefix !== '/' && normalized.startsWith(outputPrefix)) {
-        normalized = normalized.slice(outputPrefix.length);
+    for (const target of targets) {
+      if (target.includes('*') || target.endsWith('.json') || target.includes('.d.')) {
+        continue;
       }
-      if (normalized && !STANDARD_ENTRYPOINT_REGEX.test(normalized)) {
-        nonStandard.add(rawTarget);
+      const posixTarget = path.toPosix(target);
+      const relative = posixTarget.startsWith('./') ? posixTarget.slice(2) : posixTarget;
+      const normalized = relative.startsWith(outputPrefix) ? relative.slice(outputPrefix.length) : relative;
+      if (!normalized || STANDARD_INDEX_FILES.has(normalized) || normalized.startsWith('src/') || normalized.startsWith('support/')) {
+        continue;
       }
-    }
-
-    for (const target of nonStandard) {
       const key = `${pkg.name}:${target}`;
       if (!this.#warnedEntryPoints.has(key)) {
         this.#warnedEntryPoints.add(key);
