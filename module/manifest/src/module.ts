@@ -16,15 +16,14 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
-const INDEX_FILES = new Set(['ts', 'tsx', 'js'].map(ext => `index.${ext}`));
-
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
-const STD_TOP_FILES = new Set([...INDEX_FILES, 'package.json']);
+const STD_TOP_FILES = new Set(['package.json']);
 const FULL_TOP_FILES = new Set([...STD_TOP_FILES, 'DOC.tsx', 'README.md', 'LICENSE', 'DOC.html']);
 const EXTERNAL_ROOT_TOP_FOLDERS = new Set(['bin', 'resources', 'support']);
 const EXTERNAL_ROOT_TOP_FILES = new Set(['package.json']);
 const EXTERNAL_ROOT_FOLDERS = new Set<ManifestModuleFolderType>(['$package', 'bin', 'resources', 'support/fixtures', 'support/resources']);
+const ROOT_ENTRY_EXTENSIONS = ['.ts', '.tsx', '.js'];
 
 const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
   compile: 'compile',
@@ -150,11 +149,37 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Collect root-level entrypoint filenames (with source/output extension variants) declared in package entryPoints
+   */
+  static getRootEntryFiles(entryPoints?: Record<string, string>): Set<string> {
+    const files = new Set<string>();
+    if (!entryPoints) {
+      return files;
+    }
+    for (const target of Object.values(entryPoints)) {
+      if (!target.includes('/')) {
+        files.add(target);
+        if (this.SOURCE_EXT_REGEX.test(target)) {
+          const base = this.withoutSourceExtension(target);
+          for (const extension of ROOT_ENTRY_EXTENSIONS) {
+            files.add(`${base}${extension}`);
+          }
+        }
+      }
+    }
+    return files;
+  }
+
+  /**
    * Simple file scanning
    */
-  static scanFolder(ctx: ManifestContext, folder: string, full = false): Promise<string[]> {
-    return this.#scanCache.getOrInsertComputed(`${folder}|${full}`, () =>
-      this.#scanFolder(ctx, folder, full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS, full ? FULL_TOP_FILES : STD_TOP_FILES)
+  static scanFolder(ctx: ManifestContext, folder: string, full = false, entryPoints?: Record<string, string>): Promise<string[]> {
+    const rootEntryFiles = this.getRootEntryFiles(entryPoints);
+    const cacheKey = `${folder}|${full}|${[...rootEntryFiles].toSorted().join(',')}`;
+    const baseTopFiles = full ? FULL_TOP_FILES : STD_TOP_FILES;
+    const topFiles = rootEntryFiles.size > 0 ? new Set([...baseTopFiles, ...rootEntryFiles]) : baseTopFiles;
+    return this.#scanCache.getOrInsertComputed(cacheKey, () =>
+      this.#scanFolder(ctx, folder, full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS, topFiles)
     );
   }
 
@@ -197,7 +222,7 @@ export class ManifestModuleUtil {
   /**
    * Get folder key
    */
-  static getFolderKey(moduleFile: string): ManifestModuleFolderType {
+  static getFolderKey(moduleFile: string, entryPoints?: Record<string, string>): ManifestModuleFolderType {
     const folderLocation = moduleFile.indexOf('/');
     if (folderLocation > 0) {
       if (moduleFile.startsWith('test/fixtures/')) {
@@ -221,7 +246,7 @@ export class ManifestModuleUtil {
       }
     } else if (/^DOC[.]tsx?$/.test(moduleFile)) {
       return 'doc';
-    } else if (INDEX_FILES.has(moduleFile)) {
+    } else if (entryPoints && this.getRootEntryFiles(entryPoints).has(moduleFile)) {
       return '$index';
     } else if (moduleFile === 'package.json') {
       return '$package';
@@ -243,17 +268,18 @@ export class ManifestModuleUtil {
     const outputPath = path.resolve(ctx.workspace.path, module.outputFolder);
     const hasOutput = !!(await fs.stat(outputPath, { throwIfNoEntry: false }))?.isDirectory();
     if (hasOutput) {
-      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
+      const rootEntryFiles = this.getRootEntryFiles(module.entryPoints);
+      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, rootEntryFiles)).filter(
         file => !file.endsWith(this.MAP_EXT) && !this.isTypingsWithMapFile(file)
       );
       const outputFileSet = new Set(outputFiles);
       const rootFiles = (await this.#scanFolder(ctx, sourcePath, EXTERNAL_ROOT_TOP_FOLDERS, EXTERNAL_ROOT_TOP_FILES)).filter(file =>
-        EXTERNAL_ROOT_FOLDERS.has(this.getFolderKey(file))
+        EXTERNAL_ROOT_FOLDERS.has(this.getFolderKey(file, module.entryPoints))
       );
       return [...outputFiles, ...rootFiles.filter(file => !outputFileSet.has(file))];
     }
 
-    const scanned = await this.scanFolder(ctx, sourcePath, !!module.main);
+    const scanned = await this.scanFolder(ctx, sourcePath, !!module.main, module.entryPoints);
     if (module.state.travetto && scanned.some(file => this.getFileType(file) === 'ts')) {
       const outputFolder = path.relative(sourcePath, outputPath) || module.outputFolder;
       throw new Error(
@@ -266,11 +292,11 @@ export class ManifestModuleUtil {
   static async #describeModuleFiles(ctx: ManifestContext, module: PackageModule, sourcePath: string): Promise<ManifestModule['files']> {
     const files: ManifestModule['files'] = {};
     const scanned = module.workspace
-      ? await this.scanFolder(ctx, sourcePath, !!module.main)
+      ? await this.scanFolder(ctx, sourcePath, !!module.main, module.entryPoints)
       : await this.#scanExternalModule(ctx, module, sourcePath);
 
     for (const moduleFile of scanned) {
-      const key = this.getFolderKey(moduleFile);
+      const key = this.getFolderKey(moduleFile, module.entryPoints);
       (files[key] ??= []).push(this.transformFile(moduleFile));
     }
     return files;
@@ -349,8 +375,11 @@ export class ManifestModuleUtil {
   /**
    * Determine if a relative module file resides in a valid Travetto module folder or root file
    */
-  static isValidModuleFile(moduleFile: string, full = false): boolean {
+  static isValidModuleFile(moduleFile: string, full = false, entryPoints?: Record<string, string>): boolean {
     const [top, ...rest] = moduleFile.split('/');
-    return rest.length > 0 ? (full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS).has(top) : (full ? FULL_TOP_FILES : STD_TOP_FILES).has(top);
+    if (rest.length > 0) {
+      return (full ? FULL_TOP_FOLDERS : STD_TOP_FOLDERS).has(top);
+    }
+    return (full ? FULL_TOP_FILES : STD_TOP_FILES).has(top) || (!!entryPoints && this.getRootEntryFiles(entryPoints).has(top));
   }
 }

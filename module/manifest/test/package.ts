@@ -174,4 +174,42 @@ class PackageResolutionTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  verifyResolveEntryPoints() {
+    assert.deepStrictEqual(
+      PackageUtil.resolveEntryPoints(
+        {
+          name: 'app',
+          version: '1.0.0',
+          main: './dist/fallback.js',
+          exports: {
+            '.': {
+              types: './dist/src/main.d.ts',
+              default: './dist/src/main.js'
+            },
+            './client': './dist/src/client.js',
+            './package.json': './package.json',
+            './*': './dist/*'
+          }
+        },
+        'dist'
+      ),
+      {
+        '.': 'src/main.js',
+        './client': 'src/client.js'
+      }
+    );
+
+    assert.deepStrictEqual(
+      PackageUtil.resolveEntryPoints({ name: 'string-export', version: '1.0.0', exports: './dist/server.js' }, 'dist'),
+      { '.': 'server.js' }
+    );
+
+    assert.deepStrictEqual(PackageUtil.resolveEntryPoints({ name: 'main-only', version: '1.0.0', main: './dist/entry.js' }, 'dist'), {
+      '.': 'entry.js'
+    });
+
+    assert.strictEqual(PackageUtil.resolveEntryPoints({ name: 'no-entry', version: '1.0.0' }, 'dist'), undefined);
+  }
 }

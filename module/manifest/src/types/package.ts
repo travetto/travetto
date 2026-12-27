@@ -28,8 +28,8 @@ export type Package = {
     email?: string;
     name?: string;
   };
-  main: string;
-  exports?: Record<string, string | Record<string, string>>;
+  main?: string;
+  exports?: string | Record<string, string | Record<string, string>>;
   homepage?: string;
   files?: string[];
   bin?: string | Record<string, string>;

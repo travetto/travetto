@@ -25,6 +25,8 @@ export class ManifestIndex {
   #outputToEntry = new Map<string, IndexedFile>();
   #sourceToEntry = new Map<string, IndexedFile>();
   #importToEntry = new Map<string, IndexedFile>();
+  #entryPointsByModule = new Map<string, Map<string, IndexedFile>>();
+  #exportAliasesByFile = new Map<string, string[]>();
 
   constructor(manifest: string | ManifestRoot = process.env.TRV_MANIFEST!) {
     let target: string | ManifestRoot = manifest;
@@ -93,6 +95,8 @@ export class ManifestIndex {
     this.#outputToEntry.clear();
     this.#importToEntry.clear();
     this.#sourceToEntry.clear();
+    this.#entryPointsByModule.clear();
+    this.#exportAliasesByFile.clear();
     this.#arbitraryLookup = undefined;
 
     this.#modules = Object.values(this.#manifest.modules).map(module => {
@@ -120,6 +124,27 @@ export class ManifestIndex {
         }
       }
     }
+    for (const module of this.#modules) {
+      if (!module.entryPoints) {
+        continue;
+      }
+      const moduleEntries = new Map<string, IndexedFile>();
+      for (const [subpath, target] of Object.entries(module.entryPoints)) {
+        const entry = this.getFromImport(`${module.name}/${target}`);
+        if (!entry) {
+          continue;
+        }
+        const alias = subpath === '.' ? module.name : `${module.name}/${subpath.replace(/^[.]\//, '')}`;
+        this.#importToEntry.set(alias, entry);
+        moduleEntries.set(subpath, entry);
+        this.#exportAliasesByFile.getOrInsert(entry.outputFilePath, []).push(alias);
+        this.#exportAliasesByFile.getOrInsert(entry.sourceFilePath, []).push(alias);
+      }
+      if (moduleEntries.size > 0) {
+        this.#entryPointsByModule.set(module.name, moduleEntries);
+      }
+    }
+
     this.#modulesByName = Object.fromEntries(this.#modules.map(module => [module.name, module]));
 
     // Store child information
@@ -135,6 +160,27 @@ export class ManifestIndex {
    */
   getEntry(file: string): IndexedFile | undefined {
     return this.#outputToEntry.get(file) ?? this.#sourceToEntry.get(file);
+  }
+
+  /**
+   * Get the resolved entrypoint file for a module and optional subpath (default '.')
+   */
+  getEntryPoint(moduleName: string, subpath = '.'): IndexedFile | undefined {
+    return this.#entryPointsByModule.get(moduleName)?.get(subpath);
+  }
+
+  /**
+   * Get all resolved entrypoint files (subpath -> IndexedFile) for a module
+   */
+  getEntryPoints(moduleName: string): Map<string, IndexedFile> | undefined {
+    return this.#entryPointsByModule.get(moduleName);
+  }
+
+  /**
+   * Get export specifier aliases (e.g. '@travetto/foo', '@travetto/foo/client') pointing to a file
+   */
+  getExportAliases(file: string): string[] {
+    return this.#exportAliasesByFile.get(file) ?? [];
   }
 
   /**

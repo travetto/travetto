@@ -253,7 +253,10 @@ class ManifestIndexCommandTests {
       await writeText(path.join(workspaceSourcePath, 'app.ts'), 'export const app = 1;\n');
 
       // 1. Pre-compiled external package with dist/ and top-level assets (no src/)
-      await writeText(path.join(compiledExternalPath, 'package.json'), JSON.stringify({ name: '@ext/compiled', version: '1.0.0' }));
+      await writeText(
+        path.join(compiledExternalPath, 'package.json'),
+        JSON.stringify({ name: '@ext/compiled', version: '1.0.0', main: './dist/index.js' })
+      );
       await writeText(path.join(compiledExternalPath, 'dist/index.js'), "export * from './src/service.js';\n");
       await writeText(path.join(compiledExternalPath, 'dist/index.js.map'), '{}');
       await writeText(path.join(compiledExternalPath, 'dist/index.d.ts'), 'export {};\n');
@@ -281,10 +284,10 @@ class ManifestIndexCommandTests {
       };
 
       // Verify pre-compiled dist/ scan
-      const compiledModule = await ManifestModuleUtil.describeModule(
-        context,
-        makePackageModule('@ext/compiled', 'node_modules/@ext/compiled')
-      );
+      const compiledModule = await ManifestModuleUtil.describeModule(context, {
+        ...makePackageModule('@ext/compiled', 'node_modules/@ext/compiled'),
+        entryPoints: { '.': 'index.js' }
+      });
       assert.deepStrictEqual(compiledModule.files.$index, [['index.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.src, [['src/service.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.support, [['support/cli.sample.js', 'js']]);
@@ -790,7 +793,9 @@ class ManifestIndexCommandTests {
   verifyIsValidModuleFile() {
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('src/sample.ts'), true);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('support/sample.ts'), true);
-    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('index.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('index.ts'), false);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('index.ts', false, { '.': 'index.js' }), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('server.ts', false, { '.': 'server.js' }), true);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('__index__.ts'), false);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', false), false);
     assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', true), true);

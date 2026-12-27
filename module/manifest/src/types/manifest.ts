@@ -26,6 +26,7 @@ export type ManifestModuleCore = ManifestDepCore & {
   outputFolder: string;
   roles: ManifestModuleRole[];
   parents: string[];
+  entryPoints?: Record<string, string>;
 };
 
 export type ManifestModule = ManifestModuleCore & {

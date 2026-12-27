@@ -83,6 +83,90 @@ export class PackageUtil {
   }
 
   /**
+   * Resolve a package's runtime entrypoint target from an export value
+   */
+  static #extractExportTarget(value: string | Record<string, string> | undefined): string | undefined {
+    if (typeof value === 'string') {
+      return value;
+    }
+    if (!value || typeof value !== 'object') {
+      return undefined;
+    }
+    for (const condition of ['import', 'default', 'node']) {
+      const candidate = value[condition];
+      if (typeof candidate === 'string' && !/[.]d[.][cm]?ts$/.test(candidate)) {
+        return candidate;
+      }
+    }
+    for (const candidate of Object.values(value)) {
+      if (typeof candidate === 'string' && !/[.]d[.][cm]?ts$/.test(candidate)) {
+        return candidate;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Normalize a declared package entrypoint path relative to the module root,
+   * stripping any leading "./" and matching outputFolder prefix (e.g. "dist/").
+   */
+  static #normalizeEntryPoint(target: string, outputFolder?: string): string | undefined {
+    if (target.includes('*')) {
+      return undefined;
+    }
+    let normalized = path.toPosix(target).replace(/^[.]\//, '');
+    const outputPrefix = outputFolder ? `${path.toPosix(outputFolder).replace(/^[.]\/|\/+$/g, '')}/` : undefined;
+    if (outputPrefix && outputPrefix !== '/' && normalized.startsWith(outputPrefix)) {
+      normalized = normalized.slice(outputPrefix.length);
+    }
+    return normalized && !normalized.startsWith('../') ? normalized : undefined;
+  }
+
+  /**
+   * Resolve declared package entrypoints (subpath -> normalized relative path) from package.json
+   */
+  static resolveEntryPoints(pkg: Package, outputFolder?: string): Record<string, string> | undefined {
+    const entryPoints: Record<string, string> = {};
+
+    if (typeof pkg.exports === 'string') {
+      const target = this.#normalizeEntryPoint(pkg.exports, outputFolder);
+      if (target) {
+        entryPoints['.'] = target;
+      }
+    } else if (pkg.exports && typeof pkg.exports === 'object') {
+      const entries = Object.entries(pkg.exports);
+      const isSubpathMap = entries.some(([key]) => key === '.' || key.startsWith('./'));
+      if (isSubpathMap) {
+        for (const [subpath, value] of entries) {
+          if (subpath === './package.json' || subpath.includes('*')) {
+            continue;
+          }
+          const rawTarget = this.#extractExportTarget(value);
+          const target = rawTarget ? this.#normalizeEntryPoint(rawTarget, outputFolder) : undefined;
+          if (target) {
+            entryPoints[subpath] = target;
+          }
+        }
+      } else {
+        const rawTarget = this.#extractExportTarget(pkg.exports as Record<string, string>);
+        const target = rawTarget ? this.#normalizeEntryPoint(rawTarget, outputFolder) : undefined;
+        if (target) {
+          entryPoints['.'] = target;
+        }
+      }
+    }
+
+    if (!entryPoints['.'] && typeof pkg.main === 'string') {
+      const target = this.#normalizeEntryPoint(pkg.main, outputFolder);
+      if (target) {
+        entryPoints['.'] = target;
+      }
+    }
+
+    return Object.keys(entryPoints).length > 0 ? entryPoints : undefined;
+  }
+
+  /**
    * Get the package path
    */
   static getPackagePath(pkg: Package): string {

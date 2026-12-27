@@ -132,7 +132,7 @@ export class CompilerState {
         return candidate;
       }
     } else {
-      const indexed = this.#manifestIndex.getFromImport(specifierText) ?? this.#manifestIndex.getFromImport(`${specifierText}/index`);
+      const indexed = this.#manifestIndex.getFromImport(specifierText);
       if (indexed && this.#sourceToEntry.has(indexed.sourceFilePath)) {
         return indexed.sourceFilePath;
       }
@@ -410,7 +410,7 @@ export class CompilerState {
 
   isCompilerFile(file: string): boolean {
     const entry = this.getBySource(file);
-    const type = entry ? ManifestModuleUtil.getFolderKey(entry.moduleFile) : undefined;
+    const type = entry ? ManifestModuleUtil.getFolderKey(entry.moduleFile, entry.module.entryPoints) : undefined;
     return (
       ['src', 'support', 'bin', '$index'].includes(type!) &&
       ((entry?.moduleFile && ManifestModuleUtil.getFileRole(entry.moduleFile) === 'compile') ||
@@ -427,7 +427,7 @@ export class CompilerState {
     const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(
       sourcePath,
       outputPath,
-      ManifestModuleUtil.getFolderKey(moduleFile),
+      ManifestModuleUtil.getFolderKey(moduleFile, module.entryPoints),
       moduleFile,
       ManifestModuleUtil.getFileType(moduleFile)
     );
@@ -515,7 +515,10 @@ export class CompilerState {
     const module = this.#manifestIndex.findModuleForArbitraryFile(file);
     if (module && this.#fileExists(file)) {
       const moduleFile = path.relative(path.resolve(this.#manifest.workspace.path, module.sourceFolder), file);
-      if (ManifestModuleUtil.isValidModuleFile(moduleFile, module.main) && ManifestModuleUtil.isSourceType(moduleFile)) {
+      if (
+        ManifestModuleUtil.isValidModuleFile(moduleFile, module.main, module.entryPoints) &&
+        ManifestModuleUtil.isSourceType(moduleFile)
+      ) {
         return this.registerInput(module, moduleFile);
       }
     }

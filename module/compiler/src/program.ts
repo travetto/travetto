@@ -169,9 +169,12 @@ export class CompilerProgram {
     const workspacePaths: Record<string, string[]> = {};
     for (const module of this.#manifestIndex.getWorkspaceModules()) {
       const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const indexEntry = module.files.$index?.[0]?.sourceFilePath;
-      if (indexEntry) {
-        workspacePaths[module.name] = [indexEntry];
+      const entryPoints = this.#manifestIndex.getEntryPoints(module.name);
+      if (entryPoints) {
+        for (const [subpath, entry] of entryPoints) {
+          const alias = subpath === '.' ? module.name : `${module.name}/${subpath.replace(/^[.]\//, '')}`;
+          workspacePaths[alias] = [entry.sourceFilePath];
+        }
       }
       workspacePaths[`${module.name}/*`] = [path.resolve(moduleRoot, '*')];
     }

@@ -42,10 +42,7 @@ export class TestImpactGraph {
     if (specifier.startsWith('.')) {
       target = this.#index.getEntry(path.resolve(path.dirname(outputFile), specifier));
     } else if (specifier === moduleName || specifier.startsWith(`${moduleName}/`)) {
-      target =
-        this.#index.getFromImport(specifier) ??
-        this.#index.getFromImport(`${specifier}/index.ts`) ??
-        this.#index.getFromImport(`${specifier}/src/index.ts`);
+      target = this.#index.getFromImport(specifier);
     }
     return target?.module === moduleName ? target : undefined;
   }
@@ -163,7 +160,7 @@ export class TestImpactGraph {
       await this.#indexOutputFile(moduleName, sourceFile, outputFilePath);
     }
 
-    const folder = ManifestModuleUtil.getFolderKey(resolvedRelative);
+    const folder = ManifestModuleUtil.getFolderKey(resolvedRelative, this.#index.getModule(moduleName)?.entryPoints);
     const role = ManifestModuleUtil.getFileRole(resolvedRelative);
     const isRunnable = folder === 'test' && (await RunUtil.isTestFile(sourceFile));
     const sameModule = await this.#getSameModuleImpacted(

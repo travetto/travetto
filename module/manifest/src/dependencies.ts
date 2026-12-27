@@ -48,10 +48,9 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
-    const outputFolder = path.join(
-      sourceFolder,
-      isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER)
-    );
+    const relativeOutputFolder = isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER);
+    const outputFolder = path.join(sourceFolder, relativeOutputFolder);
+    const entryPoints = PackageUtil.resolveEntryPoints(pkg, relativeOutputFolder);
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,
@@ -61,6 +60,7 @@ export class PackageModuleVisitor {
       internal: pkg.private === true,
       sourceFolder,
       outputFolder,
+      ...(entryPoints ? { entryPoints } : {}),
       state: {
         childSet: new Set(),
         parentSet: new Set(),

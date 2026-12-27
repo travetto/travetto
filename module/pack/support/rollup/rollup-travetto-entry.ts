@@ -13,7 +13,8 @@ export function travettoEntryPlugin(config: CoreRollupConfig): Plugin {
   const imports = config.files.flatMap(file => {
     const entry = RuntimeIndex.getEntry(file);
     const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file;
-    const keys = specifier.endsWith('/index.js') ? [specifier.replace('/index.js', ''), specifier] : [specifier];
+    const aliases = RuntimeIndex.getExportAliases(file);
+    const keys = aliases.length > 0 ? [...new Set([...aliases, specifier])] : [specifier];
     return keys.map(key => ({ key, file }));
   });
 

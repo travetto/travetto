@@ -48,7 +48,7 @@ export class ManifestUtil {
     module: ManifestModule
   ): Promise<{ changed: boolean; files: ManifestModule['files'] }> {
     const modulePath = path.resolve(ctx.workspace.path, module.sourceFolder);
-    const scanned = await ManifestModuleUtil.scanFolder(ctx, modulePath, !!module.main);
+    const scanned = await ManifestModuleUtil.scanFolder(ctx, modulePath, !!module.main, module.entryPoints);
     const existingFiles = Object.values(module.files)
       .flat()
       .map(entry => entry[0])
@@ -62,7 +62,7 @@ export class ManifestUtil {
 
     const files: ManifestModule['files'] = {};
     for (const moduleFile of scanned) {
-      const key = ManifestModuleUtil.getFolderKey(moduleFile);
+      const key = ManifestModuleUtil.getFolderKey(moduleFile, module.entryPoints);
       (files[key] ??= []).push(ManifestModuleUtil.transformFile(moduleFile));
     }
     return { changed: true, files };
@@ -351,7 +351,7 @@ export class ManifestUtil {
     if (action === 'update') {
       return; // Do nothing
     }
-    const folderKey = ManifestModuleUtil.getFolderKey(moduleFile);
+    const folderKey = ManifestModuleUtil.getFolderKey(moduleFile, manifest.modules[moduleName]?.entryPoints);
     const fileType = ManifestModuleUtil.getFileType(moduleFile);
     const roleType = ManifestModuleUtil.getFileRole(moduleFile);
 
