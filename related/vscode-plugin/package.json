@@ -55,6 +55,13 @@
     "@travetto/test": "workspace:^",
     "@types/vscode": "^1.150.0"
   },
+  "travetto": {
+    "build": {
+      "externalDependencies": [
+        "vscode"
+      ]
+    }
+  },
   "contributes": {
     "taskDefinitions": [
       {
