@@ -1,5 +1,4 @@
 import fs from 'node:fs/promises';
-import nativePath from 'node:path';
 
 import { PackageModuleVisitor } from './dependencies.ts';
 import { path } from './path.ts';
@@ -175,7 +174,7 @@ export class ManifestModuleUtil {
     } else if (this.isTypingsFile(moduleFile)) {
       return 'typings';
     } else {
-      const ext = nativePath.extname(moduleFile);
+      const ext = path.extname(moduleFile);
       return EXT_MAPPING[ext] ?? 'unknown';
     }
   }

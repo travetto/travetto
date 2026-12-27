@@ -9,6 +9,7 @@ export const path = {
   toPosix,
   basename: (file: string, suffix?: string): string => nativePath.basename(toPosix(file), suffix),
   dirname: (file: string): string => toPosix(nativePath.dirname(file)),
+  extname: (file: string): string => nativePath.extname(toPosix(file)),
   join: (...parts: string[]): string => toPosix(nativePath.join(...parts)),
   relative: (from: string, to: string): string => toPosix(nativePath.relative(from, to)),
   resolve: (...parts: string[]): string => toPosix(nativePath.resolve(...parts))

@@ -1,5 +1,3 @@
-import nativePath from 'node:path';
-
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 
@@ -41,7 +39,7 @@ export class ImportManager {
       if (name) {
         return factory.createIdentifier(name);
       } else {
-        const key = path.basename(file, nativePath.extname(file)).replace(/\W+/g, '_');
+        const key = path.basename(file, path.extname(file)).replace(/\W+/g, '_');
         const suffix = (this.#idx[key] = (this.#idx[key] ?? -1) + 1);
         return factory.createIdentifier(`Δ${key}${suffix ? suffix : ''}`);
       }
