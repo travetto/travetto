@@ -1,4 +1,3 @@
-
 import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
 import { path } from './path.ts';
