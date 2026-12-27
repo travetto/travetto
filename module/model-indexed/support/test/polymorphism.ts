@@ -64,7 +64,7 @@ export abstract class ModelIndexedPolymorphismSuite extends BaseModelSuite<Model
         age: now,
         name: 'rob'
       });
-      assert.ok(res2 instanceof IndexedFirefighter); // If service allows for get by subtype
+      assert.instanceOf(res2, IndexedFirefighter); // If service allows for get by subtype
     } catch (err) {
       assert.ok(err instanceof SubTypeNotSupportedError || err instanceof NotFoundError); // If it does not
     }

@@ -220,6 +220,25 @@ export class Assert {
   }
 
   /**
+   * Assert that `actual` does not start with `prefix`
+   */
+  static doesNotStartWith(actual: string, prefix: string, message?: string): void {
+    AssertCapture.check(
+      !actual.startsWith(prefix),
+      'doesNotStartWith',
+      this.doesNotStartWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" not to start with "${prefix}"`,
+          actual,
+          expected: prefix,
+          operator: 'doesNotStartWith',
+          stackStartFn: this.doesNotStartWith
+        })
+    );
+  }
+
+  /**
    * Assert that `actual` ends with `suffix`
    */
   static endsWith(actual: string, suffix: string, message?: string): void {
@@ -234,6 +253,25 @@ export class Assert {
           expected: suffix,
           operator: 'endsWith',
           stackStartFn: this.endsWith
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` does not end with `suffix`
+   */
+  static doesNotEndWith(actual: string, suffix: string, message?: string): void {
+    AssertCapture.check(
+      !actual.endsWith(suffix),
+      'doesNotEndWith',
+      this.doesNotEndWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" not to end with "${suffix}"`,
+          actual,
+          expected: suffix,
+          operator: 'doesNotEndWith',
+          stackStartFn: this.doesNotEndWith
         })
     );
   }

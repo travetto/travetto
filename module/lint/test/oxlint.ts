@@ -58,7 +58,7 @@ export class OxlintRulesSuite {
         assert.anySatisfy(restrictedDiagnostics, diagnostic => diagnostic.message.includes(specifier));
       }
       for (const allowedSpecifier of ['./registry-index.ts', '../manifest-index.ts', '@travetto/foo/index.ts', '@travetto/foo']) {
-        assert.notOk(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes(`'${allowedSpecifier}'`)));
+        assert.doesNotSatisfyAny(restrictedDiagnostics, diagnostic => diagnostic.message.includes(`'${allowedSpecifier}'`));
       }
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

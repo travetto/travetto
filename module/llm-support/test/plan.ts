@@ -29,7 +29,7 @@ class LlmSupportPlanTest {
   async excludesScopedOperationsByDefault() {
     const output = await buildPlans();
 
-    assert.notOk(output.plans.some(item => item.operationId === 'excluded-lint-profile'));
+    assert.doesNotSatisfyAny(output.plans, item => item.operationId === 'excluded-lint-profile');
   }
 
   @Test()

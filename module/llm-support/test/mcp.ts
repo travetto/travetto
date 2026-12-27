@@ -71,7 +71,8 @@ class LlmSupportMcpTest {
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
-    assert.ok(structured?.operations?.length);
+    assert.exists(structured?.operations);
+    assert.isNotEmpty(structured.operations);
     assert.allSatisfy(structured.operations, item => item.category === 'web');
   }
 

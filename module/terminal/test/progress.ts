@@ -46,7 +46,7 @@ class TerminalProgressTests {
 
     // Only 1 newline to allocate row 1 + 1 newline from finally cleanup
     assert.hasSize(written, 6);
-    assert.notOk(written.find(x => x.includes('row-1-updated-with-very-long-text')));
-    assert.ok(written.find(x => x.includes('row-1-updated-with-…')));
+    assert.doesNotSatisfyAny(written, x => x.includes('row-1-updated-with-very-long-text'));
+    assert.anySatisfy(written, x => x.includes('row-1-updated-with-…'));
   }
 }

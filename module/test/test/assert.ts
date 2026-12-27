@@ -52,7 +52,7 @@ class AssertSuite {
       thrown = error;
     }
 
-    assert.ok(thrown instanceof AssertionError);
+    assert.instanceOf(thrown, AssertionError);
     assert.ok(AssertCapture.isCaptured(thrown));
 
     // Should not emit a second event for the already-captured AssertionError
@@ -117,7 +117,9 @@ class AssertSuite {
     assert.doesNotInclude(new Map([['key', 1]]), 'missing');
 
     assert.startsWith('hello world', 'hello');
+    assert.doesNotStartWith('hello world', 'world');
     assert.endsWith('hello world', 'world');
+    assert.doesNotEndWith('hello world', 'hello');
 
     assert.anySatisfy([1, 2, 3], value => value > 2);
     assert.anySatisfy(new Set(['alpha', 'beta']), value => value.startsWith('b'));
@@ -181,7 +183,9 @@ class AssertSuite {
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
     assert.throws(() => assert.startsWith('hello world', 'world'), AssertionError);
+    assert.throws(() => assert.doesNotStartWith('hello world', 'hello'), AssertionError);
     assert.throws(() => assert.endsWith('hello world', 'hello'), AssertionError);
+    assert.throws(() => assert.doesNotEndWith('hello world', 'world'), AssertionError);
     assert.throws(() => assert.anySatisfy([1, 2, 3], value => value > 5), AssertionError);
     assert.throws(() => assert.anySatisfy([], () => true), AssertionError);
     assert.throws(() => assert.doesNotSatisfyAny([1, 2, 3], value => value > 2), AssertionError);
@@ -207,7 +211,9 @@ class AssertSuite {
     assert.anySatisfy(captured, item => item.operator === 'includes');
     assert.anySatisfy(captured, item => item.operator === 'doesNotInclude');
     assert.anySatisfy(captured, item => item.operator === 'startsWith');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotStartWith');
     assert.anySatisfy(captured, item => item.operator === 'endsWith');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotEndWith');
     assert.anySatisfy(captured, item => item.operator === 'anySatisfy');
     assert.anySatisfy(captured, item => item.operator === 'doesNotSatisfyAny');
     assert.anySatisfy(captured, item => item.operator === 'allSatisfy');
