@@ -6,7 +6,7 @@ import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { ManifestIndex, type ManifestRoot, toPosix } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 
 import { ImportManager } from '../src/importer.ts';
@@ -62,9 +62,7 @@ function buildTestManifest(workspaceDirectory: string): ManifestRoot {
 export class TransformerResolverSuite {
   @Test('Verify same-package synthesized imports use relative paths while cross-package stay bare')
   async verifySamePackageSynthesizedImportsAreRelative(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-rel-')))
-    );
+    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-rel-')));
     const consumerFile = path.join(tempDirectory, 'module/app/src/nested/consumer.ts');
     const siblingFile = path.join(tempDirectory, 'module/app/src/nested/sibling.ts');
     const helperFile = path.join(tempDirectory, 'module/app/src/helper.ts');
@@ -117,9 +115,7 @@ export class TransformerResolverSuite {
 
   @Test('Verify compiled .d.ts paths map back to canonical package imports while ambient .d.ts files return undefined')
   async verifyCompiledDeclarationMapsBackToPackageImport(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-dts-')))
-    );
+    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-dts-')));
     const dummyFile = path.join(tempDirectory, 'module/app/src/helper.ts');
     const api = new tss.API({ cwd: tempDirectory });
     let snapshot: ReturnType<tss.API['createSnapshot']> | undefined;
@@ -164,9 +160,7 @@ export class TransformerResolverSuite {
 
   @Test('Verify @concrete type resolved from compiled .d.ts produces package .js import')
   async verifyConcreteTypeFromCompiledDtsResolvesAndImports(): Promise<void> {
-    const tempDirectory = toPosix(
-      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-concrete-')))
-    );
+    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-concrete-')));
     const declarationFile = path.join(tempDirectory, 'module/ext/dist/src/token.d.ts');
     const useFile = path.join(tempDirectory, 'module/app/src/use.ts');
 
