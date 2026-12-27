@@ -1,6 +1,6 @@
 # Remove Custom `path` Wrapper in Favor of `node:path` + Boundary `toPosix`
 
-- **Status:** Draft
+- **Status:** Implemented (PR #714)
 - **Date:** 2026-12-26
 - **Scope:** `@travetto/manifest`, `@travetto/compiler`, `@travetto/transformer`, `@travetto/watch`, `@travetto/runtime`, `@travetto/test`, `@travetto/lint`, `@travetto/repo`
 
@@ -61,13 +61,30 @@ Remove the custom `node:path` wrapper in `module/manifest/src/path.ts` and use `
 
 ### Minimal Shared Helper
 
-Replace the custom `path` wrapper in `module/manifest/src/path.ts` (or move to `module/manifest/src/util.ts`) with a single exported helper:
+Replace the 48-line custom `path` proxy in `module/manifest/src/path.ts` with a minimal POSIX-normalizing object over `node:path` (no platform branching, no `win32`/`posix` imports, no `toNative`/`matchesGlob`/`sep`/`delimiter`/`parse`/`format`/`toNamespacedPath`):
 
 ```ts
-export const toPosix = (file: string): string => file.replaceAll('\\', '/');
+import nativePath from 'node:path';
+
+const toPosix = (file: string): string => file.replaceAll('\\', '/');
+
+/**
+ * Minimal POSIX-normalizing path helpers for manifest, compiler, and transformer paths
+ */
+export const path = {
+  toPosix,
+  basename: (file: string, suffix?: string): string => nativePath.basename(toPosix(file), suffix),
+  dirname: (file: string): string => toPosix(nativePath.dirname(file)),
+  extname: (file: string): string => nativePath.extname(toPosix(file)),
+  isAbsolute: (file: string): boolean => nativePath.isAbsolute(file),
+  join: (...parts: string[]): string => toPosix(nativePath.join(...parts)),
+  normalize: (file: string): string => toPosix(nativePath.normalize(file)),
+  relative: (from: string, to: string): string => toPosix(nativePath.relative(from, to)),
+  resolve: (...parts: string[]): string => toPosix(nativePath.resolve(...parts))
+};
 ```
 
-Re-export `toPosix` from `module/manifest/index.ts` and remove `export { default as path }`.
+Re-exported from `module/manifest/index.ts` via `export * from './src/path.ts'`. Files that only pass paths to OS/filesystem APIs (like `module/manifest/src/file.ts`) use `node:path` directly.
 
 ## Boundary Sites to Normalize
 
@@ -108,11 +125,11 @@ Re-export `toPosix` from `module/manifest/index.ts` and remove `export { default
 - **Upside:** Eliminates the custom `node:path` wrapper, removes the awkward `@travetto/manifest` vs `@travetto/runtime` import question, and consolidates 3 duplicate `toPosix` definitions into one helper.
 - **Downside:** On Windows, forgetting `toPosix(...)` at a new `Map`-key or specifier boundary becomes a silent bug—whereas the wrapper handled it automatically for any path built through `path.*`. A Windows CI check is strongly recommended to guard against regressions.
 
-## Follow-Up: Path Field Naming
+## Path Field Naming (Shipped in PR #714)
 
-As a separate rename PR after this one, align `IndexedFile` and related types with `IndexedModule` so absolute vs. module-relative POSIX paths are obvious from the field name:
+Aligned `IndexedFile` (and matching `Watch` / `Compiler` types) with `IndexedModule` so absolute vs. module-relative paths are clear from the field name:
 
-- **Absolute (OS-native capable, `*Path`):** `sourcePath`, `outputPath`, `sourceFilePath` (from `sourceFile`), `outputFilePath` (from `outputFile`)
-- **Module-relative (always POSIX):** `sourceFolder`, `outputFolder`, `moduleFile` (from `relativeFile`, matching `CompilerState`)
+- **Absolute (`*Path`):** `sourcePath`, `outputPath`, `sourceFilePath` (from `sourceFile`), `outputFilePath` (from `outputFile`)
+- **Module-relative POSIX:** `sourceFolder`, `outputFolder`, `moduleFile` (from `relativeFile`, matching `CompilerState`)
 
 This also removes the naming collision between string file paths and TypeScript's `ts.SourceFile`.
