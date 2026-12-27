@@ -377,7 +377,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     }
 
     if (this.indexLimitSkew) {
-      assert.ok(found.length < this.indexLimitSkew && found.length > 0);
+      assert.inRange(found.length, 1, this.indexLimitSkew - 1);
     } else {
       assert.hasSize(found, 1);
     }

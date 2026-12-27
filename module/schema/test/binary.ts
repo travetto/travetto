@@ -94,14 +94,14 @@ class BinaryTest {
   testBindBinaryTypes() {
     const bound = this.buildBinaryPayload();
 
-    assert.ok(Buffer.isBuffer(bound.buffer));
+    assert.instanceOf(bound.buffer, Buffer);
     assert.instanceOf(bound.blob, Blob);
     assert.instanceOf(bound.file, File);
     assert.instanceOf(bound.webStream, ReadableStream);
     assert.instanceOf(bound.stream, Readable);
     assert.instanceOf(bound.arrayBuffer, ArrayBuffer);
 
-    assert.ok(Buffer.isBuffer(bound.globalBuffer));
+    assert.instanceOf(bound.globalBuffer, Buffer);
     assert.instanceOf(bound.globalBlob, Blob);
     assert.instanceOf(bound.globalFile, File);
     assert.instanceOf(bound.globalWebStream, ReadableStream);
@@ -109,7 +109,7 @@ class BinaryTest {
 
     assert.instanceOf(bound.data, Readable);
     assert.instanceOf(bound.byteArray, Uint16Array);
-    assert.ok(Buffer.isBuffer(bound.type));
+    assert.instanceOf(bound.type, Buffer);
 
     assert.instanceOf(bound.unit8Array, Uint8Array);
     assert.instanceOf(bound.unit16Array, Uint16Array);
@@ -121,14 +121,14 @@ class BinaryTest {
     const payload = this.buildBinaryPayload();
     const validated = await SchemaValidator.validate(BinaryTestContainer, payload);
 
-    assert.ok(Buffer.isBuffer(validated.buffer));
+    assert.instanceOf(validated.buffer, Buffer);
     assert.instanceOf(validated.blob, Blob);
     assert.instanceOf(validated.file, File);
     assert.instanceOf(validated.webStream, ReadableStream);
     assert.instanceOf(validated.stream, Readable);
     assert.instanceOf(validated.arrayBuffer, ArrayBuffer);
 
-    assert.ok(Buffer.isBuffer(validated.globalBuffer));
+    assert.instanceOf(validated.globalBuffer, Buffer);
     assert.instanceOf(validated.globalBlob, Blob);
     assert.instanceOf(validated.globalFile, File);
     assert.instanceOf(validated.globalWebStream, ReadableStream);
@@ -136,7 +136,7 @@ class BinaryTest {
 
     assert.instanceOf(validated.data, Readable);
     assert.instanceOf(validated.byteArray, Uint16Array);
-    assert.ok(Buffer.isBuffer(validated.type));
+    assert.instanceOf(validated.type, Buffer);
 
     assert.instanceOf(validated.unit8Array, Uint8Array);
     assert.instanceOf(validated.unit16Array, Uint16Array);

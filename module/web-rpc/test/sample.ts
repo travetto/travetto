@@ -121,7 +121,7 @@ class WebRpcSuite extends BaseWebSuite {
       body: JSONUtil.toUTF8([])
     });
 
-    assert.ok(Array.isArray(list));
+    assert.instanceOf(list, Array);
     assert.hasSize(list, 1);
     assert.exists(list[0]);
     assert.ok(list[0].id);

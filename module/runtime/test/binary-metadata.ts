@@ -22,8 +22,8 @@ export class BinaryMetadataUtilSuite {
     assert.greaterThan(blob.size, 0);
     assert.hasSize(blob, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
-    assert.ok(Buffer.isBuffer(blobBytes));
-    assert.ok(Buffer.isBuffer(allBytes));
+    assert.instanceOf(blobBytes, Buffer);
+    assert.instanceOf(allBytes, Buffer);
     assert.ok(blobBytes.equals(allBytes));
   }
 

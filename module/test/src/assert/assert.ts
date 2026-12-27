@@ -1,4 +1,15 @@
 import nodeAssert, { AssertionError } from 'node:assert/strict';
+import {
+  isBigInt64Array,
+  isBigUint64Array,
+  isFloat16Array,
+  isFloat32Array,
+  isFloat64Array,
+  isUint16Array,
+  isUint32Array,
+  isUint8Array,
+  isUint8ClampedArray
+} from 'node:util/types';
 
 import type { Class } from '@travetto/runtime';
 
@@ -15,6 +26,20 @@ type TypeOfMap = {
   object: object | null;
   function: Function;
 };
+
+const INSTANCE_CHECKS = new Map<Function, Function>([
+  [Buffer, Buffer.isBuffer],
+  [Array, Array.isArray],
+  [Float16Array, isFloat16Array],
+  [Float32Array, isFloat32Array],
+  [Float64Array, isFloat64Array],
+  [Uint8Array, isUint8Array],
+  [Uint16Array, isUint16Array],
+  [Uint32Array, isUint32Array],
+  [Uint8ClampedArray, isUint8ClampedArray],
+  [BigUint64Array, isBigUint64Array],
+  [BigInt64Array, isBigInt64Array]
+]);
 
 /**
  * Assertion class combining selected `node:assert/strict` methods with Travetto helpers and TAP assert capture.
@@ -114,8 +139,10 @@ export class Assert {
    * Assert that `value` is an instance of `expectedConstructor`
    */
   static instanceOf<T>(value: unknown, expectedConstructor: Class<T>, message?: string): asserts value is T {
+    const checkFunction = INSTANCE_CHECKS.get(expectedConstructor) ?? ((input: unknown) => input instanceof expectedConstructor);
+
     AssertCapture.check(
-      value instanceof expectedConstructor,
+      checkFunction(value),
       'instanceOf',
       this.instanceOf,
       () =>

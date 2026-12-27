@@ -106,7 +106,7 @@ export class CodecUtilTest {
     assert.strictEqual(new TextDecoder('latin1').decode(b1), 'hello');
 
     const b2 = CodecUtil.readChunk(Buffer.from('world'));
-    assert.ok(Buffer.isBuffer(b2));
+    assert.instanceOf(b2, Buffer);
     assert.strictEqual(b2.toString(), 'world');
 
     const b3 = CodecUtil.readChunk(123);

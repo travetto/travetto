@@ -291,7 +291,7 @@ class CompilerStateTests {
         compiled.map(item => item.sourceFilePath),
         [leafFile, barrelFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
+      assert.greaterThan(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics, 0);
     } finally {
       buildState?.dispose();
       watchState?.dispose();
@@ -539,7 +539,7 @@ class CompilerStateTests {
         compiled.map(item => item.sourceFilePath),
         [barrelFile, leafFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
+      assert.greaterThan(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics, 0);
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

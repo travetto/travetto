@@ -347,7 +347,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     }
 
     if (this.indexLimitSkew) {
-      assert.ok(found.length > 0 && found.length < this.indexLimitSkew);
+      assert.inRange(found.length, 1, this.indexLimitSkew - 1);
     } else {
       assert.hasSize(found, 1);
     }
