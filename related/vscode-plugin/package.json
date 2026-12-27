@@ -40,6 +40,13 @@
     "vscode:prepublish": "trv pack -s -e travetto-plugin/support/entry.launch -b bundle",
     "package": "vsce package --no-dependencies"
   },
+  "travetto": {
+    "build": {
+      "externalDependencies": [
+        "vscode"
+      ]
+    }
+  },
   "dependencies": {
     "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
