@@ -9,7 +9,6 @@ type MethodDecorator = (instance: ClassInstance, property: string, descriptor: P
  * The `@Test` decorator register a test to be run as part of the enclosing suite.
  * @param description The test description
  * @augments `@travetto/schema:Method`
- * @augments `@travetto/runtime:DebugBreak`
  * @kind decorator
  */
 export function Test(): MethodDecorator;

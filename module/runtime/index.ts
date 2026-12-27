@@ -7,7 +7,6 @@ export * from './src/binary-metadata.ts';
 export * from './src/codec.ts';
 export * from './src/console.ts';
 export * from './src/context.ts';
-export * from './src/debug.ts';
 export * from './src/env.ts';
 export * from './src/error.ts';
 export * from './src/exec.ts';
