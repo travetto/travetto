@@ -291,7 +291,7 @@ class CompilerStateTests {
         compiled.map(item => item.sourceFilePath),
         [leafFile, barrelFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
+      assert.greaterThan(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics, 0);
     } finally {
       buildState?.dispose();
       watchState?.dispose();
@@ -539,7 +539,7 @@ class CompilerStateTests {
         compiled.map(item => item.sourceFilePath),
         [barrelFile, leafFile, consumerFile]
       );
-      assert.ok(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics > 0);
+      assert.greaterThan(compiled.find(item => item.sourceFilePath === consumerFile)!.diagnostics, 0);
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -558,12 +558,12 @@ class CompilerStateTests {
 
     const appended = CompilerEmitUtil.attachSourceMappingUrl(withEmbedded, 'emit.js.map');
     assert.notStrictEqual(appended.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
-    assert.ok(appended.endsWith('\n//# sourceMappingURL=emit.js.map'));
+    assert.endsWith(appended, '\n//# sourceMappingURL=emit.js.map');
 
     const withExistingTrailing = `${withEmbedded}\n//# sourceMappingURL=old.js.map\n`;
     const replaced = CompilerEmitUtil.attachSourceMappingUrl(withExistingTrailing, 'new.js.map');
     assert.notStrictEqual(replaced.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
-    assert.ok(replaced.endsWith('\n//# sourceMappingURL=new.js.map\n'));
+    assert.endsWith(replaced, '\n//# sourceMappingURL=new.js.map\n');
     assert.strictEqual(replaced.indexOf('old.js.map'), -1);
   }
 

@@ -1,4 +1,15 @@
 import nodeAssert, { AssertionError } from 'node:assert/strict';
+import {
+  isBigInt64Array,
+  isBigUint64Array,
+  isFloat16Array,
+  isFloat32Array,
+  isFloat64Array,
+  isUint16Array,
+  isUint32Array,
+  isUint8Array,
+  isUint8ClampedArray
+} from 'node:util/types';
 
 import type { Class } from '@travetto/runtime';
 
@@ -15,6 +26,20 @@ type TypeOfMap = {
   object: object | null;
   function: Function;
 };
+
+const INSTANCE_CHECKS = new Map<Function, Function>([
+  [Buffer, Buffer.isBuffer],
+  [Array, Array.isArray],
+  [Float16Array, isFloat16Array],
+  [Float32Array, isFloat32Array],
+  [Float64Array, isFloat64Array],
+  [Uint8Array, isUint8Array],
+  [Uint16Array, isUint16Array],
+  [Uint32Array, isUint32Array],
+  [Uint8ClampedArray, isUint8ClampedArray],
+  [BigUint64Array, isBigUint64Array],
+  [BigInt64Array, isBigInt64Array]
+]);
 
 /**
  * Assertion class combining selected `node:assert/strict` methods with Travetto helpers and TAP assert capture.
@@ -114,8 +139,10 @@ export class Assert {
    * Assert that `value` is an instance of `expectedConstructor`
    */
   static instanceOf<T>(value: unknown, expectedConstructor: Class<T>, message?: string): asserts value is T {
+    const checkFunction = INSTANCE_CHECKS.get(expectedConstructor) ?? ((input: unknown) => input instanceof expectedConstructor);
+
     AssertCapture.check(
-      value instanceof expectedConstructor,
+      checkFunction(value),
       'instanceOf',
       this.instanceOf,
       () =>
@@ -169,6 +196,158 @@ export class Assert {
           expected: needle,
           operator: 'doesNotInclude',
           stackStartFn: this.doesNotInclude
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` starts with `prefix`
+   */
+  static startsWith(actual: string, prefix: string, message?: string): void {
+    AssertCapture.check(
+      actual.startsWith(prefix),
+      'startsWith',
+      this.startsWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" to start with "${prefix}"`,
+          actual,
+          expected: prefix,
+          operator: 'startsWith',
+          stackStartFn: this.startsWith
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` does not start with `prefix`
+   */
+  static doesNotStartWith(actual: string, prefix: string, message?: string): void {
+    AssertCapture.check(
+      !actual.startsWith(prefix),
+      'doesNotStartWith',
+      this.doesNotStartWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" not to start with "${prefix}"`,
+          actual,
+          expected: prefix,
+          operator: 'doesNotStartWith',
+          stackStartFn: this.doesNotStartWith
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` ends with `suffix`
+   */
+  static endsWith(actual: string, suffix: string, message?: string): void {
+    AssertCapture.check(
+      actual.endsWith(suffix),
+      'endsWith',
+      this.endsWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" to end with "${suffix}"`,
+          actual,
+          expected: suffix,
+          operator: 'endsWith',
+          stackStartFn: this.endsWith
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` does not end with `suffix`
+   */
+  static doesNotEndWith(actual: string, suffix: string, message?: string): void {
+    AssertCapture.check(
+      !actual.endsWith(suffix),
+      'doesNotEndWith',
+      this.doesNotEndWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" not to end with "${suffix}"`,
+          actual,
+          expected: suffix,
+          operator: 'doesNotEndWith',
+          stackStartFn: this.doesNotEndWith
+        })
+    );
+  }
+
+  /**
+   * Assert that at least one item in `items` satisfies `predicate`
+   */
+  static anySatisfy<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      Iterator.from(items).some(predicate),
+      'anySatisfy',
+      this.anySatisfy,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected at least one item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'anySatisfy',
+          stackStartFn: this.anySatisfy
+        })
+    );
+  }
+
+  /**
+   * Assert that no item in `items` satisfies `predicate`
+   */
+  static doesNotSatisfyAny<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      !Iterator.from(items).some(predicate),
+      'doesNotSatisfyAny',
+      this.doesNotSatisfyAny,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected no item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'doesNotSatisfyAny',
+          stackStartFn: this.doesNotSatisfyAny
+        })
+    );
+  }
+
+  /**
+   * Assert that every item in `items` satisfies `predicate`
+   */
+  static allSatisfy<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      Iterator.from(items).every(predicate),
+      'allSatisfy',
+      this.allSatisfy,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected every item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'allSatisfy',
+          stackStartFn: this.allSatisfy
+        })
+    );
+  }
+
+  /**
+   * Assert that not every item in `items` satisfies `predicate`
+   */
+  static doesNotSatisfyAll<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      !Iterator.from(items).every(predicate),
+      'doesNotSatisfyAll',
+      this.doesNotSatisfyAll,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected not every item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'doesNotSatisfyAll',
+          stackStartFn: this.doesNotSatisfyAll
         })
     );
   }

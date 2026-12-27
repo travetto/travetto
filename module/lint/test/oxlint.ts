@@ -55,10 +55,10 @@ export class OxlintRulesSuite {
 
       assert.strictEqual(restrictedDiagnostics.length, 5);
       for (const specifier of ['./index.ts', '../index.ts', '../../src/foo/index.js', './dir/index.tsx', '../dir/index.mjs']) {
-        assert.ok(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes(specifier)));
+        assert.anySatisfy(restrictedDiagnostics, diagnostic => diagnostic.message.includes(specifier));
       }
       for (const allowedSpecifier of ['./registry-index.ts', '../manifest-index.ts', '@travetto/foo/index.ts', '@travetto/foo']) {
-        assert.notOk(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes(`'${allowedSpecifier}'`)));
+        assert.doesNotSatisfyAny(restrictedDiagnostics, diagnostic => diagnostic.message.includes(`'${allowedSpecifier}'`));
       }
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -108,12 +108,12 @@ export class OxlintRulesSuite {
       assert.strictEqual(assertDiagnostics.length, 0);
 
       const updated = await fs.promises.readFile(samplePath, 'utf8');
-      assert.ok(updated.includes("assert(typeof value === 'string');"));
-      assert.ok(updated.includes("assert(typeof value !== 'number');"));
-      assert.ok(updated.includes("assert('string' === typeof value);"));
-      assert.ok(updated.includes("assert(typeof value === 'string');"));
-      assert.ok(updated.includes("assert(typeof value !== 'number');"));
-      assert.ok(updated.includes('assert.strictEqual(value, "hello");'));
+      assert.includes(updated, "assert(typeof value === 'string');");
+      assert.includes(updated, "assert(typeof value !== 'number');");
+      assert.includes(updated, "assert('string' === typeof value);");
+      assert.includes(updated, "assert(typeof value === 'string');");
+      assert.includes(updated, "assert(typeof value !== 'number');");
+      assert.includes(updated, 'assert.strictEqual(value, "hello");');
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
@@ -147,7 +147,7 @@ export class OxlintRulesSuite {
       const restrictedDiagnostics = (parsed.diagnostics ?? []).filter(diagnostic => diagnostic.code === 'eslint(no-restricted-imports)');
 
       assert.strictEqual(restrictedDiagnostics.length, 1);
-      assert.ok(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("'node:assert'")));
+      assert.anySatisfy(restrictedDiagnostics, diagnostic => diagnostic.message.includes("'node:assert'"));
       assert.notOk(
         restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("Use 'node:assert/strict' instead of 'node:assert/strict'"))
       );
@@ -190,8 +190,8 @@ export class OxlintRulesSuite {
       assert.strictEqual(protocolDiagnostics.length, 0);
 
       const updated = await fs.promises.readFile(samplePath, 'utf8');
-      assert.ok(updated.includes("import path from 'node:path';"));
-      assert.ok(updated.includes("import fs from 'node:fs';"));
+      assert.includes(updated, "import path from 'node:path';");
+      assert.includes(updated, "import fs from 'node:fs';");
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }

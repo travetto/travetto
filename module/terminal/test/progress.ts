@@ -16,7 +16,7 @@ class TerminalProgressTests {
     const first = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
     const second = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
 
-    assert.ok(first.startsWith(`${WAIT_TOKEN} `));
+    assert.startsWith(first, `${WAIT_TOKEN} `);
     assert.includes(stripVTControlCharacters(first), '█'.repeat(20));
     assert.includes(first, 'Task 5/10 (50%)');
     assert.includes(second, 'Task 5/10 (50%)');
@@ -48,7 +48,7 @@ class TerminalProgressTests {
 
     // Only 1 newline to allocate row 1 + 1 newline from finally cleanup
     assert.hasSize(written, 6);
-    assert.notOk(written.find(x => x.includes('row-1-updated-with-very-long-text')));
-    assert.ok(written.find(x => x.includes('row-1-updated-with-…')));
+    assert.doesNotSatisfyAny(written, x => x.includes('row-1-updated-with-very-long-text'));
+    assert.anySatisfy(written, x => x.includes('row-1-updated-with-…'));
   }
 }

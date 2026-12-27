@@ -6,7 +6,7 @@ class RuntimeIndexTests {
   @Test()
   testFind() {
     const files = RuntimeIndex.find({ folder: f => f === 'test' });
-    assert.ok(files.some(x => x.outputFilePath.endsWith('test/runtime.js')));
+    assert.anySatisfy(files, x => x.outputFilePath.endsWith('test/runtime.js'));
   }
 
   @Test()
@@ -63,7 +63,7 @@ class RuntimeSingletonTests {
     const globalRegistry = globalThis as Record<symbol, string | undefined>;
     const registered = globalRegistry[RUNTIME_INDEX_SYMBOL];
     assert.exists(registered);
-    assert.ok(registered.startsWith('file://'));
+    assert.startsWith(registered, 'file://');
     assert.ok(registered.endsWith('/src/manifest-index.js') || registered.endsWith('/src/manifest-index.ts'));
   }
 

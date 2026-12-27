@@ -87,7 +87,8 @@ export abstract class BaseSQLDialectSuite {
     const simpleSQL = dialect.getCreateTableSQL(simpleContext);
 
     const requiredLine = simpleSQL.split('\n').find(line => line.includes(`${quote}requiredField${quote}`));
-    assert.ok(requiredLine?.includes('NOT NULL'));
+    assert.ok(requiredLine);
+    assert.includes(requiredLine, 'NOT NULL');
 
     const optionalLine = simpleSQL.split('\n').find(line => line.includes(`${quote}optionalField${quote}`));
     if (optionalLine) {
@@ -103,7 +104,8 @@ export abstract class BaseSQLDialectSuite {
     const polySQL = dialect.getCreateTableSQL(polyContext);
 
     const sharedRequiredLine = polySQL.split('\n').find(line => line.includes(`${quote}sharedRequired${quote}`));
-    assert.ok(sharedRequiredLine?.includes('NOT NULL'));
+    assert.ok(sharedRequiredLine);
+    assert.includes(sharedRequiredLine, 'NOT NULL');
 
     const subTypeLine = polySQL.split('\n').find(line => line.includes(`${quote}subTypeAOnlyRequired${quote}`));
     if (subTypeLine) {
@@ -140,10 +142,12 @@ export abstract class BaseSQLDialectSuite {
 
     const expectedIdType = dialect.getColumnType(simpleContext.simpleFields.get('id')!);
     const idLine = simpleSQL.split('\n').find(line => line.includes(`${quote}id${quote}`));
-    assert.ok(idLine?.includes(expectedIdType));
+    assert.ok(idLine);
+    assert.includes(idLine, expectedIdType);
 
     const expectedUuidType = dialect.getColumnType(simpleContext.simpleFields.get('uuidField')!);
     const uuidLine = simpleSQL.split('\n').find(line => line.includes(`${quote}uuidField${quote}`));
-    assert.ok(uuidLine?.includes(expectedUuidType));
+    assert.ok(uuidLine);
+    assert.includes(uuidLine, expectedUuidType);
   }
 }

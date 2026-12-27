@@ -19,7 +19,7 @@ This module provides unit testing functionality that integrates with the framewo
 **Note**: All tests should be under the `**/*` folders. The pattern for tests is defined as as a standard glob using [Node](https://nodejs.org)'s built in globbing support.
 
 ## Definition
-A test suite is a collection of individual tests. All test suites are classes with the [@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) decorator. Tests are defined as methods on the suite class, using the [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L15) decorator. All tests intrinsically support `async`/`await`. 
+A test suite is a collection of individual tests. All test suites are classes with the [@Suite](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/suite.ts#L13) decorator. Tests are defined as methods on the suite class, using the [@Test](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L14) decorator. All tests intrinsically support `async`/`await`. 
 
 A simple example would be:
 
@@ -52,8 +52,8 @@ class SimpleTest {
 Test execution can be customized using additional decorators on individual test methods or suites:
    *  [@SkipIf](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L11) allows conditionally skipping tests or suites. It accepts a predicate function that receives the suite instance and returns a boolean (or a Promise resolving to a boolean).
    *  [@SkipUnless](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/common.ts#L27) allows conditionally skipping tests or suites unless a predicate function resolves to true.
-   *  [@Timeout](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L48) specifies a custom execution timeout in milliseconds for the test.
-   *  [@ShouldThrow](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L36) asserts that the test must throw an expected error, failing if no error is thrown.
+   *  [@Timeout](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L47) specifies a custom execution timeout in milliseconds for the test.
+   *  [@ShouldThrow](https://github.com/travetto/travetto/tree/main/module/test/src/decorator/test.ts#L35) asserts that the test must throw an expected error, failing if no error is thrown.
 
 **Code: Configured Test Execution**
 ```typescript
@@ -90,7 +90,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which wraps selected [assert](https://nodejs.org/api/assert.html) methods (such as `ok`, `strictEqual`, `deepStrictEqual`, `throws`, `rejects`, and `match`) with TAP assertion capture and adds Travetto helpers (`exists`, `notOk`, `hasProperty`, `doesNotHaveProperty`, `instanceOf`, `includes`, `doesNotInclude`, `hasSize`, `isEmpty`, `isNotEmpty`, `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `inRange`, and `typeOf`). When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods over raw `assert()` / `assert.ok()` calls where an equivalent exists.
+Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which wraps selected [assert](https://nodejs.org/api/assert.html) methods (such as `ok`, `strictEqual`, `deepStrictEqual`, `throws`, `rejects`, and `match`) with TAP assertion capture and adds Travetto helpers (`exists`, `notOk`, `hasProperty`, `doesNotHaveProperty`, `instanceOf`, `includes`, `doesNotInclude`, `startsWith`, `doesNotStartWith`, `endsWith`, `doesNotEndWith`, `anySatisfy`, `doesNotSatisfyAny`, `allSatisfy`, `doesNotSatisfyAll`, `hasSize`, `isEmpty`, `isNotEmpty`, `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `inRange`, and `typeOf`). When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods over raw `assert()` / `assert.ok()` calls where an equivalent exists.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking

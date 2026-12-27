@@ -32,8 +32,9 @@ class LlmSupportMcpTest {
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
     assert.exists(result.capabilities?.tools);
     assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
-    assert.ok(result.instructions?.includes('llm_support_recommend'));
-    assert.ok(result.instructions?.includes('runLlmSupportFlow'));
+    assert.ok(result.instructions);
+    assert.includes(result.instructions, 'llm_support_recommend');
+    assert.includes(result.instructions, 'runLlmSupportFlow');
   }
 
   @Test()
@@ -70,8 +71,9 @@ class LlmSupportMcpTest {
     const response = await bindAndValidate(JsonRpcResponseSchema, output);
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
-    assert.ok(structured?.operations?.length);
-    assert.ok(structured?.operations?.every(item => item.category === 'web'));
+    assert.exists(structured?.operations);
+    assert.isNotEmpty(structured.operations);
+    assert.allSatisfy(structured.operations, item => item.category === 'web');
   }
 
   @Test()

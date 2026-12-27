@@ -87,7 +87,9 @@ class DataGenerationSuite {
     assert.greaterThanOrEqual(user.score, -10);
     assert.lessThanOrEqual(user.score, 100);
     const scoreText = `${user.score}`;
-    assert.ok(!scoreText.includes('.') || scoreText.split('.')[1].length < 3);
+    if (scoreText.includes('.')) {
+      assert.lessThan(scoreText.split('.')[1].length, 3);
+    }
   }
 
   @Test('Verify field custom generator')

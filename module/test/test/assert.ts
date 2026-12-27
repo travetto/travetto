@@ -26,9 +26,9 @@ class AssertSuite {
     assert.strictEqual(captured[0].operator, 'ok');
     assert.strictEqual(captured[1].operator, 'strictEqual');
     assert.strictEqual(captured[2].operator, 'deepStrictEqual');
-    assert.ok(captured[1].text.includes('assert.strictEqual(1, 1)'));
-    assert.ok(captured[1].import.endsWith('test/assert.ts'));
-    assert.ok(captured[1].line > 0);
+    assert.includes(captured[1].text, 'assert.strictEqual(1, 1)');
+    assert.endsWith(captured[1].import, 'test/assert.ts');
+    assert.greaterThan(captured[1].line, 0);
   }
 
   @Test()
@@ -52,7 +52,7 @@ class AssertSuite {
       thrown = error;
     }
 
-    assert.ok(thrown instanceof AssertionError);
+    assert.instanceOf(thrown, AssertionError);
     assert.ok(AssertCapture.isCaptured(thrown));
 
     // Should not emit a second event for the already-captured AssertionError
@@ -116,6 +116,20 @@ class AssertSuite {
     assert.doesNotInclude(new Set(['a', 'b']), 'z');
     assert.doesNotInclude(new Map([['key', 1]]), 'missing');
 
+    assert.startsWith('hello world', 'hello');
+    assert.doesNotStartWith('hello world', 'world');
+    assert.endsWith('hello world', 'world');
+    assert.doesNotEndWith('hello world', 'hello');
+
+    assert.anySatisfy([1, 2, 3], value => value > 2);
+    assert.anySatisfy(new Set(['alpha', 'beta']), value => value.startsWith('b'));
+    assert.doesNotSatisfyAny([1, 2, 3], value => value > 5);
+    assert.doesNotSatisfyAny([], () => true);
+    assert.allSatisfy([2, 4, 6], value => value % 2 === 0);
+    assert.allSatisfy(new Set(['alpha', 'apricot']), value => value.startsWith('a'));
+    assert.allSatisfy([], () => false);
+    assert.doesNotSatisfyAll([1, 2, 3], value => value % 2 === 0);
+
     assert.greaterThan(5, 2);
     assert.greaterThan(5n, 2n);
     assert.lessThan(2, 5);
@@ -168,6 +182,16 @@ class AssertSuite {
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
+    assert.throws(() => assert.startsWith('hello world', 'world'), AssertionError);
+    assert.throws(() => assert.doesNotStartWith('hello world', 'hello'), AssertionError);
+    assert.throws(() => assert.endsWith('hello world', 'hello'), AssertionError);
+    assert.throws(() => assert.doesNotEndWith('hello world', 'world'), AssertionError);
+    assert.throws(() => assert.anySatisfy([1, 2, 3], value => value > 5), AssertionError);
+    assert.throws(() => assert.anySatisfy([], () => true), AssertionError);
+    assert.throws(() => assert.doesNotSatisfyAny([1, 2, 3], value => value > 2), AssertionError);
+    assert.throws(() => assert.allSatisfy([1, 2, 3], value => value % 2 === 0), AssertionError);
+    assert.throws(() => assert.doesNotSatisfyAll([2, 4, 6], value => value % 2 === 0), AssertionError);
+    assert.throws(() => assert.doesNotSatisfyAll([], () => false), AssertionError);
     assert.throws(() => assert.greaterThan(2, 2), AssertionError);
     assert.throws(() => assert.lessThan(2, 2), AssertionError);
     assert.throws(() => assert.greaterThanOrEqual(1, 2), AssertionError);
@@ -179,21 +203,29 @@ class AssertSuite {
     assert.throws(() => assert.typeOf(123, 'string'), AssertionError);
 
     const captured = collect();
-    assert.ok(captured.some(item => item.operator === 'exists'));
-    assert.ok(captured.some(item => item.operator === 'notOk'));
-    assert.ok(captured.some(item => item.operator === 'hasProperty'));
-    assert.ok(captured.some(item => item.operator === 'doesNotHaveProperty'));
-    assert.ok(captured.some(item => item.operator === 'instanceOf'));
-    assert.ok(captured.some(item => item.operator === 'includes'));
-    assert.ok(captured.some(item => item.operator === 'doesNotInclude'));
-    assert.ok(captured.some(item => item.operator === 'greaterThan'));
-    assert.ok(captured.some(item => item.operator === 'lessThan'));
-    assert.ok(captured.some(item => item.operator === 'greaterThanOrEqual'));
-    assert.ok(captured.some(item => item.operator === 'lessThanOrEqual'));
-    assert.ok(captured.some(item => item.operator === 'isEmpty'));
-    assert.ok(captured.some(item => item.operator === 'isNotEmpty'));
-    assert.ok(captured.some(item => item.operator === 'hasSize'));
-    assert.ok(captured.some(item => item.operator === 'inRange'));
-    assert.ok(captured.some(item => item.operator === 'typeOf'));
+    assert.anySatisfy(captured, item => item.operator === 'exists');
+    assert.anySatisfy(captured, item => item.operator === 'notOk');
+    assert.anySatisfy(captured, item => item.operator === 'hasProperty');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotHaveProperty');
+    assert.anySatisfy(captured, item => item.operator === 'instanceOf');
+    assert.anySatisfy(captured, item => item.operator === 'includes');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotInclude');
+    assert.anySatisfy(captured, item => item.operator === 'startsWith');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotStartWith');
+    assert.anySatisfy(captured, item => item.operator === 'endsWith');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotEndWith');
+    assert.anySatisfy(captured, item => item.operator === 'anySatisfy');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotSatisfyAny');
+    assert.anySatisfy(captured, item => item.operator === 'allSatisfy');
+    assert.anySatisfy(captured, item => item.operator === 'doesNotSatisfyAll');
+    assert.anySatisfy(captured, item => item.operator === 'greaterThan');
+    assert.anySatisfy(captured, item => item.operator === 'lessThan');
+    assert.anySatisfy(captured, item => item.operator === 'greaterThanOrEqual');
+    assert.anySatisfy(captured, item => item.operator === 'lessThanOrEqual');
+    assert.anySatisfy(captured, item => item.operator === 'isEmpty');
+    assert.anySatisfy(captured, item => item.operator === 'isNotEmpty');
+    assert.anySatisfy(captured, item => item.operator === 'hasSize');
+    assert.anySatisfy(captured, item => item.operator === 'inRange');
+    assert.anySatisfy(captured, item => item.operator === 'typeOf');
   }
 }

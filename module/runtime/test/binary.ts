@@ -75,18 +75,18 @@ export class BinaryUtilTest {
   verifyArrayToBuffer() {
     const input = new Uint8Array([1, 2, 3]);
     const buf = BinaryUtil.binaryArrayToBuffer(input);
-    assert.ok(Buffer.isBuffer(buf));
+    assert.instanceOf(buf, Buffer);
     assert.hasSize(buf, 3);
     assert.strictEqual(buf[0], 1);
 
     const input32 = new Uint32Array([2 ** 31 - 1]);
     const buf32 = BinaryUtil.binaryArrayToBuffer(input32);
-    assert.ok(Buffer.isBuffer(buf32));
+    assert.instanceOf(buf32, Buffer);
     assert.hasSize(buf32, input32.byteLength);
     assert.ok(buf32.equals(Buffer.from(input32.buffer)));
 
     const buf2 = BinaryUtil.binaryArrayToBuffer(Buffer.from([4, 5]));
-    assert.ok(Buffer.isBuffer(buf2));
+    assert.instanceOf(buf2, Buffer);
     assert.strictEqual(buf2[0], 4);
 
     const ab = new ArrayBuffer(2);
@@ -94,7 +94,7 @@ export class BinaryUtilTest {
     view[0] = 6;
     view[1] = 7;
     const buf3 = BinaryUtil.binaryArrayToBuffer(ab);
-    assert.ok(Buffer.isBuffer(buf3));
+    assert.instanceOf(buf3, Buffer);
     assert.strictEqual(buf3[0], 6);
   }
 
@@ -108,7 +108,7 @@ export class BinaryUtilTest {
     // Stream
     const stream = Readable.from(Buffer.from([3, 4]));
     const arr2 = await BinaryUtil.toBinaryArray(stream);
-    assert.ok(Buffer.isBuffer(arr2));
+    assert.instanceOf(arr2, Buffer);
     assert.strictEqual(arr2[0], 3);
 
     // Blob
@@ -123,7 +123,7 @@ export class BinaryUtilTest {
   async verifyToBuffer() {
     const blob = new Blob(['hello']);
     const buf = await BinaryUtil.toBuffer(blob);
-    assert.ok(Buffer.isBuffer(buf));
+    assert.instanceOf(buf, Buffer);
     assert.strictEqual(buf.toString(), 'hello');
   }
 
@@ -199,7 +199,7 @@ export class BinaryUtilTest {
   @Test()
   verifyMakeBinaryArray() {
     const arr = BinaryUtil.makeBinaryArray(5, 65);
-    assert.ok(Buffer.isBuffer(arr));
+    assert.instanceOf(arr, Buffer);
     assert.hasSize(arr, 5);
     assert.strictEqual(arr.toString(), 'AAAAA');
   }
@@ -208,11 +208,11 @@ export class BinaryUtilTest {
   async verifyToSynchronous() {
     // Direct value
     const v1 = BinaryUtil.toSynchronous(Buffer.from('test'));
-    assert.ok(Buffer.isBuffer(v1));
+    assert.instanceOf(v1, Buffer);
 
     // Function returning value
     const v2 = BinaryUtil.toSynchronous(() => Buffer.from('test2'));
-    assert.ok(Buffer.isBuffer(v2));
+    assert.instanceOf(v2, Buffer);
 
     // Function returning promise
     const v4 = BinaryUtil.toSynchronous(async () => Buffer.from('test4'));

@@ -29,7 +29,7 @@ class CookieJarSuite {
     assert.doesNotInclude(reload, 'test.sig');
 
     const output = await jar.exportSetCookieHeader();
-    assert.ok(output.find(x => x.includes('test.sig')));
+    assert.anySatisfy(output, x => x.includes('test.sig'));
   }
 
   @Test()

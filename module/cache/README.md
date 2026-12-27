@@ -52,7 +52,7 @@ async function request(url: string): Promise<string> {
 }
 
 export class Worker {
-  myCache = new CacheService(new MemoryModelService({ namespace: '' }));
+  myCache = new CacheService(new MemoryModelService({}));
 
   @Cache('myCache', '1s')
   async calculateExpensiveResult(expression: string): Promise<string> {
@@ -85,7 +85,7 @@ import { MemoryModelService } from '@travetto/model-memory';
 class User {}
 
 export class UserService {
-  myCache = new CacheService(new MemoryModelService({ namespace: '' }));
+  myCache = new CacheService(new MemoryModelService({}));
   database: {
     lookupUser(id: string): Promise<User>;
     deleteUser(id: string): Promise<void>;

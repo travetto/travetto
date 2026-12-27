@@ -47,8 +47,8 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'planned'));
-    assert.ok(output.artifacts.some(item => item.file.endsWith('package.json')));
+    assert.anySatisfy(output.artifacts, item => item.status === 'planned');
+    assert.anySatisfy(output.artifacts, item => item.file.endsWith('package.json'));
 
     await assert.rejects(() => loader.resolve('resources/application.yml'), /Unable to find/);
 
@@ -66,7 +66,7 @@ class LlmSupportExecuteTest {
       projectName: 'sample-bootstrap-app'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
 
     await assertFilesExist(loader, [
       'package.json',
@@ -117,7 +117,7 @@ class LlmSupportExecuteTest {
       monorepo: true
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
 
     await assertFilesExist(loader, [
       'package.json',
@@ -149,7 +149,8 @@ class LlmSupportExecuteTest {
     } = JSONUtil.fromUTF8(await loader.readUTF8('packages/app/package.json'));
 
     assert.strictEqual(rootPkgRaw.name, 'sample-mono-app');
-    assert.ok(rootPkgRaw.workspaces?.includes('packages/*'));
+    assert.ok(rootPkgRaw.workspaces);
+    assert.includes(rootPkgRaw.workspaces, 'packages/*');
     assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-app-app start');
     assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-app-app test');
 
@@ -173,7 +174,7 @@ class LlmSupportExecuteTest {
       workspaceName: 'sample-mono-workspace'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
 
     await assertFilesExist(loader, [
       'package.json',
@@ -207,8 +208,8 @@ class LlmSupportExecuteTest {
       controllerName: 'OrderController'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
-    assert.ok(output.artifacts.some(item => item.stepId === 'generate-artifacts'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert.anySatisfy(output.artifacts, item => item.stepId === 'generate-artifacts');
     await assertFilesExist(loader, ['src/service/order.ts', 'src/web/order.ts']);
 
     const expectedService = await renderSnippet('create-web-route.service.ts.tpl', {
@@ -259,7 +260,7 @@ class LlmSupportExecuteTest {
       sendRoutePath: 'mail/send'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       'src/email/templates/welcome.mustache',
       'src/email/schema.ts',
@@ -284,7 +285,7 @@ class LlmSupportExecuteTest {
       modelName: 'OrderItem'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       'src/model/order-item.ts',
       'src/model/order-item.indexes.ts',
@@ -305,7 +306,7 @@ class LlmSupportExecuteTest {
       projectName: 'support-app'
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       'src/client/orders.ts',
       'src/client/index.ts',
@@ -327,7 +328,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       '.github/workflows/deploy-api.yml',
       '.github/workflows/deploy-ui.yml',
@@ -353,7 +354,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       '.github/workflows/openapi-spec.yml',
       '.github/workflows/openapi-client.yml',
@@ -405,7 +406,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.ok(output.artifacts.some(item => item.status === 'created'));
+    assert.anySatisfy(output.artifacts, item => item.status === 'created');
     await assertFilesExist(loader, [
       'src/web/upload.ts',
       'src/config/upload.ts',
