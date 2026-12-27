@@ -254,12 +254,6 @@ importers:
         specifier: workspace:^
         version: link:../../module/pack
 
-  global-test/transformer-test:
-    devDependencies:
-      '@travetto/compiler':
-        specifier: workspace:^
-        version: link:../../module/compiler
-
   module/auth:
     dependencies:
       '@travetto/config':
@@ -1296,9 +1290,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
       '@types/debug':
         specifier: ^4.1.13
         version: 4.1.13
@@ -1314,9 +1305,6 @@ importers:
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
 
   module/schema-faker:
     dependencies:
