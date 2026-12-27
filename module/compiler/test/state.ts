@@ -785,7 +785,9 @@ class CompilerStateTests {
       // Subsequent getProgram(true) should seamlessly recover a fresh session
       const recoveredProgram = await compilerProgram.getProgram(() => [alphaFile], true);
       assert.hasSize(recoveredProgram.getSemanticDiagnostics(alphaFile), 0);
-      assert.includes(recoveredProgram.getSourceFile(alphaFile)?.text, 'count: number = 1');
+      const file = recoveredProgram.getSourceFile(alphaFile);
+      assert.ok(file);
+      assert.includes(file.text, 'count: number = 1');
     } finally {
       compilerProgram?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });

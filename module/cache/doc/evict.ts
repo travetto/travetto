@@ -4,7 +4,7 @@ import { MemoryModelService } from '@travetto/model-memory';
 class User {}
 
 export class UserService {
-  myCache = new CacheService(new MemoryModelService({ namespace: '' }));
+  myCache = new CacheService(new MemoryModelService({}));
   database: {
     lookupUser(id: string): Promise<User>;
     deleteUser(id: string): Promise<void>;

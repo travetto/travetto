@@ -36,6 +36,6 @@ export class EnvConfigTest {
   async environmentOverrideFalse() {
     const conf = await DependencyRegistryIndex.getInstance(NameConfig);
     assert.strictEqual(conf.active, false);
-    assert.hasSize(conf, 23);
+    assert.strictEqual(conf.size, 23);
   }
 }
