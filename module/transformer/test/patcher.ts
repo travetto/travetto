@@ -14,7 +14,7 @@ import { AstPatcher } from '@travetto/transformer';
 export class AstPatcherSuite {
   @Test('Verify patchAndTranspile emits JS and composed source map')
   async verifyPatchAndTranspileEmitsJsAndComposedSourceMap(): Promise<void> {
-    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ast-patcher-test-'))));
+    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ast-patcher-test-')));
     const sourceFilePath = path.join(tempDirectory, 'src', 'sample.ts');
     const sourceText = ['export class Sample {', '  compute(input: number): number {', '    return input + 1;', '  }', '}'].join('\n');
 
@@ -64,7 +64,8 @@ export class AstPatcherSuite {
         originalSourceFile.endOfFileToken
       );
 
-      const sourceRoot = tempDirectory.endsWith('/') ? tempDirectory : `${tempDirectory}/`;
+      const posixTempDirectory = toPosix(tempDirectory);
+      const sourceRoot = posixTempDirectory.endsWith('/') ? posixTempDirectory : `${posixTempDirectory}/`;
       const result = AstPatcher.patchAndTranspile(api, originalSourceFile, transformedSourceFile, compilerOptions, {
         outputFileName: 'sample.js',
         sourceRoot,
@@ -99,7 +100,7 @@ export class AstPatcherSuite {
         line: generatedLineIndex + 1,
         column: generatedColumn
       });
-      assert.strictEqual(originalPosition.source, sourceFilePath);
+      assert.strictEqual(originalPosition.source, toPosix(sourceFilePath));
       assert.strictEqual(originalPosition.line, 3);
     } finally {
       snapshot?.dispose();
