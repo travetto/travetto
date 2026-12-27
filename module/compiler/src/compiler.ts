@@ -1,7 +1,7 @@
 import { setMaxListeners } from 'node:events';
 import { existsSync, watch as watchFs } from 'node:fs';
 
-import { getManifestContext, type ManifestContext, ManifestIndex, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
+import { getManifestContext, type ManifestContext, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CommonUtil } from './common.ts';
@@ -108,10 +108,9 @@ export class Compiler {
     while (true) {
       try {
         const { context, watchOptions } = loadWorkspaceConfig();
-        const manifest = await ManifestUtil.buildManifest(context);
-        const manifestIndex = new ManifestIndex(manifest);
-        const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(manifestIndex);
-        const state = await CompilerState.get(manifestIndex, watch, noEmit);
+        const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path, context.build.outputFolder);
+        const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(entries);
+        const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit, context.build.outputFolder);
         return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
         if (error instanceof CompilerReset && watch) {
@@ -302,7 +301,6 @@ export class Compiler {
     console.log(`[${formatWatchTime()}] File change detected. Starting incremental compilation...`);
 
     if (this.#noEmit) {
-      this.#state.updateManifestInMemory(events);
       for (const event of events) {
         if (event.action === 'delete') {
           this.#state.removeSource(event.entry.sourceFilePath);
@@ -316,7 +314,6 @@ export class Compiler {
       return;
     }
 
-    this.#state.updateManifestInMemory(events);
     await this.#state.ensureDependencies();
 
     const deleteEvents = events.filter(event => event.action === 'delete');

@@ -1,6 +1,6 @@
 import type * as tss from 'typescript/sync';
 
-import type { ChangeEventType, ManifestModule } from '@travetto/manifest';
+import type { ChangeEventType } from '@travetto/manifest';
 
 export type CompilerDiagnosticItem = {
   line: number;
@@ -22,18 +22,28 @@ export type CompileEmitEvent = {
   total: number;
   duration: number;
 };
+
+export type CompilerSourceEntry = {
+  sourceFilePath: string;
+  outputFilePath: string;
+  rootDir: string;
+  outDir: string;
+};
+
 export type CompileStateEntry = {
   sourceFilePath: string;
   outputFilePath: string;
-  module: ManifestModule;
-  import: string;
+  rootDir: string;
+  outDir: string;
   moduleFile: string;
 };
+
 export type StartupDeltaEvent = {
   type: ChangeEventType;
   sourceFilePath: string;
   outputFilePath: string;
 };
+
 export type CompilerWatchEvent = { action: ChangeEventType; file: string; entry: CompileStateEntry; moduleFile: string };
 
 export class CompilerReset extends Error {}

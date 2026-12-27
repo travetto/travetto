@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, type ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import { CommonUtil } from './common.ts';
@@ -94,8 +94,8 @@ export class CompilerProgram {
     }
   }
 
-  #manifestIndex: ManifestIndex;
-  #manifest: ManifestRoot;
+  #workspacePath: string;
+  #outputFolder: string;
   #noEmit: boolean;
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
@@ -108,9 +108,9 @@ export class CompilerProgram {
   #pendingDeleted = new Set<string>();
   #rootFilesDirty = false;
 
-  constructor(manifestIndex: ManifestIndex, options: { noEmit?: boolean } = {}) {
-    this.#manifestIndex = manifestIndex;
-    this.#manifest = manifestIndex.manifest;
+  constructor(workspacePath: string, options: { noEmit?: boolean; outputFolder?: string } = {}) {
+    this.#workspacePath = workspacePath;
+    this.#outputFolder = options.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     this.#noEmit = !!options.noEmit;
   }
 
@@ -130,11 +130,7 @@ export class CompilerProgram {
    * Get the workspace-relative output folder derived from tsconfig outDir (falling back to manifest build outputFolder)
    */
   getOutputFolder(): string {
-    return CompilerProgram.resolveOutputFolder(
-      this.#manifest.workspace.path,
-      this.#compilerOptions?.outDir,
-      this.#manifest.build.outputFolder
-    );
+    return CompilerProgram.resolveOutputFolder(this.#workspacePath, this.#compilerOptions?.outDir, this.#outputFolder);
   }
 
   /**
@@ -151,7 +147,7 @@ export class CompilerProgram {
     return (
       this.#program ??
       this.#api ?? {
-        getCurrentDirectory: () => this.#manifest.workspace.path,
+        getCurrentDirectory: () => this.#workspacePath,
         getCanonicalFileName: fileName => fileName,
         getNewLine: () => '\n'
       }
@@ -159,9 +155,9 @@ export class CompilerProgram {
   }
 
   #initCompilerOptions(): tss.RawCompilerOptions {
-    const tsconfigFile = CommonUtil.resolveWorkspace(this.#manifest, 'tsconfig.json');
+    const tsconfigFile = path.resolve(this.#workspacePath, 'tsconfig.json');
     if (!fs.existsSync(tsconfigFile)) {
-      throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${this.#manifest.workspace.path}`);
+      throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${this.#workspacePath}`);
     }
 
     const parsed = this.#api!.parseConfigFile(tsconfigFile);
@@ -178,7 +174,7 @@ export class CompilerProgram {
    */
   async initialize(): Promise<void> {
     if (!this.#api) {
-      this.#api = new tss.API({ cwd: this.#manifest.workspace.path });
+      this.#api = new tss.API({ cwd: this.#workspacePath });
     }
     this.#compilerOptions ??= this.#initCompilerOptions();
     this.#transformerManager ??= await TransformerManager.create();
@@ -352,13 +348,6 @@ export class CompilerProgram {
     this.#rootFilesDirty = false;
   }
 
-  updateManifest(manifest: ManifestRoot): void {
-    this.#manifest = manifest;
-  }
-
-  /**
-   * Release TS 7.1 snapshot and close API server process
-   */
   dispose(): void {
     this.#resetSession();
   }

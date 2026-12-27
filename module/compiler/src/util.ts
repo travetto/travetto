@@ -1,8 +1,11 @@
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 
+import * as tss from 'typescript/sync';
+
 import {
+  DEFAULT_OUTPUT_FOLDER,
   type ManifestContext,
-  type ManifestIndex,
   type ManifestModuleFileType,
   ManifestModuleUtil,
   ManifestUtil,
@@ -10,7 +13,7 @@ import {
   path
 } from '@travetto/manifest';
 
-import type { StartupDeltaEvent } from './types.ts';
+import type { CompilerSourceEntry, StartupDeltaEvent } from './types.ts';
 
 const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
 const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number => Math.max(stat.mtimeMs, stat.ctimeMs);
@@ -19,6 +22,71 @@ const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number 
  * Standard utilities for compiler
  */
 export class CompilerUtil {
+  /**
+   * Resolve output file path for a source file given its project rootDir and outDir
+   */
+  static resolveOutputFile(sourceFilePath: string, rootDir: string, outDir: string): string {
+    const relative = path.relative(rootDir, sourceFilePath);
+    const type = ManifestModuleUtil.getFileType(sourceFilePath);
+    if (type === 'typings') {
+      return path.resolve(outDir, relative);
+    }
+    return path.resolve(outDir, type === 'ts' ? ManifestModuleUtil.withOutputExtension(relative) : relative);
+  }
+
+  /**
+   * Discover all workspace source entries from tsconfig.solution.json references (or root tsconfig.json)
+   */
+  static discoverWorkspaceEntries(workspacePath: string, outputFolder: string = DEFAULT_OUTPUT_FOLDER): CompilerSourceEntry[] {
+    const api = new tss.API({ cwd: workspacePath });
+    const seen = new Map<string, CompilerSourceEntry>();
+    try {
+      const solutionFile = path.resolve(workspacePath, 'tsconfig.solution.json');
+      const configFiles: string[] = [];
+
+      if (existsSync(solutionFile)) {
+        const solution = api.parseConfigFile(solutionFile);
+        for (const reference of solution.projectReferences ?? []) {
+          const target = path.resolve(reference.path);
+          const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
+          if (existsSync(candidate)) {
+            configFiles.push(candidate);
+          }
+        }
+      } else {
+        const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
+        if (existsSync(rootConfig)) {
+          configFiles.push(rootConfig);
+        }
+      }
+
+      for (const configFile of configFiles) {
+        const parsed = api.parseConfigFile(configFile);
+        const configDirectory = path.dirname(configFile);
+        const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
+        const outDir = parsed.options.outDir
+          ? path.resolve(configDirectory, parsed.options.outDir)
+          : path.resolve(rootDir, outputFolder);
+
+        for (const fileName of parsed.fileNames ?? []) {
+          const sourceFilePath = path.toPosix(path.resolve(fileName));
+          if (!ManifestModuleUtil.isSourceType(sourceFilePath) || seen.has(sourceFilePath)) {
+            continue;
+          }
+          seen.set(sourceFilePath, {
+            sourceFilePath,
+            outputFilePath: this.resolveOutputFile(sourceFilePath, rootDir, outDir),
+            rootDir: path.toPosix(rootDir),
+            outDir: path.toPosix(outDir)
+          });
+        }
+      }
+    } finally {
+      api.close();
+    }
+    return [...seen.values()];
+  }
+
   /**
    * Get all expected output files for a primary output file
    */
@@ -85,21 +153,18 @@ export class CompilerUtil {
   }
 
   /**
-   * Compute startup delta by comparing tracked source files against emitted output files on disk
+   * Compute startup delta by comparing tracked source entries against emitted output files on disk
    */
-  static async computeStartupDelta(index: ManifestIndex): Promise<StartupDeltaEvent[]> {
+  static async computeStartupDelta(entries: readonly CompilerSourceEntry[]): Promise<StartupDeltaEvent[]> {
     const out: StartupDeltaEvent[] = [];
-    const expectedByModule = new Map<string, Set<string>>();
+    const expectedByOutDir = new Map<string, { rootDir: string; expected: Set<string> }>();
 
-    for (const entry of index.find({
-      folder: folder => ManifestModuleUtil.EMITTED_OUTPUT_FOLDERS.has(folder),
-      file: file => ManifestModuleUtil.isSourceType(file.type),
-      sourceOnly: false
-    })) {
-      if (!index.getModule(entry.module)?.workspace || entry.outputFilePath === entry.sourceFilePath) {
+    for (const entry of entries) {
+      if (entry.outputFilePath === entry.sourceFilePath) {
         continue;
       }
-      expectedByModule.getOrInsert(entry.module, new Set()).add(entry.outputFilePath);
+      const group = expectedByOutDir.getOrInsert(entry.outDir, { rootDir: entry.rootDir, expected: new Set() });
+      group.expected.add(entry.outputFilePath);
       const [sourceStat, outputStat] = await Promise.all([
         fs.stat(entry.sourceFilePath, { throwIfNoEntry: false }),
         fs.stat(entry.outputFilePath, { throwIfNoEntry: false })
@@ -111,28 +176,22 @@ export class CompilerUtil {
       }
     }
 
-    for (const module of index.getManifestModules()) {
-      const indexedModule = index.getModule(module.name)!;
-      if (!indexedModule.workspace) {
+    for (const [outDir, { rootDir, expected }] of expectedByOutDir) {
+      if (!existsSync(outDir)) {
         continue;
       }
-      const expected = expectedByModule.get(indexedModule.name);
-      const scanRoots = [indexedModule.outputPath];
-
-      for (const scanRoot of scanRoots) {
-        const scannedOutputs = await ManifestModuleUtil.scanFolder(index.manifest, scanRoot, true);
-        for (const file of scannedOutputs) {
-          if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(file))) {
-            continue;
-          }
-          const outputFilePath = path.resolve(scanRoot, file);
-          if (!expected?.has(outputFilePath)) {
-            out.push({
-              type: 'delete',
-              sourceFilePath: path.resolve(indexedModule.sourcePath, file),
-              outputFilePath
-            });
-          }
+      for await (const file of fs.glob(['**/*'], { cwd: outDir })) {
+        const normalized = path.toPosix(file);
+        if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(normalized))) {
+          continue;
+        }
+        const outputFilePath = path.resolve(outDir, normalized);
+        if (!expected.has(outputFilePath)) {
+          out.push({
+            type: 'delete',
+            sourceFilePath: path.resolve(rootDir, normalized),
+            outputFilePath
+          });
         }
       }
     }

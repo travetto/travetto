@@ -3,7 +3,7 @@ import os from 'node:os';
 
 import * as tss from 'typescript/sync';
 
-import { ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
+import { ManifestIndex, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { TransformerManager } from '@travetto/transformer';
 
@@ -14,36 +14,22 @@ import { CompilerUtil } from '../src/util.ts';
 
 @Suite()
 class CompilerStateTests {
-  #createManifest(): ManifestRoot {
-    return {
-      generated: Date.now(),
-      workspace: { name: 'test-app', path: '/test/app', mono: false, manager: 'npm' },
-      build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-      main: { name: 'test-app', folder: '', version: '1.0.0' },
-      modules: {
-        'test-app': {
-          main: true,
-          name: 'test-app',
-          version: '1.0.0',
-          workspace: true,
-          production: true,
-          sourceFolder: '',
-          outputFolder: 'dist',
-          roles: ['std'],
-          parents: [],
-          files: {
-            src: [['src/alpha.ts', 'ts']],
-            $package: [['package.json', 'package-json']]
-          }
-        }
-      }
-    };
+  #createEntries(workspacePath: string, files: string[], outputFolder = 'dist') {
+    const outDir = path.resolve(workspacePath, outputFolder);
+    return files.map(file => {
+      const sourceFilePath = path.resolve(workspacePath, file);
+      return {
+        sourceFilePath,
+        outputFilePath: CompilerUtil.resolveOutputFile(sourceFilePath, workspacePath, outDir),
+        rootDir: workspacePath,
+        outDir
+      };
+    });
   }
 
   @Test()
   async verifyRemoveSource() {
-    const baseManifest = this.#createManifest();
-    const state = await CompilerState.get(new ManifestIndex(baseManifest));
+    const state = await CompilerState.get('/test/app', this.#createEntries('/test/app', ['src/alpha.ts']));
     try {
       const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
@@ -71,8 +57,7 @@ class CompilerStateTests {
 
   @Test()
   async verifyFailedFilesAndHashReset() {
-    const baseManifest = this.#createManifest();
-    const state = await CompilerState.get(new ManifestIndex(baseManifest));
+    const state = await CompilerState.get('/test/app', this.#createEntries('/test/app', ['src/alpha.ts']));
     try {
       const alphaSource = path.resolve('/test/app/src/alpha.ts');
 
@@ -87,8 +72,7 @@ class CompilerStateTests {
 
   @Test()
   async verifyRealpath() {
-    const baseManifest = this.#createManifest();
-    const state = await CompilerState.get(new ManifestIndex(baseManifest));
+    const state = await CompilerState.get('/test/app', this.#createEntries('/test/app', ['src/alpha.ts']));
     try {
       const cwd = path.resolve('.');
       assert.strictEqual(state.realpath(cwd), cwd);
@@ -127,32 +111,7 @@ class CompilerStateTests {
       await fs.promises.writeFile(testFile, "import { alpha } from '../src/alpha.ts';\nexport const testValue = alpha;\n", 'utf8');
       await fs.promises.writeFile(binFile, "console.log('cli');\n", 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std', 'test'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']],
-              test: [['test/alpha.ts', 'ts', 'test']],
-              bin: [['bin/cli.js', 'js']]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest), false);
+      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/alpha.ts', 'test/alpha.ts', 'bin/cli.js']), false);
       for await (const result of state.compileAffectedFiles([sourceFile, testFile, binFile])) {
         assert.deepStrictEqual(result.diagnostics, []);
       }
@@ -216,51 +175,10 @@ class CompilerStateTests {
         'utf8'
       );
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [
-                ['src/leaf.ts', 'ts'],
-                ['src/barrel.ts', 'ts'],
-                ['src/consumer.ts', 'ts']
-              ]
-            }
-          },
-          'ext-lib': {
-            name: 'ext-lib',
-            version: '1.0.0',
-            workspace: false,
-            production: true,
-            sourceFolder: 'node_modules/ext-lib',
-            outputFolder: 'node_modules/ext-lib/dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [
-                ['src/helper.ts', 'ts'],
-                ['src/internal.ts', 'ts']
-              ]
-            }
-          }
-        }
-      };
+      const entries = this.#createEntries(path.toPosix(tempDirectory), ['src/leaf.ts', 'src/barrel.ts', 'src/consumer.ts']);
 
       // Non-watch builds skip dependency tracking completely
-      buildState = await CompilerState.get(new ManifestIndex(manifest), false);
+      buildState = await CompilerState.get(path.toPosix(tempDirectory), entries, false);
       for await (const _ of buildState.compileAffectedFiles([leafFile, barrelFile, consumerFile])) {
         // Compile
       }
@@ -268,7 +186,7 @@ class CompilerStateTests {
       assert.deepStrictEqual(buildState.getImporters(barrelFile), []);
 
       // Watch mode warms program without eagerly scanning all uncompiled files
-      watchState = await CompilerState.get(new ManifestIndex(manifest), true);
+      watchState = await CompilerState.get(path.toPosix(tempDirectory), entries, true);
       await watchState.getProgram();
       assert.deepStrictEqual(watchState.getImporters(leafFile), []);
       assert.deepStrictEqual(watchState.getImporters(barrelFile), []);
@@ -321,30 +239,7 @@ class CompilerStateTests {
       await fs.promises.mkdir(path.dirname(blockingOutput), { recursive: true });
       await fs.promises.writeFile(blockingOutput, 'blocker', 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest), true);
+      state = await CompilerState.get(path.toPosix(tempDirectory), this.#createEntries(path.toPosix(tempDirectory), ['src/alpha.ts']), true);
       const failedResults: { sourceFilePath: string; diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         failedResults.push({ sourceFilePath: result.sourceFilePath, diagnostics: result.diagnostics.length });
@@ -398,34 +293,11 @@ class CompilerStateTests {
       await fs.promises.writeFile(barrelFile, "export * from './leaf.ts';", 'utf8');
       await fs.promises.writeFile(consumerFile, "import { count } from './barrel.ts';\nexport const total: number = count + 1;", 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: path.toPosix(tempDirectory), mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [
-                ['src/leaf.ts', 'ts'],
-                ['src/barrel.ts', 'ts'],
-                ['src/consumer.ts', 'ts']
-              ]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest), true);
+      state = await CompilerState.get(
+        path.toPosix(tempDirectory),
+        this.#createEntries(path.toPosix(tempDirectory), ['src/leaf.ts', 'src/barrel.ts', 'src/consumer.ts']),
+        true
+      );
       await state.ensureDependencies();
 
       // Compile initially so .d.ts files exist
@@ -509,35 +381,7 @@ class CompilerStateTests {
         'utf8'
       );
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [
-                ['src/plain.ts', 'ts'],
-                ['src/helper.ts', 'ts'],
-                ['src/consumer.ts', 'ts']
-              ]
-            }
-          }
-        }
-      };
-
-      const manifestIndex = new ManifestIndex(manifest);
-      state = await CompilerState.get(manifestIndex, false);
+      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/plain.ts', 'src/helper.ts', 'src/consumer.ts']), false);
       const program = await state.getProgram();
       const transformerManager = await TransformerManager.create();
       transformerManager.init(program.getProject().checker, program);
@@ -585,30 +429,7 @@ class CompilerStateTests {
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']]
-            }
-          }
-        }
-      };
-
-      state = await CompilerState.get(new ManifestIndex(manifest), true);
+      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/alpha.ts']), true);
       const initialResults: { diagnostics: number }[] = [];
       for await (const result of state.compileAffectedFiles([alphaFile])) {
         initialResults.push({ diagnostics: result.diagnostics.length });
@@ -652,30 +473,7 @@ class CompilerStateTests {
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']]
-            }
-          }
-        }
-      };
-
-      compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
+      compilerProgram = new CompilerProgram(tempDirectory);
       const initialProgram = await compilerProgram.getProgram(() => [alphaFile]);
       assert.hasSize(initialProgram.getSemanticDiagnostics(alphaFile), 0);
 
@@ -726,30 +524,7 @@ class CompilerStateTests {
       await fs.promises.writeFile(path.join(tempDirectory, 'tsconfig.json'), JSON.stringify({ extends: tsconfigTrvPath }), 'utf8');
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;', 'utf8');
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/alpha.ts', 'ts']]
-            }
-          }
-        }
-      };
-
-      compilerProgram = new CompilerProgram(new ManifestIndex(manifest));
+      compilerProgram = new CompilerProgram(tempDirectory);
       await compilerProgram.initialize();
       const options = compilerProgram.compilerOptions;
 
@@ -800,47 +575,9 @@ class CompilerStateTests {
       await fs.promises.utimes(staleOutput, earlier, earlier);
       await fs.promises.utimes(staleSource, later, later);
 
-      const manifest: ManifestRoot = {
-        generated: Date.now(),
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' },
-        modules: {
-          'test-app': {
-            main: true,
-            name: 'test-app',
-            version: '1.0.0',
-            workspace: true,
-            production: true,
-            sourceFolder: '',
-            outputFolder: 'dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [
-                ['src/fresh.ts', 'ts'],
-                ['src/stale.ts', 'ts'],
-                ['src/missing.ts', 'ts']
-              ]
-            }
-          },
-          'ext-lib': {
-            name: 'ext-lib',
-            version: '1.0.0',
-            workspace: false,
-            production: true,
-            sourceFolder: 'node_modules/ext-lib',
-            outputFolder: 'node_modules/ext-lib/dist',
-            roles: ['std'],
-            parents: [],
-            files: {
-              src: [['src/missing-ext.js', 'js']]
-            }
-          }
-        }
-      };
-
-      const delta = await CompilerUtil.computeStartupDelta(new ManifestIndex(manifest));
+      const delta = await CompilerUtil.computeStartupDelta(
+        this.#createEntries(tempDirectory, ['src/fresh.ts', 'src/stale.ts', 'src/missing.ts'])
+      );
 
       assert.deepStrictEqual(
         delta.filter(event => event.type === 'create').map(event => event.sourceFilePath),
