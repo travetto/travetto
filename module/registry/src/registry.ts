@@ -79,7 +79,7 @@ class $Registry {
           (!Runtime.production || module.production || (role === 'doc' && module.roles.includes(role)))
         );
       },
-      folder: folder => folder === 'src' || folder === '$index'
+      folder: folder => folder === 'src' || folder === '$root'
     })) {
       await Runtime.importFrom(entry.import);
     }

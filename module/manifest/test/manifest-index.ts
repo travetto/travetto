@@ -288,7 +288,7 @@ class ManifestIndexCommandTests {
         ...makePackageModule('@ext/compiled', 'node_modules/@ext/compiled'),
         entryPoints: { '.': 'index.js' }
       });
-      assert.deepStrictEqual(compiledModule.files.$index, [['index.js', 'js']]);
+      assert.deepStrictEqual(compiledModule.files.$root, [['index.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.src, [['src/service.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.support, [['support/cli.sample.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.bin, [['bin/sample-cli.js', 'js']]);
@@ -379,7 +379,7 @@ class ManifestIndexCommandTests {
             roles: ['std', 'test', 'doc', 'compile'],
             parents: [],
             files: {
-              $index: [['index.ts', 'ts']],
+              $root: [['index.ts', 'ts']],
               $package: [['package.json', 'package-json']],
               src: [
                 ['src/service.ts', 'ts'],

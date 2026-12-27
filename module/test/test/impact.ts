@@ -36,7 +36,7 @@ function buildManifest(workspacePath: string): ManifestRoot {
     main: { name: 'test-app', folder: 'module/app', version: '1.0.0' },
     modules: {
       'test-app': mod('test-app', 'module/app', ['ext-mod'], {
-        $index: [['index.ts', 'ts']],
+        $root: [['index.ts', 'ts']],
         src: [
           ['src/properties.ts', 'ts'],
           ['src/helper.ts', 'ts'],

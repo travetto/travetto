@@ -4,7 +4,7 @@ import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/man
 
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
 
-const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index', '$root']);
+const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$root']);
 
 /**
  * AST Visitor Factory, combines all active transformers into a single pass transformer for the ts compiler

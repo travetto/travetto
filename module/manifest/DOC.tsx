@@ -116,10 +116,7 @@ export const text = (
       <c.SubSection title="Module Files">
         The module files are a simple categorization of files into a predetermined set of folders:
         <ul>
-          <li>{d.path('$root')} - All uncategorized files at the module root</li>
-          <li>
-            {d.path('$index')} - {d.path('index.ts')} files at the root of the project
-          </li>
+          <li>{d.path('$root')} - All uncategorized and declared root entrypoint files at the module root</li>
           <li>
             {d.path('$package')} - The {d.library('PackageJson')} for the project
           </li>

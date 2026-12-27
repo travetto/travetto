@@ -9,7 +9,7 @@ import type { CoreRollupConfig } from '../../src/types.ts';
 
 function getFilesFromModule(module: ManifestModule): string[] {
   return [
-    ...(module.files.$index ?? []),
+    ...(module.files.$root ?? []),
     ...(module.files.src ?? []),
     ...(module.files.bin ?? []).filter(file => !(/bin\/trv[.]js$/.test(file[0]) && module.name === '@travetto/cli')),
     ...(module.files.support ?? []).filter(file => !/support\/(test|doc|pack)/.test(file[0]))

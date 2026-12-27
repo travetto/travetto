@@ -46,7 +46,7 @@ export class ManifestModuleUtil {
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
-  static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', 'test', 'doc']);
+  static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$root', 'src', 'bin', 'support', 'test', 'doc']);
 
   static #scanCache = new Map<string, Promise<string[]>>();
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
@@ -246,8 +246,6 @@ export class ManifestModuleUtil {
       }
     } else if (/^DOC[.]tsx?$/.test(moduleFile)) {
       return 'doc';
-    } else if (entryPoints && this.getRootEntryFiles(entryPoints).has(moduleFile)) {
-      return '$index';
     } else if (moduleFile === 'package.json') {
       return '$package';
     } else {
