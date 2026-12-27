@@ -829,9 +829,9 @@ class ManifestIndexCommandTests {
   async verifyLockfileWorkspaceBoundary() {
     const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ctx-test-'));
     try {
-      const monoRoot = path.toPosix(path.resolve(tempDirectory, 'mono'));
-      const standaloneDirectory = path.toPosix(path.resolve(monoRoot, 'related', 'standalone'));
-      const nestedDirectory = path.toPosix(path.resolve(monoRoot, 'module', 'member'));
+      const monoRoot = path.resolve(tempDirectory, 'mono');
+      const standaloneDirectory = path.resolve(monoRoot, 'related', 'standalone');
+      const nestedDirectory = path.resolve(monoRoot, 'module', 'member');
 
       await fs.promises.mkdir(path.join(standaloneDirectory, 'src'), { recursive: true });
       await fs.promises.mkdir(path.join(nestedDirectory, 'src'), { recursive: true });
