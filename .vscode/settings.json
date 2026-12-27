@@ -9,8 +9,15 @@
     ".git/**": true
   },
   "js/ts.tsserver.watchOptions": {
-    "excludeDirectories": [".git/**", "**/node_modules/**", "**/.trv/**", "related/vscode-plugin/bundle/**", "**/.angular/**"]
+    "excludeDirectories": [
+      ".git/**",
+      "**/node_modules/**",
+      "**/.trv/**",
+      "related/vscode-plugin/bundle/**",
+      "**/.angular/**"
+    ]
   },
+  "terminal.integrated.fontFamily": "Menlo",
   "search.exclude": {
     "**/node_modules": true,
     "**/*.code-search": true,
