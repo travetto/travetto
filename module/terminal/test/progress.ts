@@ -1,5 +1,4 @@
 import type tty from 'node:tty';
-import { stripVTControlCharacters } from 'node:util';
 
 import { assert, Suite, Test } from '@travetto/test';
 
@@ -17,7 +16,6 @@ class TerminalProgressTests {
     const second = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
 
     assert.startsWith(first, `${WAIT_TOKEN} `);
-    assert.includes(stripVTControlCharacters(first), '█'.repeat(20));
     assert.includes(first, 'Task 5/10 (50%)');
     assert.includes(second, 'Task 5/10 (50%)');
   }

@@ -10,7 +10,7 @@ import { StyleUtil, type TermStyleFn, type TermStyleInput } from './style.ts';
 import { type Terminal, WAIT_TOKEN } from './terminal.ts';
 
 export type ProgressEvent<T> = { total?: number; completed: number; value: T; failed?: number };
-type ProgressStyle = { complete: TermStyleFn; failed: TermStyleFn; incomplete?: TermStyleFn; incompleteBackground?: TermStyleFn };
+type ProgressStyle = { complete: TermStyleFn; failed: TermStyleFn; incomplete?: TermStyleFn };
 
 const PROGRESS_BAR_WIDTH = 20;
 const MIN_MESSAGE_WIDTH = 4;
@@ -32,8 +32,7 @@ export class TerminalUtil {
     const resolved: ProgressStyle = {
       complete: style?.complete ? this.#getForegroundStyle(style.complete) : chalk.cyan,
       failed: style?.failed ? this.#getForegroundStyle(style.failed) : chalk.red,
-      incomplete: style?.incomplete ? this.#getForegroundStyle(style.incomplete) : undefined,
-      incompleteBackground: style?.incomplete ? StyleUtil.getStyle(style.incomplete) : undefined
+      incomplete: style?.incomplete ? StyleUtil.getStyle(style.incomplete) : undefined
     };
     return () => resolved;
   }
@@ -58,7 +57,7 @@ export class TerminalUtil {
   }
 
   /** Render a smooth fractional-block progress bar */
-  static #renderProgressBar(ratio: number, color: TermStyleFn, incomplete: TermStyleFn, incompleteBackground: TermStyleFn): string {
+  static #renderProgressBar(ratio: number, color: TermStyleFn, background: TermStyleFn): string {
     const exact = ratio * PROGRESS_BAR_WIDTH;
     const filledCount = Math.floor(exact);
     const partialIndex = Math.floor((exact - filledCount) * PARTIAL_BLOCKS.length);
@@ -66,8 +65,8 @@ export class TerminalUtil {
     const emptyCount = Math.max(0, PROGRESS_BAR_WIDTH - filledCount - (partial ? 1 : 0));
 
     const filledPart = filledCount ? color('█'.repeat(filledCount)) : '';
-    const partialPart = partial ? incompleteBackground(color(partial)) : '';
-    const emptyPart = emptyCount ? incomplete('█'.repeat(emptyCount)) : '';
+    const partialPart = partial ? background(color(partial)) : '';
+    const emptyPart = emptyCount ? background(' '.repeat(emptyCount)) : '';
     return `${filledPart}${partialPart}${emptyPart}`;
   }
   /**
@@ -105,7 +104,6 @@ export class TerminalUtil {
     const getStyle = this.#resolveProgressStyle(config?.style);
     let countWidth = 0;
     const isDark = StyleUtil.isBackgroundDark();
-    const defaultIncomplete = isDark ? chalk.blackBright : chalk.whiteBright;
     const defaultBackground = isDark ? chalk.bgBlackBright : chalk.bgWhiteBright;
 
     return event => {
@@ -113,9 +111,9 @@ export class TerminalUtil {
       if (event.total && !countWidth) {
         countWidth = Math.trunc(Math.ceil(Math.log10(event.total)));
       }
-      const { complete, incomplete = defaultIncomplete, incompleteBackground = defaultBackground, failed } = getStyle();
+      const { complete, incomplete = defaultBackground, failed } = getStyle();
       const color = event.failed ? failed : progress >= 1 && !config?.style ? chalk.green : complete;
-      const bar = this.#renderProgressBar(progress, color, incomplete, incompleteBackground);
+      const bar = this.#renderProgressBar(progress, color, incomplete);
       const percent = `${Math.trunc(progress * 100)}`.padStart(3);
       const prefix = `${config?.withWaiting ? `${WAIT_TOKEN} ` : ''}${bar} ${chalk.bold(`${percent}%`)}`;
       const message = this.#formatProgressMessage(event, progress, countWidth);
