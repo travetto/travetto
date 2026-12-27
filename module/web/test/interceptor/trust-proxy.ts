@@ -1,4 +1,3 @@
-
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { assert, BeforeAll, Suite, Test } from '@travetto/test';

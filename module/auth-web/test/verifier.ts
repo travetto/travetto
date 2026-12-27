@@ -1,5 +1,6 @@
 import { AuthVerifyInterceptor } from '@travetto/auth-web';
 import { assert, Suite, Test } from '@travetto/test';
+
 const base = {
   applies: true,
   matcher: () => {

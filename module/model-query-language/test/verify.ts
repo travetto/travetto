@@ -5,6 +5,7 @@ import { Registry } from '@travetto/registry';
 import { type Class, castTo } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+
 @Schema()
 class Preferences {
   size: number;

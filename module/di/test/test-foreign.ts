@@ -8,6 +8,7 @@ import { DependencyRegistryIndex, Inject, Injectable, InjectableFactory } from '
 import { Registry } from '@travetto/registry';
 import { castTo } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 class Item {
   follow: number;
 }

@@ -4,6 +4,7 @@ import { ReadableStream } from 'node:stream/web';
 
 import { type BinaryArray, type BinaryContainer, type BinaryStream, type BinaryType, BinaryUtil, toConcrete } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class BinaryUtilTest {
   @Test()

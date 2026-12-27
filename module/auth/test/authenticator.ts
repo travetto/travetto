@@ -1,5 +1,6 @@
 import { AuthenticationError, type Authenticator } from '@travetto/auth';
 import { assert, Suite, Test } from '@travetto/test';
+
 type User = { username: string; password: string };
 
 class SimpleAuthenticator implements Authenticator<User> {

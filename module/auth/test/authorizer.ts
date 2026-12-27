@@ -1,5 +1,6 @@
 import { AuthenticationError, type Authorizer, type Principal } from '@travetto/auth';
 import { assert, Suite, Test } from '@travetto/test';
+
 const USERS: Record<string, Principal> = {
   a: {
     id: 'a',

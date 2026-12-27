@@ -5,6 +5,7 @@ import { buffer } from 'node:stream/consumers';
 
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
 import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+
 @Suite()
 export class BinaryMetadataUtilSuite {
   fixture = new TestFixtures();

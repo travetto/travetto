@@ -1,4 +1,5 @@
 import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
+
 @Suite()
 class ConfiguredSuite {
   supportsFeature = false;

@@ -1,5 +1,6 @@
 import { CommonRegex } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class RegExpTest {
   @Test()

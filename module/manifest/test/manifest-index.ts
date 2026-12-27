@@ -14,6 +14,7 @@ import {
   path
 } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
+
 function buildTestManifest(workspacePath: string): ManifestRoot {
   return {
     generated: Date.now(),
@@ -460,13 +461,19 @@ class ManifestIndexCommandTests {
       );
 
       // Test/doc outputs also map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/test/service.js'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/test/service.ts')?.outputFilePath,
+        path.join(appSourcePath, 'dist/test/service.js')
+      );
       assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFilePath, path.join(appSourcePath, 'dist/doc/example.js'));
       assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFilePath, path.join(appSourcePath, 'dist/DOC.js'));
 
       // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
       assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFilePath, path.join(appSourcePath, 'bin/cli.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/global.d.ts'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath,
+        path.join(appSourcePath, 'dist/src/global.d.ts')
+      );
       assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFilePath, path.join(appSourcePath, 'package.json'));
       assert.strictEqual(
         index.getFromImport('@test/app/resources/config.yml')?.outputFilePath,

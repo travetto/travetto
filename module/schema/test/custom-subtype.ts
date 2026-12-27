@@ -1,6 +1,7 @@
 import { Registry } from '@travetto/registry';
 import { Discriminated, Schema } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Schema()
 @Discriminated('flavor')
 abstract class CustomBase {

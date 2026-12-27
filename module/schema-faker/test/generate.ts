@@ -4,6 +4,7 @@ import { Registry } from '@travetto/registry';
 import { CommonRegex, Field, Max, Min, Precision, Schema, Uuid } from '@travetto/schema';
 import { SchemaFaker } from '@travetto/schema-faker';
 import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+
 @Schema()
 class Tag {
   id: string;

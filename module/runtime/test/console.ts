@@ -1,5 +1,6 @@
 import { type ConsoleEvent, ConsoleManager } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class ConsoleManagerTest {
   @Test()

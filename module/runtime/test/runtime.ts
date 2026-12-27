@@ -1,5 +1,6 @@
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class RuntimeIndexTests {
   @Test()

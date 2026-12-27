@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { ImageUtil } from '@travetto/image';
 import { BinaryUtil } from '@travetto/runtime';
 import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+
 @Suite()
 class ImageUtilSuite {
   fixture = new TestFixtures();

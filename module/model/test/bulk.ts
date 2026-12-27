@@ -18,6 +18,7 @@ import { Registry } from '@travetto/registry';
 import { castTo, type Class } from '@travetto/runtime';
 import { DiscriminatorField, Schema, Text, ValidationResultError } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Model()
 class BulkItem {
   id: string;

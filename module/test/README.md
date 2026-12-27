@@ -72,7 +72,7 @@ class ConfiguredSuite {
   @Test()
   @SkipUnless((instance: ConfiguredSuite) => instance.supportsFeature)
   async skippedViaPredicate() {
-    assert(true);
+    assert.ok(true);
   }
 
   @Test()
@@ -90,7 +90,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-Tests use [Node](https://nodejs.org)'s built-in [assert](https://nodejs.org/api/assert.html) library for assertions. Refer to the [assert](https://nodejs.org/api/assert.html) documentation for equality, truthiness, `throws`, `rejects`, and error-matching APIs. When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods (such as `assert.strictEqual`, `assert.notStrictEqual`, and `assert.match`) over raw `assert()` / `assert.ok()` calls where an equivalent exists.
+Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which wraps selected [assert](https://nodejs.org/api/assert.html) methods (such as `ok`, `strictEqual`, `deepStrictEqual`, `throws`, `rejects`, and `match`) with TAP assertion capture and adds Travetto helpers (`exists`, `notOk`, `hasProperty`, `doesNotHaveProperty`, `instanceOf`, `includes`, `doesNotInclude`, `hasSize`, `isEmpty`, `isNotEmpty`, `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `inRange`, and `typeOf`). When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods over raw `assert()` / `assert.ok()` calls where an equivalent exists.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking

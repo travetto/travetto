@@ -1,5 +1,6 @@
 import { EmailCompileUtil } from '@travetto/email-compiler';
 import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+
 @Suite()
 class StyleUtilTest {
   fixture = new TestFixtures();
