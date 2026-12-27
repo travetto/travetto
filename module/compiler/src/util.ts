@@ -176,24 +176,31 @@ export class CompilerUtil {
       }
     }
 
-    for (const [outDir, { rootDir, expected }] of expectedByOutDir) {
-      if (!existsSync(outDir)) {
-        continue;
-      }
-      for await (const file of fs.glob(['**/*'], { cwd: outDir })) {
-        const normalized = path.toPosix(file);
-        if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(normalized))) {
-          continue;
+    const deleted = await Promise.all(
+      [...expectedByOutDir].map(async ([outDir, { rootDir, expected }]) => {
+        if (!existsSync(outDir)) {
+          return [];
         }
-        const outputFilePath = path.resolve(outDir, normalized);
-        if (!expected.has(outputFilePath)) {
-          out.push({
-            type: 'delete',
-            sourceFilePath: path.resolve(rootDir, normalized),
-            outputFilePath
-          });
+        const local: StartupDeltaEvent[] = [];
+        for await (const file of fs.glob(['**/*'], { cwd: outDir })) {
+          const normalized = path.toPosix(file);
+          if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(normalized))) {
+            continue;
+          }
+          const outputFilePath = path.resolve(outDir, normalized);
+          if (!expected.has(outputFilePath)) {
+            local.push({
+              type: 'delete',
+              sourceFilePath: path.resolve(rootDir, normalized),
+              outputFilePath
+            });
+          }
         }
-      }
+        return local;
+      })
+    );
+    for (const items of deleted) {
+      out.push(...items);
     }
 
     return out;
