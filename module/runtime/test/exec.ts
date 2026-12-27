@@ -8,6 +8,7 @@ import timers from 'node:timers/promises';
 
 import { ExecUtil, Runtime } from '@travetto/runtime';
 import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+
 @Suite()
 export class ExecUtilTest {
   fixture = new TestFixtures();

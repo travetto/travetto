@@ -1,5 +1,6 @@
 import { QueryLanguageParser, QueryLanguageTokenizer } from '@travetto/model-query-language';
 import { assert, Suite, Test } from '@travetto/test';
+
 type UserType<R = string> = { user: { address: { state: String; city: string }; role: R } };
 
 @Suite('Query String Tests')

@@ -95,7 +95,7 @@ export class XunitEmitter implements TestConsumerShape {
     failures="${suite.failed}"
     errors="${suite.errored}"
     skipped="${suite.skipped}"
-    file="${RuntimeIndex.getFromImport(suite.import)!.sourceFile}"
+    file="${RuntimeIndex.getFromImport(suite.import)!.sourceFilePath}"
   >
       ${testBodies.join('\n')}
       </testsuite>
@@ -111,7 +111,7 @@ export class XunitEmitter implements TestConsumerShape {
     this.#stream.write(`
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites
-  name="${summary.suites.length ? RuntimeIndex.getFromImport(summary.suites[0].import)?.sourceFile : 'nameless'}"
+  name="${summary.suites.length ? RuntimeIndex.getFromImport(summary.suites[0].import)?.sourceFilePath : 'nameless'}"
   time="${summary.duration}"
   tests="${summary.total}"
   failures="${summary.failed}"

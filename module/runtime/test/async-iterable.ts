@@ -1,5 +1,6 @@
 import { AsyncIterableHelper, CodecUtil } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class CustomAsyncIterableTest {
   @Test()

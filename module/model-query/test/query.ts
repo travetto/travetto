@@ -2,6 +2,7 @@ import { type ModelId, ModelRegistryIndex } from '@travetto/model';
 import { ModelQueryUtil } from '@travetto/model-query';
 import { Schema, SchemaRegistryIndex } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Schema()
 class DefaultIdQueryModel {
   id: ModelId;

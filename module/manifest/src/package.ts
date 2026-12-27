@@ -3,7 +3,7 @@ import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { ManifestFileUtil } from './file.ts';
-import path from './path.ts';
+import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { PACKAGE_MANAGERS, type Package, PackagePathSymbol, type PackageWorkspaceEntry } from './types/package.ts';
 

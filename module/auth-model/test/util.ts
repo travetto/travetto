@@ -1,5 +1,6 @@
 import { AuthModelUtil } from '@travetto/auth-model';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class UtilTest {
   @Test()

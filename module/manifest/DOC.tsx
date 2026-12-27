@@ -60,10 +60,11 @@ export const text = (
       </ul>
     </c.Section>
     <c.Section title="Path Normalization">
-      By default, all paths within the framework are assumed to be in a POSIX style, and all input paths are converted to the POSIX style.
-      This works appropriately within a Unix and a Windows environment. This module offers up{' '}
-      <c.CodeLink title="path" src="./src/path.ts" startRe={/export/} /> as an equivalent to {d.library('Node')}'s {d.library('NodePath')}{' '}
-      library. This allows for consistent behavior across all file-interactions.
+      By default, all internal paths within the framework use POSIX forward slashes (`/`), aligning with TypeScript, Source Map v3, and ESM
+      specifiers across both Unix and Windows environments. This module offers up{' '}
+      <c.CodeLink title="path" src="./src/path.ts" startRe={/export/} /> as a minimal POSIX-normalizing helper over {d.library('Node')}'s{' '}
+      {d.library('NodePath')} library (`toPosix`, `basename`, `dirname`, `extname`, `isAbsolute`, `join`, `normalize`, `relative`,
+      `resolve`). Use `node:path` directly when paths are only passed to OS/filesystem APIs.
     </c.Section>
     <c.Section title="Anatomy of a Manifest">
       <c.Code title="Manifest for @travetto/manifest" src={manifest()} />

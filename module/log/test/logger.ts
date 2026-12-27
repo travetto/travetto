@@ -3,6 +3,7 @@ import { JsonLogFormatter, type LogDecorator, type LogEvent, LogFormatUtil, type
 import { Registry } from '@travetto/registry';
 import { type ConsoleListener, ConsoleManager, castTo } from '@travetto/runtime';
 import { assert, BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
+
 @Injectable()
 class CustomLogger implements Logger {
   values: LogEvent[] = [];

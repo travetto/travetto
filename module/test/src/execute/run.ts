@@ -63,10 +63,10 @@ export class RunUtil {
    * Determine if a given entry is a valid test entry
    */
   static async isTestEntry(entry?: IndexedFile): Promise<boolean> {
-    if (!entry || entry.role !== 'test' || !entry.relativeFile.startsWith('test/') || !SOURCE_TYPES.has(entry.type)) {
+    if (!entry || entry.role !== 'test' || !entry.moduleFile.startsWith('test/') || !SOURCE_TYPES.has(entry.type)) {
       return false;
     }
-    return this.isTestFile(entry.sourceFile);
+    return this.isTestFile(entry.sourceFilePath);
   }
 
   /**
@@ -81,17 +81,17 @@ export class RunUtil {
 
     // Collect globs
     if (globs?.length) {
-      const allFiles = new Map(all.map(file => [file.sourceFile, file]));
+      const allFiles = new Map(all.map(file => [file.sourceFilePath, file]));
       for await (const item of fs.glob(globs)) {
         const source = Runtime.workspaceRelative(path.resolve(item));
         const match = allFiles.get(source);
-        if (match && (await this.isTestFile(match.sourceFile))) {
+        if (match && (await this.isTestFile(match.sourceFilePath))) {
           yield match.import;
         }
       }
     } else {
       for (const match of all) {
-        if (await this.isTestFile(match.sourceFile)) {
+        if (await this.isTestFile(match.sourceFilePath)) {
           yield match.import;
         }
       }

@@ -39,7 +39,7 @@ export class CliScmUtil {
     for (const line of result.stdout.split(/\n/g)) {
       const entry = RuntimeIndex.getEntry(path.resolve(rootPath, line));
       if (entry) {
-        out.add(entry.sourceFile);
+        out.add(entry.sourceFilePath);
       }
     }
     return [...out].toSorted((a, b) => a.localeCompare(b));

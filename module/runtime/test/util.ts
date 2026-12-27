@@ -1,5 +1,6 @@
 import { isPlainRecord, Util } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class UtilTest {
   @Test()

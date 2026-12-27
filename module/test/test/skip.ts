@@ -1,5 +1,6 @@
 import { hasFunction } from '@travetto/runtime';
 import { assert, SkipIf, SkipUnless, Suite, Test } from '@travetto/test';
+
 @Suite()
 class SkipMethodSuite {
   shouldSkip = true;

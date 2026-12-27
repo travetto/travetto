@@ -65,8 +65,8 @@ export class TapEmitter implements TestConsumerShape {
     if (event.type === 'test' && event.phase === 'after') {
       const { test } = event;
       const suiteId = this.#enhancer.suiteName(test.classId);
-      const suiteSourceFile = RuntimeIndex.getFromImport(test.import)!.sourceFile;
-      const testSourceFile = test.declarationImport ? RuntimeIndex.getFromImport(test.declarationImport)!.sourceFile : suiteSourceFile;
+      const suiteSourceFile = RuntimeIndex.getFromImport(test.import)!.sourceFilePath;
+      const testSourceFile = test.declarationImport ? RuntimeIndex.getFromImport(test.declarationImport)!.sourceFilePath : suiteSourceFile;
 
       const header = [
         StyleUtil.link(suiteId, `file://${suiteSourceFile}#${test.suiteLineStart ?? 1}`),
@@ -81,7 +81,7 @@ export class TapEmitter implements TestConsumerShape {
       if (test.assertions.length) {
         let subCount = 0;
         for (const assertion of test.assertions) {
-          const assertSourceFile = assertion.import ? RuntimeIndex.getFromImport(assertion.import)?.sourceFile : undefined;
+          const assertSourceFile = assertion.import ? RuntimeIndex.getFromImport(assertion.import)?.sourceFilePath : undefined;
           const text = assertion.message ? `${assertion.text} (${this.#enhancer.failure(assertion.message)})` : assertion.text;
           const location = assertSourceFile ? `./${path.relative(process.cwd(), assertSourceFile)}` : '<unknown>';
           const locationText = `${this.#enhancer.assertFile(location)}:${this.#enhancer.assertLine(assertion.line)}`;

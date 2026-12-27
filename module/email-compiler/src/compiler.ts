@@ -27,8 +27,8 @@ export class EmailCompiler {
     return RuntimeIndex.find({
       module: module => (!moduleName ? module.roles.includes('std') : moduleName === module.name) && module.production,
       folder: folder => folder === 'support',
-      file: file => EmailCompileUtil.isTemplateFile(file.sourceFile)
-    }).map(file => file.sourceFile);
+      file: file => EmailCompileUtil.isTemplateFile(file.sourceFilePath)
+    }).map(file => file.sourceFilePath);
   }
 
   /**

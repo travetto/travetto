@@ -1,5 +1,6 @@
 import { EnvProp } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class EnvTest {
   @Test()

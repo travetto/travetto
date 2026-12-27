@@ -17,22 +17,22 @@ export type CompilerWatchOptions = {
 
 export type CompileEmitEvent = {
   file: string;
-  sourceFile: string;
+  sourceFilePath: string;
   i: number;
   total: number;
   duration: number;
 };
 export type CompileStateEntry = {
-  sourceFile: string;
-  outputFile: string;
+  sourceFilePath: string;
+  outputFilePath: string;
   module: ManifestModule;
   import: string;
   moduleFile: string;
 };
 export type StartupDeltaEvent = {
   type: ChangeEventType;
-  sourceFile: string;
-  outputFile: string;
+  sourceFilePath: string;
+  outputFilePath: string;
 };
 export type CompilerWatchEvent = { action: ChangeEventType; file: string; entry: CompileStateEntry; moduleFile: string };
 

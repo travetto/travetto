@@ -41,7 +41,7 @@ export class CompilerProgram {
       return fallback;
     }
     const resolvedOutDir = path.resolve(workspacePath, outDir);
-    const relative = path.toPosix(path.relative(workspacePath, resolvedOutDir));
+    const relative = path.relative(workspacePath, resolvedOutDir);
     return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
   }
 
@@ -169,7 +169,7 @@ export class CompilerProgram {
     const workspacePaths: Record<string, string[]> = {};
     for (const module of this.#manifestIndex.getWorkspaceModules()) {
       const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const indexEntry = module.files.$index?.[0]?.sourceFile;
+      const indexEntry = module.files.$index?.[0]?.sourceFilePath;
       if (indexEntry) {
         workspacePaths[module.name] = [indexEntry];
       }

@@ -16,7 +16,7 @@ function getFilesFromModule(module: ManifestModule): string[] {
   ]
     .filter(([, type]) => type === 'ts' || type === 'js' || type === 'json')
     .filter(([, , role]) => (role ?? 'std') === 'std') // Only include standard files
-    .map(([file]) => RuntimeIndex.getFromImport(`${module.name}/${file}`)!.outputFile);
+    .map(([file]) => RuntimeIndex.getFromImport(`${module.name}/${file}`)!.outputFilePath);
 }
 
 export function getOutput(): OutputOptions {

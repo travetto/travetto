@@ -4,7 +4,7 @@ export * from './src/file.ts';
 export * from './src/manifest-index.ts';
 export * from './src/module.ts';
 export * from './src/package.ts';
-export { default as path } from './src/path.ts';
+export * from './src/path.ts';
 export * from './src/types/common.ts';
 export * from './src/types/context.ts';
 export * from './src/types/manifest.ts';

@@ -4,6 +4,7 @@ import { Registry } from '@travetto/registry';
 import { Env, type UnknownRecord } from '@travetto/runtime';
 import { ValidationResultError } from '@travetto/schema';
 import { assert, BeforeEach, Suite, Test } from '@travetto/test';
+
 @Config('ignore')
 class TestConfig {
   anonHosts = ['a', 'b'];

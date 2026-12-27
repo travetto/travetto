@@ -1,11 +1,12 @@
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class RuntimeIndexTests {
   @Test()
   testFind() {
     const files = RuntimeIndex.find({ folder: f => f === 'test' });
-    assert.ok(files.some(x => x.outputFile.endsWith('test/runtime.js')));
+    assert.ok(files.some(x => x.outputFilePath.endsWith('test/runtime.js')));
   }
 
   @Test()

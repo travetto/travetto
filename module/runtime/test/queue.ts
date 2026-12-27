@@ -1,5 +1,6 @@
 import { AsyncQueue } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 export class WorkSetTest {
   @Test()

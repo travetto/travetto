@@ -76,7 +76,6 @@ The visitor recognizes these AST node types (the `TransformerType` union):
 | `support/transformer.console-log.ts`         | `@travetto/runtime` | Rewrites `console.*` calls to framework logging with source location    |
 | `support/transformer.debug-method.ts`        | `@travetto/runtime` | Injects conditional `debugger` statements into `@DebugBreak` methods    |
 | `support/transformer.dynamic-import.ts`      | `@travetto/runtime` | Normalizes dynamic `import()` module specifiers                         |
-| `support/transformer.rewrite-path-import.ts` | `@travetto/runtime` | Rewrites `node:path`/`path` imports to `@travetto/manifest/src/path.ts` |
 | `support/transformer.schema.ts`              | `@travetto/schema`  | Processes `@Schema` classes — registers fields, types, methods          |
 | `support/transformer.assert.ts`              | `@travetto/test`    | Instruments `assert()` calls in test methods for rich error reporting   |
 

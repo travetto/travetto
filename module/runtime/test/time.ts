@@ -1,5 +1,6 @@
 import { TimeUtil } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class TimeSuite {
   @Test()

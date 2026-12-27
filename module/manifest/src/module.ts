@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 
 import { PackageModuleVisitor } from './dependencies.ts';
-import path from './path.ts';
+import { path } from './path.ts';
 import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRole } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
@@ -74,16 +74,16 @@ export class ManifestModuleUtil {
     sourcePath: string,
     outputPath: string,
     folder: ManifestModuleFolderType,
-    relativeFile: string,
+    moduleFile: string,
     fileType: ManifestModuleFileType
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
     const isEmitted = isSource || fileType === 'typings';
-    const outputRelative = isSource ? this.withOutputExtension(relativeFile) : relativeFile;
+    const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return path.resolve(outputPath, outputRelative);
     }
-    return path.resolve(sourcePath, relativeFile);
+    return path.resolve(sourcePath, moduleFile);
   }
 
   /**

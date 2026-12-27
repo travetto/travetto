@@ -41,7 +41,7 @@ export class ServiceRunner {
         RuntimeIndex.find({
           module: module => module.roles.includes('std'),
           folder: folder => folder === 'support',
-          file: file => /support\/service[.]/.test(file.sourceFile)
+          file: file => /support\/service[.]/.test(file.moduleFile)
         }).map(file => Runtime.importFrom<{ service: ServiceDescriptor }>(file.import).then(value => value.service))
       )
     )

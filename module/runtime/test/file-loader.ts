@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { FileLoader, Runtime } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class FileLoaderSuite {
   @Test()

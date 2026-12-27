@@ -1,48 +1,18 @@
-import native from 'node:path';
-import posix from 'node:path/posix';
-import win32 from 'node:path/win32';
+import nativePath from 'node:path';
 
 const toPosix = (file: string): string => file.replaceAll('\\', '/');
-const toNative = (file: string): string => file.replace(/[/\\]/g, native.sep);
-const cwd = (): string => toPosix(process.cwd());
 
-const path: typeof posix & {
-  native: typeof posix;
-  toPosix: typeof toPosix;
-  toNative: typeof toNative;
-} = {
-  sep: posix.sep,
-  delimiter: posix.delimiter,
-  posix,
-  win32,
-  native,
-  basename: (file, suffix) => posix.basename(toPosix(file), suffix),
-  extname: file => posix.extname(toPosix(file)),
-  dirname: file => posix.dirname(toPosix(file)),
-  toNative,
+/**
+ * Minimal POSIX-normalizing path helpers for manifest, compiler, and transformer paths
+ */
+export const path = {
   toPosix,
-  matchesGlob: (file, pattern) => posix.matchesGlob(toPosix(file), toPosix(pattern)),
-  ...(process.platform === 'win32'
-    ? {
-        resolve: (...args) => toPosix(native.resolve(cwd(), ...args.map(toPosix))),
-        join: (root, ...args) => toPosix(native.join(toPosix(root), ...args.map(toPosix))),
-        relative: (from, to) => toPosix(native.relative(toPosix(from), toPosix(to))),
-        isAbsolute: file => native.isAbsolute(toPosix(file)),
-        normalize: file => toPosix(native.normalize(toPosix(file))),
-        parse: file => native.parse(toPosix(file)),
-        format: value => toPosix(native.format(value)),
-        toNamespacedPath: file => toPosix(native.toNamespacedPath(toPosix(file)))
-      }
-    : {
-        relative: (from, to) => posix.relative(toPosix(from), toPosix(to)),
-        resolve: (...args) => posix.resolve(cwd(), ...args.map(toPosix)),
-        join: (...args) => posix.join(...args.map(toPosix)),
-        isAbsolute: file => posix.isAbsolute(toPosix(file)),
-        normalize: file => posix.normalize(toPosix(file)),
-        parse: file => posix.parse(toPosix(file)),
-        format: value => posix.format(value),
-        toNamespacedPath: file => toPosix(file)
-      })
+  basename: (file: string, suffix?: string): string => nativePath.basename(toPosix(file), suffix),
+  dirname: (file: string): string => toPosix(nativePath.dirname(file)),
+  extname: (file: string): string => nativePath.extname(toPosix(file)),
+  isAbsolute: (file: string): boolean => nativePath.isAbsolute(file),
+  join: (...parts: string[]): string => toPosix(nativePath.join(...parts)),
+  normalize: (file: string): string => toPosix(nativePath.normalize(file)),
+  relative: (from: string, to: string): string => toPosix(nativePath.relative(from, to)),
+  resolve: (...parts: string[]): string => toPosix(nativePath.resolve(...parts))
 };
-
-export default path;

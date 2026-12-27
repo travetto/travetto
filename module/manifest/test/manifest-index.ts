@@ -14,6 +14,7 @@ import {
   path
 } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
+
 function buildTestManifest(workspacePath: string): ManifestRoot {
   return {
     generated: Date.now(),
@@ -442,42 +443,48 @@ class ManifestIndexCommandTests {
       assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
 
       // Publishable outputs map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFile, path.join(appSourcePath, 'dist/index.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFile, path.join(appSourcePath, 'dist/src/service.js'));
+      assert.strictEqual(index.getFromImport('@test/app/index.ts')?.outputFilePath, path.join(appSourcePath, 'dist/index.js'));
+      assert.strictEqual(index.getFromImport('@test/app/src/service.ts')?.outputFilePath, path.join(appSourcePath, 'dist/src/service.js'));
       assert.strictEqual(
-        index.getFromImport('@test/app/support/cli.run.ts')?.outputFile,
+        index.getFromImport('@test/app/support/cli.run.ts')?.outputFilePath,
         path.join(appSourcePath, 'dist/support/cli.run.js')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFile,
+        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFilePath,
         path.join(appSourcePath, 'dist/support/transformer.sample.js')
       );
-      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFile, path.join(appSourcePath, 'dist/bin/tool.js'));
-      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFile, path.join(workspacePath, 'dist/src/entry.js'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFilePath, path.join(appSourcePath, 'dist/bin/tool.js'));
+      assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFilePath, path.join(workspacePath, 'dist/src/entry.js'));
       assert.strictEqual(
-        index.getFromImport('@ext/compiled/src/service.js')?.outputFile,
+        index.getFromImport('@ext/compiled/src/service.js')?.outputFilePath,
         path.join(externalSourcePath, 'dist/src/service.js')
       );
 
       // Test/doc outputs also map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/test/service.ts')?.outputFile, path.join(appSourcePath, 'dist/test/service.js'));
-      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFile, path.join(appSourcePath, 'dist/doc/example.js'));
-      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFile, path.join(appSourcePath, 'dist/DOC.js'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/test/service.ts')?.outputFilePath,
+        path.join(appSourcePath, 'dist/test/service.js')
+      );
+      assert.strictEqual(index.getFromImport('@test/app/doc/example.ts')?.outputFilePath, path.join(appSourcePath, 'dist/doc/example.js'));
+      assert.strictEqual(index.getFromImport('@test/app/DOC.tsx')?.outputFilePath, path.join(appSourcePath, 'dist/DOC.js'));
 
       // Plain-JS bin and non-compiled assets stay at sourcePath; typings map to dist/
-      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFile, path.join(appSourcePath, 'bin/cli.js'));
-      assert.strictEqual(index.getFromImport('@test/app/src/global.d.ts')?.outputFile, path.join(appSourcePath, 'dist/src/global.d.ts'));
-      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFile, path.join(appSourcePath, 'package.json'));
+      assert.strictEqual(index.getFromImport('@test/app/bin/cli.js')?.outputFilePath, path.join(appSourcePath, 'bin/cli.js'));
       assert.strictEqual(
-        index.getFromImport('@test/app/resources/config.yml')?.outputFile,
+        index.getFromImport('@test/app/src/global.d.ts')?.outputFilePath,
+        path.join(appSourcePath, 'dist/src/global.d.ts')
+      );
+      assert.strictEqual(index.getFromImport('@test/app/package.json')?.outputFilePath, path.join(appSourcePath, 'package.json'));
+      assert.strictEqual(
+        index.getFromImport('@test/app/resources/config.yml')?.outputFilePath,
         path.join(appSourcePath, 'resources/config.yml')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/support/fixtures/data.json')?.outputFile,
+        index.getFromImport('@test/app/support/fixtures/data.json')?.outputFilePath,
         path.join(appSourcePath, 'support/fixtures/data.json')
       );
       assert.strictEqual(
-        index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFile,
+        index.getFromImport('@test/app/test/fixtures/sample.txt')?.outputFilePath,
         path.join(appSourcePath, 'test/fixtures/sample.txt')
       );
 
@@ -634,14 +641,14 @@ class ManifestIndexCommandTests {
       assert.strictEqual(appModule.outputFolder, 'module/app/build-out');
       assert.strictEqual(appModule.outputPath, path.join(appSourcePath, 'build-out'));
       assert.strictEqual(
-        index.getFromImport('@test/app/src/service.ts')?.outputFile,
+        index.getFromImport('@test/app/src/service.ts')?.outputFilePath,
         path.join(appSourcePath, 'build-out', 'src', 'service.js')
       );
 
       assert.strictEqual(externalModule.outputFolder, 'node_modules/@ext/compiled/dist');
       assert.strictEqual(externalModule.outputPath, path.join(externalSourcePath, 'dist'));
       assert.strictEqual(
-        index.getFromImport('@ext/compiled/src/helper.js')?.outputFile,
+        index.getFromImport('@ext/compiled/src/helper.js')?.outputFilePath,
         path.join(externalSourcePath, 'dist', 'src', 'helper.js')
       );
     } finally {
@@ -780,6 +787,84 @@ class ManifestIndexCommandTests {
       ManifestModuleUtil.clearScanCache();
       PackageUtil.clearCache();
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  verifyToPosix() {
+    assert.strictEqual(path.toPosix('C:\\user\\home\\sample.2.docx'), 'C:/user/home/sample.2.docx');
+    assert.strictEqual(path.toPosix('C:/user/home/sample.2.docx'), 'C:/user/home/sample.2.docx');
+    assert.strictEqual(path.toPosix('/user/home/sample.2.docx'), '/user/home/sample.2.docx');
+  }
+
+  @Test()
+  verifyIsValidModuleFile() {
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('src/sample.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('support/sample.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('index.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('__index__.ts'), false);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', false), false);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('test/sample.ts', true), true);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('scripts/sample.ts', true), false);
+    assert.strictEqual(ManifestModuleUtil.isValidModuleFile('nested-package/support/sample.ts', true), false);
+  }
+
+  @Test()
+  async verifyLookupTrieNestedPackageIsolation() {
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trie-test-'));
+    try {
+      const cliDirectory = path.join(tempDirectory, 'module', 'cli');
+      const nestedDirectory = path.join(cliDirectory, 'nested-package', 'support');
+      await fs.promises.mkdir(nestedDirectory, { recursive: true });
+      await fs.promises.writeFile(path.join(cliDirectory, 'package.json'), '{}');
+      await fs.promises.writeFile(path.join(nestedDirectory, 'package.json'), '{}');
+
+      const lookup = ManifestUtil.lookupTrie(
+        [{ name: '@travetto/cli', sourceFolder: 'module/cli' }],
+        item => item.sourceFolder.split('/'),
+        sub => !fs.existsSync(path.resolve(tempDirectory, ...sub, 'package.json'))
+      );
+
+      assert.strictEqual(lookup(['module', 'cli', 'src', 'main.ts'])?.name, '@travetto/cli');
+      assert.strictEqual(lookup(['module', 'cli', 'nested-package', 'support', 'cli.basic.ts']), undefined);
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyLockfileWorkspaceBoundary() {
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ctx-test-'));
+    try {
+      const monoRoot = path.resolve(tempDirectory, 'mono');
+      const standaloneDirectory = path.resolve(monoRoot, 'related', 'standalone');
+      const nestedDirectory = path.resolve(monoRoot, 'module', 'member');
+
+      await fs.promises.mkdir(path.join(standaloneDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(nestedDirectory, 'src'), { recursive: true });
+
+      await fs.promises.writeFile(
+        path.join(monoRoot, 'package.json'),
+        JSON.stringify({ name: 'mono-root', type: 'module', workspaces: ['module/*'] })
+      );
+      await fs.promises.writeFile(
+        path.join(standaloneDirectory, 'package.json'),
+        JSON.stringify({ name: 'standalone-pkg', type: 'module' })
+      );
+      await fs.promises.writeFile(path.join(standaloneDirectory, 'package-lock.json'), '{}');
+      await fs.promises.writeFile(path.join(nestedDirectory, 'package.json'), JSON.stringify({ name: 'member-pkg', type: 'module' }));
+
+      const standaloneContext = getManifestContext(path.join(standaloneDirectory, 'src'));
+      assert.strictEqual(standaloneContext.workspace.mono, false);
+      assert.strictEqual(standaloneContext.workspace.path, standaloneDirectory);
+      assert.strictEqual(standaloneContext.workspace.name, 'standalone-pkg');
+
+      const memberContext = getManifestContext(path.join(nestedDirectory, 'src'));
+      assert.strictEqual(memberContext.workspace.mono, true);
+      assert.strictEqual(memberContext.workspace.path, monoRoot);
+      assert.strictEqual(memberContext.main.name, 'member-pkg');
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
 }

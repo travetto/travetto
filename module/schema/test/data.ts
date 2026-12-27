@@ -1,5 +1,6 @@
 import { DataUtil } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class DataUtilTests {
   @Test()

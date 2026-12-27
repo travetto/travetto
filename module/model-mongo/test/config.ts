@@ -1,6 +1,7 @@
 import { MongoModelConfig } from '@travetto/model-mongo';
 import { Registry } from '@travetto/registry';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class MongoConfigSuite {
   @Test()

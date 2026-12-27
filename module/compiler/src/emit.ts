@@ -207,7 +207,7 @@ export class CompilerEmitUtil {
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
       outputFileName: path.basename(outputLocation),
       sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
-      relativeSourcePath: path.toPosix(path.relative(workspacePath, sourcePath))
+      relativeSourcePath: path.relative(workspacePath, sourcePath)
     });
 
     const resolved = resolvePath(outputFile);

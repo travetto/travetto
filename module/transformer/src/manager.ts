@@ -23,7 +23,7 @@ export class TransformerManager {
    * @returns
    */
   static async create(manifestIndex: ManifestIndex): Promise<TransformerManager> {
-    const transformerFiles = manifestIndex.find({ folder: folder => folder === '$transformer' }).map(file => file.sourceFile);
+    const transformerFiles = manifestIndex.find({ folder: folder => folder === '$transformer' }).map(file => file.sourceFilePath);
 
     const transformers: NodeTransformer<TransformerState>[] = [];
 
@@ -31,7 +31,7 @@ export class TransformerManager {
       // Exclude based on blacklist
       const entry = manifestIndex.getEntry(file)!;
       const module = manifestIndex.getModule(entry.module)!;
-      const targetFile = !module.workspace || existsSync(entry.outputFile) ? entry.outputFile : entry.sourceFile;
+      const targetFile = !module.workspace || existsSync(entry.outputFilePath) ? entry.outputFilePath : entry.sourceFilePath;
       transformers.push(...getAllTransformers(await import(pathToFileURL(targetFile).href), entry.module));
     }
 

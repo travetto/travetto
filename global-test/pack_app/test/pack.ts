@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 
 import { ExecUtil, Runtime } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Suite()
 class PackAppSuite {
   @Test({ timeout: 60000 })

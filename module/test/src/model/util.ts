@@ -11,7 +11,7 @@ export class TestModelUtil {
    * Compute a source hash for a line range of an indexed import
    */
   static computeSourceHash(importName: string, lines?: [start: number, end: number, ...unknown[]]): string | undefined {
-    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFile : undefined;
+    const sourceFile = importName ? RuntimeIndex.getFromImport(importName)?.sourceFilePath : undefined;
     const [start, end] = lines ?? [];
     if (!sourceFile || !start || !end || start < 1 || end < start) {
       return;

@@ -3,6 +3,7 @@ import { Registry } from '@travetto/registry';
 import { castTo } from '@travetto/runtime';
 import { Generator, Match, Schema, SchemaValidator, Uuid, ValidationResultError } from '@travetto/schema';
 import { assert, Suite, Test } from '@travetto/test';
+
 @Model()
 class DefaultModel {
   id: string;

@@ -98,7 +98,7 @@ export class AstPatcherSuite {
         line: generatedLineIndex + 1,
         column: generatedColumn
       });
-      assert.strictEqual(originalPosition.source, sourceFilePath);
+      assert.strictEqual(originalPosition.source, path.toPosix(sourceFilePath));
       assert.strictEqual(originalPosition.line, 3);
     } finally {
       snapshot?.dispose();

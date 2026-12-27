@@ -1,6 +1,6 @@
 import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
-import path from './path.ts';
+import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { PackageModule } from './types/manifest.ts';
 import type { Package, PackageDependencyType } from './types/package.ts';

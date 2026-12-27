@@ -53,7 +53,7 @@ export class ImportManager {
     const targetEntry = this.#resolver.getFileImport(file);
 
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
-      const relative = path.toPosix(path.relative(path.dirname(this.#sourceEntry.outputFile), targetEntry.outputFile));
+      const relative = path.relative(path.dirname(this.#sourceEntry.outputFilePath), targetEntry.outputFilePath);
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);

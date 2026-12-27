@@ -6,6 +6,7 @@ import { Registry } from '@travetto/registry';
 import { type BinaryArray, type BinaryStream, type BinaryType, castTo } from '@travetto/runtime';
 import { Schema, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
 import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+
 @Schema()
 class BinaryTestContainer {
   notString: string;

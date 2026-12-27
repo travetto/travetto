@@ -37,7 +37,7 @@ Once the manifest is created, the application runtime can now read this manifest
    *  Providing contextual information when provided a filename, import name, etc (e.g. logging, testing output)
 
 ## Path Normalization
-By default, all paths within the framework are assumed to be in a POSIX style, and all input paths are converted to the POSIX style. This works appropriately within a Unix and a Windows environment. This module offers up [path](https://github.com/travetto/travetto/tree/main/module/manifest/src/path.ts#L48) as an equivalent to [Node](https://nodejs.org)'s [path](https://nodejs.org/api/path.html) library. This allows for consistent behavior across all file-interactions.
+By default, all internal paths within the framework use POSIX forward slashes (`/`), aligning with TypeScript, Source Map v3, and ESM specifiers across both Unix and Windows environments. This module offers up [path](https://github.com/travetto/travetto/tree/main/module/manifest/src/path.ts#L8) as a minimal POSIX-normalizing helper over [Node](https://nodejs.org)'s [path](https://nodejs.org/api/path.html) library (`toPosix`, `basename`, `dirname`, `extname`, `isAbsolute`, `join`, `normalize`, `relative`, `resolve`). Use `node:path` directly when paths are only passed to OS/filesystem APIs.
 
 ## Anatomy of a Manifest
 
@@ -90,8 +90,7 @@ By default, all paths within the framework are assumed to be in a POSIX style, a
         "test": [
           [ "test/dependencies.ts", "ts", "test" ],
           [ "test/manifest-index.ts", "ts", "test" ],
-          [ "test/package.ts", "ts", "test" ],
-          [ "test/path.ts", "ts", "test" ]
+          [ "test/package.ts", "ts", "test" ]
         ],
         "test/fixtures": [
           [ "test/fixtures/simple.ts", "fixture", "test" ]

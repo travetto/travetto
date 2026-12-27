@@ -30,7 +30,7 @@ export class WebRpcClientGeneratorService {
         const entry = RuntimeIndex.getEntry(Runtime.getSourceFile(config))!;
         return {
           name: config.name,
-          import: path.relative(relativeTo, entry.outputFile)
+          import: path.relative(relativeTo, entry.outputFilePath)
         };
       });
   }
@@ -40,8 +40,8 @@ export class WebRpcClientGeneratorService {
     if (!entry) {
       return '<unknown>';
     }
-    const sourcePath = entry.sourceFile.replace(/\.js$/, '.ts');
-    return (await fs.stat(sourcePath).catch(() => undefined)) ? sourcePath : entry.outputFile;
+    const sourcePath = entry.sourceFilePath.replace(/\.js$/, '.ts');
+    return (await fs.stat(sourcePath).catch(() => undefined)) ? sourcePath : entry.outputFilePath;
   }
 
   async renderProvider(config: WebRpcClient): Promise<void> {

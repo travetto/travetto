@@ -2,6 +2,7 @@ import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Max, Method, Min, Schema, SchemaRegistryIndex } from '@travetto/schema';
 import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+
 @Schema()
 class Base {
   id: string;
