@@ -10,7 +10,7 @@ export const DEFAULT_OUTPUT_FOLDER = 'dist';
 
 type Pkg = Package & { path: string };
 
-const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: toPosix(path.dirname(file)) });
+const readPackage = (file: string): Pkg => ({ ...JSON.parse(readFileSync(file, 'utf8')), path: path.dirname(file) });
 
 /** Find package */
 function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
@@ -88,7 +88,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
   }
 
   const build = workspace.travetto?.build ?? {};
-  const wsPrefix = `${workspace.path}/`;
+  const wsPrefix = `${workspace.path}${path.sep}`;
   const workspaceContext: ManifestContext['workspace'] = {
     name: workspace.name ?? 'untitled',
     path: workspace.path,
@@ -106,7 +106,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     build: buildContext,
     main: {
       name: modulePkg.name ?? 'untitled',
-      folder: modulePkg.path === workspace.path ? '' : modulePkg.path.replace(wsPrefix, ''),
+      folder: modulePkg.path === workspace.path ? '' : toPosix(modulePkg.path.replace(wsPrefix, '')),
       version: modulePkg.version,
       description: modulePkg.description
     }

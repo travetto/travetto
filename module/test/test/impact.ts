@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ManifestIndex, type ManifestRoot, toPosix } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot } from '@travetto/manifest';
 import { AsyncQueue } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
 import type { OutputChangeEvent } from '@travetto/watch';
@@ -162,7 +162,7 @@ class TestImpactGraphSuite {
   async verifyLazySameModuleNarrowingExclusionsAndDiffing() {
     const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-impact-lazy-'));
     try {
-      const index = new ManifestIndex(buildManifest(toPosix(tempDirectory)));
+      const index = new ManifestIndex(buildManifest(tempDirectory));
       const summary = new CumulativeSummaryConsumer({ onEvent: (): void => {} });
       const durations = new TestDurationCache(index);
       summary.addConsumer(durations);
@@ -242,7 +242,7 @@ class TestImpactGraphSuite {
   async verifyDirectParentFallbackDownstreamCapAndPrependOrder() {
     const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-impact-downstream-'));
     try {
-      const manifest = buildManifest(toPosix(tempDirectory));
+      const manifest = buildManifest(tempDirectory);
       const extraFast = Array.from(
         { length: 12 },
         (_, idx) => [`test/fast-${`${idx}`.padStart(2, '0')}.ts`, 'ts', 'test'] as [string, 'ts', 'test']

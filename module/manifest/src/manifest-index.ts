@@ -4,7 +4,6 @@ import path from 'node:path';
 import { getManifestContext } from './context.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
-import { toPosix } from './path.ts';
 import type { ManifestModuleFolderType } from './types/common.ts';
 import type { FindConfig, IndexedFile, IndexedModule, ManifestModule, ManifestModuleFile, ManifestRoot } from './types/manifest.ts';
 import { ManifestUtil } from './util.ts';
@@ -71,11 +70,11 @@ export class ManifestIndex {
   }
 
   #moduleFiles(module: ManifestModule, folder: ManifestModuleFolderType, files: ManifestModuleFile[]): IndexedFile[] {
-    const sourcePath = toPosix(path.resolve(this.#manifest.workspace.path, module.sourceFolder));
-    const outputPath = toPosix(path.resolve(this.#manifest.workspace.path, module.outputFolder));
+    const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+    const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
     return files.map(([file, type, role = 'std']) => {
       const isSource = type === 'ts' || type === 'js';
-      const sourceFilePath = toPosix(path.resolve(sourcePath, file));
+      const sourceFilePath = path.resolve(sourcePath, file);
       const outputFilePath = ManifestModuleUtil.resolveInPlaceOutputFile(sourcePath, outputPath, folder, file, type);
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
@@ -97,8 +96,8 @@ export class ManifestIndex {
     this.#arbitraryLookup = undefined;
 
     this.#modules = Object.values(this.#manifest.modules).map(module => {
-      const sourcePath = toPosix(path.resolve(this.#manifest.workspace.path, module.sourceFolder));
-      const outputPath = toPosix(path.resolve(this.#manifest.workspace.path, module.outputFolder));
+      const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
+      const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
       return {
         ...module,
         outputPath,
@@ -212,7 +211,7 @@ export class ManifestIndex {
    * @param importOrSource
    */
   getFromImportOrSource(importOrSource: string): IndexedFile | undefined {
-    return this.getFromImport(importOrSource) ?? this.getFromSource(toPosix(path.resolve(importOrSource)));
+    return this.getFromImport(importOrSource) ?? this.getFromSource(path.resolve(importOrSource));
   }
 
   /**
@@ -350,6 +349,6 @@ export class ManifestIndex {
     if (!entry) {
       throw new Error(`Command "${command ?? packageName}" not found in package "${packageName}"`);
     }
-    return toPosix(path.resolve(packageDirectory, entry));
+    return path.resolve(packageDirectory, entry);
   }
 }

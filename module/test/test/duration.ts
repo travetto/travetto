@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ManifestIndex, type ManifestRoot, toPosix } from '@travetto/manifest';
+import { ManifestIndex, type ManifestRoot } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 
 import { TestDurationCache } from '../src/execute/duration.ts';
@@ -67,7 +67,7 @@ class TestDurationCacheSuite {
   async verifyPerSuitePersistenceTrendSmoothingAndSlowestFirstSorting() {
     const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'test-duration-cache-'));
     try {
-      const workspacePath = toPosix(tempDirectory);
+      const workspacePath = tempDirectory;
       const manifest = buildManifest(workspacePath);
       const index = new ManifestIndex(manifest);
       const cache = new TestDurationCache(index);

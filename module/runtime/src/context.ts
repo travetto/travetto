@@ -74,7 +74,7 @@ class $Runtime {
 
   /** Strip off the workspace path from a file */
   stripWorkspacePath(full: string): string {
-    return full === this.workspace.path ? '' : full.replace(`${this.workspace.path}/`, '');
+    return full === this.workspace.path ? '' : full.replace(`${this.workspace.path}${path.sep}`, '');
   }
 
   /** Produce a workspace path for tooling, with '@' being replaced by node_module/name folder */
