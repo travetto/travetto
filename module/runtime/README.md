@@ -77,62 +77,76 @@ class $Runtime {
 For the framework to work properly, metadata needs to be collected about files, classes and functions to uniquely identify them, with support for detecting changes during live reloads. To achieve this, every `class` is decorated with metadata, including methods, line numbers, and ultimately a unique id stored at `Ⲑid`.
 
 ## Environment Support
-The functionality we support for testing and retrieving environment information for known environment variables. They can be accessed directly on the [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L134) object, and will return a scoped [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L8), that is compatible with the property definition. E.g. only showing boolean related fields when the underlying flag supports `true` or `false`
+The functionality we support for testing and retrieving environment information for known environment variables. They can be accessed directly on the [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L135) object, and will return a scoped [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L9), that is compatible with the property definition. E.g. only showing boolean related fields when the underlying flag supports `true` or `false`
 
 **Code: Base Known Environment Flags**
 ```typescript
-interface EnvData {
-    /**
-     * The node environment we are running in
-     * @default development
-     */
-    NODE_ENV: 'development' | 'production';
-    /**
-     * Outputs all console.debug messages, defaults to off
-     */
-    DEBUG: boolean | string;
-    /**
-     * The role we are running as, allows access to additional files from the manifest during runtime.
-     */
-    TRV_ROLE: Role;
-    /**
-     * The folders to use for resource lookup
-     */
-    TRV_RESOURCES: string[];
-    /**
-     * Resource path overrides
-     * @private
-     */
-    TRV_RESOURCE_OVERRIDES: Record<string, string>;
-    /**
-     * The max time to wait for shutdown to finish after initial SIGINT,
-     * @default 2s
-     */
-    TRV_SHUTDOWN_WAIT: TimeSpan | number;
-    /**
-     * The desired runtime module
-     */
-    TRV_MODULE: string;
-    /**
-     * The location of the manifest file
-     * @default undefined
-     */
-    TRV_MANIFEST: string;
-    /**
-     * Minimum log level across runtime console, @travetto/log, and terminal progress output
-     * @default info
-     */
-    TRV_LOG_LEVEL: LogInput;
-    /**
-     * Automatically run `trvc -b` before executing `trv` (defaults to `true` in CI and for `pack`, `pack:*`, `lint`, `lint:*`, and `test`; set `false` to opt out). Set to `false` for child processes after building.
-     * @default false
-     */
-    TRV_AUTO_BUILD: boolean;
-  }
+export interface EnvData {
+  /**
+   * The node environment we are running in
+   * @default development
+   */
+  NODE_ENV: 'development' | 'production';
+  /**
+   * Outputs all console.debug messages, defaults to off
+   */
+  DEBUG: boolean | string;
+  /**
+   * The role we are running as, allows access to additional files from the manifest during runtime.
+   */
+  TRV_ROLE: Role;
+  /**
+   * The folders to use for resource lookup
+   */
+  TRV_RESOURCES: string[];
+  /**
+   * Resource path overrides
+   * @private
+   */
+  TRV_RESOURCE_OVERRIDES: Record<string, string>;
+  /**
+   * The max time to wait for shutdown to finish after initial SIGINT,
+   * @default 2s
+   */
+  TRV_SHUTDOWN_WAIT: TimeSpan | number;
+  /**
+   * The desired runtime module
+   */
+  TRV_MODULE: string;
+  /**
+   * The location of the manifest file
+   * @default undefined
+   */
+  TRV_MANIFEST: string;
+  /**
+   * Minimum log level across runtime console, @travetto/log, and terminal progress output
+   * @default info
+   */
+  TRV_LOG_LEVEL: LogInput;
+  /**
+   * Determines whether or not to augment console log information
+   * @default false
+   */
+  TRV_LOG_PLAIN: boolean;
+  /**
+   * Determines if we should log time when logging,
+   * @default ms
+   */
+  TRV_LOG_TIME: false | 'ms' | 's';
+  /**
+   * Configuration profiles
+   */
+  TRV_PROFILES: string[];
+  /**
+   * Automatically run `trvc -b` before executing `trv` (defaults to `true` in CI and for `pack`, `pack:*`, `lint`, `lint:*`, and `test`; set `false` to opt out). Set to `false` for child processes after building.
+   * @default false
+   */
+  TRV_AUTO_BUILD: boolean;
+}
 ```
 
 ### Environment Property
-For a given [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L8), we support the ability to access different properties as a means to better facilitate environment variable usage.
+For a given [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L9), we support the ability to access different properties as a means to better facilitate environment variable usage.
 
 **Code: EnvProp Shape**
 ```typescript
@@ -255,7 +269,7 @@ The primary access patterns for resources, is to directly request a file, and to
 
 The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) allows for accessing information about the resources, and subsequently reading the file as text/binary or to access the resource as a `Readable` stream. If a file is not found, it will throw an [RuntimeError](https://github.com/travetto/travetto/tree/main/module/runtime/src/error.ts#L10) with a category of 'notfound'. 
 
-The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) also supports tying itself to [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L134)'s `TRV_RESOURCES` information on where to attempt to find a requested resource.
+The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) also supports tying itself to [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L135)'s `TRV_RESOURCES` information on where to attempt to find a requested resource.
 
 ## Encoding and Decoding Utilities
 The [CodecUtil](https://github.com/travetto/travetto/tree/main/module/runtime/src/codec.ts#L18) class provides a variety of static methods for encoding and decoding data. When working with JSON data, it also provide security checks to prevent prototype pollution. The utility supports the following formats:
