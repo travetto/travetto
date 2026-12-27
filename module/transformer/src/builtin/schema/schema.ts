@@ -41,15 +41,15 @@ export class SchemaTransformer {
       return true;
     }
 
-    const ignore = state.findDecorator(this, node, 'Ignore');
+    const ignore = state.findDecorator('@travetto/schema', node, 'Ignore');
     if (ignore) {
       return true;
     }
 
     const manuallyOpted = !!(
-      state.findDecorator(this, node, 'Input') ??
-      state.findDecorator(this, node, 'Field') ??
-      state.findDecorator(this, node, 'Method')
+      state.findDecorator('@travetto/schema', node, 'Input') ??
+      state.findDecorator('@travetto/schema', node, 'Field') ??
+      state.findDecorator('@travetto/schema', node, 'Method')
     );
     if (manuallyOpted) {
       return false;
@@ -95,7 +95,7 @@ export class SchemaTransformer {
   static finalizeSchema(state: AutoState & TransformerState, node: ts.ClassDeclaration): ts.ClassDeclaration {
     const comments = DocUtil.describeDocs(node);
 
-    const existing = state.findDecorator(this, node, 'Schema', SchemaTransformUtil.SCHEMA_IMPORT);
+    const existing = state.findDecorator('@travetto/schema', node, 'Schema', SchemaTransformUtil.SCHEMA_IMPORT);
     const cons = node.members.find(member => ts.isConstructorDeclaration(member));
 
     const attrs: Record<string, string | boolean | ts.Expression | number | object | unknown[] | undefined> = {};
@@ -188,7 +188,7 @@ export class SchemaTransformer {
       return node;
     }
 
-    const existing = state.findDecorator(this, node, 'Method', SchemaTransformUtil.METHOD_IMPORT);
+    const existing = state.findDecorator('@travetto/schema', node, 'Method', SchemaTransformUtil.METHOD_IMPORT);
     const comments = DocUtil.describeDocs(node);
     const params = DecoratorUtil.getArguments(existing) ?? [];
 

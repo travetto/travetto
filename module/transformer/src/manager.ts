@@ -7,15 +7,17 @@ import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { RegisterTransformer } from './builtin/runtime/function-metadata.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
-import { getAllTransformers } from './register.ts';
+import { getTransformerHandlers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
 import type { NodeTransformer } from './types/visitor.ts';
 import { VisitorFactory } from './visitor.ts';
 
-const BUILTIN_TRANSFORMERS: { module: string; input: Record<string, object> }[] = [
-  { module: '@travetto/runtime', input: { ConcreteTransformer, ConsoleLogTransformer, RegisterTransformer } },
-  { module: '@travetto/schema', input: { SchemaTransformer } }
+const BUILTIN_TRANSFORMERS = [
+  { module: '@travetto/runtime', transformer: ConcreteTransformer },
+  { module: '@travetto/runtime', transformer: ConsoleLogTransformer },
+  { module: '@travetto/runtime', transformer: RegisterTransformer },
+  { module: '@travetto/schema', transformer: SchemaTransformer }
 ];
 
 /**
@@ -26,11 +28,7 @@ export class TransformerManager {
    * Create transformer manager
    */
   static async create(manifestIndex: ManifestIndex): Promise<TransformerManager> {
-    const transformers: NodeTransformer<TransformerState>[] = [];
-
-    for (const { module, input } of BUILTIN_TRANSFORMERS) {
-      transformers.push(...getAllTransformers(input, module));
-    }
+    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
 
     for (const transformer of transformers) {
       process.send?.({

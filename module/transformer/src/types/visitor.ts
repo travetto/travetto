@@ -37,10 +37,7 @@ export type TransformerType =
   | 'type'
   | 'interface';
 
-export const ModuleNameSymbol = Symbol.for('@travetto/transformer:id');
-
 export type Transformer = {
-  [ModuleNameSymbol]?: string;
   name: string;
 };
 
