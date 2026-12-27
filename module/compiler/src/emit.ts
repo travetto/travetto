@@ -1,4 +1,3 @@
-
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
