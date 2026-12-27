@@ -23,7 +23,6 @@
   "files": [
     "dist/index.*",
     "dist/src",
-    "dist/support",
     "!dist/**/*.d.ts.map"
   ],
   "type": "module",
@@ -50,14 +49,6 @@
   "dependencies": {
     "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^"
-  },
-  "peerDependencies": {
-    "@travetto/transformer": "workspace:^"
-  },
-  "peerDependenciesMeta": {
-    "@travetto/transformer": {
-      "optional": true
-    }
   },
   "travetto": {
     "displayName": "Schema"

@@ -149,10 +149,6 @@ export const text = (
             {d.path('doc')} - Documentation files. {d.path('DOC.tsx')} and All .ts/.tsx files under the {d.path('doc/')} folder
           </li>
           <li>
-            {d.path('$transformer')} - All .ts files under the pattern {d.path('support/transform*')}. These are used during compilation and
-            never at runtime
-          </li>
-          <li>
             {d.path('bin')} - Entry point .js files. All .js files under the {d.path('bin/')} folder
           </li>
         </ul>

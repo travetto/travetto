@@ -49,7 +49,7 @@ $ trvc -b
 ## Compilation Architecture
 The compiler will move through the following phases on a given compilation execution:
    *  `Build Manifest` - Produces the manifest for the given execution
-   *  `Load Transformers` - Loads all transformers defined in the manifest
+   *  `Load Transformers` - Loads the framework's built-in transformers
    *  `Compute Startup Delta` - Compares the output file system with the manifest to determine what needs to be compiled (bypassed on `--noEmit`)
    *  `Clear Output if Needed` - When the compiler source or transformers change, invalidate the entire output
    *  `Persist Manifest(s)` - Ensures the manifest is available for runtime execution. Multiple will be written if in a monorepo

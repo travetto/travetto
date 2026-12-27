@@ -34,7 +34,6 @@ export type TransformerType =
   | 'static-method'
   | 'call'
   | 'function'
-  | 'file'
   | 'type'
   | 'interface';
 

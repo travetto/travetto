@@ -155,7 +155,6 @@ The module files are a simple categorization of files into a predetermined set o
    *  `support/resources` - Packaged resource files, meant to be included by other modules, under `support/resources/`
    *  `support/fixtures` - Test resources meant to shared across modules. Under `support/fixtures/`
    *  `doc` - Documentation files. `DOC.tsx` and All .ts/.tsx files under the `doc/` folder
-   *  `$transformer` - All .ts files under the pattern `support/transform*`. These are used during compilation and never at runtime
    *  `bin` - Entry point .js files. All .js files under the `bin/` folder
 
 Within each file there is a pattern of either a 2 or 3 element array:

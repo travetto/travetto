@@ -11,8 +11,7 @@ export type ManifestModuleFolderType =
   | 'doc'
   | 'test/fixtures'
   | 'support/fixtures'
-  | 'support/resources'
-  | '$transformer';
+  | 'support/resources';
 
 export type ManifestModuleRole = 'std' | 'test' | 'doc' | 'compile' | 'build';
 

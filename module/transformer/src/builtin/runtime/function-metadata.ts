@@ -1,9 +1,9 @@
 import * as ts from 'typescript/ast';
 
-import { CoreUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
-
-import type { FunctionMetadataTag } from '../src/function.ts';
-import { MetadataRegistrationUtil } from './transformer/metadata.ts';
+import { TransformerHandler } from '../../register.ts';
+import type { TransformerState } from '../../state.ts';
+import { CoreUtil } from '../../util/core.ts';
+import { type FunctionMetadataTag, MetadataRegistrationUtil } from './metadata.ts';
 
 const MethodsSymbol = Symbol();
 const ClassSymbol = Symbol();

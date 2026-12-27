@@ -27,7 +27,6 @@ const EXTERNAL_ROOT_TOP_FILES = new Set(['package.json']);
 const EXTERNAL_ROOT_FOLDERS = new Set<ManifestModuleFolderType>(['$package', 'bin', 'resources', 'support/fixtures', 'support/resources']);
 
 const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
-  transformer: 'compile',
   compile: 'compile',
   test: 'test',
   doc: 'doc',
@@ -48,7 +47,7 @@ export class ManifestModuleUtil {
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
-  static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', '$transformer', 'test', 'doc']);
+  static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', 'test', 'doc']);
 
   static #scanCache = new Map<string, Promise<string[]>>();
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
@@ -207,8 +206,6 @@ export class ManifestModuleUtil {
         return 'support/fixtures';
       } else if (moduleFile.startsWith('support/resources/')) {
         return 'support/resources';
-      } else if (moduleFile.startsWith('support/transformer.')) {
-        return '$transformer';
       }
       const key = moduleFile.substring(0, folderLocation);
       switch (key) {

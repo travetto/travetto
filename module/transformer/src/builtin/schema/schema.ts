@@ -1,8 +1,11 @@
 import * as ts from 'typescript/ast';
 
-import { DeclarationUtil, DecoratorUtil, DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
-
-import { SchemaTransformUtil } from './transformer/util.ts';
+import { TransformerHandler } from '../../register.ts';
+import type { TransformerState } from '../../state.ts';
+import { DeclarationUtil } from '../../util/declaration.ts';
+import { DecoratorUtil } from '../../util/decorator.ts';
+import { DocUtil } from '../../util/doc.ts';
+import { SchemaTransformUtil } from './util.ts';
 
 const CONSTRUCTOR_PROPERTY = 'CONSTRUCTOR';
 const InSchema = Symbol();

@@ -76,7 +76,6 @@ export class CompilerState {
         ...(base.support ?? []),
         ...(base.doc ?? []),
         ...(base.test ?? []),
-        ...(base.$transformer ?? []),
         ...(base.$index ?? [])
       ];
       for (const [file, type] of files) {
@@ -413,7 +412,7 @@ export class CompilerState {
     const entry = this.getBySource(file);
     const type = entry ? ManifestModuleUtil.getFolderKey(entry.moduleFile) : undefined;
     return (
-      ['src', 'support', 'bin', '$transformer', '$index'].includes(type!) &&
+      ['src', 'support', 'bin', '$index'].includes(type!) &&
       ((entry?.moduleFile && ManifestModuleUtil.getFileRole(entry.moduleFile) === 'compile') ||
         entry?.module.roles.includes('compile') ||
         false)

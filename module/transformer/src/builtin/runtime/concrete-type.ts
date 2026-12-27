@@ -1,8 +1,9 @@
 import * as ts from 'typescript/ast';
 
-import { DocUtil, TransformerHandler, type TransformerState } from '@travetto/transformer';
-
-import { MetadataRegistrationUtil } from './transformer/metadata.ts';
+import { TransformerHandler } from '../../register.ts';
+import type { TransformerState } from '../../state.ts';
+import { DocUtil } from '../../util/doc.ts';
+import { MetadataRegistrationUtil } from './metadata.ts';
 
 const SRC = '@travetto/runtime/src/types.ts';
 

@@ -1,8 +1,10 @@
 import * as ts from 'typescript/ast';
 
-import { CoreUtil, type Import, type TransformerState } from '@travetto/transformer';
+import type { TransformerState } from '../../state.ts';
+import type { Import } from '../../types/shared.ts';
+import { CoreUtil } from '../../util/core.ts';
 
-import type { FunctionMetadataTag } from '../../src/function.ts';
+export type FunctionMetadataTag = { lines: [start: number, end: number, bodyStart?: number] };
 
 const RegisterImportSymbol = Symbol();
 
