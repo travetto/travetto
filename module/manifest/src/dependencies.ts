@@ -27,9 +27,7 @@ function collectEntryPoints(value: unknown): string[] {
   if (!value || typeof value !== 'object') {
     return [];
   }
-  return Object.entries(value)
-    .filter(([key]) => key !== './package.json' && !key.includes('*'))
-    .flatMap(([, entry]) => collectEntryPoints(entry));
+  return Object.values(value).flatMap(collectEntryPoints);
 }
 
 /**
