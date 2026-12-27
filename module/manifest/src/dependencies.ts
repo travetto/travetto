@@ -18,7 +18,7 @@ type VisitableNode = {
   parent?: PackageModule;
 };
 
-const STANDARD_INDEX_FILES = new Set(['index.ts', 'index.tsx', 'index.js', 'index.mjs', 'index.cjs']);
+const STANDARD_INDEX_FILES = new Set(['index.ts', 'index.tsx', 'index.js', 'index.mjs', 'index.cjs', 'package.json']);
 
 function collectEntryPoints(value: unknown): string[] {
   if (typeof value === 'string') {
@@ -44,13 +44,18 @@ export class PackageModuleVisitor {
     const targets = new Set(collectEntryPoints([pkg.main, pkg.exports]));
 
     for (const target of targets) {
-      if (target.includes('*') || target.endsWith('.json') || target.includes('.d.')) {
-        continue;
-      }
       const posixTarget = path.toPosix(target);
       const relative = posixTarget.startsWith('./') ? posixTarget.slice(2) : posixTarget;
       const normalized = relative.startsWith(outputPrefix) ? relative.slice(outputPrefix.length) : relative;
-      if (!normalized || STANDARD_INDEX_FILES.has(normalized) || normalized.startsWith('src/') || normalized.startsWith('support/')) {
+      if (
+        !normalized ||
+        STANDARD_INDEX_FILES.has(normalized) ||
+        normalized.includes('*') ||
+        normalized.endsWith('.json') ||
+        normalized.includes('.d.') ||
+        normalized.startsWith('src/') ||
+        normalized.startsWith('support/')
+      ) {
         continue;
       }
       const key = `${pkg.name}:${target}`;
