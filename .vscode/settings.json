@@ -17,7 +17,7 @@
       "**/.angular/**"
     ]
   },
-  "terminal.integrated.fontFamily": "Menlo",
+  "terminal.integrated.fontFamily": "JetBrains Mono",
   "search.exclude": {
     "**/node_modules": true,
     "**/*.code-search": true,
