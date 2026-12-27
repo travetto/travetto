@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil } from '@travetto/manifest';
+import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
@@ -89,7 +89,9 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyMissingTsconfigThrowsTS5057() {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-missing-tsconfig-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-missing-tsconfig-')))
+    );
     let program: CompilerProgram | undefined;
     try {
       const tsconfigPath = path.join(tempDirectory, 'tsconfig.json');
@@ -108,7 +110,7 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyNoEmitChecksAllFilesWithoutWrites() {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-no-emit-test-')));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-no-emit-test-'))));
     const originalWrite = process.stdout.write.bind(process.stdout);
     const originalExitCode = process.exitCode;
     let output = '';
@@ -176,7 +178,7 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyCustomOutDirFlowsToManifestAndClearCaches() {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-custom-outdir-')));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-custom-outdir-'))));
     const originalRole = process.env.TRV_ROLE;
     let state: CompilerState | undefined;
     try {
@@ -246,7 +248,7 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyTscDiagnosticsAndTotalErrorCount() {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-diag-format-')));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-diag-format-'))));
     let state: CompilerState | undefined;
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
@@ -292,7 +294,7 @@ class CompilerTscAlignmentTests {
     });
     assert.deepStrictEqual(normalized, ['**/out', '**/out/**', 'generated', 'generated/**', '**/ignore-me.ts']);
 
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-ignore-')));
+    const tempDirectory = toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-ignore-'))));
     const controller = new AbortController();
     let watcher: WorkspaceWatcher | undefined;
     try {
@@ -363,7 +365,9 @@ class CompilerTscAlignmentTests {
 
   @Test()
   async verifyWatchSummaryLinesAndSignalExitCodes() {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-protocol-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-watch-protocol-')))
+    );
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.mkdir(path.join(tempDirectory, 'dist', 'src'), { recursive: true });

@@ -69,12 +69,11 @@ export class SimpleResolver implements TransformResolver {
    * Resolve an import for a file
    */
   getFileImport(file: string): IndexedFile | undefined {
-    let sourceFile = path.normalize(file);
-    const posixSourceFile = toPosix(sourceFile);
-    const isTypings = ManifestModuleUtil.isTypingsFile(posixSourceFile);
+    let sourceFile = toPosix(file);
+    const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
-      if (/\/@types\//.test(posixSourceFile) || /\/typescript\/lib\//.test(posixSourceFile)) {
+      if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
       sourceFile = ManifestModuleUtil.withoutOutputExtension(sourceFile);
@@ -86,8 +85,7 @@ export class SimpleResolver implements TransformResolver {
     }
 
     const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
-    const posixBase = toPosix(base);
-    const fast = this.#manifestIndex.getEntry(sourceFile) ?? this.#manifestIndex.getFromImport(posixBase.replace(/^.*node_modules\//, ''));
+    const fast = this.#manifestIndex.getEntry(sourceFile) ?? this.#manifestIndex.getFromImport(base.replace(/^.*node_modules\//, ''));
     if (fast) {
       return fast;
     }
@@ -97,13 +95,9 @@ export class SimpleResolver implements TransformResolver {
       if (!module) {
         continue;
       }
-      for (const prefix of [
-        `${module.outputPath}${path.sep}`,
-        `${module.sourcePath}${path.sep}dist${path.sep}`,
-        `${module.sourcePath}${path.sep}`
-      ]) {
+      for (const prefix of [`${module.outputPath}/`, `${module.sourcePath}/dist/`, `${module.sourcePath}/`]) {
         if (base.startsWith(prefix)) {
-          const hit = this.#manifestIndex.getFromImport(`${module.name}/${toPosix(base.slice(prefix.length))}`);
+          const hit = this.#manifestIndex.getFromImport(`${module.name}/${base.slice(prefix.length)}`);
           if (hit) {
             return hit;
           }
@@ -111,8 +105,8 @@ export class SimpleResolver implements TransformResolver {
       }
     }
 
-    if (posixBase.includes('node_modules/')) {
-      const afterNodeModules = posixBase.split('node_modules/').at(-1)!;
+    if (base.includes('node_modules/')) {
+      const afterNodeModules = base.split('node_modules/').at(-1)!;
       const normalized = afterNodeModules.replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
       return this.#manifestIndex.getFromImport(normalized);
     }

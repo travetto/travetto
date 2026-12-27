@@ -1,8 +1,6 @@
-import path from 'node:path';
-
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { type ChangeEventType, type IndexedModule } from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, toPosix } from '@travetto/manifest';
 
 /**
  * Coalesce a file change action into a pending change map
@@ -23,12 +21,12 @@ export function coalesceChange(coalesced: Map<string, ChangeEventType>, file: st
 }
 
 /**
- * Coalesce raw @parcel/watcher events by file path
+ * Coalesce raw @parcel/watcher events by normalized file path
  */
 export function coalesceParcelEvents(events: ParcelEvent[]): Map<string, ChangeEventType> {
   const coalesced = new Map<string, ChangeEventType>();
   for (const event of events) {
-    coalesceChange(coalesced, path.normalize(event.path), event.type);
+    coalesceChange(coalesced, toPosix(event.path), event.type);
   }
   return coalesced;
 }
@@ -39,7 +37,7 @@ export function coalesceParcelEvents(events: ParcelEvent[]): Map<string, ChangeE
 export function findOwningModule(modules: IndexedModule[], filePath: string): IndexedModule | undefined {
   let matched: IndexedModule | undefined;
   for (const module of modules) {
-    const prefix = `${module.sourcePath}${path.sep}`;
+    const prefix = `${module.sourcePath}/`;
     if (filePath.startsWith(prefix) && (!matched || module.sourcePath.length > matched.sourcePath.length)) {
       matched = module;
     }

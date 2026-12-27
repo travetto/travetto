@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil } from '@travetto/manifest';
+import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { BaseWatcher, OutputWatcher, WorkspaceWatcher } from '@travetto/watch';
 
@@ -31,7 +31,9 @@ class WatchTests {
 
   @Test()
   async verifyWorkspaceWatcherUpdatesManifestAndIgnoresBuildDirs() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'workspace-watcher-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'workspace-watcher-test-')))
+    );
     const watcher = new WorkspaceWatcher({
       context: {
         workspace: { name: 'watch-app', path: temporaryDirectory, mono: false, manager: 'npm' },
@@ -93,7 +95,9 @@ class WatchTests {
 
   @Test()
   async verifyDebouncedOutputWatcher() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'output-watcher-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'output-watcher-test-')))
+    );
     const context: ManifestContext = {
       workspace: { name: 'output-app', path: temporaryDirectory, mono: false, manager: 'npm' },
       build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
@@ -113,8 +117,8 @@ class WatchTests {
       await watcher.start();
       const iterator = watcher[Symbol.asyncIterator]();
 
-      const distFile = path.join(temporaryDirectory, 'dist', 'src', 'index.js');
-      const testFile = path.join(temporaryDirectory, 'dist', 'test', 'sample.js');
+      const distFile = toPosix(path.join(temporaryDirectory, 'dist', 'src', 'index.js'));
+      const testFile = toPosix(path.join(temporaryDirectory, 'dist', 'test', 'sample.js'));
 
       await fs.promises.writeFile(distFile, 'export const v = 1;\n', 'utf8');
       await fs.promises.writeFile(distFile, 'export const v = 2;\n', 'utf8');

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { type IndexedFile, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
+import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, toPosix } from '@travetto/manifest';
 import { RuntimeIndex } from '@travetto/runtime';
 import type { OutputChangeEvent } from '@travetto/watch';
 
@@ -41,7 +41,7 @@ export class TestImpactGraph {
   #resolveSameModuleTarget(moduleName: string, outputFile: string, specifier: string): IndexedFile | undefined {
     let target: IndexedFile | undefined;
     if (specifier.startsWith('.')) {
-      target = this.#index.getEntry(path.resolve(path.dirname(outputFile), specifier));
+      target = this.#index.getEntry(toPosix(path.resolve(path.dirname(outputFile), specifier)));
     } else if (specifier === moduleName || specifier.startsWith(`${moduleName}/`)) {
       target =
         this.#index.getFromImport(specifier) ??

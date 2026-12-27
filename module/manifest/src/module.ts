@@ -82,9 +82,9 @@ export class ManifestModuleUtil {
     const isEmitted = isSource || fileType === 'typings';
     const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
-      return path.resolve(outputPath, outputRelative);
+      return toPosix(path.resolve(outputPath, outputRelative));
     }
-    return path.resolve(sourcePath, moduleFile);
+    return toPosix(path.resolve(sourcePath, moduleFile));
   }
 
   /**
@@ -109,7 +109,7 @@ export class ManifestModuleUtil {
 
     const out: string[] = [];
 
-    const exclude = new Set([path.resolve(ctx.workspace.path, ctx.build.toolFolder)]);
+    const exclude = new Set([toPosix(path.resolve(ctx.workspace.path, ctx.build.toolFolder))]);
 
     const stack: [string, number][] = [[folder, 0]];
     while (stack.length) {

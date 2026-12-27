@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil, toPosix } from '@travetto/manifest';
+import { type ChangeEventType, type IndexedModule, ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
 import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
@@ -52,11 +52,11 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
       return undefined;
     }
 
-    const distPrefix = `${owner.outputPath}${path.sep}`;
+    const distPrefix = `${owner.outputPath}/`;
     if (!file.startsWith(distPrefix)) {
       return undefined;
     }
-    const moduleFile = toPosix(file.slice(distPrefix.length));
+    const moduleFile = file.slice(distPrefix.length);
 
     return {
       module: owner.name,

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { toPosix } from '@travetto/manifest';
 import { ExecUtil, RuntimeIndex } from '@travetto/runtime';
 import { assert, Suite, Test } from '@travetto/test';
 
@@ -17,7 +18,9 @@ interface OxlintDiagnostic {
 export class OxlintRulesSuite {
   @Test('Verify no-restricted-imports blocks relative index barrel imports while allowing concrete and package imports')
   async verifyNoRelativeIndexBarrelImports(): Promise<void> {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-barrel-test-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-barrel-test-')))
+    );
     const configPath = path.join(tempDirectory, 'oxlint.config.mjs');
     const samplePath = path.join(tempDirectory, 'sample.ts');
 
@@ -65,7 +68,9 @@ export class OxlintRulesSuite {
 
   @Test('Verify prefer-explicit-assert preserves typeof type guards and rewrites strictEqual typeof checks')
   async verifyTypeofAssertRule(): Promise<void> {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-assert-test-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-assert-test-')))
+    );
     const configPath = path.join(tempDirectory, 'oxlint.config.mjs');
     const samplePath = path.join(tempDirectory, 'sample.ts');
 
@@ -117,7 +122,9 @@ export class OxlintRulesSuite {
 
   @Test('Verify no-restricted-imports enforces node:assert/strict')
   async verifyStrictAssertImportRule(): Promise<void> {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-strict-assert-test-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-strict-assert-test-')))
+    );
     const configPath = path.join(tempDirectory, 'oxlint.config.mjs');
     const samplePath = path.join(tempDirectory, 'sample.ts');
 
@@ -152,7 +159,9 @@ export class OxlintRulesSuite {
 
   @Test('Verify unicorn/prefer-node-protocol enforces node: prefix for built-ins')
   async verifyPreferNodeProtocolRule(): Promise<void> {
-    const tempDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-node-protocol-test-')));
+    const tempDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'oxlint-node-protocol-test-')))
+    );
     const configPath = path.join(tempDirectory, 'oxlint.config.mjs');
     const samplePath = path.join(tempDirectory, 'sample.ts');
 

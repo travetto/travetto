@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import path from 'node:path';
 
 import * as ts from 'typescript/ast';
 import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
+
+import { toPosix } from '@travetto/manifest';
 
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
@@ -52,7 +53,7 @@ export class TransformerState implements State {
   constructor(source: ts.SourceFile, resolver: SimpleResolver) {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, this.#resolver);
-    this.file = path.normalize(source.fileName);
+    this.file = toPosix(source.fileName);
     this.importName = this.#resolver.getFileImportName(this.file);
     this.source = source;
   }

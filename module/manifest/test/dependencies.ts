@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { getManifestContext, PackageModuleVisitor, PackageUtil } from '@travetto/manifest';
+import { getManifestContext, PackageModuleVisitor, PackageUtil, toPosix } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
@@ -13,7 +13,9 @@ async function writePackageJson(directory: string, content: Record<string, unkno
 class PackageDependencyTests {
   @Test()
   async verifyNestedVersionConflictThrows() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-nested-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-nested-')))
+    );
     try {
       const rootDirectory = path.join(temporaryDirectory, 'app');
       const firstParentDirectory = path.join(rootDirectory, 'node_modules', '@test', 'dep-a');
@@ -76,7 +78,9 @@ class PackageDependencyTests {
 
   @Test()
   async verifyWorkspaceVsInstalledCopyThrows() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-workspace-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-workspace-')))
+    );
     try {
       const rootDirectory = path.join(temporaryDirectory, 'ws');
       const workspaceSharedDirectory = path.join(rootDirectory, 'packages', 'shared');
@@ -131,7 +135,9 @@ class PackageDependencyTests {
 
   @Test()
   async verifySymlinkedIdenticalTargetDeduplicatesCleanly() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-symlink-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-dup-symlink-')))
+    );
     try {
       const rootDirectory = path.join(temporaryDirectory, 'ws');
       const appDirectory = path.join(rootDirectory, 'module', 'app');

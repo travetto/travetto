@@ -11,7 +11,8 @@ import {
   ManifestUtil,
   type PackageModule,
   PackageModuleVisitor,
-  PackageUtil
+  PackageUtil,
+  toPosix
 } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 function buildTestManifest(workspacePath: string): ManifestRoot {
@@ -75,7 +76,9 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
 class ManifestIndexCommandTests {
   @Test()
   async verifyResolvePackageCommandUsesPackageResolution() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-cmd-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-cmd-test-')))
+    );
     try {
       const workspacePath = path.join(temporaryDirectory, 'ws');
       const ownerPath = path.join(workspacePath, 'module', 'owner');
@@ -142,7 +145,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyStructuralManifestAndLocation() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-struct-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-struct-test-')))
+    );
     try {
       assert.deepStrictEqual(ManifestModuleUtil.transformFile('src/service.ts'), ['src/service.ts', 'ts']);
       assert.deepStrictEqual(ManifestModuleUtil.transformFile('test/service.ts'), ['test/service.ts', 'ts', 'test']);
@@ -213,7 +218,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyExternalDistScanningAndFindSourceOnly() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-ext-dist-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-ext-dist-test-')))
+    );
     const writeText = async (file: string, content = ''): Promise<void> => {
       await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, content, 'utf8');
@@ -345,7 +352,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyInPlaceOutputPathMapping() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-inplace-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-inplace-test-')))
+    );
     const writeJson = async (file: string, content: Record<string, unknown>): Promise<void> => {
       await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, JSON.stringify(content, undefined, 2), 'utf8');
@@ -522,7 +531,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyDaemonlessEnsureManifest() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ensure-manifest-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ensure-manifest-test-')))
+    );
     try {
       await fs.promises.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(
@@ -565,7 +576,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyCustomOutputFolderFlowsToWorkspaceModulesOnly() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-custom-out-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-custom-out-test-')))
+    );
     const writeFile = async (file: string, content: string): Promise<void> => {
       await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await fs.promises.writeFile(file, content, 'utf8');
@@ -641,7 +654,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyEnsureManifestPreservesCustomOutputFolder() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-out-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-out-test-')))
+    );
     const originalWorkingDirectory = process.cwd();
     const originalModule = process.env.TRV_MODULE;
     try {
@@ -704,7 +719,9 @@ class ManifestIndexCommandTests {
 
   @Test()
   async verifyEnsureManifestPreservesWorkspaceRootOutputFolderForSubmodule() {
-    const temporaryDirectory = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-root-out-test-')));
+    const temporaryDirectory = toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-preserve-root-out-test-')))
+    );
     const originalWorkingDirectory = process.cwd();
     const originalModule = process.env.TRV_MODULE;
     const writeFile = async (file: string, content: string): Promise<void> => {

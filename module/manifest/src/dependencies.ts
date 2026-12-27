@@ -38,7 +38,7 @@ export class PackageModuleVisitor {
   #ctx: ManifestContext;
 
   constructor(ctx: ManifestContext, workspaceModules: Record<string, string>) {
-    this.#mainSourcePath = path.resolve(ctx.workspace.path, ctx.main.folder);
+    this.#mainSourcePath = toPosix(path.resolve(ctx.workspace.path, ctx.main.folder));
     this.#ctx = ctx;
     this.#workspaceModules = workspaceModules;
   }
@@ -48,8 +48,7 @@ export class PackageModuleVisitor {
    */
   #create(sourcePath: string, { main, workspace, production = false, roleRoot = false, parent }: CreateOpts = {}): VisitableNode {
     const pkg = PackageUtil.readPackage(sourcePath);
-    const sourceFolder =
-      sourcePath === this.#ctx.workspace.path ? '' : toPosix(sourcePath.replace(`${this.#ctx.workspace.path}${path.sep}`, ''));
+    const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
     const outputFolder = toPosix(
       path.join(sourceFolder, isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER))

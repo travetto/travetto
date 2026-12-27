@@ -423,9 +423,9 @@ export class CompilerState {
 
   registerInput(module: ManifestModule, moduleFile: string): CompileStateEntry {
     const relativeSource = `${module.sourceFolder || '.'}/${moduleFile}`;
-    const sourceFile = path.resolve(this.#manifest.workspace.path, relativeSource);
-    const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-    const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
+    const sourceFile = toPosix(path.resolve(this.#manifest.workspace.path, relativeSource));
+    const sourcePath = toPosix(path.resolve(this.#manifest.workspace.path, module.sourceFolder));
+    const outputPath = toPosix(path.resolve(this.#manifest.workspace.path, module.outputFolder));
     const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(
       sourcePath,
       outputPath,
@@ -500,7 +500,7 @@ export class CompilerState {
 
   realpath(sourceFile: string): string {
     try {
-      return fs.realpathSync(sourceFile);
+      return toPosix(fs.realpathSync(sourceFile));
     } catch {
       return sourceFile;
     }

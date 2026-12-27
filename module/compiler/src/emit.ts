@@ -206,10 +206,9 @@ export class CompilerEmitUtil {
       outputs.push({ ...resolved, text: emittedFile.text });
     }
 
-    const posixWorkspacePath = toPosix(workspacePath);
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
       outputFileName: path.basename(outputLocation),
-      sourceRoot: posixWorkspacePath.endsWith('/') ? posixWorkspacePath : `${posixWorkspacePath}/`,
+      sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
       relativeSourcePath: toPosix(path.relative(workspacePath, sourcePath))
     });
 
