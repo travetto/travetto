@@ -1,4 +1,4 @@
-import './types';
+import type {} from './types.ts';
 
 declare const write: unique symbol;
 

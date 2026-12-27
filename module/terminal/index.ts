@@ -1,4 +1,4 @@
-export type {} from './src/trv.d.ts';
+export type {} from './src/trv.ts';
 
 export * from './src/style.ts';
 export * from './src/terminal.ts';

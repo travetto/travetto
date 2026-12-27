@@ -1,9 +1,9 @@
-import { type ManifestModuleRole } from '@travetto/manifest';
+import type { ManifestModuleRole } from '@travetto/manifest';
 
-import { type LogInput } from './console.ts';
-import { type TimeSpan } from './time.ts';
+import type { LogInput } from './console.ts';
+import type { TimeSpan } from './time.ts';
 
-type Role = Exclude<ManifestModuleRole, 'compile'>;
+export type Role = Exclude<ManifestModuleRole, 'compile'>;
 
 declare module '@travetto/runtime' {
   interface EnvData {
