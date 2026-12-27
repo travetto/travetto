@@ -81,18 +81,19 @@ By default, all internal paths within the framework use POSIX forward slashes (`
       <span class="token string-property property">"internal"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
       <span class="token string-property property">"sourceFolder"</span><span class="token operator">:</span> <span class="token string">"module/manifest"</span><span class="token punctuation">,</span>
       <span class="token string-property property">"outputFolder"</span><span class="token operator">:</span> <span class="token string">"module/manifest/dist"</span><span class="token punctuation">,</span>
+      <span class="token string-property property">"entryPoints"</span><span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span>
+        <span class="token string-property property">"."</span><span class="token operator">:</span> <span class="token string">"index.js"</span>
+      <span class="token punctuation">{{'}'}}</span><span class="token punctuation">,</span>
       <span class="token string-property property">"roles"</span><span class="token operator">:</span> <span class="token punctuation">[</span> <span class="token string">"std"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
       <span class="token string-property property">"parents"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
       <span class="token string-property property">"files"</span><span class="token operator">:</span> <span class="token punctuation">{{'{'}}</span>
         <span class="token string-property property">"$root"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
           <span class="token punctuation">[</span> <span class="token string">"DOC.html"</span><span class="token punctuation">,</span> <span class="token string">"unknown"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
-          <span class="token punctuation">[</span> <span class="token string">"README.md"</span><span class="token punctuation">,</span> <span class="token string">"md"</span> <span class="token punctuation">]</span>
+          <span class="token punctuation">[</span> <span class="token string">"README.md"</span><span class="token punctuation">,</span> <span class="token string">"md"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+          <span class="token punctuation">[</span> <span class="token string">"index.ts"</span><span class="token punctuation">,</span> <span class="token string">"ts"</span> <span class="token punctuation">]</span>
         <span class="token punctuation">]</span><span class="token punctuation">,</span>
         <span class="token string-property property">"doc"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
           <span class="token punctuation">[</span> <span class="token string">"DOC.tsx"</span><span class="token punctuation">,</span> <span class="token string">"ts"</span><span class="token punctuation">,</span> <span class="token string">"doc"</span> <span class="token punctuation">]</span>
-        <span class="token punctuation">]</span><span class="token punctuation">,</span>
-        <span class="token string-property property">"$index"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
-          <span class="token punctuation">[</span> <span class="token string">"index.ts"</span><span class="token punctuation">,</span> <span class="token string">"ts"</span> <span class="token punctuation">]</span>
         <span class="token punctuation">]</span><span class="token punctuation">,</span>
         <span class="token string-property property">"$package"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
           <span class="token punctuation">[</span> <span class="token string">"package.json"</span><span class="token punctuation">,</span> <span class="token string">"package-json"</span> <span class="token punctuation">]</span>
@@ -158,8 +159,7 @@ The modules represent all of the <a target="_blank" class="external-link" href="
 <h3 id="module-files">Module Files</h3>
 
 The module files are a simple categorization of files into a predetermined set of folders:
-<ul> <li><code class="item path">$root</code> - All uncategorized files at the module root</li>
-<li><code class="item path">$index</code> - <code class="item path">index.ts</code> files at the root of the project</li>
+<ul> <li><code class="item path">$root</code> - All uncategorized and declared root entrypoint files at the module root</li>
 <li><code class="item path">$package</code> - The <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a> for the project</li>
 <li><code class="item path">src</code> - Code that should be automatically loaded at runtime. All .ts files under the <code class="item path">src/</code> folder</li>
 <li><code class="item path">test</code> - Code that contains test files. All .ts files under the <code class="item path">test/</code> folder</li>

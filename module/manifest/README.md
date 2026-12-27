@@ -71,18 +71,19 @@ By default, all internal paths within the framework use POSIX forward slashes (`
       "internal": false,
       "sourceFolder": "module/manifest",
       "outputFolder": "module/manifest/dist",
+      "entryPoints": {
+        ".": "index.js"
+      },
       "roles": [ "std" ],
       "parents": [],
       "files": {
         "$root": [
           [ "DOC.html", "unknown" ],
-          [ "README.md", "md" ]
+          [ "README.md", "md" ],
+          [ "index.ts", "ts" ]
         ],
         "doc": [
           [ "DOC.tsx", "ts", "doc" ]
-        ],
-        "$index": [
-          [ "index.ts", "ts" ]
         ],
         "$package": [
           [ "package.json", "package-json" ]
@@ -144,8 +145,7 @@ The modules represent all of the [Travetto](https://travetto.dev)-aware dependen
 
 ### Module Files
 The module files are a simple categorization of files into a predetermined set of folders:
-   *  `$root` - All uncategorized files at the module root
-   *  `$index` - `index.ts` files at the root of the project
+   *  `$root` - All uncategorized and declared root entrypoint files at the module root
    *  `$package` - The [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) for the project
    *  `src` - Code that should be automatically loaded at runtime. All .ts files under the `src/` folder
    *  `test` - Code that contains test files. All .ts files under the `test/` folder
