@@ -219,7 +219,7 @@ class CompilerTscAlignmentTests {
       await state.initializeTypescript();
       assert.strictEqual(state.getOutputFolder(), 'build-out');
 
-      await state.rebuildManifests(true);
+      await ManifestUtil.writeManifest(manifest);
       const manifestLocation = ManifestUtil.getManifestLocation(context);
       assert.strictEqual(fs.existsSync(manifestLocation), true);
       const diskManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestLocation, 'utf8'));

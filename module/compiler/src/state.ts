@@ -3,19 +3,10 @@ import fs from 'node:fs';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import {
-  type ManifestContext,
-  type ManifestIndex,
-  type ManifestModule,
-  ManifestModuleUtil,
-  type ManifestRoot,
-  ManifestUtil,
-  path
-} from '@travetto/manifest';
+import { type ManifestIndex, type ManifestModule, ManifestModuleUtil, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
-import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
 import { CompilerUtil } from './util.ts';
@@ -98,10 +89,6 @@ export class CompilerState {
 
   get manifest(): ManifestRoot {
     return this.#manifestIndex.manifest;
-  }
-
-  hasManifestOnDisk(): boolean {
-    return fs.existsSync(ManifestUtil.getManifestLocation(this.manifest, this.manifest.main.name));
   }
 
   get manifestIndex(): ManifestIndex {
@@ -538,43 +525,6 @@ export class CompilerState {
 
     this.#applyManifestUpdates(this.#manifestIndex.manifest, mutatingEvents);
     this.#manifestIndex.init(this.#manifestIndex.manifest);
-  }
-
-  /**
-   * Persist manifest updates on disk for affected dependent modules after a watch batch
-   */
-  async writeBatchManifests(compilerEvents: CompilerWatchEvent[]): Promise<void> {
-    const eventsByModule = this.#manifestIndex.groupByLineage(
-      compilerEvents.map(event => ({ item: event, module: event.entry.module.name })).filter(x => x.item.action !== 'update')
-    );
-
-    for (const [moduleName, events] of eventsByModule.entries()) {
-      const moduleManifest = await this.#manifestIndex.resolveDependentManifest(moduleName);
-      this.#applyManifestUpdates(moduleManifest, events);
-      debug('Updating manifest', [{ module: moduleName, events: events.length }]);
-      await ManifestUtil.writeManifest(moduleManifest);
-    }
-  }
-
-  /**
-   * Rebuild and write workspace and dependent manifests after initial compilation
-   */
-  async rebuildManifests(reload = false): Promise<void> {
-    const context: ManifestContext = {
-      ...this.#manifestIndex.manifest,
-      build: {
-        ...this.#manifestIndex.manifest.build,
-        outputFolder: this.#tsProgram.getOutputFolder()
-      }
-    };
-    const manifest = await ManifestUtil.buildManifest(context);
-    await ManifestUtil.writeManifest(manifest);
-    await ManifestUtil.writeDependentManifests(manifest);
-    if (reload) {
-      this.#manifestIndex.reinit();
-      this.#manifest = this.#manifestIndex.manifest;
-      this.#tsProgram.updateManifest(this.#manifest);
-    }
   }
 
   writeFile(outputFile: string, text: string): void {

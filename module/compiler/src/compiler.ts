@@ -342,7 +342,6 @@ export class Compiler {
       }
     }
 
-    await this.#state.writeBatchManifests(events);
     this.#logWatchSummary();
   }
 
@@ -391,10 +390,6 @@ export class Compiler {
         } else {
           debug('Compilation succeeded');
         }
-      }
-
-      if (changedFiles.length || deleteEvents.length || !this.#state.hasManifestOnDisk()) {
-        await this.#state.rebuildManifests(!!this.#watch && !this.#state.hasErrors());
       }
 
       if (metrics.length) {
