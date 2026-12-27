@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-s3",
-  "version": "9.0.0-alpha.2",
+  "version": "9.0.0-alpha.3",
   "description": "S3 backing for the travetto model module.",
   "keywords": [
     "model",

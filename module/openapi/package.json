@@ -1,6 +1,6 @@
 {
   "name": "@travetto/openapi",
-  "version": "9.0.0-alpha.2",
+  "version": "9.0.0-alpha.3",
   "description": "OpenAPI integration support for the Travetto framework",
   "keywords": [
     "decorators",

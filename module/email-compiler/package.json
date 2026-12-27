@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-compiler",
-  "version": "9.0.0-alpha.2",
+  "version": "9.0.0-alpha.3",
   "description": "Email compiling module",
   "keywords": [
     "email",
