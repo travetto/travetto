@@ -18,10 +18,64 @@ type VisitableNode = {
   parent?: PackageModule;
 };
 
+const STANDARD_ENTRYPOINT_REGEX = /^(?:index\.[cm]?[jt]sx?|(?:src|support)\/.+)$/;
+const IGNORED_TARGET_REGEX = /\.(?:d\.[cm]?ts|json)$/;
+
+function collectEntryPointTargets(value: unknown, out: string[]): void {
+  if (typeof value === 'string') {
+    if (!IGNORED_TARGET_REGEX.test(value) && !value.includes('*')) {
+      out.push(value);
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) {
+      if (key !== './package.json' && !key.includes('*')) {
+        collectEntryPointTargets(entry, out);
+      }
+    }
+  }
+}
+
 /**
  * Used for walking dependencies for collecting modules for the manifest
  */
 export class PackageModuleVisitor {
+  static #warnedEntryPoints = new Set<string>();
+
+  /**
+   * Warn once when a workspace package declares a main/exports entrypoint outside index.* or src/*
+   */
+  static warnNonStandardEntryPoints(pkg: Package, outputFolder: string): void {
+    const rawTargets: string[] = [];
+    if (typeof pkg.main === 'string') {
+      rawTargets.push(pkg.main);
+    }
+    if (pkg.exports) {
+      collectEntryPointTargets(pkg.exports, rawTargets);
+    }
+
+    const outputPrefix = `${path.toPosix(outputFolder).replace(/^[.]\/|\/+$/g, '')}/`;
+    const nonStandard = new Set<string>();
+    for (const rawTarget of rawTargets) {
+      let normalized = path.toPosix(rawTarget).replace(/^[.]\//, '');
+      if (outputPrefix !== '/' && normalized.startsWith(outputPrefix)) {
+        normalized = normalized.slice(outputPrefix.length);
+      }
+      if (normalized && !STANDARD_ENTRYPOINT_REGEX.test(normalized)) {
+        nonStandard.add(rawTarget);
+      }
+    }
+
+    for (const target of nonStandard) {
+      const key = `${pkg.name}:${target}`;
+      if (!this.#warnedEntryPoints.has(key)) {
+        this.#warnedEntryPoints.add(key);
+        console.warn(
+          `[travetto] Package "${pkg.name}" declares non-standard entrypoint "${target}" in package.json; expected index.ts, src/*, or support/*`
+        );
+      }
+    }
+  }
+
   static async visit(ctx: ManifestContext): Promise<Iterable<PackageModule>> {
     const visitor = new PackageModuleVisitor(
       ctx,
@@ -48,10 +102,11 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
-    const outputFolder = path.join(
-      sourceFolder,
-      isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER)
-    );
+    const relativeOutputFolder = isWorkspace ? this.#ctx.build.outputFolder : (pkg.travetto?.build?.outputFolder ?? DEFAULT_OUTPUT_FOLDER);
+    const outputFolder = path.join(sourceFolder, relativeOutputFolder);
+    if (isWorkspace && !(sourcePath in this.#cache)) {
+      PackageModuleVisitor.warnNonStandardEntryPoints(pkg, relativeOutputFolder);
+    }
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,

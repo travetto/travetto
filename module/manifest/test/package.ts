@@ -174,4 +174,50 @@ class PackageResolutionTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  verifyWarnsOnNonStandardEntryPoints() {
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.join(' '));
+    };
+    try {
+      PackageModuleVisitor.warnNonStandardEntryPoints(
+        {
+          name: 'standard-pkg',
+          version: '1.0.0',
+          main: './dist/index.js',
+          exports: {
+            '.': { types: './dist/index.d.ts', default: './dist/index.js' },
+            './client': './dist/src/client.js',
+            './jsx-runtime': './dist/support/jsx-runtime.js',
+            './tsconfig.json': './tsconfig.json',
+            './package.json': './package.json'
+          }
+        },
+        'dist'
+      );
+      assert.strictEqual(warnings.length, 0);
+
+      PackageModuleVisitor.warnNonStandardEntryPoints(
+        {
+          name: 'custom-entry-pkg',
+          version: '1.0.0',
+          main: './dist/server.js',
+          exports: {
+            '.': './dist/server.js',
+            './worker': './dist/lib/worker.js'
+          }
+        },
+        'dist'
+      );
+      assert.strictEqual(warnings.length, 2);
+      assert.ok(warnings[0].includes('custom-entry-pkg'));
+      assert.ok(warnings[0].includes('./dist/server.js'));
+      assert.ok(warnings[1].includes('./dist/lib/worker.js'));
+    } finally {
+      console.warn = originalWarn;
+    }
+  }
 }
