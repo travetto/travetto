@@ -72,7 +72,7 @@ class LlmSupportMcpTest {
     const result = await bindAndValidate(McpToolCallResultSchema, response.result);
     const structured = await bindAndValidate(RecommendationResponseSchema, result.structuredContent);
     assert.ok(structured?.operations?.length);
-    assert.ok(structured?.operations?.every(item => item.category === 'web'));
+    assert.allSatisfy(structured.operations, item => item.category === 'web');
   }
 
   @Test()

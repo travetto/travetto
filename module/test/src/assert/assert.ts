@@ -239,39 +239,77 @@ export class Assert {
   }
 
   /**
-   * Assert that at least one item in `items` matches `predicate`
+   * Assert that at least one item in `items` satisfies `predicate`
    */
-  static some<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+  static anySatisfy<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
     AssertCapture.check(
       Iterator.from(items).some(predicate),
-      'some',
-      this.some,
+      'anySatisfy',
+      this.anySatisfy,
       () =>
         new AssertionError({
-          message: message ?? 'Expected at least one item to match predicate',
+          message: message ?? 'Expected at least one item to satisfy predicate',
           actual: items,
           expected: predicate.toString(),
-          operator: 'some',
-          stackStartFn: this.some
+          operator: 'anySatisfy',
+          stackStartFn: this.anySatisfy
         })
     );
   }
 
   /**
-   * Assert that every item in `items` matches `predicate`
+   * Assert that no item in `items` satisfies `predicate`
    */
-  static every<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+  static doesNotSatisfyAny<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
     AssertCapture.check(
-      Iterator.from(items).every(predicate),
-      'every',
-      this.every,
+      !Iterator.from(items).some(predicate),
+      'doesNotSatisfyAny',
+      this.doesNotSatisfyAny,
       () =>
         new AssertionError({
-          message: message ?? 'Expected every item to match predicate',
+          message: message ?? 'Expected no item to satisfy predicate',
           actual: items,
           expected: predicate.toString(),
-          operator: 'every',
-          stackStartFn: this.every
+          operator: 'doesNotSatisfyAny',
+          stackStartFn: this.doesNotSatisfyAny
+        })
+    );
+  }
+
+  /**
+   * Assert that every item in `items` satisfies `predicate`
+   */
+  static allSatisfy<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      Iterator.from(items).every(predicate),
+      'allSatisfy',
+      this.allSatisfy,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected every item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'allSatisfy',
+          stackStartFn: this.allSatisfy
+        })
+    );
+  }
+
+  /**
+   * Assert that not every item in `items` satisfies `predicate`
+   */
+  static doesNotSatisfyAll<T>(items: Iterable<T>, predicate: (value: T, index: number) => unknown, message?: string): void {
+    AssertCapture.check(
+      !Iterator.from(items).every(predicate),
+      'doesNotSatisfyAll',
+      this.doesNotSatisfyAll,
+      () =>
+        new AssertionError({
+          message: message ?? 'Expected not every item to satisfy predicate',
+          actual: items,
+          expected: predicate.toString(),
+          operator: 'doesNotSatisfyAll',
+          stackStartFn: this.doesNotSatisfyAll
         })
     );
   }

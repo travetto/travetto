@@ -353,8 +353,8 @@ class CompilerTscAlignmentTests {
 
       await watchPromise;
       assert.includes(seenFiles, 'src/kept.ts');
-      assert.ok(!seenFiles.some(file => file.includes('excluded.ts')), `Unexpected excluded event: ${seenFiles.join(', ')}`);
-      assert.ok(!seenFiles.some(file => file.includes('ignored.ts')), `Unexpected ignored event: ${seenFiles.join(', ')}`);
+      assert.doesNotSatisfyAny(seenFiles, file => file.includes('excluded.ts'), `Unexpected excluded event: ${seenFiles.join(', ')}`);
+      assert.doesNotSatisfyAny(seenFiles, file => file.includes('ignored.ts'), `Unexpected ignored event: ${seenFiles.join(', ')}`);
     } finally {
       controller.abort();
       await watcher?.close();

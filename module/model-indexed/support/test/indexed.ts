@@ -392,7 +392,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
     const results = await service.suggestByIndex(SuggestItem, suggestSort, {}, 'ap', { limit: 10 });
 
     assert.hasSize(results, 10);
-    assert.ok(results.every(r => r.name.startsWith('ap')));
+    assert.allSatisfy(results, r => r.name.startsWith('ap'));
   }
 
   @Test('suggestByIndex returns empty array when no items match prefix')
@@ -416,7 +416,7 @@ export abstract class ModelIndexedSuite extends BaseModelSuite<ModelIndexedSuppo
 
     assert.hasSize(results, 5);
     assert.match(results[0].name, /^ba/);
-    assert.ok(results.every(r => r.name.startsWith('ba')));
+    assert.allSatisfy(results, r => r.name.startsWith('ba'));
   }
 
   @Test('Verify computed fields (aka getters) are searchable via indexes')

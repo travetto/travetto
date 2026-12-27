@@ -55,7 +55,7 @@ export class OxlintRulesSuite {
 
       assert.strictEqual(restrictedDiagnostics.length, 5);
       for (const specifier of ['./index.ts', '../index.ts', '../../src/foo/index.js', './dir/index.tsx', '../dir/index.mjs']) {
-        assert.some(restrictedDiagnostics, diagnostic => diagnostic.message.includes(specifier));
+        assert.anySatisfy(restrictedDiagnostics, diagnostic => diagnostic.message.includes(specifier));
       }
       for (const allowedSpecifier of ['./registry-index.ts', '../manifest-index.ts', '@travetto/foo/index.ts', '@travetto/foo']) {
         assert.notOk(restrictedDiagnostics.some(diagnostic => diagnostic.message.includes(`'${allowedSpecifier}'`)));
@@ -147,7 +147,7 @@ export class OxlintRulesSuite {
       const restrictedDiagnostics = (parsed.diagnostics ?? []).filter(diagnostic => diagnostic.code === 'eslint(no-restricted-imports)');
 
       assert.strictEqual(restrictedDiagnostics.length, 1);
-      assert.some(restrictedDiagnostics, diagnostic => diagnostic.message.includes("'node:assert'"));
+      assert.anySatisfy(restrictedDiagnostics, diagnostic => diagnostic.message.includes("'node:assert'"));
       assert.notOk(
         restrictedDiagnostics.some(diagnostic => diagnostic.message.includes("Use 'node:assert/strict' instead of 'node:assert/strict'"))
       );

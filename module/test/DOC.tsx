@@ -44,8 +44,9 @@ export const text = (
       {d.method('ok')}, {d.method('strictEqual')}, {d.method('deepStrictEqual')}, {d.method('throws')}, {d.method('rejects')}, and{' '}
       {d.method('match')}) with TAP assertion capture and adds Travetto helpers ({d.method('exists')}, {d.method('notOk')},{' '}
       {d.method('hasProperty')}, {d.method('doesNotHaveProperty')}, {d.method('instanceOf')}, {d.method('includes')},{' '}
-      {d.method('doesNotInclude')}, {d.method('startsWith')}, {d.method('endsWith')}, {d.method('some')}, {d.method('every')},{' '}
-      {d.method('hasSize')}, {d.method('isEmpty')}, {d.method('isNotEmpty')}, {d.method('greaterThan')}, {d.method('lessThan')},{' '}
+      {d.method('doesNotInclude')}, {d.method('startsWith')}, {d.method('endsWith')}, {d.method('anySatisfy')},{' '}
+      {d.method('doesNotSatisfyAny')}, {d.method('allSatisfy')}, {d.method('doesNotSatisfyAll')}, {d.method('hasSize')},{' '}
+      {d.method('isEmpty')}, {d.method('isNotEmpty')}, {d.method('greaterThan')}, {d.method('lessThan')},{' '}
       {d.method('greaterThanOrEqual')}, {d.method('lessThanOrEqual')}, {d.method('inRange')}, and {d.method('typeOf')}). When using{' '}
       {d.module('Lint')}, the {d.input('travetto/prefer-explicit-assert')} rule encourages explicit
       methods over raw {d.method('assert()')} / {d.method('assert.ok()')} calls where an equivalent exists.
