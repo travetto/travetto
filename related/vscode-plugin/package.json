@@ -56,6 +56,12 @@
     "@types/vscode": "^1.150.0"
   },
   "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "package.json",
+        "url": "./schemas/package.schema.json"
+      }
+    ],
     "taskDefinitions": [
       {
         "type": "travetto",
