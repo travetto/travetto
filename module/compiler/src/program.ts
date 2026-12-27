@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import nativePath from 'node:path';
 
 import * as tss from 'typescript/sync';
 
@@ -43,7 +42,7 @@ export class CompilerProgram {
     }
     const resolvedOutDir = path.resolve(workspacePath, outDir);
     const relative = path.relative(workspacePath, resolvedOutDir);
-    return !relative || relative.startsWith('..') || nativePath.isAbsolute(relative) ? fallback : relative;
+    return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
   }
 
   /**
