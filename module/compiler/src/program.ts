@@ -166,19 +166,9 @@ export class CompilerProgram {
 
     const parsed = this.#api!.parseConfigFile(tsconfigFile);
     const { options } = parsed;
-    const workspacePaths: Record<string, string[]> = {};
-    for (const module of this.#manifestIndex.getWorkspaceModules()) {
-      const moduleRoot = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-      const indexEntry = module.files.$index?.[0]?.sourceFilePath;
-      if (indexEntry) {
-        workspacePaths[module.name] = [indexEntry];
-      }
-      workspacePaths[`${module.name}/*`] = [path.resolve(moduleRoot, '*')];
-    }
 
     return {
       ...options,
-      paths: { ...(options.paths ?? {}), ...workspacePaths },
       noEmit: this.#noEmit,
       sourceRoot: this.#manifest.workspace.path,
       rootDir: this.#manifest.workspace.path,

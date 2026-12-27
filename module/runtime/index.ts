@@ -1,5 +1,4 @@
 export type {} from './src/global.ts';
-export type {} from './src/trv.ts';
 
 export * from './src/async-iterable.ts';
 export * from './src/binary.ts';

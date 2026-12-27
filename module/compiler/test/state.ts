@@ -118,7 +118,9 @@ class CompilerStateTests {
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
+        JSON.stringify({
+          compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true, rewriteRelativeImportExtensions: true }
+        }),
         'utf8'
       );
       await fs.promises.writeFile(sourceFile, 'export const alpha: number = 1;\n', 'utf8');
@@ -587,6 +589,7 @@ class CompilerStateTests {
             module: 'ESNext',
             moduleResolution: 'bundler',
             allowImportingTsExtensions: true,
+            rewriteRelativeImportExtensions: true,
             declaration: true,
             sourceMap: true,
             skipLibCheck: true
@@ -671,7 +674,9 @@ class CompilerStateTests {
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
+        JSON.stringify({
+          compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true, rewriteRelativeImportExtensions: true }
+        }),
         'utf8'
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');
@@ -736,7 +741,9 @@ class CompilerStateTests {
 
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true } }),
+        JSON.stringify({
+          compilerOptions: { target: 'ES2022', declaration: true, allowImportingTsExtensions: true, rewriteRelativeImportExtensions: true }
+        }),
         'utf8'
       );
       await fs.promises.writeFile(alphaFile, 'export const count: number = 1;\n', 'utf8');

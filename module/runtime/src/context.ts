@@ -4,11 +4,10 @@ import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
-import { Env } from './env.ts';
+import { Env, type Role } from './env.ts';
 import { describeFunction } from './function.ts';
 import { JSONUtil } from './json.ts';
 import { RuntimeIndex } from './manifest-index.ts';
-import type { Role } from './trv.ts';
 
 /** Constrained version of {@type ManifestContext} */
 class $Runtime {
