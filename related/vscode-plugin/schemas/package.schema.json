@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Travetto package.json configuration",
+  "type": "object",
+  "properties": {
+    "travetto": {
+      "type": "object",
+      "description": "Travetto framework configuration for this package or workspace.",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Human-readable display name for the module."
+        },
+        "roles": {
+          "type": "array",
+          "description": "Roles that this module fulfills within the workspace.",
+          "items": {
+            "type": "string",
+            "enum": ["std", "test", "doc", "compile", "build"]
+          },
+          "uniqueItems": true
+        },
+        "doc": {
+          "type": "object",
+          "description": "Documentation generation configuration.",
+          "additionalProperties": false,
+          "properties": {
+            "root": {
+              "type": "string",
+              "description": "Root directory for generated documentation."
+            },
+            "baseUrl": {
+              "type": "string",
+              "description": "Base URL used for linking source files in generated docs."
+            },
+            "outputs": {
+              "type": "array",
+              "description": "Documentation output files to generate.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "hooks": {
+              "type": "array",
+              "description": "Module paths providing documentation generation hooks.",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "workspaceInclude": {
+          "type": "boolean",
+          "description": "Whether to explicitly include this package in the Travetto workspace."
+        },
+        "build": {
+          "type": "object",
+          "description": "Build and bundling configuration.",
+          "additionalProperties": false,
+          "properties": {
+            "outputFolder": {
+              "type": "string",
+              "description": "Relative output folder for compiled workspace modules."
+            },
+            "toolFolder": {
+              "type": "string",
+              "description": "Location of development-time tool output."
+            },
+            "externalDependencies": {
+              "type": "array",
+              "description": "Dependencies to treat as external when bundling with trv pack (supports optional ':from-source' directive for Docker builds).",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
