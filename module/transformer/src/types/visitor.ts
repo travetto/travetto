@@ -34,14 +34,10 @@ export type TransformerType =
   | 'static-method'
   | 'call'
   | 'function'
-  | 'file'
   | 'type'
   | 'interface';
 
-export const ModuleNameSymbol = Symbol.for('@travetto/transformer:id');
-
 export type Transformer = {
-  [ModuleNameSymbol]?: string;
   name: string;
 };
 

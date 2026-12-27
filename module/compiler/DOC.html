@@ -55,7 +55,7 @@ In addition to standard output, the compiler emits debug diagnostics via <code c
 
 The compiler will move through the following phases on a given compilation execution:
 <ul> <li><code class="item method">Build Manifest</code> - Produces the manifest for the given execution</li>
-<li><code class="item method">Load Transformers</code> - Loads all transformers defined in the manifest</li>
+<li><code class="item method">Load Transformers</code> - Loads the framework's built-in transformers</li>
 <li><code class="item method">Compute Startup Delta</code> - Compares the output file system with the manifest to determine what needs to be compiled (bypassed on <code class="item input">--noEmit</code>)</li>
 <li><code class="item method">Clear Output if Needed</code> - When the compiler source or transformers change, invalidate the entire output</li>
 <li><code class="item method">Persist Manifest(s)</code> - Ensures the manifest is available for runtime execution. Multiple will be written if in a monorepo</li>

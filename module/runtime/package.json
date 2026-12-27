@@ -22,7 +22,6 @@
   "files": [
     "dist/index.*",
     "dist/src",
-    "dist/support",
     "!dist/**/*.d.ts.map"
   ],
   "type": "module",
@@ -50,14 +49,6 @@
     "@travetto/manifest": "workspace:^",
     "@types/debug": "^4.1.13",
     "debug": "^4.4.3"
-  },
-  "peerDependencies": {
-    "@travetto/transformer": "workspace:^"
-  },
-  "peerDependenciesMeta": {
-    "@travetto/transformer": {
-      "optional": true
-    }
   },
   "travetto": {
     "displayName": "Runtime"

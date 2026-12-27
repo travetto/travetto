@@ -91,7 +91,7 @@ export const text = async () => {
         The compiler will move through the following phases on a given compilation execution:
         <ul>
           <li>{d.method('Build Manifest')} - Produces the manifest for the given execution</li>
-          <li>{d.method('Load Transformers')} - Loads all transformers defined in the manifest</li>
+          <li>{d.method('Load Transformers')} - Loads the framework's built-in transformers</li>
           <li>
             {d.method('Compute Startup Delta')} - Compares the output file system with the manifest to determine what needs to be compiled
             (bypassed on {d.input('--noEmit')})

@@ -1,16 +1,24 @@
-import { existsSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
-
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
 import type { ManifestIndex } from '@travetto/manifest';
 
-import { getAllTransformers } from './register.ts';
+import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
+import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
+import { RegisterTransformer } from './builtin/runtime/function-metadata.ts';
+import { SchemaTransformer } from './builtin/schema/schema.ts';
+import { getTransformerHandlers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
 import type { NodeTransformer } from './types/visitor.ts';
 import { VisitorFactory } from './visitor.ts';
+
+const BUILTIN_TRANSFORMERS = [
+  { module: '@travetto/runtime', transformer: ConcreteTransformer },
+  { module: '@travetto/runtime', transformer: ConsoleLogTransformer },
+  { module: '@travetto/runtime', transformer: RegisterTransformer },
+  { module: '@travetto/schema', transformer: SchemaTransformer }
+];
 
 /**
  * Manages the typescript transformers
@@ -18,22 +26,9 @@ import { VisitorFactory } from './visitor.ts';
 export class TransformerManager {
   /**
    * Create transformer manager
-   * @param transformerFiles
-   * @param manifest
-   * @returns
    */
   static async create(manifestIndex: ManifestIndex): Promise<TransformerManager> {
-    const transformerFiles = manifestIndex.find({ folder: folder => folder === '$transformer' }).map(file => file.sourceFilePath);
-
-    const transformers: NodeTransformer<TransformerState>[] = [];
-
-    for (const file of transformerFiles) {
-      // Exclude based on blacklist
-      const entry = manifestIndex.getEntry(file)!;
-      const module = manifestIndex.getModule(entry.module)!;
-      const targetFile = !module.workspace || existsSync(entry.outputFilePath) ? entry.outputFilePath : entry.sourceFilePath;
-      transformers.push(...getAllTransformers(await import(pathToFileURL(targetFile).href), entry.module));
-    }
+    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
 
     for (const transformer of transformers) {
       process.send?.({

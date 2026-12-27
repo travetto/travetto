@@ -1,6 +1,7 @@
 import * as ts from 'typescript/ast';
 
-import { TransformerHandler, type TransformerState } from '@travetto/transformer';
+import { TransformerHandler } from '../../register.ts';
+import type { TransformerState } from '../../state.ts';
 
 const CONSOLE_IMPORT = '@travetto/runtime/src/console.ts';
 

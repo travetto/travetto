@@ -261,8 +261,6 @@ class ManifestIndexCommandTests {
       await writeText(path.join(compiledExternalPath, 'dist/src/service.js'), 'export const service = 1;\n');
       await writeText(path.join(compiledExternalPath, 'dist/src/service.js.map'), '{}');
       await writeText(path.join(compiledExternalPath, 'dist/src/service.d.ts'), 'export declare const service = 1;\n');
-      await writeText(path.join(compiledExternalPath, 'dist/support/transformer.sample.js'), 'export const transformers = [];\n');
-      await writeText(path.join(compiledExternalPath, 'dist/support/transformer.sample.d.ts'), 'export {};\n');
       await writeText(path.join(compiledExternalPath, 'dist/support/cli.sample.js'), 'export const cli = 1;\n');
       await writeText(path.join(compiledExternalPath, 'bin/sample-cli.js'), '#!/usr/bin/env node\n');
       await writeText(path.join(compiledExternalPath, 'resources/config.yml'), 'key: value\n');
@@ -289,7 +287,6 @@ class ManifestIndexCommandTests {
       );
       assert.deepStrictEqual(compiledModule.files.$index, [['index.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.src, [['src/service.js', 'js']]);
-      assert.deepStrictEqual(compiledModule.files.$transformer, [['support/transformer.sample.js', 'js', 'compile']]);
       assert.deepStrictEqual(compiledModule.files.support, [['support/cli.sample.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.bin, [['bin/sample-cli.js', 'js']]);
       assert.deepStrictEqual(compiledModule.files.resources, [['resources/config.yml', 'unknown']]);
@@ -334,9 +331,6 @@ class ManifestIndexCommandTests {
 
       const explicitSourceOnlyEntries = index.find({ folder: folder => folder === 'src', sourceOnly: true }).map(entry => entry.import);
       assert.deepStrictEqual(explicitSourceOnlyEntries, ['test-app/src/app.ts', '@ext/compiled/src/service.js']);
-
-      const transformerEntries = index.find({ folder: folder => folder === '$transformer' }).map(entry => entry.import);
-      assert.deepStrictEqual(transformerEntries, ['@ext/compiled/support/transformer.sample.js']);
 
       assert.deepStrictEqual(index.find({ folder: folder => folder === '$package' }), []);
       assert.deepStrictEqual(
@@ -389,7 +383,6 @@ class ManifestIndexCommandTests {
                 ['src/global.d.ts', 'typings']
               ],
               support: [['support/cli.run.ts', 'ts']],
-              $transformer: [['support/transformer.sample.ts', 'ts', 'compile']],
               bin: [
                 ['bin/tool.ts', 'ts'],
                 ['bin/cli.js', 'js']
@@ -448,10 +441,6 @@ class ManifestIndexCommandTests {
       assert.strictEqual(
         index.getFromImport('@test/app/support/cli.run.ts')?.outputFilePath,
         path.join(appSourcePath, 'dist/support/cli.run.js')
-      );
-      assert.strictEqual(
-        index.getFromImport('@test/app/support/transformer.sample.ts')?.outputFilePath,
-        path.join(appSourcePath, 'dist/support/transformer.sample.js')
       );
       assert.strictEqual(index.getFromImport('@test/app/bin/tool.ts')?.outputFilePath, path.join(appSourcePath, 'dist/bin/tool.js'));
       assert.strictEqual(index.getFromImport('@test/root/src/entry.ts')?.outputFilePath, path.join(workspacePath, 'dist/src/entry.js'));

@@ -10,7 +10,7 @@ import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
 import type { AnyType, ForeignType, ManagedType, MappedType } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
-import { type DecoratorMeta, ModuleNameSymbol, type State, type Transformer } from './types/visitor.ts';
+import type { DecoratorMeta, State } from './types/visitor.ts';
 import { CoreUtil } from './util/core.ts';
 import { DeclarationUtil } from './util/declaration.ts';
 import { DecoratorUtil } from './util/decorator.ts';
@@ -344,10 +344,9 @@ export class TransformerState implements State {
    * @param name
    * @param module
    */
-  findDecorator(input: string | Transformer, node: ts.Node, name: string, module?: string): ts.Decorator | undefined {
+  findDecorator(scope: string, node: ts.Node, name: string, module?: string): ts.Decorator | undefined {
     module = module?.replace(/[.]ts$/, ''); // Replace extension if exists
-    const targetScope = typeof input === 'string' ? input : input[ModuleNameSymbol]!;
-    const target = `${targetScope}:${name}`;
+    const target = `${scope}:${name}`;
     const list = this.getDecoratorList(node);
     return list.find(item => item.targets?.includes(target) && (!module || (item.name === name && item.module === module)))?.decorator;
   }

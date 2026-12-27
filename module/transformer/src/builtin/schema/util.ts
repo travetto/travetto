@@ -1,18 +1,14 @@
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import {
-  type UnknownRecord,
-  type AnyType,
-  CoreUtil,
-  DeclarationUtil,
-  DecoratorUtil,
-  DocUtil,
-  LiteralUtil,
-  type ParamDocumentation,
-  type TransformerState,
-  transformCast
-} from '@travetto/transformer';
+import type { AnyType } from '../../resolver/types.ts';
+import type { TransformerState } from '../../state.ts';
+import { type ParamDocumentation, transformCast, type UnknownRecord } from '../../types/shared.ts';
+import { CoreUtil } from '../../util/core.ts';
+import { DeclarationUtil } from '../../util/declaration.ts';
+import { DecoratorUtil } from '../../util/decorator.ts';
+import { DocUtil } from '../../util/doc.ts';
+import { LiteralUtil } from '../../util/literal.ts';
 
 export type ComputeConfig = { type?: AnyType; root?: ts.Node; name?: string; index?: number };
 
