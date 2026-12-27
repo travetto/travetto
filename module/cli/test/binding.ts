@@ -126,17 +126,19 @@ class SchemaBindingSuite {
     assert.strictEqual(color.description, 'My color');
     assert.strictEqual(color.required?.active, false);
     assert.strictEqual(color.type, String);
-    assert.ok(color.aliases?.includes('env.COLOR_EO'));
-    assert.ok(color.aliases?.includes('-l'));
-    assert.ok(color.aliases?.includes('--color'));
+    assert.ok(color.aliases);
+    assert.includes(color.aliases, 'env.COLOR_EO');
+    assert.includes(color.aliases, '-l');
+    assert.includes(color.aliases, '--color');
     assert.deepStrictEqual(color.enum?.values?.toSorted(), ['blue', 'green']);
 
     const age = schema.fields.age;
     assert.strictEqual(age.description, 'My age');
     assert.strictEqual(age.required?.active, false);
     assert.strictEqual(age.type, Number);
-    assert.ok(age.aliases?.includes('-g'));
-    assert.ok(age.aliases?.includes('--age'));
+    assert.ok(age.aliases);
+    assert.includes(age.aliases, '-g');
+    assert.includes(age.aliases, '--age');
   }
 
   @Test()

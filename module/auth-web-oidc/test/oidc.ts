@@ -175,7 +175,8 @@ class OidcAuthenticatorSuite {
 
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
-      assert.ok(setCookie?.includes('secure'));
+      assert.ok(setCookie);
+      assert.includes(setCookie, 'secure');
     } finally {
       restoreFetch();
     }

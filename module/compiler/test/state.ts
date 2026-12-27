@@ -558,12 +558,12 @@ class CompilerStateTests {
 
     const appended = CompilerEmitUtil.attachSourceMappingUrl(withEmbedded, 'emit.js.map');
     assert.notStrictEqual(appended.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
-    assert.ok(appended.endsWith('\n//# sourceMappingURL=emit.js.map'));
+    assert.endsWith(appended, '\n//# sourceMappingURL=emit.js.map');
 
     const withExistingTrailing = `${withEmbedded}\n//# sourceMappingURL=old.js.map\n`;
     const replaced = CompilerEmitUtil.attachSourceMappingUrl(withExistingTrailing, 'new.js.map');
     assert.notStrictEqual(replaced.indexOf('const directive = `//# sourceMappingURL=${mapFileName}`;'), -1);
-    assert.ok(replaced.endsWith('\n//# sourceMappingURL=new.js.map\n'));
+    assert.endsWith(replaced, '\n//# sourceMappingURL=new.js.map\n');
     assert.strictEqual(replaced.indexOf('old.js.map'), -1);
   }
 

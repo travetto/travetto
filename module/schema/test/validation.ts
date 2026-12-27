@@ -402,7 +402,7 @@ class Validation {
           assert.instanceOf(err, ValidationResultError);
           assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'age');
-          assert.ok(err.details.errors[0].message.startsWith('age must match'));
+          assert.startsWith(err.details.errors[0].message, 'age must match');
           return true;
         }
       );
@@ -422,7 +422,7 @@ class Validation {
           assert.instanceOf(err, ValidationResultError);
           assert.hasSize(err.details.errors, 1);
           assert.strictEqual(err.details.errors[0].path, 'heights[0]');
-          assert.ok(err.details.errors[0].message.startsWith('heights[0] must match'));
+          assert.startsWith(err.details.errors[0].message, 'heights[0] must match');
           return true;
         }
       );

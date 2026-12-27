@@ -26,9 +26,9 @@ class AssertSuite {
     assert.strictEqual(captured[0].operator, 'ok');
     assert.strictEqual(captured[1].operator, 'strictEqual');
     assert.strictEqual(captured[2].operator, 'deepStrictEqual');
-    assert.ok(captured[1].text.includes('assert.strictEqual(1, 1)'));
-    assert.ok(captured[1].import.endsWith('test/assert.ts'));
-    assert.ok(captured[1].line > 0);
+    assert.includes(captured[1].text, 'assert.strictEqual(1, 1)');
+    assert.endsWith(captured[1].import, 'test/assert.ts');
+    assert.greaterThan(captured[1].line, 0);
   }
 
   @Test()
@@ -116,6 +116,9 @@ class AssertSuite {
     assert.doesNotInclude(new Set(['a', 'b']), 'z');
     assert.doesNotInclude(new Map([['key', 1]]), 'missing');
 
+    assert.startsWith('hello world', 'hello');
+    assert.endsWith('hello world', 'world');
+
     assert.greaterThan(5, 2);
     assert.greaterThan(5n, 2n);
     assert.lessThan(2, 5);
@@ -168,6 +171,8 @@ class AssertSuite {
     assert.throws(() => assert.instanceOf('nope', Error), AssertionError);
     assert.throws(() => assert.includes('hello', 'xyz'), AssertionError);
     assert.throws(() => assert.doesNotInclude([1, 2], 2), AssertionError);
+    assert.throws(() => assert.startsWith('hello world', 'world'), AssertionError);
+    assert.throws(() => assert.endsWith('hello world', 'hello'), AssertionError);
     assert.throws(() => assert.greaterThan(2, 2), AssertionError);
     assert.throws(() => assert.lessThan(2, 2), AssertionError);
     assert.throws(() => assert.greaterThanOrEqual(1, 2), AssertionError);
@@ -186,6 +191,8 @@ class AssertSuite {
     assert.ok(captured.some(item => item.operator === 'instanceOf'));
     assert.ok(captured.some(item => item.operator === 'includes'));
     assert.ok(captured.some(item => item.operator === 'doesNotInclude'));
+    assert.ok(captured.some(item => item.operator === 'startsWith'));
+    assert.ok(captured.some(item => item.operator === 'endsWith'));
     assert.ok(captured.some(item => item.operator === 'greaterThan'));
     assert.ok(captured.some(item => item.operator === 'lessThan'));
     assert.ok(captured.some(item => item.operator === 'greaterThanOrEqual'));

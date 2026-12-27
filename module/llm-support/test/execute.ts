@@ -149,7 +149,8 @@ class LlmSupportExecuteTest {
     } = JSONUtil.fromUTF8(await loader.readUTF8('packages/app/package.json'));
 
     assert.strictEqual(rootPkgRaw.name, 'sample-mono-app');
-    assert.ok(rootPkgRaw.workspaces?.includes('packages/*'));
+    assert.ok(rootPkgRaw.workspaces);
+    assert.includes(rootPkgRaw.workspaces, 'packages/*');
     assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-app-app start');
     assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-app-app test');
 

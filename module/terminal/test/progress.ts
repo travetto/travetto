@@ -15,7 +15,7 @@ class TerminalProgressTests {
     const first = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
     const second = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
 
-    assert.ok(first.startsWith(`${WAIT_TOKEN} `));
+    assert.startsWith(first, `${WAIT_TOKEN} `);
     assert.includes(first, 'Task 5/10 (50%)');
     assert.includes(second, 'Task 5/10 (50%)');
   }

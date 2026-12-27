@@ -130,7 +130,7 @@ class Simple {
   testTypes() {
     const op = () => [1, 2, 3];
 
-    assert.ok([1, 2, 3].includes(3));
+    assert.includes([1, 2, 3], 3);
     assert.match('a', /[abc]/);
 
     assert.ok(op().includes(3));

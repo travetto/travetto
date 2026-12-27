@@ -76,7 +76,7 @@ class MemoryExpirySuite extends ModelExpirySuite {
     console.log('Final memory', finalMemory / KB);
     total = await this.getSize(ExpiryUser);
     assert.strictEqual(total, 0);
-    assert.ok(finalMemory / KB < 1); // Decreased by 50mb
+    assert.lessThan(finalMemory / KB, 1); // Decreased by 50mb
   }
 }
 

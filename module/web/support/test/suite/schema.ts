@@ -218,7 +218,8 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     assert.strictEqual(response1.context.httpStatusCode, 400);
     assert.match(response1.body?.message ?? '', /Validation errors have occurred/);
     console.error(response1.body);
-    assert.ok(response1.body?.details.errors[0].path.startsWith('user2'));
+    assert.ok(response1.body?.details.errors[0].path);
+    assert.startsWith(response1.body.details.errors[0].path, 'user2');
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { user3: user } } },

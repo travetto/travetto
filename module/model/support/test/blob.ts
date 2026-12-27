@@ -79,8 +79,8 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
 
     const retrieved = await service.getBlob(id);
     const content = await retrieved.text();
-    assert.ok(content.startsWith('abc'));
-    assert.ok(content.endsWith('xyz'));
+    assert.startsWith(content, 'abc');
+    assert.endsWith(content, 'xyz');
 
     const partial = await service.getBlob(id, { start: 10, end: 20 });
     assert.hasSize(partial, 11);
@@ -98,8 +98,8 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     const subContent2 = await partialUnbounded.text();
     const range2 = BinaryMetadataUtil.enforceRange({ start: 10 }, partialUnboundedMeta);
     assert.hasSize(subContent2, range2.end - range2.start + 1);
-    assert.ok(subContent2.startsWith('klm'));
-    assert.ok(subContent2.endsWith('xyz'));
+    assert.startsWith(subContent2, 'klm');
+    assert.endsWith(subContent2, 'xyz');
 
     const partialSingle = await service.getBlob(id, { start: 10, end: 10 });
     const subContent3 = await partialSingle.text();
@@ -109,7 +109,7 @@ export abstract class ModelBlobSuite extends BaseModelSuite<ModelBlobSupport> {
     const partialOverBounded = await service.getBlob(id, { start: 20, end: 40 });
     const subContent4 = await partialOverBounded.text();
     assert.hasSize(subContent4, 6);
-    assert.ok(subContent4.endsWith('xyz'));
+    assert.endsWith(subContent4, 'xyz');
 
     await assert.rejects(() => service.getBlob(id, { start: -10, end: 10 }));
     await assert.rejects(() => service.getBlob(id, { start: 30, end: 37 }));

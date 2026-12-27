@@ -32,8 +32,9 @@ class LlmSupportMcpTest {
     const result = await bindAndValidate(McpInitializeResultSchema, response.result);
     assert.exists(result.capabilities?.tools);
     assert.strictEqual(result.serverInfo?.name, '@travetto/llm-support');
-    assert.ok(result.instructions?.includes('llm_support_recommend'));
-    assert.ok(result.instructions?.includes('runLlmSupportFlow'));
+    assert.ok(result.instructions);
+    assert.includes(result.instructions, 'llm_support_recommend');
+    assert.includes(result.instructions, 'runLlmSupportFlow');
   }
 
   @Test()

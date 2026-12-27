@@ -108,12 +108,12 @@ export class OxlintRulesSuite {
       assert.strictEqual(assertDiagnostics.length, 0);
 
       const updated = await fs.promises.readFile(samplePath, 'utf8');
-      assert.ok(updated.includes("assert(typeof value === 'string');"));
-      assert.ok(updated.includes("assert(typeof value !== 'number');"));
-      assert.ok(updated.includes("assert('string' === typeof value);"));
-      assert.ok(updated.includes("assert(typeof value === 'string');"));
-      assert.ok(updated.includes("assert(typeof value !== 'number');"));
-      assert.ok(updated.includes('assert.strictEqual(value, "hello");'));
+      assert.includes(updated, "assert(typeof value === 'string');");
+      assert.includes(updated, "assert(typeof value !== 'number');");
+      assert.includes(updated, "assert('string' === typeof value);");
+      assert.includes(updated, "assert(typeof value === 'string');");
+      assert.includes(updated, "assert(typeof value !== 'number');");
+      assert.includes(updated, 'assert.strictEqual(value, "hello");');
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
@@ -190,8 +190,8 @@ export class OxlintRulesSuite {
       assert.strictEqual(protocolDiagnostics.length, 0);
 
       const updated = await fs.promises.readFile(samplePath, 'utf8');
-      assert.ok(updated.includes("import path from 'node:path';"));
-      assert.ok(updated.includes("import fs from 'node:fs';"));
+      assert.includes(updated, "import path from 'node:path';");
+      assert.includes(updated, "import fs from 'node:fs';");
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }

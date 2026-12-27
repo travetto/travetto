@@ -174,6 +174,44 @@ export class Assert {
   }
 
   /**
+   * Assert that `actual` starts with `prefix`
+   */
+  static startsWith(actual: string, prefix: string, message?: string): void {
+    AssertCapture.check(
+      actual.startsWith(prefix),
+      'startsWith',
+      this.startsWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" to start with "${prefix}"`,
+          actual,
+          expected: prefix,
+          operator: 'startsWith',
+          stackStartFn: this.startsWith
+        })
+    );
+  }
+
+  /**
+   * Assert that `actual` ends with `suffix`
+   */
+  static endsWith(actual: string, suffix: string, message?: string): void {
+    AssertCapture.check(
+      actual.endsWith(suffix),
+      'endsWith',
+      this.endsWith,
+      () =>
+        new AssertionError({
+          message: message ?? `Expected "${actual}" to end with "${suffix}"`,
+          actual,
+          expected: suffix,
+          operator: 'endsWith',
+          stackStartFn: this.endsWith
+        })
+    );
+  }
+
+  /**
    * Assert that `actual` is strictly greater than `expected`
    */
   static greaterThan(actual: number | bigint, expected: number | bigint, message?: string): void {
