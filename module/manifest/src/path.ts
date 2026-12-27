@@ -11,6 +11,7 @@ export const path = {
   dirname: (file: string): string => toPosix(nativePath.dirname(file)),
   extname: (file: string): string => nativePath.extname(toPosix(file)),
   join: (...parts: string[]): string => toPosix(nativePath.join(...parts)),
+  normalize: (file: string): string => toPosix(nativePath.normalize(file)),
   relative: (from: string, to: string): string => toPosix(nativePath.relative(from, to)),
   resolve: (...parts: string[]): string => toPosix(nativePath.resolve(...parts))
 };

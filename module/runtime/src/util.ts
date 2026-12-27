@@ -1,4 +1,3 @@
-import nativePath from 'node:path';
 import timers from 'node:timers/promises';
 
 import { path } from '@travetto/manifest';
@@ -122,7 +121,7 @@ export class Util {
         const { filename, line, column } = match.groups;
         return {
           message: frameText.split(match[0])[0].trim(),
-          filename: path.toPosix(nativePath.normalize(filename)),
+          filename: path.normalize(filename),
           line: line ? parseInt(line, 10) : 1,
           column: column ? parseInt(column, 10) : 1
         };
