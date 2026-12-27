@@ -49,11 +49,6 @@ declare module '@travetto/runtime' {
      */
     TRV_LOG_LEVEL: LogInput;
     /**
-     * Should break on first line of a method when using the @DebugBreak decorator
-     * @default false
-     */
-    TRV_DEBUG_BREAK: boolean;
-    /**
      * Automatically run `trvc -b` before executing `trv` (defaults to `true` in CI and for `pack`, `pack:*`, `lint`, `lint:*`, and `test`; set `false` to opt out). Set to `false` for child processes after building.
      * @default false
      */

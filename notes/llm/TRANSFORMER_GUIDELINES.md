@@ -74,7 +74,6 @@ The visitor recognizes these AST node types (the `TransformerType` union):
 | `support/transformer.function-metadata.ts`   | `@travetto/runtime` | Registers class/function metadata (hash, line ranges)                   |
 | `support/transformer.concrete-type.ts`       | `@travetto/runtime` | Resolves `toConcrete<T>()` calls and `@concrete` interfaces             |
 | `support/transformer.console-log.ts`         | `@travetto/runtime` | Rewrites `console.*` calls to framework logging with source location    |
-| `support/transformer.debug-method.ts`        | `@travetto/runtime` | Injects conditional `debugger` statements into `@DebugBreak` methods    |
 | `support/transformer.dynamic-import.ts`      | `@travetto/runtime` | Normalizes dynamic `import()` module specifiers                         |
 | `support/transformer.schema.ts`              | `@travetto/schema`  | Processes `@Schema` classes — registers fields, types, methods          |
 | `support/transformer.assert.ts`              | `@travetto/test`    | Instruments `assert()` calls in test methods for rich error reporting   |
@@ -160,7 +159,6 @@ static {
 **Decorator-targeted handlers** (with `target` parameter) only run on nodes decorated with specific decorators. The target strings are matched against the decorator's `@augments` JSDoc tags. Examples:
 
 - `TransformerHandler(this, this.startSchema, 'before', 'class', ['Schema'])` — only runs on classes with decorators that have `@augments \`@travetto/schema:Schema\`` in their JSDoc.
-- `TransformerHandler(this, this.debugOnEntry, 'before', 'method', ['DebugBreak'])` — only runs on methods with `@DebugBreak`-augmented decorators.
 
 ### The @augments Convention
 

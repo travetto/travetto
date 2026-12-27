@@ -165,18 +165,50 @@ class TestRunnerFeature extends BaseFeature {
     const prettyFile = file.replace(`${Workspace.path}/`, '');
     const module = Workspace.workspaceIndex.findModuleForArbitraryFile(file)!;
 
-    await RunUtil.debug({
+    const targetLine = line - 1;
+    const hasBreakpoint = vscode.debug.breakpoints.some(
+      breakpoint =>
+        breakpoint instanceof vscode.SourceBreakpoint &&
+        breakpoint.location.uri.toString() === editor.document.uri.toString() &&
+        breakpoint.location.range.start.line === targetLine
+    );
+    const temporaryBreakpoint = hasBreakpoint
+      ? undefined
+      : new vscode.SourceBreakpoint(new vscode.Location(editor.document.uri, new vscode.Position(targetLine, 0)), true);
+
+    const sessionName = `Debug Travetto Test - ${prettyFile}`;
+    let cleanup: vscode.Disposable | undefined;
+    const removeTemporaryBreakpoint = (): void => {
+      if (temporaryBreakpoint) {
+        vscode.debug.removeBreakpoints([temporaryBreakpoint]);
+      }
+      cleanup?.dispose();
+    };
+
+    if (temporaryBreakpoint) {
+      vscode.debug.addBreakpoints([temporaryBreakpoint]);
+      cleanup = vscode.debug.onDidTerminateDebugSession(session => {
+        if (session.name === sessionName) {
+          removeTemporaryBreakpoint();
+        }
+      });
+    }
+
+    const started = await RunUtil.debug({
       useCli: true,
-      name: `Debug Travetto Test - ${prettyFile}`,
+      name: sessionName,
       main: 'test:direct',
       args: [prettyFile, `${line}`],
       module: module.name,
       env: {
         ...Env.TRV_TEST_PHASE_TIMEOUT.export('5m'),
-        ...Env.TRV_TEST_TIMEOUT.export('1h'),
-        ...Env.TRV_DEBUG_BREAK.export(true)
+        ...Env.TRV_TEST_TIMEOUT.export('1h')
       }
     });
+
+    if (!started) {
+      removeTemporaryBreakpoint();
+    }
   }
 
   /**

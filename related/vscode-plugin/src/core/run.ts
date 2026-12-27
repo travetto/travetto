@@ -77,11 +77,12 @@ export class RunUtil {
   }
 
   /** Debug a given config */
-  static async debug(config: LaunchConfig): Promise<void> {
+  static async debug(config: LaunchConfig): Promise<boolean> {
     try {
-      await vscode.debug.startDebugging(Workspace.folder, this.buildDebugConfig(config));
+      return await vscode.debug.startDebugging(Workspace.folder, this.buildDebugConfig(config));
     } catch (error) {
       vscode.window.showErrorMessage(error instanceof Error ? error.message : JSONUtil.toUTF8(error));
+      return false;
     }
   }
 }

@@ -248,7 +248,7 @@ export class UtilTest {
 
     // The first frame should point back to this file
     assert.ok(parts[0].filename.endsWith('runtime/test/util.ts'));
-    assert.strictEqual(parts[0].line, 235);
+    assert.strictEqual(parts[0].line, 236);
     assert.strictEqual(parts[0].column, 17);
   }
 
