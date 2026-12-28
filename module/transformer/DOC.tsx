@@ -17,7 +17,7 @@ export const text = () => (
       <c.Code title="Sample tsconfig.json" src={JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, undefined, 2)} />
       <c.Note>
         In monorepos where a package&apos;s dev, test, or doc dependencies would introduce a circular TypeScript project reference (
-        {d.input('TS6202')}), {d.module('Repo')}&apos;s sync script automatically splits those files into a separate{' '}
+        {d.input('TS6202')}), the {d.method('trv-sync-tsconfig')} script automatically splits those files into a separate{' '}
         {d.path('tsconfig.dev.json')} extending {d.path('tsconfig.trv.json')}. Non-cyclic packages keep a single {d.path('tsconfig.json')}.
       </c.Note>
     </c.Section>

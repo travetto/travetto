@@ -28,7 +28,7 @@ Because working with the <a target="_blank" class="external-link" href="https://
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
 
-<p class="note"><strong>Note</strong> In monorepos where a package's dev, test, or doc dependencies would introduce a circular TypeScript project reference (<code class="item input">TS6202</code>), <a class="module-link" routerLink="/docs/repo" title="Monorepo utilities">Repo</a>'s sync script automatically splits those files into a separate <code class="item path">tsconfig.dev.json</code> extending <code class="item path">tsconfig.trv.json</code>. Non-cyclic packages keep a single <code class="item path">tsconfig.json</code>.</p>
+<p class="note"><strong>Note</strong> In monorepos where a package's dev, test, or doc dependencies would introduce a circular TypeScript project reference (<code class="item input">TS6202</code>), the <code class="item method">trv-sync-tsconfig</code> script automatically splits those files into a separate <code class="item path">tsconfig.dev.json</code> extending <code class="item path">tsconfig.trv.json</code>. Non-cyclic packages keep a single <code class="item path">tsconfig.json</code>.</p>
 
 <h2 id="monorepos-and-idempotency">Monorepos and Idempotency</h2>
 

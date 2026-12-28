@@ -17,10 +17,15 @@
     "url": "git+https://github.com/travetto/travetto.git",
     "directory": "module/transformer"
   },
+  "bin": {
+    "trv-sync-tsconfig": "./bin/sync-tsconfig.js"
+  },
   "files": [
     "dist/index.*",
     "dist/src",
+    "dist/support",
     "!dist/**/*.d.ts.map",
+    "bin",
     "tsconfig.trv.json"
   ],
   "type": "module",
