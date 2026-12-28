@@ -195,4 +195,49 @@ class RepoSyncTsconfigTests {
       await fs.rm(fixtureRoot, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyNonMonorepoBootstrap() {
+    const fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'transformer-single-sync-tsconfig-')));
+    const originalModule = process.env.TRV_MODULE;
+    try {
+      delete process.env.TRV_MODULE;
+      await writeJson(path.join(fixtureRoot, 'package.json'), {
+        name: 'single-app-fixture',
+        type: 'module'
+      });
+
+      const firstResult = await syncTsconfigs(fixtureRoot);
+      assert.strictEqual(firstResult.total, 1);
+      assert.deepStrictEqual(firstResult.written, ['tsconfig.json']);
+
+      const generated = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
+        extends: string;
+      };
+      assert.deepStrictEqual(generated, {
+        extends: '@travetto/transformer/tsconfig.trv.json'
+      });
+
+      await writeJson(path.join(fixtureRoot, 'tsconfig.json'), {
+        extends: '@travetto/transformer/tsconfig.trv.json',
+        compilerOptions: { strict: false }
+      });
+
+      const secondResult = await syncTsconfigs(fixtureRoot);
+      assert.strictEqual(secondResult.total, 1);
+      assert.hasSize(secondResult.written, 0);
+
+      const preserved = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
+        compilerOptions?: { strict?: boolean };
+      };
+      assert.strictEqual(preserved.compilerOptions?.strict, false);
+    } finally {
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
+      await fs.rm(fixtureRoot, { recursive: true, force: true });
+    }
+  }
 }

@@ -89,13 +89,15 @@ async function loadManifest(): Promise<typeof ManifestModule> {
 /**
  * Discover workspace root and all workspace modules via @travetto/manifest
  */
-async function discoverWorkspaceModules(startDirectory: string): Promise<{ workspaceRoot: string; modules: WorkspaceModule[] }> {
+async function discoverWorkspaceModules(
+  startDirectory: string
+): Promise<{ workspaceRoot: string; mono: boolean; modules: WorkspaceModule[] }> {
   const { getManifestContext, PackageUtil } = await loadManifest();
   const context = getManifestContext(startDirectory);
-  if (!context.workspace.mono) {
-    throw new Error(`Unable to locate monorepo workspace root from ${startDirectory}`);
-  }
   const workspaceRoot = context.workspace.path;
+  if (!context.workspace.mono) {
+    return { workspaceRoot, mono: false, modules: [] };
+  }
   const workspaceEntries = PackageUtil.queryWorkspaces(context);
   const discovered: WorkspaceModule[] = [];
 
@@ -120,6 +122,7 @@ async function discoverWorkspaceModules(startDirectory: string): Promise<{ works
 
   return {
     workspaceRoot,
+    mono: true,
     modules: discovered.toSorted((left, right) => left.sourceFolder.localeCompare(right.sourceFolder))
   };
 }
@@ -226,7 +229,18 @@ async function removeIfExists(filePath: string): Promise<void> {
  * Synchronize per-module tsconfig.json, cycle-breaking tsconfig.dev.json, leaf tsconfigs, tsconfig.root.json, and root tsconfig.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
-  const { workspaceRoot, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
+  const { workspaceRoot, mono, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
+
+  if (!mono) {
+    const rootTsconfigPath = path.resolve(workspaceRoot, 'tsconfig.json');
+    try {
+      await fs.access(rootTsconfigPath);
+      return { written: [], total: 1 };
+    } catch {
+      await fs.writeFile(rootTsconfigPath, `${JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, null, 2)}\n`, 'utf8');
+      return { written: ['tsconfig.json'], total: 1 };
+    }
+  }
 
   const publishableByName = new Map(workspaceModules.filter(module => !module.internal).map(module => [module.name, module]));
   const publishableNames = new Set(publishableByName.keys());
