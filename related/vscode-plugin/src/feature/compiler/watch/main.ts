@@ -1,4 +1,5 @@
 import type { ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 import * as vscode from 'vscode';
 
@@ -127,6 +128,26 @@ export class CompilerWatchFeature extends BaseFeature {
     this.#start();
   }
 
+  async #viewOutput(): Promise<void> {
+    const currentDocument = vscode.window.activeTextEditor?.document;
+    if (!currentDocument) {
+      return;
+    }
+
+    const file = currentDocument.uri.fsPath;
+    const resolved = Workspace.resolveManifestIndexFileFromFile(file);
+    const outputFile = resolved?.[1].outputFilePath;
+    if (outputFile && existsSync(outputFile)) {
+      const document = await vscode.workspace.openTextDocument(outputFile);
+      await vscode.window.showTextDocument(document);
+      return;
+    }
+
+    const message = `Compiled output does not exist for ${outputFile ?? file}`;
+    this.#output?.appendLine(message);
+    void vscode.window.showWarningMessage(message);
+  }
+
   activate(context: vscode.ExtensionContext): void {
     this.#output = vscode.window.createOutputChannel('Travetto Compiler');
     this.#statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
@@ -137,6 +158,7 @@ export class CompilerWatchFeature extends BaseFeature {
     this.register('restart', () => this.#restart());
     this.register('stop', () => this.#stop());
     this.register('showOutput', () => this.#output?.show(true));
+    this.register('viewOutput', () => this.#viewOutput());
 
     const autoWatch = vscode.workspace.getConfiguration('travetto.compiler').get<boolean>('autoWatch', true);
     const hasActiveWatchTask = vscode.tasks.taskExecutions.some(
