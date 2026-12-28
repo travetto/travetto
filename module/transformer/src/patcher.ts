@@ -48,21 +48,26 @@ const isFunctionLike = (node: ts.Node): node is FunctionLikeNode =>
 
 const LEADING_JSX_PRAGMA_PATTERN = /^\s*(?:\/\*\*?[^]*?@jsx[^\n*]*?\*\/\s*)+/;
 
+export interface PreparedPatch {
+  patchedCode: string;
+  patchMapJson?: string;
+  usedFallback: boolean;
+}
+
 /**
  * Patches transformed AST subtrees onto original source text via MagicString
  * and composes the resulting patch source map with TS 7.1 `transpileModule` output.
  */
 export class AstPatcher {
   /**
-   * Patch transformed AST onto original source, transpile to JS, and compose exact source map
+   * Collect and apply AST patch edits onto original source text before transpilation
    */
-  static patchAndTranspile(
+  static prepare(
     api: tss.API,
     originalSourceFile: ts.SourceFile,
     transformedSourceFile: ts.SourceFile,
-    compilerOptions: tss.RawCompilerOptions,
     metadata: SourceMapMetadata
-  ): PatchTranspileResult {
+  ): PreparedPatch {
     let patchedCode: string | undefined;
     let patchMapJson: string | undefined;
     let usedFallback = false;
@@ -85,19 +90,27 @@ export class AstPatcher {
         leadingJsxPragmas && !printedRaw.trimStart().startsWith(leadingJsxPragmas) ? `${leadingJsxPragmas}\n${printedRaw}` : printedRaw;
     }
 
-    const transpiled = api.transpileModule(patchedCode, {
-      fileName: originalSourceFile.fileName,
-      compilerOptions
-    });
+    return { patchedCode, patchMapJson, usedFallback };
+  }
 
+  /**
+   * Compose the patch source map with the transpileModule output source map
+   */
+  static compose(
+    transpiled: tss.TranspileOutput,
+    originalSourceFile: ts.SourceFile,
+    compilerOptions: tss.RawCompilerOptions,
+    metadata: SourceMapMetadata,
+    prepared: PreparedPatch
+  ): PatchTranspileResult {
     if (!transpiled.sourceMapText) {
-      return { outputText: transpiled.outputText, usedFallback };
+      return { outputText: transpiled.outputText, usedFallback: prepared.usedFallback };
     }
 
     const composedMapText =
-      !usedFallback && patchMapJson
+      !prepared.usedFallback && prepared.patchMapJson
         ? this.#composeSourceMaps(
-            patchMapJson,
+            prepared.patchMapJson,
             transpiled.sourceMapText,
             metadata,
             compilerOptions.inlineSources ? originalSourceFile.text : undefined
@@ -107,8 +120,26 @@ export class AstPatcher {
     return {
       outputText: transpiled.outputText,
       sourceMapText: composedMapText,
-      usedFallback
+      usedFallback: prepared.usedFallback
     };
+  }
+
+  /**
+   * Patch transformed AST onto original source, transpile to JS, and compose exact source map
+   */
+  static patchAndTranspile(
+    api: tss.API,
+    originalSourceFile: ts.SourceFile,
+    transformedSourceFile: ts.SourceFile,
+    compilerOptions: tss.RawCompilerOptions,
+    metadata: SourceMapMetadata
+  ): PatchTranspileResult {
+    const prepared = this.prepare(api, originalSourceFile, transformedSourceFile, metadata);
+    const transpiled = api.transpileModule(prepared.patchedCode, {
+      fileName: originalSourceFile.fileName,
+      compilerOptions
+    });
+    return this.compose(transpiled, originalSourceFile, compilerOptions, metadata, prepared);
   }
 
   static #composeSourceMaps(patchMapJson: string, transpileMapJson: string, metadata: SourceMapMetadata, sourceContent?: string): string {

@@ -260,6 +260,73 @@ export class CompilerState {
     }
   }
 
+  async #compileBatch(
+    entries: CompileStateEntry[],
+    needsNewProgram: boolean
+  ): Promise<{ results: { sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }[]; emittedNewDeclaration: boolean }> {
+    const start = Date.now();
+    const hadDeclarations = new Map<string, boolean>();
+    for (const entry of entries) {
+      this.#failures.delete(entry.sourceFilePath);
+      const declarationFile = this.#getDeclarationFile(entry.sourceFilePath, entry, 'ts');
+      hadDeclarations.set(entry.sourceFilePath, this.#fileExists(declarationFile));
+    }
+
+    const batchResult = await this.#tsProgram.withProgram(
+      () => this.getAllFiles(),
+      needsNewProgram,
+      async program => {
+        const items: { sourceFile: ts.SourceFile; transformed: ts.SourceFile; outputFile: string }[] = [];
+        for (const entry of entries) {
+          const tsSourceFile = program.getSourceFile(entry.sourceFilePath);
+          if (!tsSourceFile) {
+            continue;
+          }
+          const transformed = this.#noEmit ? tsSourceFile : this.#tsProgram.transformerManager.transform(tsSourceFile);
+          items.push({ sourceFile: tsSourceFile, transformed, outputFile: entry.outputFilePath });
+        }
+        return CompilerEmitUtil.emitSourceFiles({
+          api: this.#tsProgram.api,
+          program,
+          compilerOptions: this.#tsProgram.compilerOptions,
+          workspacePath: this.#workspacePath,
+          items,
+          checkOnly: this.#noEmit
+        });
+      }
+    );
+
+    let emittedNewDeclaration = false;
+    const perFileDuration = entries.length ? Math.round((Date.now() - start) / entries.length) : 0;
+    const results: { sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }[] = [];
+
+    for (const entry of entries) {
+      const result = batchResult.get(entry.sourceFilePath);
+      if (!result) {
+        results.push({ sourceFilePath: entry.sourceFilePath, diagnostics: [], duration: perFileDuration });
+        continue;
+      }
+      const skipEmit = this.#noEmit || (result.diagnostics.length > 0 && this.#tsProgram.getNoEmitOnError());
+      if (!skipEmit) {
+        for (const output of result.outputs) {
+          this.writeFile(output.outputLocation, output.text);
+        }
+        if (!hadDeclarations.get(entry.sourceFilePath)) {
+          const declarationFile = this.#getDeclarationFile(entry.sourceFilePath, entry, 'ts');
+          if (this.#fileExists(declarationFile)) {
+            emittedNewDeclaration = true;
+          }
+        }
+      }
+      if (result.diagnostics.length) {
+        this.#failures.set(entry.sourceFilePath, result.diagnostics.length);
+      }
+      results.push({ sourceFilePath: entry.sourceFilePath, diagnostics: result.diagnostics, duration: perFileDuration });
+    }
+
+    return { results, emittedNewDeclaration };
+  }
+
   async *compileAffectedFiles(
     changedFiles: string[]
   ): AsyncGenerator<{ sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }> {
@@ -268,9 +335,51 @@ export class CompilerState {
       initialSet.add(failedFile);
     }
 
-    const queue = new Set<string>(
-      [...initialSet].toSorted((left, right) => (this.#sourceToEntry.get(left)?.order ?? 0) - (this.#sourceToEntry.get(right)?.order ?? 0))
+    const sortedFiles = [...initialSet].toSorted(
+      (left, right) => (this.#sourceToEntry.get(left)?.order ?? 0) - (this.#sourceToEntry.get(right)?.order ?? 0)
     );
+
+    if (!this.#watch) {
+      const tiers = new Map<number, CompileStateEntry[]>();
+      const nonTsFiles: string[] = [];
+      for (const file of sortedFiles) {
+        const entry = this.#sourceToEntry.get(file);
+        const type = ManifestModuleUtil.getFileType(entry?.moduleFile ?? file);
+        if (entry && type === 'ts') {
+          tiers.getOrInsert(entry.order, []).push(entry);
+        } else {
+          nonTsFiles.push(file);
+        }
+      }
+
+      for (const file of nonTsFiles) {
+        const start = Date.now();
+        const diagnostics = (await this.compileSourceFile(file)) ?? [];
+        yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
+      }
+
+      let needsNewProgram = true;
+      for (const tierEntries of tiers.values()) {
+        try {
+          const { results, emittedNewDeclaration } = await this.#compileBatch(tierEntries, needsNewProgram);
+          needsNewProgram = emittedNewDeclaration;
+          for (const result of results) {
+            yield result;
+          }
+        } catch {
+          // Fall back to per-file emit if a batch throws (e.g., I/O blocker on one file)
+          for (const entry of tierEntries) {
+            const start = Date.now();
+            const diagnostics = (await this.compileSourceFile(entry.sourceFilePath, needsNewProgram)) ?? [];
+            needsNewProgram = false;
+            yield { sourceFilePath: entry.sourceFilePath, diagnostics, duration: Date.now() - start };
+          }
+        }
+      }
+      return;
+    }
+
+    const queue = new Set<string>(sortedFiles);
 
     const processed = new Set<string>();
     const propagatedDeclarationChanges = new Set<string>();
