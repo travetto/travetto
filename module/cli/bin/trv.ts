@@ -48,6 +48,24 @@ if (shouldAutoBuild) {
     }
   }
   if (compilerPackage) {
+    if (!existsSync(path.join(process.cwd(), 'tsconfig.json'))) {
+      let transformerPackage: string | undefined;
+      try {
+        transformerPackage = createRequire(compilerPackage).resolve('@travetto/transformer/package.json');
+      } catch {
+        // Ignore if transformer package cannot be resolved
+      }
+      if (transformerPackage) {
+        const syncTsconfig = path.resolve(path.dirname(transformerPackage), 'bin/sync-tsconfig.js');
+        const syncResult = spawnSync(process.argv0, [syncTsconfig], { stdio: 'inherit' });
+        if (syncResult.error) {
+          throw syncResult.error;
+        }
+        if (syncResult.status !== 0) {
+          process.exit(syncResult.status ?? 1);
+        }
+      }
+    }
     const trvc = path.resolve(path.dirname(compilerPackage), 'bin/trvc.js');
     const result = spawnSync(process.argv0, [trvc, '-b'], { stdio: 'inherit' });
     if (result.error) {

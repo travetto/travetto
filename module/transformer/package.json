@@ -18,12 +18,12 @@
     "directory": "module/transformer"
   },
   "bin": {
-    "trv-sync-tsconfig": "./bin/sync-tsconfig.js"
+    "trv-sync-tsconfig": "bin/sync-tsconfig.js"
   },
   "files": [
     "dist/index.*",
     "dist/src",
-    "dist/support",
+    "dist/bin",
     "!dist/**/*.d.ts.map",
     "bin",
     "tsconfig.trv.json"

@@ -1,6 +1,5 @@
 import type { Readable } from 'node:stream';
 
-// biome-ignore lint/suspicious/noExplicitAny: This is the any reference we use explicitly
 export type Any = any;
 
 export type AnyMap = { [key: string]: Any };
@@ -71,9 +70,7 @@ export const hasFunction =
 
 export const hasToJSON = hasFunction<{ toJSON(): object }>('toJSON');
 
-// biome-ignore lint/complexity/noUselessTypeConstraint: Unknown behaves slightly differently when being used for an inferred type
 export function toConcrete<T extends unknown>(): Class<T> {
-  // biome-ignore lint/complexity/noArguments: We want to use arguments here
   return arguments[0];
 }
 

@@ -2,7 +2,6 @@ type MethodKeys<C extends {}> = {
   [METHOD in keyof C]: C[METHOD] extends Function ? METHOD : never;
 }[keyof C];
 
-// biome-ignore lint/suspicious/noExplicitAny: Type safety for multiple environments (web, node)
 type Any = any;
 type PromiseFn = (...args: Any) => Promise<unknown>;
 type PromiseResult<V extends PromiseFn> = Awaited<ReturnType<V>>;
