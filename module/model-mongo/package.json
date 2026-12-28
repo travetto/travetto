@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-mongo",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "Mongo backing for the travetto model module.",
   "keywords": [
     "database",

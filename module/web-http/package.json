@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-http",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "Web HTTP Server Support",
   "keywords": [
     "http",

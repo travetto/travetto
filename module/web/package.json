@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "Declarative support for creating Web Applications",
   "keywords": [
     "decorators",

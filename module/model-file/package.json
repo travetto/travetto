@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-file",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "File system backing for the travetto model module.",
   "keywords": [
     "datastore",

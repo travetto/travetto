@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-connect",
-  "version": "9.0.0-alpha.4",
+  "version": "9.0.0-alpha.5",
   "description": "Web integration for Connect-Like Resources",
   "keywords": [
     "connect",
