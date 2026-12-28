@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-memory",
-  "version": "9.0.0-alpha.5",
+  "version": "9.0.0-alpha.6",
   "description": "Memory backing for the travetto model module.",
   "keywords": [
     "datastore",
