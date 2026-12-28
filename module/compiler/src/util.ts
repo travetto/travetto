@@ -35,27 +35,26 @@ export class CompilerUtil {
   }
 
   /**
-   * Discover all workspace source entries from tsconfig.solution.json references (or root tsconfig.json)
+   * Discover all workspace source entries from root tsconfig.json project references (or root tsconfig.json itself)
    */
   static discoverWorkspaceEntries(workspacePath: string, outputFolder: string = DEFAULT_OUTPUT_FOLDER): CompilerSourceEntry[] {
     const api = new tss.API({ cwd: workspacePath });
     const seen = new Map<string, CompilerSourceEntry>();
     try {
-      const solutionFile = path.resolve(workspacePath, 'tsconfig.solution.json');
+      const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
       const configFiles: string[] = [];
 
-      if (existsSync(solutionFile)) {
-        const solution = api.parseConfigFile(solutionFile);
-        for (const reference of solution.projectReferences ?? []) {
-          const target = path.resolve(reference.path);
-          const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
-          if (existsSync(candidate)) {
-            configFiles.push(candidate);
+      if (existsSync(rootConfig)) {
+        const parsedRoot = api.parseConfigFile(rootConfig);
+        if (parsedRoot.projectReferences?.length) {
+          for (const reference of parsedRoot.projectReferences) {
+            const target = path.resolve(reference.path);
+            const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
+            if (existsSync(candidate)) {
+              configFiles.push(candidate);
+            }
           }
-        }
-      } else {
-        const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
-        if (existsSync(rootConfig)) {
+        } else {
           configFiles.push(rootConfig);
         }
       }
