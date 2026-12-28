@@ -315,6 +315,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   const { include: _include, ...rootRest } = existingRoot ?? {};
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
+    extends: toRelativeExtend(workspaceRoot, baseTsconfigPath),
     files: [],
     references: rootReferences
   });

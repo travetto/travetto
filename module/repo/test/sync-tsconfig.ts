@@ -74,10 +74,12 @@ class RepoSyncTsconfigTests {
       assert.hasSize(firstResult.written, 5);
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
+        extends: string;
         files: string[];
         references: { path: string }[];
       };
       assert.deepStrictEqual(solutionTsconfig, {
+        extends: './node_modules/@travetto/transformer/tsconfig.trv.json',
         files: [],
         references: [{ path: 'apps/demo' }, { path: 'packages/app-lib' }, { path: 'packages/core' }, { path: 'tsconfig.root.json' }]
       });
