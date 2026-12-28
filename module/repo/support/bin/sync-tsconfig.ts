@@ -297,6 +297,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
       compilerOptions: {
         composite: false,
         noEmit: true,
+        rewriteRelativeImportExtensions: false,
         rootDir: '.'
       },
       include: sortedParents.flatMap(parent => TEST_AND_DOCUMENT_PATTERNS.map(pattern => prefixParent(parent, pattern))),
