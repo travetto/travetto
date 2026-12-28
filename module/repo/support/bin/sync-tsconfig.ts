@@ -27,18 +27,12 @@ type WorkspaceModule = {
 };
 
 const WORKSPACE_IMPORT_PATTERN = /(?:from|import\s*\(|import)\s*['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/g;
+const PACKAGE_SOURCE_PATTERNS = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
+const PACKAGE_EXCLUDE_PATTERNS = ['support/fixtures/**', 'support/resources/**'];
 const TEST_AND_DOCUMENT_PATTERNS = ['test/**/*.ts', 'test/**/*.tsx', 'doc/**/*.ts', 'doc/**/*.tsx', 'DOC.tsx'];
 const TEST_EXCLUDE_PATTERNS = ['test/fixtures/**'];
-const LEAF_SOURCE_PATTERNS = [
-  'index.ts',
-  'src/**/*.ts',
-  'src/**/*.tsx',
-  'bin/**/*.ts',
-  'support/**/*.ts',
-  'support/**/*.tsx',
-  ...TEST_AND_DOCUMENT_PATTERNS
-];
-const LEAF_EXCLUDE_PATTERNS = ['support/fixtures/**', 'support/resources/**', ...TEST_EXCLUDE_PATTERNS];
+const LEAF_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PATTERNS];
+const LEAF_EXCLUDE_PATTERNS = [...PACKAGE_EXCLUDE_PATTERNS, ...TEST_EXCLUDE_PATTERNS];
 
 /**
  * Normalize path separators to forward slashes
@@ -195,7 +189,41 @@ async function writeIfChanged(filePath: string, payload: Record<string, unknown>
 }
 
 /**
- * Synchronize per-module tsconfig.json, tsconfig.dev.json, leaf tsconfigs, tsconfig.root.json, and root tsconfig.json
+ * Return true if adding edges from source to any target would create a cycle in the reference graph
+ */
+function wouldCreateCycle(adjacency: Map<string, Set<string>>, source: string, targets: Iterable<string>): boolean {
+  const queue = [...targets];
+  const visited = new Set<string>();
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    if (current === source) {
+      return true;
+    }
+    if (visited.has(current)) {
+      continue;
+    }
+    visited.add(current);
+    const neighbors = adjacency.get(current);
+    if (neighbors) {
+      for (const neighbor of neighbors) {
+        if (!visited.has(neighbor)) {
+          queue.push(neighbor);
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Remove a stale generated file if it exists
+ */
+async function removeIfExists(filePath: string): Promise<void> {
+  await fs.rm(filePath, { force: true });
+}
+
+/**
+ * Synchronize per-module tsconfig.json, cycle-breaking tsconfig.dev.json, leaf tsconfigs, tsconfig.root.json, and root tsconfig.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
   const { workspaceRoot, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
@@ -204,8 +232,18 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   const publishableNames = new Set(publishableByName.keys());
   const transformerRoot = resolveTransformerRoot(workspaceRoot, publishableByName);
   const baseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv.json');
-  const packageBaseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv-package.json');
-  const devBaseTsconfigPath = path.resolve(transformerRoot, 'tsconfig.trv-dev.json');
+
+  const activeReferences = new Map<string, Set<string>>();
+  for (const module of publishableByName.values()) {
+    const coreNames = [
+      ...Object.keys(module.packageManifest.dependencies ?? {}),
+      ...Object.keys(module.packageManifest.peerDependencies ?? {})
+    ];
+    activeReferences.set(
+      module.name,
+      new Set(collectDependencies(coreNames, publishableByName, module.name).map(dependency => dependency.name))
+    );
+  }
 
   const rootReferences: TsconfigReference[] = [];
   const written: string[] = [];
@@ -225,38 +263,86 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
       ...Object.keys(packageManifest.peerDependencies ?? {})
     ];
     const allDeclaredNames = [...coreDependencyNames, ...Object.keys(packageManifest.devDependencies ?? {})];
+    const devTsconfigPath = path.resolve(module.sourcePath, 'tsconfig.dev.json');
 
     if (!module.internal) {
-      const coreReferences = collectDependencies(coreDependencyNames, publishableByName, module.name).map(dependency => ({
+      const testAndDocumentEntries = await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath, TEST_EXCLUDE_PATTERNS);
+      const coreDependencies = collectDependencies(coreDependencyNames, publishableByName, module.name);
+      const coreReferences = coreDependencies.map(dependency => ({
         path: toRelativeReference(module.sourcePath, dependency.sourcePath)
       }));
 
-      const moduleTsconfig: Record<string, unknown> = {
-        extends: toRelativeExtend(module.sourcePath, packageBaseTsconfigPath),
-        ...(coreReferences.length ? { references: coreReferences } : {})
-      };
-      await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), moduleTsconfig);
-      rootReferences.push({ path: module.sourceFolder });
-
-      const testAndDocumentEntries = await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath, TEST_EXCLUDE_PATTERNS);
-      if (testAndDocumentEntries.length > 0) {
+      if (testAndDocumentEntries.length === 0) {
+        const moduleTsconfig: Record<string, unknown> = {
+          extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
+          compilerOptions: {
+            composite: true
+          },
+          include: PACKAGE_SOURCE_PATTERNS,
+          exclude: PACKAGE_EXCLUDE_PATTERNS,
+          ...(coreReferences.length ? { references: coreReferences } : {})
+        };
+        await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), moduleTsconfig);
+        await removeIfExists(devTsconfigPath);
+        rootReferences.push({ path: module.sourceFolder });
+      } else {
         const importedNames = await scanWorkspaceImports(
           testAndDocumentEntries.map(file => path.resolve(module.sourcePath, file)),
           publishableNames,
           module.name
         );
-        const devDependencyReferences = collectDependencies([...allDeclaredNames, ...importedNames], publishableByName, module.name).map(
-          dependency => ({
-            path: toRelativeReference(module.sourcePath, dependency.sourcePath)
-          })
-        );
+        const devDependencies = collectDependencies([...allDeclaredNames, ...importedNames], publishableByName, module.name);
+        const currentReferences = activeReferences.get(module.name)!;
+        const extraDevNames = devDependencies.map(dependency => dependency.name).filter(name => !currentReferences.has(name));
+        const needsDevSplit = wouldCreateCycle(activeReferences, module.name, extraDevNames);
 
-        const devTsconfig: Record<string, unknown> = {
-          extends: toRelativeExtend(module.sourcePath, devBaseTsconfigPath),
-          references: [{ path: '.' }, ...devDependencyReferences]
-        };
-        await recordWrite(path.resolve(module.sourcePath, 'tsconfig.dev.json'), devTsconfig);
-        rootReferences.push({ path: `${module.sourceFolder}/tsconfig.dev.json` });
+        if (!needsDevSplit) {
+          for (const name of extraDevNames) {
+            currentReferences.add(name);
+          }
+          const combinedReferences = devDependencies.map(dependency => ({
+            path: toRelativeReference(module.sourcePath, dependency.sourcePath)
+          }));
+          const moduleTsconfig: Record<string, unknown> = {
+            extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
+            compilerOptions: {
+              composite: true
+            },
+            include: LEAF_SOURCE_PATTERNS,
+            exclude: LEAF_EXCLUDE_PATTERNS,
+            ...(combinedReferences.length ? { references: combinedReferences } : {})
+          };
+          await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), moduleTsconfig);
+          await removeIfExists(devTsconfigPath);
+          rootReferences.push({ path: module.sourceFolder });
+        } else {
+          const moduleTsconfig: Record<string, unknown> = {
+            extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
+            compilerOptions: {
+              composite: true
+            },
+            include: PACKAGE_SOURCE_PATTERNS,
+            exclude: PACKAGE_EXCLUDE_PATTERNS,
+            ...(coreReferences.length ? { references: coreReferences } : {})
+          };
+          await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), moduleTsconfig);
+          rootReferences.push({ path: module.sourceFolder });
+
+          const devDependencyReferences = devDependencies.map(dependency => ({
+            path: toRelativeReference(module.sourcePath, dependency.sourcePath)
+          }));
+          const devTsconfig: Record<string, unknown> = {
+            extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
+            compilerOptions: {
+              composite: false
+            },
+            include: TEST_AND_DOCUMENT_PATTERNS,
+            exclude: TEST_EXCLUDE_PATTERNS,
+            references: [{ path: '.' }, ...devDependencyReferences]
+          };
+          await recordWrite(devTsconfigPath, devTsconfig);
+          rootReferences.push({ path: `${module.sourceFolder}/tsconfig.dev.json` });
+        }
       }
     } else {
       const leafEntries = await collectGlob(LEAF_SOURCE_PATTERNS, module.sourcePath, LEAF_EXCLUDE_PATTERNS);
@@ -284,13 +370,13 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
         ...(leafReferences.length ? { references: leafReferences } : {})
       };
       await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), leafTsconfig);
+      await removeIfExists(devTsconfigPath);
       rootReferences.push({ path: module.sourceFolder });
     }
   }
 
   rootReferences.sort((left, right) => left.path.localeCompare(right.path));
-  const rootPatterns = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
-  const rootEntries = await collectGlob(rootPatterns, workspaceRoot, ['support/fixtures/**', 'support/resources/**']);
+  const rootEntries = await collectGlob(PACKAGE_SOURCE_PATTERNS, workspaceRoot, PACKAGE_EXCLUDE_PATTERNS);
   const importedNames =
     rootEntries.length > 0
       ? await scanWorkspaceImports(
@@ -303,7 +389,12 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
     path: toRelativeReference(workspaceRoot, dependency.sourcePath)
   }));
   const rootProjectTsconfig: Record<string, unknown> = {
-    extends: toRelativeExtend(workspaceRoot, packageBaseTsconfigPath),
+    extends: toRelativeExtend(workspaceRoot, baseTsconfigPath),
+    compilerOptions: {
+      composite: true
+    },
+    include: PACKAGE_SOURCE_PATTERNS,
+    exclude: PACKAGE_EXCLUDE_PATTERNS,
     ...(rootProjectReferences.length ? { references: rootProjectReferences } : {})
   };
   await recordWrite(path.resolve(workspaceRoot, 'tsconfig.root.json'), rootProjectTsconfig);
@@ -312,10 +403,20 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   rootReferences.sort((left, right) => left.path.localeCompare(right.path));
   const rootTsconfigPath = path.resolve(workspaceRoot, 'tsconfig.json');
   const existingRoot = await readJson<Record<string, unknown>>(rootTsconfigPath).catch(() => undefined);
-  const { include: _include, ...rootRest } = existingRoot ?? {};
+  const {
+    include: _include,
+    extends: _extends,
+    compilerOptions: _compilerOptions,
+    files: _files,
+    references: _references,
+    ...rootRest
+  } = existingRoot ?? {};
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
     extends: toRelativeExtend(workspaceRoot, baseTsconfigPath),
+    compilerOptions: {
+      noEmit: true
+    },
     files: [],
     references: rootReferences
   });

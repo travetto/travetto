@@ -75,26 +75,33 @@ class RepoSyncTsconfigTests {
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
         extends: string;
+        compilerOptions?: { noEmit?: boolean };
         files: string[];
         references: { path: string }[];
       };
       assert.deepStrictEqual(solutionTsconfig, {
         extends: './node_modules/@travetto/transformer/tsconfig.trv.json',
+        compilerOptions: { noEmit: true },
         files: [],
         references: [{ path: 'apps/demo' }, { path: 'packages/app-lib' }, { path: 'packages/core' }, { path: 'tsconfig.root.json' }]
       });
 
       const rootProjectTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.root.json'), 'utf8')) as {
         extends: string;
+        compilerOptions?: { composite?: boolean };
         references?: { path: string }[];
       };
-      assert.strictEqual(rootProjectTsconfig.extends, './node_modules/@travetto/transformer/tsconfig.trv-package.json');
+      assert.strictEqual(rootProjectTsconfig.extends, './node_modules/@travetto/transformer/tsconfig.trv.json');
+      assert.strictEqual(rootProjectTsconfig.compilerOptions?.composite, true);
       assert.strictEqual(rootProjectTsconfig.references, undefined);
 
       const appLibTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'packages/app-lib/tsconfig.json'), 'utf8')) as {
         extends: string;
+        compilerOptions?: { composite?: boolean };
         references?: { path: string }[];
       };
+      assert.strictEqual(appLibTsconfig.extends, '../../node_modules/@travetto/transformer/tsconfig.trv.json');
+      assert.strictEqual(appLibTsconfig.compilerOptions?.composite, true);
       assert.deepStrictEqual(appLibTsconfig.references, [{ path: '../core' }]);
 
       const demoTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'apps/demo/tsconfig.json'), 'utf8')) as {
@@ -108,6 +115,77 @@ class RepoSyncTsconfigTests {
       const secondResult = await syncTsconfigs(demoDirectory);
       assert.strictEqual(secondResult.total, 5);
       assert.hasSize(secondResult.written, 0);
+    } finally {
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
+      await fs.rm(fixtureRoot, { recursive: true, force: true });
+    }
+  }
+
+  @Test()
+  async verifyCycleAwareDevSplit() {
+    const fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'repo-cycle-sync-tsconfig-')));
+    const originalModule = process.env.TRV_MODULE;
+    try {
+      delete process.env.TRV_MODULE;
+      await writeJson(path.join(fixtureRoot, 'package.json'), {
+        name: 'cycle-mono-fixture',
+        private: true,
+        type: 'module'
+      });
+      await writeJson(path.join(fixtureRoot, 'node_modules/@travetto/transformer/package.json'), {
+        name: '@travetto/transformer'
+      });
+      await fs.writeFile(path.join(fixtureRoot, 'pnpm-workspace.yaml'), ['packages:', "  - 'packages/*'"].join('\n') + '\n', 'utf8');
+
+      // Core package with a test importing @fixture/test-helper (which depends on @fixture/core -> cycle)
+      await writeJson(path.join(fixtureRoot, 'packages/core/package.json'), {
+        name: '@fixture/core',
+        devDependencies: {
+          '@fixture/test-helper': 'workspace:^'
+        }
+      });
+      await fs.mkdir(path.join(fixtureRoot, 'packages/core/test'), { recursive: true });
+      await fs.writeFile(path.join(fixtureRoot, 'packages/core/test/sample.ts'), "import '@fixture/test-helper';\n", 'utf8');
+
+      // Test helper depends on @fixture/core
+      await writeJson(path.join(fixtureRoot, 'packages/test-helper/package.json'), {
+        name: '@fixture/test-helper',
+        dependencies: {
+          '@fixture/core': 'workspace:^'
+        }
+      });
+
+      // Standalone package with a test importing @fixture/core (no cycle -> single tsconfig.json)
+      await writeJson(path.join(fixtureRoot, 'packages/leaf-lib/package.json'), {
+        name: '@fixture/leaf-lib',
+        devDependencies: {
+          '@fixture/core': 'workspace:^'
+        }
+      });
+      await fs.mkdir(path.join(fixtureRoot, 'packages/leaf-lib/test'), { recursive: true });
+      await fs.writeFile(path.join(fixtureRoot, 'packages/leaf-lib/test/sample.ts'), "import '@fixture/core';\n", 'utf8');
+
+      await syncTsconfigs(fixtureRoot);
+
+      // Cyclic package splits out tsconfig.dev.json
+      assert.strictEqual(await exists(path.join(fixtureRoot, 'packages/core/tsconfig.dev.json')), true);
+      const coreTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'packages/core/tsconfig.json'), 'utf8')) as {
+        references?: { path: string }[];
+      };
+      assert.strictEqual(coreTsconfig.references, undefined);
+
+      // Non-cyclic package keeps a single tsconfig.json with dev reference merged
+      assert.strictEqual(await exists(path.join(fixtureRoot, 'packages/leaf-lib/tsconfig.dev.json')), false);
+      const leafTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'packages/leaf-lib/tsconfig.json'), 'utf8')) as {
+        include?: string[];
+        references?: { path: string }[];
+      };
+      assert.strictEqual(leafTsconfig.include?.includes('test/**/*.ts'), true);
+      assert.deepStrictEqual(leafTsconfig.references, [{ path: '../core' }]);
     } finally {
       if (originalModule === undefined) {
         delete process.env.TRV_MODULE;

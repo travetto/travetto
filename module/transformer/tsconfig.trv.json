@@ -28,7 +28,6 @@
     "noEmitHelpers": true,
     "rootDir": "${configDir}",
     "outDir": "${configDir}/dist",
-    "noEmit": true,
     "skipLibCheck": true
   },
   "watchOptions": {

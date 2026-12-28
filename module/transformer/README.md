@@ -15,13 +15,17 @@ This module provides internal AST transformation support, declarative transforme
 
 Because working with the [Typescript](https://typescriptlang.org) API is delicate and subject to breaking changes, writing custom transformers is not recommended.
 
-## TypeScript Configuration Presets
-All presets share the same per-module `dist/` output directory (`outDir: "${configDir}/dist"`), and exist to keep project reference boundaries clean:
-   *  `tsconfig.trv.json` - Shared base compiler options (`strict`, `verbatimModuleSyntax`, `noEmit: true`) — also used directly by consumer apps and leaf packages
-   *  `tsconfig.trv-package.json` - `composite: true`, `emitDeclarationOnly: true`; includes runtime and published code (`index.ts`, `src/`, `bin/`, `support/`)
-   *  `tsconfig.trv-dev.json` - `composite: false`, `noEmit: false`; includes `test/`, `doc/`, and `DOC.tsx` so dev dependencies like [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") and [Documentation](https://github.com/travetto/travetto/tree/main/module/doc#readme "Documentation support for the Travetto framework") do not enter the runtime reference graph
+## TypeScript Configuration
+[Transformation](https://github.com/travetto/travetto/tree/main/module/transformer#readme "Functionality for AST transformations, with transformer registration, and general utils") exports a single shared configuration preset, `tsconfig.trv.json`, configured with per-module `dist/` output (`outDir: "${configDir}/dist"`), `strict`, and `verbatimModuleSyntax`. Downstream applications and workspace packages extend it directly:
 
-**Note**: Packages that are referenced by others keep `tsconfig.json` and `tsconfig.dev.json` separate to avoid circular TypeScript project references (`TS6202`) between core modules and dev tooling ([Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), [Documentation](https://github.com/travetto/travetto/tree/main/module/doc#readme "Documentation support for the Travetto framework")).
+**Code: Sample tsconfig.json**
+```typescript
+{
+  "extends": "@travetto/transformer/tsconfig.trv.json"
+}
+```
+
+**Note**: In monorepos where a package's dev, test, or doc dependencies would introduce a circular TypeScript project reference (`TS6202`), [Repo](https://github.com/travetto/travetto/tree/main/module/repo#readme "Monorepo utilities")'s sync script automatically splits those files into a separate `tsconfig.dev.json` extending `tsconfig.trv.json`. Non-cyclic packages keep a single `tsconfig.json`.
 
 ## Monorepos and Idempotency
 Within the framework, any build or compile step will target the entire workspace, and for mono-repo projects, will include all modules. The optimization this provides is great, but comes with a strict requirement that all compilation processes need to be idempotent. This means that compiling a module directly, versus as a dependency should always produce the same output. This produces a requirement that all transformers are opt-in by the source code, and which transformers are needed in a file should be code-evident. This also means that no transformers are optional, as that could produce different output depending on the dependency graph for a given module.

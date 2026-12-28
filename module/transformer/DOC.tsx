@@ -10,27 +10,15 @@ export const text = () => (
     type information. <br />
     Because working with the {d.library('Typescript')} API is delicate and subject to breaking changes, writing custom transformers is not
     recommended.
-    <c.Section title="TypeScript Configuration Presets">
-      All presets share the same per-module {d.path('dist/')} output directory ({d.input('outDir: "${configDir}/dist"')}), and exist to
-      keep project reference boundaries clean:
-      <ul>
-        <li>
-          {d.path('tsconfig.trv.json')} - Shared base compiler options ({d.input('strict')}, {d.input('verbatimModuleSyntax')},{' '}
-          {d.input('noEmit: true')}) — also used directly by consumer apps and leaf packages
-        </li>
-        <li>
-          {d.path('tsconfig.trv-package.json')} - {d.input('composite: true')}, {d.input('emitDeclarationOnly: true')}; includes runtime
-          and published code ({d.path('index.ts')}, {d.path('src/')}, {d.path('bin/')}, {d.path('support/')})
-        </li>
-        <li>
-          {d.path('tsconfig.trv-dev.json')} - {d.input('composite: false')}, {d.input('noEmit: false')}; includes {d.path('test/')},{' '}
-          {d.path('doc/')}, and {d.path('DOC.tsx')} so dev dependencies like {d.module('Test')} and {d.module('Doc')} do not enter the
-          runtime reference graph
-        </li>
-      </ul>
+    <c.Section title="TypeScript Configuration">
+      {d.module('Transformer')} exports a single shared configuration preset, {d.path('tsconfig.trv.json')}, configured with per-module{' '}
+      {d.path('dist/')} output ({d.input('outDir: "${configDir}/dist"')}), {d.input('strict')}, and {d.input('verbatimModuleSyntax')}.
+      Downstream applications and workspace packages extend it directly:
+      <c.Code title="Sample tsconfig.json" src={JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, undefined, 2)} />
       <c.Note>
-        Packages that are referenced by others keep {d.path('tsconfig.json')} and {d.path('tsconfig.dev.json')} separate to avoid circular
-        TypeScript project references ({d.input('TS6202')}) between core modules and dev tooling ({d.module('Test')}, {d.module('Doc')}).
+        In monorepos where a package&apos;s dev, test, or doc dependencies would introduce a circular TypeScript project reference (
+        {d.input('TS6202')}), {d.module('Repo')}&apos;s sync script automatically splits those files into a separate{' '}
+        {d.path('tsconfig.dev.json')} extending {d.path('tsconfig.trv.json')}. Non-cyclic packages keep a single {d.path('tsconfig.json')}.
       </c.Note>
     </c.Section>
     <c.Section title="Monorepos and Idempotency">
