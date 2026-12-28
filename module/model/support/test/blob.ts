@@ -1,7 +1,7 @@
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
 import { assert, SkipUnless, Suite, Test, TestFixtures } from '@travetto/test';
 
-import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
+import { BaseModelSuite } from './base.ts';
 
 import type { ModelBlobSupport } from '../../src/types/blob.ts';
 import { ModelBlobUtil } from '../../src/util/blob.ts';

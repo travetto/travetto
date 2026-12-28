@@ -28,6 +28,7 @@ export type CompilerSourceEntry = {
   outputFilePath: string;
   rootDir: string;
   outDir: string;
+  order?: number;
 };
 
 export type CompileStateEntry = {
@@ -36,6 +37,7 @@ export type CompileStateEntry = {
   rootDir: string;
   outDir: string;
   moduleFile: string;
+  order: number;
 };
 
 export type StartupDeltaEvent = {

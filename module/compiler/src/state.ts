@@ -263,14 +263,20 @@ export class CompilerState {
   async *compileAffectedFiles(
     changedFiles: string[]
   ): AsyncGenerator<{ sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }> {
-    const queue = new Set<string>(changedFiles);
+    const initialSet = new Set<string>(changedFiles);
     for (const failedFile of this.#failures.keys()) {
-      queue.add(failedFile);
+      initialSet.add(failedFile);
     }
+
+    const queue = new Set<string>(
+      [...initialSet].toSorted((left, right) => (this.#sourceToEntry.get(left)?.order ?? 0) - (this.#sourceToEntry.get(right)?.order ?? 0))
+    );
 
     const processed = new Set<string>();
     const propagatedDeclarationChanges = new Set<string>();
     let needsNewProgram = true;
+    let currentOrder = -1;
+    let orderEmittedNewDeclaration = false;
 
     for (const file of queue) {
       if (processed.has(file)) {
@@ -286,15 +292,27 @@ export class CompilerState {
         const diagnostics = (await this.compileSourceFile(file)) ?? [];
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
       } else {
-        const declarationFile = this.#watch && entry ? this.#getDeclarationFile(file, entry, type) : undefined;
-        const previousDeclaration = declarationFile ? this.#readFile(declarationFile) : undefined;
+        const nextOrder = entry?.order ?? currentOrder;
+        if (nextOrder > currentOrder) {
+          if (orderEmittedNewDeclaration) {
+            needsNewProgram = true;
+            orderEmittedNewDeclaration = false;
+          }
+          currentOrder = nextOrder;
+        }
+        const declarationFile = entry ? this.#getDeclarationFile(file, entry, type) : undefined;
+        const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
+        const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
         if (type === 'ts') {
           needsNewProgram = false;
+          if (!this.#noEmit && !hadDeclaration && declarationFile && this.#fileExists(declarationFile)) {
+            orderEmittedNewDeclaration = true;
+          }
         }
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
 
-        const declarationChanged = !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
+        const declarationChanged = this.#watch && !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
         if (declarationChanged || propagatedDeclarationChanges.has(file)) {
           const propagationQueue = [file];
           while (propagationQueue.length) {
@@ -399,7 +417,8 @@ export class CompilerState {
       outputFilePath: path.toPosix(sourceEntry.outputFilePath),
       rootDir: path.toPosix(sourceEntry.rootDir),
       outDir: path.toPosix(sourceEntry.outDir),
-      moduleFile: path.relative(sourceEntry.rootDir, sourceFile)
+      moduleFile: path.relative(sourceEntry.rootDir, sourceFile),
+      order: sourceEntry.order ?? 0
     };
 
     if (!this.#sourceFiles.has(sourceFile)) {
