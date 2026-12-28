@@ -54,6 +54,9 @@ export class RepoPublishCommand implements CliCommandShape {
     }
 
     const otp = this.otp?.trim() || undefined;
+    if (!this.dryRun) {
+      await PackageManager.ensureLoggedIn();
+    }
 
     await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['-b'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
 
@@ -91,7 +94,7 @@ export class RepoPublishCommand implements CliCommandShape {
       console.log(cliTpl`Publishing ${{ identifier: firstModule.name }} first to complete interactive authentication...`);
       const firstResult = await ExecUtil.getResult(PackageManager.publish(firstModule, false, undefined, true), { catch: true });
       if (!firstResult.valid) {
-        this.#reportFailures('Failed to publish the following modules:', [[firstModule, PackageManager.classifyPublishError(firstResult)]]);
+        process.exitCode = 1;
         return;
       }
       remainingUnpublished = new Set(remainingModules);
