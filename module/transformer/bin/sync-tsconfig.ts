@@ -1,6 +1,4 @@
-#!/usr/bin/env node
 // @trv-no-transform
-import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,7 +36,7 @@ async function loadManifest(): Promise<typeof ManifestModule> {
   try {
     return await import('@travetto/manifest');
   } catch {
-    const localIndex = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '../../../manifest/index.ts');
+    const localIndex = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '../../manifest/index.ts');
     return await import(pathToFileURL(localIndex).href);
   }
 }
@@ -341,9 +339,4 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   });
 
   return { written, total };
-}
-
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  const result = await syncTsconfigs();
-  console.log(`Synchronized ${result.written.length} of ${result.total} tsconfig files`);
 }

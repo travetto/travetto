@@ -210,7 +210,6 @@ class DataUtilTests {
 
     assert.ok(DataUtil.isPrimitive(new Date()));
     assert.ok(DataUtil.isPrimitive(/./));
-    // biome-ignore lint/complexity/useRegexLiterals: Testing fully constructed vs literal Regexes
     assert.ok(DataUtil.isPrimitive(new RegExp('.')));
     assert.notOk(DataUtil.isPrimitive(Function));
     assert.notOk(DataUtil.isPrimitive(class {}));

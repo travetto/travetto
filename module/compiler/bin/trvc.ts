@@ -9,9 +9,10 @@ const packageRoot = new URL(isDist ? '../../' : '../', import.meta.url);
 const distInvoke = new URL('dist/support/invoke.js', packageRoot);
 const needsBootstrap = !existsSync(distInvoke);
 const isWatch = process.argv.includes('-w') || process.argv.includes('--watch');
+const isWorkspaceCompiler = !packageRoot.pathname.includes('/node_modules/');
 const target = needsBootstrap ? new URL('support/invoke.ts', packageRoot) : distInvoke;
 
-if (needsBootstrap || isWatch) {
+if (needsBootstrap || (isWatch && isWorkspaceCompiler)) {
   const modulesRoot = fileURLToPath(new URL('..', packageRoot));
   const resolveWorkspaceSource = (specifier: string): { url: string; shortCircuit: boolean } | undefined => {
     if (!specifier.startsWith('@travetto/')) {
