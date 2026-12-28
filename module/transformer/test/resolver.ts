@@ -10,9 +10,13 @@ import { assert, Suite, Test } from '@travetto/test';
 import { ImportManager } from '../src/importer.ts';
 import { SimpleResolver } from '../src/resolver/service.ts';
 
-async function writePackageJson(directory: string, name: string): Promise<void> {
+async function writePackageJson(directory: string, name: string, travetto = true): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
-  await fs.promises.writeFile(path.join(directory, 'package.json'), JSON.stringify({ name, version: '1.0.0' }), 'utf8');
+  await fs.promises.writeFile(
+    path.join(directory, 'package.json'),
+    JSON.stringify({ name, version: '1.0.0', ...(travetto ? { travetto: {} } : {}) }),
+    'utf8'
+  );
 }
 
 @Suite()
@@ -114,6 +118,10 @@ export class TransformerResolverSuite {
 
       const typescriptLibHit = resolver.getFileImport('/repo/node_modules/typescript/lib/lib.esnext.d.ts');
       assert.strictEqual(typescriptLibHit, undefined);
+
+      const thirdPartyDirectory = path.join(tempDirectory, 'node_modules/some-sdk');
+      await writePackageJson(thirdPartyDirectory, 'some-sdk', false);
+      assert.strictEqual(resolver.getFileImport(`${thirdPartyDirectory}/dist/index.d.ts`), undefined);
     } finally {
       snapshot?.dispose();
       api.close();

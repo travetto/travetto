@@ -21,6 +21,7 @@ const BARE_PACKAGE_PATTERN = /^((?:@[^/]+\/)?[^/]+)\/(.+)$/;
 interface PackageInfo {
   name: string;
   root: string;
+  travetto: boolean;
 }
 
 /**
@@ -52,9 +53,9 @@ export class SimpleResolver implements TransformResolver {
       const packageJsonPath = path.join(current, 'package.json');
       if (fs.existsSync(packageJsonPath)) {
         try {
-          const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { name?: string };
+          const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { name?: string; travetto?: unknown };
           if (typeof parsed.name === 'string' && parsed.name) {
-            found = { name: parsed.name, root: current };
+            found = { name: parsed.name, root: current, travetto: !!parsed.travetto };
             this.#packagesByName.set(parsed.name, found);
             break;
           }
@@ -149,9 +150,11 @@ export class SimpleResolver implements TransformResolver {
         .at(-1)!
         .replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
       const match = BARE_PACKAGE_PATTERN.exec(normalized);
-      return match
-        ? this.#createEntry(match[1], match[2], sourceFile, this.#findPackage(sourceFile) ?? this.#packagesByName.get(match[1]))
-        : undefined;
+      if (!match) {
+        return undefined;
+      }
+      const pkg = this.#findPackage(sourceFile) ?? this.#packagesByName.get(match[1]);
+      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg) : undefined;
     }
 
     if (path.isAbsolute(sourceFile)) {
