@@ -43,5 +43,6 @@ resources/localhost-*.pem
 
 # Generated tsconfigs
 **/tsconfig.json
+**/tsconfig.dev.json
 !./tsconfig.json
 !related/travetto.github.io/tsconfig.json

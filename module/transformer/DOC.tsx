@@ -23,13 +23,13 @@ export const text = () => (
           and published code ({d.path('index.ts')}, {d.path('src/')}, {d.path('bin/')}, {d.path('support/')})
         </li>
         <li>
-          {d.path('tsconfig.trv-test.json')} - {d.input('composite: false')}, {d.input('noEmit: true')}; includes {d.path('test/')},{' '}
+          {d.path('tsconfig.trv-dev.json')} - {d.input('composite: false')}, {d.input('noEmit: false')}; includes {d.path('test/')},{' '}
           {d.path('doc/')}, and {d.path('DOC.tsx')} so dev dependencies like {d.module('Test')} and {d.module('Doc')} do not enter the
           runtime reference graph
         </li>
       </ul>
       <c.Note>
-        Packages that are referenced by others keep {d.path('tsconfig.json')} and {d.path('tsconfig.test.json')} separate to avoid circular
+        Packages that are referenced by others keep {d.path('tsconfig.json')} and {d.path('tsconfig.dev.json')} separate to avoid circular
         TypeScript project references ({d.input('TS6202')}) between core modules and dev tooling ({d.module('Test')}, {d.module('Doc')}).
       </c.Note>
     </c.Section>

@@ -55,7 +55,13 @@
       "path": "module/auth-model"
     },
     {
+      "path": "module/auth-model/tsconfig.dev.json"
+    },
+    {
       "path": "module/auth-session"
+    },
+    {
+      "path": "module/auth-session/tsconfig.dev.json"
     },
     {
       "path": "module/auth-web"
@@ -64,31 +70,67 @@
       "path": "module/auth-web-oidc"
     },
     {
+      "path": "module/auth-web-oidc/tsconfig.dev.json"
+    },
+    {
       "path": "module/auth-web-passport"
+    },
+    {
+      "path": "module/auth-web-passport/tsconfig.dev.json"
     },
     {
       "path": "module/auth-web-session"
     },
     {
+      "path": "module/auth-web-session/tsconfig.dev.json"
+    },
+    {
+      "path": "module/auth-web/tsconfig.dev.json"
+    },
+    {
+      "path": "module/auth/tsconfig.dev.json"
+    },
+    {
       "path": "module/cache"
+    },
+    {
+      "path": "module/cache/tsconfig.dev.json"
     },
     {
       "path": "module/cli"
     },
     {
+      "path": "module/cli/tsconfig.dev.json"
+    },
+    {
       "path": "module/compiler"
+    },
+    {
+      "path": "module/compiler/tsconfig.dev.json"
     },
     {
       "path": "module/config"
     },
     {
+      "path": "module/config/tsconfig.dev.json"
+    },
+    {
       "path": "module/context"
+    },
+    {
+      "path": "module/context/tsconfig.dev.json"
     },
     {
       "path": "module/di"
     },
     {
+      "path": "module/di/tsconfig.dev.json"
+    },
+    {
       "path": "module/doc"
+    },
+    {
+      "path": "module/doc/tsconfig.dev.json"
     },
     {
       "path": "module/email"
@@ -97,25 +139,52 @@
       "path": "module/email-compiler"
     },
     {
+      "path": "module/email-compiler/tsconfig.dev.json"
+    },
+    {
       "path": "module/email-inky"
+    },
+    {
+      "path": "module/email-inky/tsconfig.dev.json"
     },
     {
       "path": "module/email-nodemailer"
     },
     {
+      "path": "module/email-nodemailer/tsconfig.dev.json"
+    },
+    {
+      "path": "module/email/tsconfig.dev.json"
+    },
+    {
       "path": "module/image"
+    },
+    {
+      "path": "module/image/tsconfig.dev.json"
     },
     {
       "path": "module/lint"
     },
     {
+      "path": "module/lint/tsconfig.dev.json"
+    },
+    {
       "path": "module/llm-support"
+    },
+    {
+      "path": "module/llm-support/tsconfig.dev.json"
     },
     {
       "path": "module/log"
     },
     {
+      "path": "module/log/tsconfig.dev.json"
+    },
+    {
       "path": "module/manifest"
+    },
+    {
+      "path": "module/manifest/tsconfig.dev.json"
     },
     {
       "path": "module/model"
@@ -124,28 +193,55 @@
       "path": "module/model-dynamodb"
     },
     {
+      "path": "module/model-dynamodb/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-elasticsearch"
+    },
+    {
+      "path": "module/model-elasticsearch/tsconfig.dev.json"
     },
     {
       "path": "module/model-file"
     },
     {
+      "path": "module/model-file/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-firestore"
+    },
+    {
+      "path": "module/model-firestore/tsconfig.dev.json"
     },
     {
       "path": "module/model-indexed"
     },
     {
+      "path": "module/model-indexed/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-memory"
+    },
+    {
+      "path": "module/model-memory/tsconfig.dev.json"
     },
     {
       "path": "module/model-mongo"
     },
     {
+      "path": "module/model-mongo/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-mysql"
     },
     {
+      "path": "module/model-mysql/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-postgres"
+    },
+    {
+      "path": "module/model-postgres/tsconfig.dev.json"
     },
     {
       "path": "module/model-query"
@@ -154,31 +250,67 @@
       "path": "module/model-query-language"
     },
     {
+      "path": "module/model-query-language/tsconfig.dev.json"
+    },
+    {
+      "path": "module/model-query/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-redis"
+    },
+    {
+      "path": "module/model-redis/tsconfig.dev.json"
     },
     {
       "path": "module/model-s3"
     },
     {
+      "path": "module/model-s3/tsconfig.dev.json"
+    },
+    {
       "path": "module/model-sql"
+    },
+    {
+      "path": "module/model-sql/tsconfig.dev.json"
     },
     {
       "path": "module/model-sqlite"
     },
     {
+      "path": "module/model-sqlite/tsconfig.dev.json"
+    },
+    {
+      "path": "module/model/tsconfig.dev.json"
+    },
+    {
       "path": "module/openapi"
+    },
+    {
+      "path": "module/openapi/tsconfig.dev.json"
     },
     {
       "path": "module/pack"
     },
     {
+      "path": "module/pack/tsconfig.dev.json"
+    },
+    {
       "path": "module/registry"
+    },
+    {
+      "path": "module/registry/tsconfig.dev.json"
     },
     {
       "path": "module/repo"
     },
     {
+      "path": "module/repo/tsconfig.dev.json"
+    },
+    {
       "path": "module/runtime"
+    },
+    {
+      "path": "module/runtime/tsconfig.dev.json"
     },
     {
       "path": "module/schema"
@@ -187,16 +319,34 @@
       "path": "module/schema-faker"
     },
     {
+      "path": "module/schema-faker/tsconfig.dev.json"
+    },
+    {
+      "path": "module/schema/tsconfig.dev.json"
+    },
+    {
       "path": "module/terminal"
+    },
+    {
+      "path": "module/terminal/tsconfig.dev.json"
     },
     {
       "path": "module/test"
     },
     {
+      "path": "module/test/tsconfig.dev.json"
+    },
+    {
       "path": "module/transformer"
     },
     {
+      "path": "module/transformer/tsconfig.dev.json"
+    },
+    {
       "path": "module/watch"
+    },
+    {
+      "path": "module/watch/tsconfig.dev.json"
     },
     {
       "path": "module/web"
@@ -205,28 +355,46 @@
       "path": "module/web-aws-lambda"
     },
     {
+      "path": "module/web-aws-lambda/tsconfig.dev.json"
+    },
+    {
       "path": "module/web-connect"
+    },
+    {
+      "path": "module/web-connect/tsconfig.dev.json"
     },
     {
       "path": "module/web-http"
     },
     {
+      "path": "module/web-http/tsconfig.dev.json"
+    },
+    {
       "path": "module/web-rpc"
+    },
+    {
+      "path": "module/web-rpc/tsconfig.dev.json"
     },
     {
       "path": "module/web-upload"
     },
     {
+      "path": "module/web-upload/tsconfig.dev.json"
+    },
+    {
+      "path": "module/web/tsconfig.dev.json"
+    },
+    {
       "path": "module/worker"
+    },
+    {
+      "path": "module/worker/tsconfig.dev.json"
     },
     {
       "path": "related/todo-app"
     },
     {
       "path": "related/vscode-plugin"
-    },
-    {
-      "path": "tsconfig.dev.json"
     },
     {
       "path": "tsconfig.root.json"
