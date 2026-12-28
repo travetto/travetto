@@ -15,6 +15,21 @@ export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor
  */
 export class PackageManager {
   /**
+   * Ensure the user is authenticated with npm, running `npm login` interactively if needed
+   */
+  static async ensureLoggedIn(): Promise<void> {
+    const check = await ExecUtil.getResult(spawn('npm', ['whoami']), { catch: true });
+    if (check.valid) {
+      return;
+    }
+    console.log('Not logged in to npm. Starting "npm login"...');
+    const login = await ExecUtil.getResult(spawn('npm', ['login'], { stdio: 'inherit' }), { catch: true });
+    if (!login.valid) {
+      throw new Error('npm login failed or was cancelled.');
+    }
+  }
+
+  /**
    * Classify publish error from execution result
    */
   static classifyPublishError(result: ExecutionResult): string {
