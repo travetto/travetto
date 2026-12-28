@@ -194,18 +194,46 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   }
   workspaceModules.sort((left, right) => left.sourceFolder.localeCompare(right.sourceFolder));
 
-  const publishableByName = new Map(workspaceModules.filter(module => !module.internal).map(module => [module.name, module]));
+  const modulesByName = new Map(workspaceModules.map(module => [module.name, module]));
   const transformerRoot =
-    publishableByName.get('@travetto/transformer')?.sourcePath ??
-    PackageUtil.resolvePackagePath('@travetto/transformer', workspaceRoot);
+    modulesByName.get('@travetto/transformer')?.sourcePath ?? PackageUtil.resolvePackagePath('@travetto/transformer', workspaceRoot);
   const baseTsconfigPath = nodePath.resolve(transformerRoot, 'tsconfig.trv.json');
 
   const coreDependenciesByName = new Map<string, WorkspaceModule[]>();
+  const devDependenciesByName = new Map<string, WorkspaceModule[]>();
+  const testEntriesByName = new Map<string, string[]>();
   const activeReferences = new Map<string, Set<string>>();
-  for (const module of publishableByName.values()) {
-    const coreDependencies = collectDependencies(getCoreDependencyNames(module.packageManifest), publishableByName, module.name);
+  const referencedNames = new Set<string>();
+
+  for (const module of workspaceModules) {
+    const coreNames = getCoreDependencyNames(module.packageManifest);
+    const allDeclaredNames = [...coreNames, ...Object.keys(module.packageManifest.devDependencies ?? {})];
+    const coreDependencies = collectDependencies(coreNames, modulesByName, module.name);
     coreDependenciesByName.set(module.name, coreDependencies);
     activeReferences.set(module.name, new Set(coreDependencies.map(dependency => dependency.name)));
+
+    const scanPatterns = module.internal ? ALL_SOURCE_PATTERNS : TEST_AND_DOCUMENT_PATTERNS;
+    const scannedEntries = await collectGlob(scanPatterns, module.sourcePath);
+    if (!module.internal) {
+      testEntriesByName.set(module.name, scannedEntries);
+    }
+    const resolvedDependencies =
+      scannedEntries.length > 0
+        ? await resolveDependencies(module.sourcePath, scannedEntries, allDeclaredNames, modulesByName, module.name)
+        : collectDependencies(allDeclaredNames, modulesByName, module.name);
+    devDependenciesByName.set(module.name, resolvedDependencies);
+
+    for (const dependency of resolvedDependencies) {
+      referencedNames.add(dependency.name);
+    }
+  }
+
+  const rootProjectTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.root.json');
+  const rootEntries = await collectGlob(PACKAGE_SOURCE_PATTERNS, workspaceRoot);
+  const rootDependencies =
+    rootEntries.length > 0 ? await resolveDependencies(workspaceRoot, rootEntries, [], modulesByName, '') : [];
+  for (const dependency of rootDependencies) {
+    referencedNames.add(dependency.name);
   }
 
   const rootReferences: TsconfigReference[] = [];
@@ -220,19 +248,15 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   };
 
   for (const module of workspaceModules) {
-    const { packageManifest } = module;
-    const allDeclaredNames = [...getCoreDependencyNames(packageManifest), ...Object.keys(packageManifest.devDependencies ?? {})];
     const devTsconfigPath = nodePath.resolve(module.sourcePath, 'tsconfig.dev.json');
+    const isComposite = !module.internal || referencedNames.has(module.name);
+    const coreDependencies = coreDependenciesByName.get(module.name)!;
+    const devDependencies = devDependenciesByName.get(module.name)!;
     let wroteDevSplit = false;
 
-    if (!module.internal) {
-      const coreDependencies = coreDependenciesByName.get(module.name)!;
-      const testEntries = await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath);
-      const devDependencies =
-        testEntries.length > 0
-          ? await resolveDependencies(module.sourcePath, testEntries, allDeclaredNames, publishableByName, module.name)
-          : coreDependencies;
-
+    if (isComposite) {
+      const testEntries =
+        testEntriesByName.get(module.name) ?? (await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath));
       const currentReferences = activeReferences.get(module.name)!;
       const extraDevNames = devDependencies.map(dependency => dependency.name).filter(name => !currentReferences.has(name));
       wroteDevSplit = testEntries.length > 0 && wouldCreateCycle(activeReferences, module.name, extraDevNames);
@@ -269,20 +293,12 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
         rootReferences.push({ path: `./${module.sourceFolder}/tsconfig.dev.json` });
       }
     } else {
-      const leafEntries = await collectGlob(ALL_SOURCE_PATTERNS, module.sourcePath);
-      const leafDependencies = await resolveDependencies(
-        module.sourcePath,
-        leafEntries,
-        allDeclaredNames,
-        publishableByName,
-        module.name
-      );
       await recordWrite(
         nodePath.resolve(module.sourcePath, 'tsconfig.json'),
         buildTsconfig({
           fromDirectory: module.sourcePath,
           baseTsconfigPath,
-          references: toReferences(module.sourcePath, leafDependencies)
+          references: toReferences(module.sourcePath, devDependencies)
         })
       );
     }
@@ -293,10 +309,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
     rootReferences.push({ path: `./${module.sourceFolder}` });
   }
 
-  const rootProjectTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.root.json');
-  const rootEntries = await collectGlob(PACKAGE_SOURCE_PATTERNS, workspaceRoot);
   if (rootEntries.length > 0) {
-    const rootDependencies = await resolveDependencies(workspaceRoot, rootEntries, [], publishableByName, '');
     await recordWrite(
       rootProjectTsconfigPath,
       buildTsconfig({

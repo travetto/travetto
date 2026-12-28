@@ -248,4 +248,61 @@ class RepoSyncTsconfigTests {
       await fs.rm(fixtureRoot, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyPrivateSharedModuleReference() {
+    const fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'transformer-private-ref-sync-tsconfig-')));
+    const originalModule = process.env.TRV_MODULE;
+    try {
+      delete process.env.TRV_MODULE;
+      await writeJson(path.join(fixtureRoot, 'package.json'), {
+        name: 'private-shared-fixture',
+        private: true,
+        type: 'module'
+      });
+      await writeJson(path.join(fixtureRoot, 'node_modules/@travetto/transformer/package.json'), {
+        name: '@travetto/transformer'
+      });
+      await fs.writeFile(
+        path.join(fixtureRoot, 'pnpm-workspace.yaml'),
+        ['packages:', "  - 'packages/*'", "  - 'apps/*'"].join('\n') + '\n',
+        'utf8'
+      );
+
+      await writeJson(path.join(fixtureRoot, 'packages/shared/package.json'), {
+        name: '@fixture/shared',
+        private: true
+      });
+      await writeJson(path.join(fixtureRoot, 'apps/api/package.json'), {
+        name: '@fixture/api',
+        private: true,
+        dependencies: {
+          '@fixture/shared': 'workspace:^'
+        }
+      });
+
+      await syncTsconfigs(fixtureRoot);
+
+      const sharedTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'packages/shared/tsconfig.json'), 'utf8')) as {
+        compilerOptions?: { composite?: boolean };
+        references?: { path: string }[];
+      };
+      assert.strictEqual(sharedTsconfig.compilerOptions?.composite, true);
+      assert.strictEqual(sharedTsconfig.references, undefined);
+
+      const apiTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'apps/api/tsconfig.json'), 'utf8')) as {
+        compilerOptions?: { composite?: boolean };
+        references?: { path: string }[];
+      };
+      assert.strictEqual(apiTsconfig.compilerOptions?.composite, undefined);
+      assert.deepStrictEqual(apiTsconfig.references, [{ path: '../../packages/shared' }]);
+    } finally {
+      if (originalModule === undefined) {
+        delete process.env.TRV_MODULE;
+      } else {
+        process.env.TRV_MODULE = originalModule;
+      }
+      await fs.rm(fixtureRoot, { recursive: true, force: true });
+    }
+  }
 }
