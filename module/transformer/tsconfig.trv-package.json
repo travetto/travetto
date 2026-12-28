@@ -12,8 +12,12 @@
     "${configDir}/src/**/*.ts",
     "${configDir}/src/**/*.tsx",
     "${configDir}/bin/**/*.ts",
+    "${configDir}/bin/*.js",
     "${configDir}/support/**/*.ts",
     "${configDir}/support/**/*.tsx"
   ],
-  "exclude": ["${configDir}/support/fixtures/**", "${configDir}/support/resources/**"]
+  "exclude": [
+    "${configDir}/support/fixtures/**",
+    "${configDir}/support/resources/**"
+  ]
 }
