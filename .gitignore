@@ -42,7 +42,6 @@ module/scaffold/**/eslintrc.json
 resources/localhost-*.pem
 
 # Generated tsconfigs
-module/*/tsconfig.json
-global-test/*/tsconfig.json
-doc-exec/*/tsconfig.json
-related/todo-app/tsconfig.json
+**/tsconfig.json
+!./tsconfig.json
+!related/travetto.github.io/tsconfig.json
