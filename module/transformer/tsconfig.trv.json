@@ -30,6 +30,7 @@
     "outDir": "${configDir}/dist",
     "skipLibCheck": true
   },
+  "exclude": ["${configDir}/dist", "${configDir}/**/fixtures/**", "${configDir}/**/resources/**"],
   "watchOptions": {
     "excludeDirectories": ["**/node_modules", "**/.trv", "**/.git"]
   }
