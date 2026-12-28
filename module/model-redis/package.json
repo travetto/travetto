@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-redis",
-  "version": "9.0.0-alpha.3",
+  "version": "9.0.0-alpha.4",
   "description": "Redis backing for the travetto model module.",
   "keywords": [
     "model",

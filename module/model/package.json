@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model",
-  "version": "9.0.0-alpha.3",
+  "version": "9.0.0-alpha.4",
   "description": "Datastore abstraction for core operations.",
   "keywords": [
     "datastore",
