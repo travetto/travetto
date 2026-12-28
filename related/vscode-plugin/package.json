@@ -134,6 +134,11 @@
         "category": "Travetto"
       },
       {
+        "command": "travetto.compiler.watch:viewOutput",
+        "title": "View Compiled Output",
+        "category": "Travetto"
+      },
+      {
         "command": "travetto.test.test:rerun",
         "title": "Re-Run Tests",
         "category": "Travetto"
@@ -260,6 +265,10 @@
         {
           "command": "travetto.compiler.watch:showOutput",
           "when": "travetto.compiler"
+        },
+        {
+          "command": "travetto.compiler.watch:viewOutput",
+          "when": "travetto.compiler && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
         },
         {
           "command": "travetto.test.test:start"
