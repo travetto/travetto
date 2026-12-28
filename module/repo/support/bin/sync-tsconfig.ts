@@ -195,7 +195,7 @@ async function writeIfChanged(filePath: string, payload: Record<string, unknown>
 }
 
 /**
- * Synchronize per-module tsconfig.json, tsconfig.test.json, leaf tsconfigs, and root tsconfig.solution.json
+ * Synchronize per-module tsconfig.json, tsconfig.test.json, leaf tsconfigs, and root tsconfig.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
   const { workspaceRoot, modules: workspaceModules } = await discoverWorkspaceModules(startDirectory);
@@ -289,7 +289,10 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   }
 
   rootReferences.sort((left, right) => left.path.localeCompare(right.path));
-  await recordWrite(path.resolve(workspaceRoot, 'tsconfig.solution.json'), {
+  const rootTsconfigPath = path.resolve(workspaceRoot, 'tsconfig.json');
+  const existingRoot = await readJson<Record<string, unknown>>(rootTsconfigPath).catch(() => ({}));
+  await recordWrite(rootTsconfigPath, {
+    ...existingRoot,
     files: [],
     references: rootReferences
   });

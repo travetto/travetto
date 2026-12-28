@@ -73,7 +73,7 @@ class RepoSyncTsconfigTests {
       assert.strictEqual(firstResult.total, 4);
       assert.hasSize(firstResult.written, 4);
 
-      const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.solution.json'), 'utf8')) as {
+      const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
         files: string[];
         references: { path: string }[];
       };
