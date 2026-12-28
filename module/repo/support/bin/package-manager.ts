@@ -79,12 +79,13 @@ export class PackageManager {
    * Is a module already published
    */
   static isPublished(module: IndexedModule): ChildProcess {
+    const modulePackage = PackageUtil.readPackage(module.sourcePath, true);
     let args: string[];
     switch (Runtime.workspace.manager) {
       case 'npm':
       case 'yarn':
       case 'pnpm':
-        args = ['info', `${module.name}@${module.version}`, '--json'];
+        args = ['info', `${modulePackage.name}@${modulePackage.version}`, '--json'];
         break;
     }
     return spawn(Runtime.workspace.manager, args, { cwd: module.sourceFolder });
@@ -220,7 +221,8 @@ export class PackageManager {
       return this.dryRunPackaging(module);
     }
 
-    const versionTag = module.version.match(/^.*-(rc|alpha|beta|next)[.]\d+/)?.[1] ?? 'latest';
+    const modulePackage = PackageUtil.readPackage(module.sourcePath, true);
+    const versionTag = modulePackage.version.match(/^.*-(rc|alpha|beta|next)[.]\d+/)?.[1] ?? 'latest';
     let args: string[];
     switch (Runtime.workspace.manager) {
       case 'npm':

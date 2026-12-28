@@ -157,6 +157,7 @@ export class ManifestUtil {
         ? { ...ctx, build: { ...ctx.build, outputFolder: preservedOutputFolder } }
         : ctx;
 
+    PackageUtil.clearCache();
     const manifest = await this.buildManifest(buildContext);
     await this.#writeExternalCache(buildContext, manifest, rootDependencyMtime);
     await this.writeManifest(manifest);

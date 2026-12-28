@@ -70,8 +70,8 @@ class RepoSyncTsconfigTests {
       const demoDirectory = path.join(fixtureRoot, 'apps/demo');
       const firstResult = await syncTsconfigs(demoDirectory);
 
-      assert.strictEqual(firstResult.total, 4);
-      assert.hasSize(firstResult.written, 4);
+      assert.strictEqual(firstResult.total, 5);
+      assert.hasSize(firstResult.written, 5);
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
         files: string[];
@@ -79,8 +79,15 @@ class RepoSyncTsconfigTests {
       };
       assert.deepStrictEqual(solutionTsconfig, {
         files: [],
-        references: [{ path: 'apps/demo' }, { path: 'packages/app-lib' }, { path: 'packages/core' }]
+        references: [{ path: 'apps/demo' }, { path: 'packages/app-lib' }, { path: 'packages/core' }, { path: 'tsconfig.root.json' }]
       });
+
+      const rootProjectTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.root.json'), 'utf8')) as {
+        extends: string;
+        references?: { path: string }[];
+      };
+      assert.strictEqual(rootProjectTsconfig.extends, './node_modules/@travetto/transformer/tsconfig.trv-package.json');
+      assert.strictEqual(rootProjectTsconfig.references, undefined);
 
       const appLibTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'packages/app-lib/tsconfig.json'), 'utf8')) as {
         extends: string;
@@ -97,7 +104,7 @@ class RepoSyncTsconfigTests {
       assert.strictEqual(await exists(path.join(fixtureRoot, 'packages/ignored/tsconfig.json')), false);
 
       const secondResult = await syncTsconfigs(demoDirectory);
-      assert.strictEqual(secondResult.total, 4);
+      assert.strictEqual(secondResult.total, 5);
       assert.hasSize(secondResult.written, 0);
     } finally {
       if (originalModule === undefined) {

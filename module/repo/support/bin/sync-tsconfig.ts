@@ -309,10 +309,32 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   }
 
   rootReferences.sort((left, right) => left.path.localeCompare(right.path));
+  const rootPatterns = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
+  const rootEntries = await collectGlob(rootPatterns, workspaceRoot, ['support/fixtures/**', 'support/resources/**']);
+  const importedNames =
+    rootEntries.length > 0
+      ? await scanWorkspaceImports(
+          rootEntries.map(file => path.resolve(workspaceRoot, file)),
+          publishableNames,
+          ''
+        )
+      : [];
+  const rootProjectReferences = collectDependencies(importedNames, publishableByName, '').map(dependency => ({
+    path: toRelativeReference(workspaceRoot, dependency.sourcePath)
+  }));
+  const rootProjectTsconfig: Record<string, unknown> = {
+    extends: toRelativeExtend(workspaceRoot, packageBaseTsconfigPath),
+    ...(rootProjectReferences.length ? { references: rootProjectReferences } : {})
+  };
+  await recordWrite(path.resolve(workspaceRoot, 'tsconfig.root.json'), rootProjectTsconfig);
+  rootReferences.push({ path: 'tsconfig.root.json' });
+
+  rootReferences.sort((left, right) => left.path.localeCompare(right.path));
   const rootTsconfigPath = path.resolve(workspaceRoot, 'tsconfig.json');
-  const existingRoot = await readJson<Record<string, unknown>>(rootTsconfigPath).catch(() => ({}));
+  const existingRoot = await readJson<Record<string, unknown>>(rootTsconfigPath).catch(() => undefined);
+  const { include: _include, ...rootRest } = existingRoot ?? {};
   await recordWrite(rootTsconfigPath, {
-    ...existingRoot,
+    ...rootRest,
     files: [],
     references: rootReferences
   });

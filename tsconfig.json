@@ -5,7 +5,6 @@
   },
   "exclude": [
     "related/travetto*/**",
-    "related/vscode*/**",
     "archived/**"
   ],
   "watchOptions": {
@@ -228,6 +227,9 @@
     },
     {
       "path": "tsconfig.dev.json"
+    },
+    {
+      "path": "tsconfig.root.json"
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "extends": "./module/transformer/tsconfig.trv-package.json",
+  "references": [
+    {
+      "path": "module/cli"
+    },
+    {
+      "path": "module/manifest"
+    },
+    {
+      "path": "module/runtime"
+    }
+  ]
+}
