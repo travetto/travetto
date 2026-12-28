@@ -1,9 +1,8 @@
 // @trv-no-transform
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import type * as ManifestModule from '@travetto/manifest';
+import { getManifestContext, type Package, PackageUtil, path } from '@travetto/manifest';
 
 type TsconfigReference = { path: string };
 
@@ -12,7 +11,7 @@ type WorkspaceModule = {
   sourceFolder: string;
   sourcePath: string;
   internal: boolean;
-  packageManifest: ManifestModule.Package;
+  packageManifest: Package;
 };
 
 type TsconfigOptions = {
@@ -30,15 +29,33 @@ const ALL_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PA
 const SCAN_EXCLUDE_PATTERNS = ['**/fixtures/**', '**/resources/**'];
 
 /**
- * Load @travetto/manifest from dist when built, falling back to workspace TypeScript source on a fresh clone
+ * Compute a relative path with an optional leading-dot anchor (required for tsconfig extends)
  */
-async function loadManifest(): Promise<typeof ManifestModule> {
-  try {
-    return await import('@travetto/manifest');
-  } catch {
-    const localIndex = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '../../manifest/index.ts');
-    return await import(pathToFileURL(localIndex).href);
+function toRelativePath(fromDirectory: string, targetPath: string, anchorDot = false): string {
+  const relativePath = path.toPosix(nodePath.relative(fromDirectory, targetPath));
+  if (!anchorDot) {
+    return relativePath || '.';
   }
+  return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
+}
+
+/**
+ * Map workspace modules to relative tsconfig project references
+ */
+function toReferences(fromDirectory: string, modules: WorkspaceModule[]): TsconfigReference[] {
+  return modules.map(dependency => ({ path: toRelativePath(fromDirectory, dependency.sourcePath) }));
+}
+
+/**
+ * Build a tsconfig payload with optional compilerOptions, include, and references
+ */
+function buildTsconfig(options: TsconfigOptions): Record<string, unknown> {
+  return {
+    extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath, true),
+    ...(options.compilerOptions ? { compilerOptions: options.compilerOptions } : {}),
+    ...(options.include ? { include: options.include } : {}),
+    ...(options.references?.length ? { references: options.references } : {})
+  };
 }
 
 /**
@@ -55,7 +72,7 @@ async function collectGlob(patterns: readonly string[], directory: string): Prom
 /**
  * Extract declared runtime and peer dependency names from a package manifest
  */
-function getCoreDependencyNames(packageManifest: ManifestModule.Package): string[] {
+function getCoreDependencyNames(packageManifest: Package): string[] {
   return [...Object.keys(packageManifest.dependencies ?? {}), ...Object.keys(packageManifest.peerDependencies ?? {})];
 }
 
@@ -142,7 +159,6 @@ function wouldCreateCycle(adjacency: Map<string, Set<string>>, source: string, t
  * Synchronize per-module tsconfig.json, cycle-breaking tsconfig.dev.json, optional tsconfig.root.json, and root tsconfig.json
  */
 export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
-  const { getManifestContext, PackageUtil, path } = await loadManifest();
   const context = getManifestContext(startDirectory);
   const workspaceRoot = context.workspace.path;
 
@@ -156,24 +172,6 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
       return { written: ['tsconfig.json'], total: 1 };
     }
   }
-
-  const toRelativePath = (fromDirectory: string, targetPath: string, anchorDot = false): string => {
-    const relativePath = path.toPosix(nodePath.relative(fromDirectory, targetPath));
-    if (!anchorDot) {
-      return relativePath || '.';
-    }
-    return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
-  };
-
-  const toReferences = (fromDirectory: string, modules: WorkspaceModule[]): TsconfigReference[] =>
-    modules.map(dependency => ({ path: toRelativePath(fromDirectory, dependency.sourcePath) }));
-
-  const buildTsconfig = (options: TsconfigOptions): Record<string, unknown> => ({
-    extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath, true),
-    ...(options.compilerOptions ? { compilerOptions: options.compilerOptions } : {}),
-    ...(options.include ? { include: options.include } : {}),
-    ...(options.references?.length ? { references: options.references } : {})
-  });
 
   const workspaceModules: WorkspaceModule[] = [];
   for (const entry of PackageUtil.queryWorkspaces(context)) {
