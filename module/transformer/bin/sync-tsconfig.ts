@@ -29,12 +29,12 @@ const ALL_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PA
 const SCAN_EXCLUDE_PATTERNS = ['**/fixtures/**', '**/resources/**'];
 
 /**
- * Compute a relative path with an optional leading-dot anchor (required for tsconfig extends)
+ * Compute a relative path anchored with a leading dot (for tsconfig extends and references)
  */
-function toRelativePath(fromDirectory: string, targetPath: string, anchorDot = false): string {
+function toRelativePath(fromDirectory: string, targetPath: string): string {
   const relativePath = path.toPosix(nodePath.relative(fromDirectory, targetPath));
-  if (!anchorDot) {
-    return relativePath || '.';
+  if (!relativePath) {
+    return '.';
   }
   return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
 }
@@ -51,7 +51,7 @@ function toReferences(fromDirectory: string, modules: WorkspaceModule[]): Tsconf
  */
 function buildTsconfig(options: TsconfigOptions): Record<string, unknown> {
   return {
-    extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath, true),
+    extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath),
     ...(options.compilerOptions ? { compilerOptions: options.compilerOptions } : {}),
     ...(options.include ? { include: options.include } : {}),
     ...(options.references?.length ? { references: options.references } : {})
@@ -266,7 +266,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
             references: [{ path: '.' }, ...toReferences(module.sourcePath, devDependencies)]
           })
         );
-        rootReferences.push({ path: `${module.sourceFolder}/tsconfig.dev.json` });
+        rootReferences.push({ path: `./${module.sourceFolder}/tsconfig.dev.json` });
       }
     } else {
       const leafEntries = await collectGlob(ALL_SOURCE_PATTERNS, module.sourcePath);
@@ -290,7 +290,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
     if (!wroteDevSplit) {
       await fs.rm(devTsconfigPath, { force: true });
     }
-    rootReferences.push({ path: module.sourceFolder });
+    rootReferences.push({ path: `./${module.sourceFolder}` });
   }
 
   const rootProjectTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.root.json');
@@ -307,7 +307,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
         references: toReferences(workspaceRoot, rootDependencies)
       })
     );
-    rootReferences.push({ path: 'tsconfig.root.json' });
+    rootReferences.push({ path: './tsconfig.root.json' });
   } else {
     await fs.rm(rootProjectTsconfigPath, { force: true });
   }
@@ -330,7 +330,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   } = existingRoot ?? {};
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
-    extends: toRelativePath(workspaceRoot, baseTsconfigPath, true),
+    extends: toRelativePath(workspaceRoot, baseTsconfigPath),
     compilerOptions: { noEmit: true },
     files: [],
     references: rootReferences
