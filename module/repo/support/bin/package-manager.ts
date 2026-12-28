@@ -15,14 +15,6 @@ export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor
  */
 export class PackageManager {
   /**
-   * Check if npm login is needed
-   */
-  static async needsLogin(): Promise<boolean> {
-    const result = await ExecUtil.getResult(spawn('npm', ['whoami']), { catch: true });
-    return !result.valid;
-  }
-
-  /**
    * Classify publish error from execution result
    */
   static classifyPublishError(result: ExecutionResult): string {

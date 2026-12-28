@@ -1,6 +1,6 @@
 import { CliCommand, type CliCommandShape, cliTpl } from '@travetto/cli';
 import type { IndexedModule } from '@travetto/manifest';
-import { ExecUtil, type ExecutionResult, Runtime, RuntimeError } from '@travetto/runtime';
+import { ExecUtil, type ExecutionResult, Runtime } from '@travetto/runtime';
 
 import { RepoExecUtil } from './bin/exec.ts';
 import { PackageManager } from './bin/package-manager.ts';
@@ -54,9 +54,6 @@ export class RepoPublishCommand implements CliCommandShape {
     }
 
     const otp = this.otp?.trim() || undefined;
-    if (!this.dryRun && (await PackageManager.needsLogin())) {
-      throw new RuntimeError('NPM login is required to publish. Please run "npm login" to authenticate.');
-    }
 
     await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['-b'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));
 
