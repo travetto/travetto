@@ -53,14 +53,9 @@ export class RepoPublishCommand implements CliCommandShape {
       return;
     }
 
-    let otp = this.otp?.trim() || undefined;
-    if (!this.dryRun) {
-      if (await PackageManager.needsLogin()) {
-        throw new RuntimeError('NPM login is required to publish. Please run "npm login" to authenticate.');
-      }
-      if (!otp && (await PackageManager.needsOtp())) {
-        otp = await PackageManager.requestOtp();
-      }
+    const otp = this.otp?.trim() || undefined;
+    if (!this.dryRun && (await PackageManager.needsLogin())) {
+      throw new RuntimeError('NPM login is required to publish. Please run "npm login" to authenticate.');
     }
 
     await ExecUtil.getResult(ExecUtil.spawnPackageCommand('trvc', ['-b'], { cwd: Runtime.workspace.path, stdio: 'inherit' }));

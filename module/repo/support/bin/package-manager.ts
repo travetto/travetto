@@ -5,7 +5,6 @@ import path from 'node:path';
 import { CliModuleUtil } from '@travetto/cli';
 import { type IndexedModule, type Package, PackageUtil } from '@travetto/manifest';
 import { ExecUtil, type ExecutionResult, JSONUtil, Runtime } from '@travetto/runtime';
-import { TerminalUtil } from '@travetto/terminal';
 
 export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor' | 'preminor' | 'prepatch';
 
@@ -21,37 +20,6 @@ export class PackageManager {
   static async needsLogin(): Promise<boolean> {
     const result = await ExecUtil.getResult(spawn('npm', ['whoami']), { catch: true });
     return !result.valid;
-  }
-
-  /**
-   * Check if OTP is needed for publishing
-   */
-  static async needsOtp(): Promise<boolean> {
-    try {
-      const result = await ExecUtil.getResult(spawn('npm', ['profile', 'get', '--json']), { catch: true });
-      if (result.valid) {
-        const info = JSONUtil.fromUTF8<{ tfa?: { mode?: string } }>(result.stdout);
-        return !!info?.tfa?.mode;
-      }
-    } catch {
-      // Ignore errors checking for OTP profile
-    }
-    return false;
-  }
-
-  /**
-   * Request an OTP token if required
-   */
-  static async requestOtp(): Promise<string | undefined> {
-    if (TerminalUtil.isInteractive()) {
-      console.log(
-        [
-          'Enter an OTP token to publish with one-time password authentication,',
-          'or leave blank to authenticate via your package manager (e.g., browser/web MFA).'
-        ].join(' ')
-      );
-      return (await TerminalUtil.prompt('Enter OTP token (optional): ')).trim() || undefined;
-    }
   }
 
   /**
