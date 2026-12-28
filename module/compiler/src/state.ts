@@ -3,31 +3,31 @@ import fs from 'node:fs';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import {
-  type ManifestContext,
-  type ManifestIndex,
-  type ManifestModule,
-  ManifestModuleUtil,
-  type ManifestRoot,
-  ManifestUtil,
-  path
-} from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
-import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
-import type { CompileStateEntry, CompilerDiagnosticItem, CompilerWatchEvent } from './types.ts';
+import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
+const COMPILER_FILE_PATTERN = /(?:^|\/)(?:compiler|manifest|transformer)\/(?:index\.ts|(?:src|support|bin)\/)/;
+
 export class CompilerState {
-  static async get(idx: ManifestIndex, watch = false, noEmit = false): Promise<CompilerState> {
-    return new CompilerState().init(idx, watch, noEmit);
+  static async get(
+    workspacePath: string,
+    entries: readonly CompilerSourceEntry[],
+    watch = false,
+    noEmit = false,
+    outputFolder = DEFAULT_OUTPUT_FOLDER
+  ): Promise<CompilerState> {
+    return new CompilerState().init(workspacePath, entries, watch, noEmit, outputFolder);
   }
 
   #failures = new Map<string, number>();
   #sourceFiles = new Set<string>();
   #sourceToEntry = new Map<string, CompileStateEntry>();
+  #roots: { rootDir: string; outDir: string }[] = [];
 
   #sourceContents = new Map<string, string | undefined>();
 
@@ -35,9 +35,8 @@ export class CompilerState {
   #fileToImporters = new Map<string, Set<string>>();
   #fileToReExporters = new Map<string, Set<string>>();
 
-  #manifestIndex: ManifestIndex;
-  #manifest: ManifestRoot;
-  #tsProgram: CompilerProgram;
+  #workspacePath = '';
+  #tsProgram!: CompilerProgram;
   #watch = false;
   #noEmit = false;
   #dependenciesPromise?: Promise<void>;
@@ -54,34 +53,31 @@ export class CompilerState {
     fs.mkdirSync(path.dirname(location), { recursive: true });
     fs.writeFileSync(location, text, 'utf8');
   }
+
   #fileExists(location: string): boolean {
     return fs.existsSync(location);
   }
 
-  async init(idx: ManifestIndex, watch = false, noEmit = false): Promise<this> {
+  async init(
+    workspacePath: string,
+    entries: readonly CompilerSourceEntry[],
+    watch = false,
+    noEmit = false,
+    outputFolder = DEFAULT_OUTPUT_FOLDER
+  ): Promise<this> {
+    this.#workspacePath = path.toPosix(workspacePath);
     this.#watch = watch;
     this.#noEmit = noEmit;
-    this.#manifestIndex = idx;
-    this.#manifest = idx.manifest;
-    this.#tsProgram = new CompilerProgram(this.#manifestIndex, { noEmit });
+    this.#tsProgram = new CompilerProgram(this.#workspacePath, { noEmit, outputFolder });
 
-    for (const module of Object.values(this.#manifest.modules)) {
-      if (!module.workspace) {
-        continue;
+    const seenRoots = new Set<string>();
+    for (const entry of entries) {
+      if (!seenRoots.has(entry.rootDir)) {
+        seenRoots.add(entry.rootDir);
+        this.#roots.push({ rootDir: entry.rootDir, outDir: entry.outDir });
       }
-      const base = module?.files ?? {};
-      const files = [
-        ...(base.bin ?? []),
-        ...(base.src ?? []),
-        ...(base.support ?? []),
-        ...(base.doc ?? []),
-        ...(base.test ?? []),
-        ...(base.$index ?? [])
-      ];
-      for (const [file, type] of files) {
-        if (ManifestModuleUtil.isSourceType(type)) {
-          this.registerInput(module, file);
-        }
+      if (ManifestModuleUtil.isSourceType(entry.sourceFilePath)) {
+        this.registerInput(entry);
       }
     }
     this.#tsProgram.clearNotifications();
@@ -96,16 +92,8 @@ export class CompilerState {
     this.#tsProgram.dispose();
   }
 
-  get manifest(): ManifestRoot {
-    return this.#manifestIndex.manifest;
-  }
-
-  hasManifestOnDisk(): boolean {
-    return fs.existsSync(ManifestUtil.getManifestLocation(this.manifest, this.manifest.main.name));
-  }
-
-  get manifestIndex(): ManifestIndex {
-    return this.#manifestIndex;
+  get workspacePath(): string {
+    return this.#workspacePath;
   }
 
   async getProgram(force = false): Promise<tss.Program> {
@@ -119,6 +107,7 @@ export class CompilerState {
     const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
     return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${extension}`;
   }
+
   #resolveWorkspaceDependency(
     specifierText: string,
     specifierNode: ts.StringLiteral,
@@ -130,11 +119,6 @@ export class CompilerState {
       const candidate = path.resolve(path.dirname(sourceFile), specifierText);
       if (this.#sourceToEntry.has(candidate)) {
         return candidate;
-      }
-    } else {
-      const indexed = this.#manifestIndex.getFromImport(specifierText) ?? this.#manifestIndex.getFromImport(`${specifierText}/index`);
-      if (indexed && this.#sourceToEntry.has(indexed.sourceFilePath)) {
-        return indexed.sourceFilePath;
       }
     }
     const resolved = program.getResolvedModuleFromModuleSpecifier(specifierNode, tsSourceFile.fileName);
@@ -150,11 +134,7 @@ export class CompilerState {
       }
       this.#fileToDependencies.delete(sourceFile);
     }
-    if (!program) {
-      return;
-    }
-
-    if (!this.#sourceToEntry.get(sourceFile)?.module.workspace) {
+    if (!program || !this.#sourceToEntry.has(sourceFile)) {
       return;
     }
 
@@ -163,7 +143,7 @@ export class CompilerState {
     if (tsSourceFile) {
       for (const { specifier, isExport } of CompilerEmitUtil.extractModuleSpecifiers(tsSourceFile)) {
         const resolvedFileName = this.#resolveWorkspaceDependency(specifier.text, specifier, sourceFile, tsSourceFile, program);
-        if (resolvedFileName && this.#sourceToEntry.get(resolvedFileName)?.module.workspace && resolvedFileName !== sourceFile) {
+        if (resolvedFileName && this.#sourceToEntry.has(resolvedFileName) && resolvedFileName !== sourceFile) {
           nextDependencies.add(resolvedFileName);
           this.#fileToImporters.getOrInsert(resolvedFileName, new Set()).add(sourceFile);
           if (isExport) {
@@ -195,7 +175,7 @@ export class CompilerState {
         continue;
       }
       const entry = this.#sourceToEntry.get(sourceFile);
-      if (entry?.module.workspace && ManifestModuleUtil.getFileType(entry.moduleFile) === 'ts') {
+      if (entry && ManifestModuleUtil.getFileType(entry.moduleFile) === 'ts') {
         this.#updateFileDependencies(sourceFile, program);
       }
     }
@@ -247,7 +227,7 @@ export class CompilerState {
                 transformed,
                 compilerOptions: this.#tsProgram.compilerOptions,
                 outputFile: output,
-                workspacePath: this.#manifest.workspace.path,
+                workspacePath: this.#workspacePath,
                 checkOnly: this.#noEmit
               });
               return { emitted, program: activeProgram };
@@ -283,14 +263,20 @@ export class CompilerState {
   async *compileAffectedFiles(
     changedFiles: string[]
   ): AsyncGenerator<{ sourceFilePath: string; diagnostics: CompilerDiagnosticItem[]; duration: number }> {
-    const queue = new Set<string>(changedFiles);
+    const initialSet = new Set<string>(changedFiles);
     for (const failedFile of this.#failures.keys()) {
-      queue.add(failedFile);
+      initialSet.add(failedFile);
     }
+
+    const queue = new Set<string>(
+      [...initialSet].toSorted((left, right) => (this.#sourceToEntry.get(left)?.order ?? 0) - (this.#sourceToEntry.get(right)?.order ?? 0))
+    );
 
     const processed = new Set<string>();
     const propagatedDeclarationChanges = new Set<string>();
     let needsNewProgram = true;
+    let currentOrder = -1;
+    let orderEmittedNewDeclaration = false;
 
     for (const file of queue) {
       if (processed.has(file)) {
@@ -306,15 +292,27 @@ export class CompilerState {
         const diagnostics = (await this.compileSourceFile(file)) ?? [];
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
       } else {
-        const declarationFile = this.#watch && entry ? this.#getDeclarationFile(file, entry, type) : undefined;
-        const previousDeclaration = declarationFile ? this.#readFile(declarationFile) : undefined;
+        const nextOrder = entry?.order ?? currentOrder;
+        if (nextOrder > currentOrder) {
+          if (orderEmittedNewDeclaration) {
+            needsNewProgram = true;
+            orderEmittedNewDeclaration = false;
+          }
+          currentOrder = nextOrder;
+        }
+        const declarationFile = entry ? this.#getDeclarationFile(file, entry, type) : undefined;
+        const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
+        const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
         if (type === 'ts') {
           needsNewProgram = false;
+          if (!this.#noEmit && !hadDeclaration && declarationFile && this.#fileExists(declarationFile)) {
+            orderEmittedNewDeclaration = true;
+          }
         }
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
 
-        const declarationChanged = !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
+        const declarationChanged = this.#watch && !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
         if (declarationChanged || propagatedDeclarationChanges.has(file)) {
           const propagationQueue = [file];
           while (propagationQueue.length) {
@@ -340,7 +338,7 @@ export class CompilerState {
   }
 
   /**
-   * Type-check all program files in bulk without emitting outputs or updating manifests
+   * Type-check all program files in bulk without emitting outputs
    */
   async checkAllFiles(): Promise<CompilerDiagnosticItem[]> {
     this.#failures.clear();
@@ -409,35 +407,18 @@ export class CompilerState {
   }
 
   isCompilerFile(file: string): boolean {
-    const entry = this.getBySource(file);
-    const type = entry ? ManifestModuleUtil.getFolderKey(entry.moduleFile) : undefined;
-    return (
-      ['src', 'support', 'bin', '$index'].includes(type!) &&
-      ((entry?.moduleFile && ManifestModuleUtil.getFileRole(entry.moduleFile) === 'compile') ||
-        entry?.module.roles.includes('compile') ||
-        false)
-    );
+    return COMPILER_FILE_PATTERN.test(path.toPosix(file));
   }
 
-  registerInput(module: ManifestModule, moduleFile: string): CompileStateEntry {
-    const relativeSource = `${module.sourceFolder || '.'}/${moduleFile}`;
-    const sourceFile = path.resolve(this.#manifest.workspace.path, relativeSource);
-    const sourcePath = path.resolve(this.#manifest.workspace.path, module.sourceFolder);
-    const outputPath = path.resolve(this.#manifest.workspace.path, module.outputFolder);
-    const outputFile = ManifestModuleUtil.resolveInPlaceOutputFile(
-      sourcePath,
-      outputPath,
-      ManifestModuleUtil.getFolderKey(moduleFile),
-      moduleFile,
-      ManifestModuleUtil.getFileType(moduleFile)
-    );
-
+  registerInput(sourceEntry: CompilerSourceEntry): CompileStateEntry {
+    const sourceFile = path.toPosix(sourceEntry.sourceFilePath);
     const entry: CompileStateEntry = {
       sourceFilePath: sourceFile,
-      outputFilePath: outputFile,
-      module,
-      import: `${module.name}/${moduleFile}`,
-      moduleFile
+      outputFilePath: path.toPosix(sourceEntry.outputFilePath),
+      rootDir: path.toPosix(sourceEntry.rootDir),
+      outDir: path.toPosix(sourceEntry.outDir),
+      moduleFile: path.relative(sourceEntry.rootDir, sourceFile),
+      order: sourceEntry.order ?? 0
     };
 
     if (!this.#sourceFiles.has(sourceFile)) {
@@ -504,76 +485,36 @@ export class CompilerState {
     }
   }
 
+  #findRootForFile(file: string): { rootDir: string; outDir: string } | undefined {
+    const normalized = path.toPosix(file);
+    let best: { rootDir: string; outDir: string } | undefined;
+    let bestLength = -1;
+    for (const root of this.#roots) {
+      const prefix = root.rootDir.endsWith('/') ? root.rootDir : `${root.rootDir}/`;
+      if (normalized.startsWith(prefix) && root.rootDir.length > bestLength) {
+        best = root;
+        bestLength = root.rootDir.length;
+      }
+    }
+    return best;
+  }
+
   /**
-   * Resolve or register an arbitrary workspace source file if it exists in a valid module folder
+   * Resolve or register an arbitrary workspace source file if it sits under a known tsconfig rootDir
    */
   registerArbitraryFile(file: string): CompileStateEntry | undefined {
     const existing = this.getBySource(file);
     if (existing) {
       return existing;
     }
-    const module = this.#manifestIndex.findModuleForArbitraryFile(file);
-    if (module && this.#fileExists(file)) {
-      const moduleFile = path.relative(path.resolve(this.#manifest.workspace.path, module.sourceFolder), file);
-      if (ManifestModuleUtil.isValidModuleFile(moduleFile, module.main) && ManifestModuleUtil.isSourceType(moduleFile)) {
-        return this.registerInput(module, moduleFile);
-      }
-    }
-  }
-
-  #applyManifestUpdates(manifest: ManifestRoot, events: CompilerWatchEvent[]): void {
-    for (const { moduleFile, action, entry } of events) {
-      ManifestUtil.updateManifest(manifest, entry.module.name, moduleFile, action);
-    }
-  }
-
-  /**
-   * Apply watch create/delete updates to the in-memory manifest index
-   */
-  updateManifestInMemory(compilerEvents: CompilerWatchEvent[]): void {
-    const mutatingEvents = compilerEvents.filter(event => event.action !== 'update');
-    if (!mutatingEvents.length) {
-      return;
-    }
-
-    this.#applyManifestUpdates(this.#manifestIndex.manifest, mutatingEvents);
-    this.#manifestIndex.init(this.#manifestIndex.manifest);
-  }
-
-  /**
-   * Persist manifest updates on disk for affected dependent modules after a watch batch
-   */
-  async writeBatchManifests(compilerEvents: CompilerWatchEvent[]): Promise<void> {
-    const eventsByModule = this.#manifestIndex.groupByLineage(
-      compilerEvents.map(event => ({ item: event, module: event.entry.module.name })).filter(x => x.item.action !== 'update')
-    );
-
-    for (const [moduleName, events] of eventsByModule.entries()) {
-      const moduleManifest = await this.#manifestIndex.resolveDependentManifest(moduleName);
-      this.#applyManifestUpdates(moduleManifest, events);
-      debug('Updating manifest', [{ module: moduleName, events: events.length }]);
-      await ManifestUtil.writeManifest(moduleManifest);
-    }
-  }
-
-  /**
-   * Rebuild and write workspace and dependent manifests after initial compilation
-   */
-  async rebuildManifests(reload = false): Promise<void> {
-    const context: ManifestContext = {
-      ...this.#manifestIndex.manifest,
-      build: {
-        ...this.#manifestIndex.manifest.build,
-        outputFolder: this.#tsProgram.getOutputFolder()
-      }
-    };
-    const manifest = await ManifestUtil.buildManifest(context);
-    await ManifestUtil.writeManifest(manifest);
-    await ManifestUtil.writeDependentManifests(manifest);
-    if (reload) {
-      this.#manifestIndex.reinit();
-      this.#manifest = this.#manifestIndex.manifest;
-      this.#tsProgram.updateManifest(this.#manifest);
+    const root = this.#findRootForFile(file);
+    if (root && this.#fileExists(file) && ManifestModuleUtil.isSourceType(file)) {
+      return this.registerInput({
+        sourceFilePath: file,
+        outputFilePath: CompilerUtil.resolveOutputFile(file, root.rootDir, root.outDir),
+        rootDir: root.rootDir,
+        outDir: root.outDir
+      });
     }
   }
 

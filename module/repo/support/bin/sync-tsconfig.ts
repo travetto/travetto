@@ -271,11 +271,16 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
         })
       );
 
+      const hasResources = await fs
+        .stat(path.resolve(module.sourcePath, 'resources'))
+        .then(stats => stats.isDirectory())
+        .catch(() => false);
       const leafTsconfig: Record<string, unknown> = {
         extends: toRelativeExtend(module.sourcePath, baseTsconfigPath),
         compilerOptions: {
           rootDir: '.'
         },
+        ...(hasResources ? { exclude: ['resources/**'] } : {}),
         ...(leafReferences.length ? { references: leafReferences } : {})
       };
       await recordWrite(path.resolve(module.sourcePath, 'tsconfig.json'), leafTsconfig);

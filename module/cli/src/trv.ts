@@ -1,4 +1,4 @@
-import '@travetto/runtime';
+import type {} from '@travetto/runtime';
 
 declare module '@travetto/runtime' {
   interface EnvData {

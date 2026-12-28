@@ -73,9 +73,6 @@ try {
 const { getManifestContext, ManifestIndex, ManifestUtil } = manifestModule;
 const context = getManifestContext();
 const manifestLocation = ManifestUtil.getManifestLocation(context, context.main.name);
-if (!existsSync(manifestLocation)) {
-  throw failNotBuilt();
-}
 const manifest = await ManifestUtil.ensureManifest();
 process.env.TRV_MANIFEST = manifestLocation;
 const entry = new ManifestIndex(manifest).getFromImport('@travetto/cli/support/entry.trv.ts')?.outputFilePath;

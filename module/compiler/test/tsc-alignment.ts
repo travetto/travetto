@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-import { type ManifestContext, ManifestIndex, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
+import { type ManifestContext, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
 import { assert, Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
@@ -15,30 +15,17 @@ import { CompilerUtil } from '../src/util.ts';
 
 @Suite()
 class CompilerTscAlignmentTests {
-  #createManifest(workspacePath: string, files: string[], outputFolder = 'dist'): ManifestRoot {
-    return {
-      generated: Date.now(),
-      workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
-      build: { outputFolder, toolFolder: '.trv/tool' },
-      main: { name: 'test-app', folder: '', version: '1.0.0' },
-      modules: {
-        'test-app': {
-          main: true,
-          name: 'test-app',
-          version: '1.0.0',
-          workspace: true,
-          production: true,
-          sourceFolder: '',
-          outputFolder,
-          roles: ['std'],
-          parents: [],
-          files: {
-            src: files.map(file => [file, 'ts']),
-            $package: [['package.json', 'package-json']]
-          }
-        }
-      }
-    };
+  #createEntries(workspacePath: string, files: string[], outputFolder = 'dist') {
+    const outDir = path.resolve(workspacePath, outputFolder);
+    return files.map(file => {
+      const sourceFilePath = path.resolve(workspacePath, file);
+      return {
+        sourceFilePath,
+        outputFilePath: CompilerUtil.resolveOutputFile(sourceFilePath, workspacePath, outDir),
+        rootDir: workspacePath,
+        outDir
+      };
+    });
   }
 
   async #waitForWatchExit(workspacePath: string, signal: NodeJS.Signals): Promise<{ code: number | null; stdout: string }> {
@@ -97,8 +84,7 @@ class CompilerTscAlignmentTests {
       assert.throws(() => CompilerProgram.readWorkspaceConfig(tempDirectory), /error TS5057: Cannot find a tsconfig\.json file/);
       assert.strictEqual(fs.existsSync(tsconfigPath), false);
 
-      const manifest = this.#createManifest(tempDirectory, []);
-      program = new CompilerProgram(new ManifestIndex(manifest));
+      program = new CompilerProgram(tempDirectory);
       await assert.rejects(() => program!.initialize(), /error TS5057: Cannot find a tsconfig\.json file/);
       assert.strictEqual(fs.existsSync(tsconfigPath), false);
     } finally {
@@ -148,18 +134,21 @@ class CompilerTscAlignmentTests {
       await fs.promises.utimes(sourceFile, earlier, earlier);
       await fs.promises.utimes(existingOutput, later, later);
 
-      const manifest = this.#createManifest(tempDirectory, ['src/bad.ts']);
-      const manifestIndex = new ManifestIndex(manifest);
-      const delta = await CompilerUtil.computeStartupDelta(manifestIndex);
+      const entries = this.#createEntries(tempDirectory, ['src/bad.ts']);
+      const delta = await CompilerUtil.computeStartupDelta(entries);
       assert.strictEqual(delta.filter(event => event.type !== 'delete').length, 0);
 
-      const state = await CompilerState.get(manifestIndex, false, true);
+      const state = await CompilerState.get(tempDirectory, entries, false, true);
       process.stdout.write = ((chunk: string | Uint8Array): boolean => {
         output += chunk.toString();
         return true;
       }) as typeof process.stdout.write;
 
-      const context: ManifestContext = manifest;
+      const context: ManifestContext = {
+        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        main: { name: 'test-app', folder: '', version: '1.0.0' }
+      };
       const result = await new Compiler(context, state, [], { watch: false, noEmit: true }).run();
 
       assert.strictEqual(result, false);
@@ -215,11 +204,11 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(manifest.build.outputFolder, 'build-out');
       assert.strictEqual(manifest.modules['test-app'].outputFolder, 'build-out');
 
-      state = await CompilerState.get(new ManifestIndex(manifest), false);
+      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/alpha.ts'], 'build-out'), false, false, 'build-out');
       await state.initializeTypescript();
       assert.strictEqual(state.getOutputFolder(), 'build-out');
 
-      await state.rebuildManifests(true);
+      await ManifestUtil.writeManifest(manifest);
       const manifestLocation = ManifestUtil.getManifestLocation(context);
       assert.strictEqual(fs.existsSync(manifestLocation), true);
       const diskManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestLocation, 'utf8'));
@@ -269,8 +258,8 @@ class CompilerTscAlignmentTests {
       );
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'two.ts'), "export const third: number = 'c';\n", 'utf8');
 
-      const manifest = this.#createManifest(tempDirectory, ['src/one.ts', 'src/two.ts']);
-      state = await CompilerState.get(new ManifestIndex(manifest), false, true);
+      const entries = this.#createEntries(tempDirectory, ['src/one.ts', 'src/two.ts']);
+      state = await CompilerState.get(tempDirectory, entries, false, true);
       const diagnostics = await state.checkAllFiles();
 
       assert.strictEqual(state.failureCount, 2);

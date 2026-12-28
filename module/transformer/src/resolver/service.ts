@@ -1,7 +1,9 @@
+import fs from 'node:fs';
+
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { type IndexedFile, type ManifestIndex, ManifestModuleUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -14,6 +16,13 @@ import type { AnyType, DecoratorTargetMeta, ResolverContext, TransformResolver }
 const isFinalizeType = (key: string): key is keyof typeof TypeBuilder => key in TypeBuilder;
 
 const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
+const BARE_PACKAGE_PATTERN = /^((?:@[^/]+\/)?[^/]+)\/(.+)$/;
+
+interface PackageInfo {
+  name: string;
+  root: string;
+  travetto: boolean;
+}
 
 /**
  * Implementation of TransformResolver
@@ -21,13 +30,64 @@ const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
 export class SimpleResolver implements TransformResolver {
   #tsChecker: tss.Checker;
   #program: tss.Program;
-  #manifestIndex: ManifestIndex;
   #decoratorCache = new Map<number, DecoratorTargetMeta>();
+  #directoryCache = new Map<string, PackageInfo | null>();
+  #packagesByName = new Map<string, PackageInfo>();
 
-  constructor(tsChecker: tss.Checker, manifestIndex: ManifestIndex, program: tss.Program) {
+  constructor(tsChecker: tss.Checker, program: tss.Program) {
     this.#tsChecker = tsChecker;
-    this.#manifestIndex = manifestIndex;
     this.#program = program;
+  }
+
+  #findPackage(file: string): PackageInfo | undefined {
+    const visited: string[] = [];
+    let current = path.dirname(file);
+    let found: PackageInfo | undefined;
+
+    while (true) {
+      if (this.#directoryCache.has(current)) {
+        found = this.#directoryCache.get(current) ?? undefined;
+        break;
+      }
+      visited.push(current);
+      const packageJsonPath = path.join(current, 'package.json');
+      if (fs.existsSync(packageJsonPath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { name?: string; travetto?: unknown };
+          if (typeof parsed.name === 'string' && parsed.name) {
+            found = { name: parsed.name, root: current, travetto: !!parsed.travetto };
+            this.#packagesByName.set(parsed.name, found);
+            break;
+          }
+        } catch {}
+      }
+      const parent = path.dirname(current);
+      if (parent === current) {
+        break;
+      }
+      current = parent;
+    }
+
+    for (const directory of visited) {
+      this.#directoryCache.set(directory, found ?? null);
+    }
+    return found;
+  }
+
+  #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
+    const normalized = relative.replace(/^dist\//, '');
+    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
+    const sourceImport = `${packageName}/${sourceRelative}`;
+    return {
+      id: `${packageName}:${sourceRelative}`,
+      module: packageName,
+      import: sourceImport,
+      moduleFile: sourceRelative,
+      sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
+      outputFilePath: pkg ? path.resolve(pkg.root, 'dist', ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
+      role: 'std',
+      type: ManifestModuleUtil.getFileType(sourceRelative)
+    };
   }
 
   /**
@@ -53,7 +113,7 @@ export class SimpleResolver implements TransformResolver {
       const declaration = DeclarationUtil.getOptionalPrimaryDeclarationNode(symbol);
       const source = declaration?.getSourceFile().fileName;
       const moduleImport = source ? this.getFileImportName(source, true) : undefined;
-      const file = this.#manifestIndex.getFromImport(moduleImport ?? '')?.outputFilePath;
+      const file = source ? (this.getFileImport(source)?.outputFilePath ?? source) : undefined;
       return {
         file,
         module: file ? moduleImport : undefined,
@@ -83,33 +143,27 @@ export class SimpleResolver implements TransformResolver {
     }
 
     const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
-    const fast = this.#manifestIndex.getEntry(sourceFile) ?? this.#manifestIndex.getFromImport(base.replace(/^.*node_modules\//, ''));
-    if (fast) {
-      return fast;
-    }
-
-    for (const moduleName of this.#manifestIndex.getModuleList('all')) {
-      const module = this.#manifestIndex.getModule(moduleName);
-      if (!module) {
-        continue;
-      }
-      for (const prefix of [`${module.outputPath}/`, `${module.sourcePath}/dist/`, `${module.sourcePath}/`]) {
-        if (base.startsWith(prefix)) {
-          const hit = this.#manifestIndex.getFromImport(`${module.name}/${base.slice(prefix.length)}`);
-          if (hit) {
-            return hit;
-          }
-        }
-      }
-    }
 
     if (base.includes('node_modules/')) {
-      const afterNodeModules = base.split('node_modules/').at(-1)!;
-      const normalized = afterNodeModules.replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
-      return this.#manifestIndex.getFromImport(normalized);
+      const normalized = base
+        .split('node_modules/')
+        .at(-1)!
+        .replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
+      const match = BARE_PACKAGE_PATTERN.exec(normalized);
+      if (!match) {
+        return undefined;
+      }
+      const pkg = this.#findPackage(sourceFile) ?? this.#packagesByName.get(match[1]);
+      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg) : undefined;
     }
 
-    return undefined;
+    if (path.isAbsolute(sourceFile)) {
+      const pkg = this.#findPackage(sourceFile);
+      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, base), sourceFile, pkg) : undefined;
+    }
+
+    const match = BARE_PACKAGE_PATTERN.exec(base);
+    return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1])) : undefined;
   }
 
   /**
@@ -132,11 +186,7 @@ export class SimpleResolver implements TransformResolver {
    * Is the file/import known to the index, helpful for determine ownership
    */
   isKnownFile(fileOrImport: string): boolean {
-    return (
-      this.#manifestIndex.getFromSource(fileOrImport) !== undefined ||
-      this.#manifestIndex.getFromImport(fileOrImport) !== undefined ||
-      this.getFileImport(fileOrImport) !== undefined
-    );
+    return this.getFileImport(fileOrImport) !== undefined;
   }
 
   /**

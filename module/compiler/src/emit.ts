@@ -23,15 +23,6 @@ export interface EmitSourceOptions {
   checkOnly?: boolean;
 }
 
-const IGNORED_DIAGNOSTIC_PREFIXES = [
-  'Could not find a declaration file for module',
-  "Cannot find module '@travetto",
-  "This JSX tag requires the module path '@travetto",
-  "JSX element implicitly has type 'any'"
-];
-
-const IGNORED_DIAGNOSTIC_SUBSTRINGS = ["is not under 'rootDir'", "does not exist on type 'EnvDataCombinedType'"];
-
 const TRAILING_SOURCE_MAP_PATTERN = /^\/\/# sourceMappingURL=[^\r\n]*(?=\s*$)/m;
 
 /**
@@ -102,32 +93,11 @@ export class CompilerEmitUtil {
   }
 
   /**
-   * Filter raw TS 7.1 diagnostics down to actionable errors
-   */
-  static filterDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): tss.Diagnostic[] {
-    const filtered: tss.Diagnostic[] = [];
-    for (const diagnostic of rawDiagnostics) {
-      if (diagnostic.category !== tss.DiagnosticCategory.Error) {
-        continue;
-      }
-      const message = tss.flattenDiagnosticMessage(diagnostic, '\n');
-      if (
-        IGNORED_DIAGNOSTIC_SUBSTRINGS.some(fragment => message.includes(fragment)) ||
-        IGNORED_DIAGNOSTIC_PREFIXES.some(prefix => message.startsWith(prefix))
-      ) {
-        continue;
-      }
-      filtered.push(diagnostic);
-    }
-    return filtered;
-  }
-
-  /**
    * Filter and format TS 7.1 diagnostics into compiler diagnostic items
    */
   static formatDiagnostics(rawDiagnostics: readonly tss.Diagnostic[]): CompilerDiagnosticItem[] {
     const diagnostics: CompilerDiagnosticItem[] = [];
-    for (const diagnostic of this.filterDiagnostics(rawDiagnostics)) {
+    for (const diagnostic of rawDiagnostics.filter(diagnostic => diagnostic.category === tss.DiagnosticCategory.Error)) {
       const message = tss.flattenDiagnosticMessage(diagnostic, '\n');
       const line = diagnostic.startPosition ? diagnostic.startPosition.line + 1 : 1;
       const column = diagnostic.startPosition ? diagnostic.startPosition.character + 1 : 1;

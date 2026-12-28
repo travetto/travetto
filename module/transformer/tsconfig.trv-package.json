@@ -3,7 +3,7 @@
   "compilerOptions": {
     "composite": true,
     "noEmit": false,
-    "emitDeclarationOnly": true,
+    "emitDeclarationOnly": false,
     "rootDir": "${configDir}",
     "outDir": "${configDir}/dist"
   },

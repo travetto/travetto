@@ -1,9 +1,10 @@
+import type { EnvData, Role } from './trv.ts';
 import { castKey, castTo } from './types.ts';
+
+export type { EnvData, Role };
 
 const IS_TRUE = /^(true|yes|on|1)$/i;
 const IS_FALSE = /^(false|no|off|0)$/i;
-
-export interface EnvData {}
 
 export class EnvProp<T> {
   readonly key: string;

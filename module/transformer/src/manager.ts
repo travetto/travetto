@@ -1,8 +1,6 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import type { ManifestIndex } from '@travetto/manifest';
-
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { RegisterTransformer } from './builtin/runtime/function-metadata.ts';
@@ -27,7 +25,7 @@ export class TransformerManager {
   /**
    * Create transformer manager
    */
-  static async create(manifestIndex: ManifestIndex): Promise<TransformerManager> {
+  static async create(): Promise<TransformerManager> {
     const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
 
     for (const transformer of transformers) {
@@ -41,23 +39,21 @@ export class TransformerManager {
     }
 
     // Prepare a new visitor factory with a given type checker
-    return new TransformerManager(manifestIndex, transformers);
+    return new TransformerManager(transformers);
   }
 
   #visitor?: VisitorFactory<TransformerState>;
   #transformers: NodeTransformer<TransformerState>[];
-  #manifestIndex: ManifestIndex;
 
-  constructor(manifestIndex: ManifestIndex, transformers: NodeTransformer<TransformerState>[]) {
+  constructor(transformers: NodeTransformer<TransformerState>[]) {
     this.#transformers = transformers;
-    this.#manifestIndex = manifestIndex;
   }
 
   /**
    * Initialize with type checker and program for the active snapshot
    */
   init(checker: tss.Checker, program: tss.Program): void {
-    const resolver = new SimpleResolver(checker, this.#manifestIndex, program);
+    const resolver = new SimpleResolver(checker, program);
     this.#visitor = new VisitorFactory(source => new TransformerState(source, resolver), this.#transformers);
   }
 

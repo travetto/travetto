@@ -3,6 +3,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "lib": ["ESNext"],
     "types": ["node"],
     "jsx": "react-jsx",
@@ -25,6 +26,7 @@
     "removeComments": false,
     "importHelpers": true,
     "noEmitHelpers": true,
+    "rootDir": "${configDir}",
     "outDir": "${configDir}/dist",
     "noEmit": true,
     "skipLibCheck": true
