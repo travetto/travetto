@@ -5,7 +5,6 @@ import path from 'node:path';
 import { CliModuleUtil } from '@travetto/cli';
 import { type IndexedModule, type Package, PackageUtil } from '@travetto/manifest';
 import { ExecUtil, type ExecutionResult, JSONUtil, Runtime } from '@travetto/runtime';
-import { TerminalUtil } from '@travetto/terminal';
 
 export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor' | 'preminor' | 'prepatch';
 
@@ -15,45 +14,6 @@ export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor
  * Utilities for working with package managers
  */
 export class PackageManager {
-  /**
-   * Check if npm login is needed
-   */
-  static async needsLogin(): Promise<boolean> {
-    const result = await ExecUtil.getResult(spawn('npm', ['whoami']), { catch: true });
-    return !result.valid;
-  }
-
-  /**
-   * Check if OTP is needed for publishing
-   */
-  static async needsOtp(): Promise<boolean> {
-    try {
-      const result = await ExecUtil.getResult(spawn('npm', ['profile', 'get', '--json']), { catch: true });
-      if (result.valid) {
-        const info = JSONUtil.fromUTF8<{ tfa?: { mode?: string } }>(result.stdout);
-        return !!info?.tfa?.mode;
-      }
-    } catch {
-      // Ignore errors checking for OTP profile
-    }
-    return false;
-  }
-
-  /**
-   * Request an OTP token if required
-   */
-  static async requestOtp(): Promise<string | undefined> {
-    if (TerminalUtil.isInteractive()) {
-      console.log(
-        [
-          'OTP token is required for publishing. Please provide an OTP token to proceed with publishing.',
-          'This value will not be stored, and is only used for the current publish operation.'
-        ].join(' ')
-      );
-      return await TerminalUtil.prompt('Enter OTP token: ');
-    }
-  }
-
   /**
    * Classify publish error from execution result
    */
@@ -216,7 +176,7 @@ export class PackageManager {
   /**
    * Publish a module
    */
-  static publish(module: IndexedModule, dryRun: boolean | undefined, otp?: string): ChildProcess {
+  static publish(module: IndexedModule, dryRun: boolean | undefined, otp?: string, inheritStdio = false): ChildProcess {
     if (dryRun) {
       return this.dryRunPackaging(module);
     }
@@ -233,7 +193,10 @@ export class PackageManager {
         args = ['publish', '--tag', versionTag, '--access', 'public', '--no-git-checks', ...(otp ? ['--otp', otp] : [])];
         break;
     }
-    return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
+    return spawn(Runtime.workspace.manager, args, {
+      cwd: module.sourcePath,
+      ...(inheritStdio ? { stdio: 'inherit' as const } : {})
+    });
   }
 
   /**
