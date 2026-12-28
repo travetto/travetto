@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 
 @Component({
-  imports: [RouterLink, RouterModule],
+  imports: [RouterModule],
   selector: 'app-manifest',
   templateUrl: './manifest.component.html',
   styleUrls: []
 })
-export class ManifestComponent { }
+export class ManifestComponent {}
