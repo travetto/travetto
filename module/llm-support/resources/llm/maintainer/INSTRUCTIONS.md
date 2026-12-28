@@ -41,3 +41,7 @@
 ## `@travetto/llm-support` Module Rules
 - **Framework Code Exposure**: Any framework reference code exposed to LLMs must originate from sample usage files under `doc/`, never from `src/` or internal files.
 - **Catalog & Contract Discipline**: Keep operation metadata, tool names, and schema contracts explicit, deterministic, and backward-compatible. Track excluded operations in `src/recommendation.ts` and ensure new operations include integrity/discoverability tests.
+
+## Release Blog Posts
+- **Voice & Audience**: Write in the author's direct, prose-first, understated style from the live blog posts at `https://travetto.blogspot.com/` / `travetto.dev/blog` (e.g., `7.0.0` and earlier), aimed at framework consumers rather than monorepo contributors—avoid marketing phrasing, internal module mechanics, and bold-label bullet lists (except short checklists like Upgrade Notes).
+- **Accuracy & Structure**: Check the live previous blog post and current codebase before drafting so earlier releases or superseded commits aren't misattributed, use full GitHub URLs rather than relative repo links, title posts as `<version> - <subtitle>`, and end with a forward-looking `What's Next?` section.

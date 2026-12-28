@@ -28,7 +28,7 @@ The bundler module (`@travetto/pack`) has moved from Rollup to Rolldown. On top 
 
 ### Leaning on NodeJS & TypeScript
 
-Continuing the trend from previous releases, several custom compile-time conveniences have been retired in favor of standard platform features. Tests now use `node:assert` with assert-level reporting instead of a custom assert transformer. CLI argument parsing has moved to `node:util`'s `parseArgs`, `.env` loading uses `process.loadEnvFile()`, and debugging relies on regular VS Code breakpoints rather than a compile-time debug-entry transform. The hidden `path` import rewriter is also gone in favor of explicit `node:path` imports.
+Continuing the trend from previous releases, several custom compile-time conveniences have been retired in favor of standard platform features. The custom assert AST transformer is gone; tests can keep using `node:assert`, though importing `assert` from `@travetto/test` is encouraged for its matching API and assert-level reporting. CLI argument parsing has moved to `node:util`'s `parseArgs`, `.env` loading uses `process.loadEnvFile()`, and debugging relies on regular VS Code breakpoints rather than a compile-time debug-entry transform. The hidden `path` import rewriter is also gone in favor of explicit `node:path` imports.
 
 ### Full-Text Search
 
@@ -36,7 +36,7 @@ Carried over from the unreleased 8.1 cycle, `@travetto/model-query` now supports
 
 ### Models & Storage
 
-Also from 8.1, model identifiers and CRUD lifecycle behavior have been standardized across storage providers. Entity `id` fields are now typed as `string` with `@Uuid` schema support, and SQL backends store them compactly (16-byte binaries or native UUID columns) while returning standard 32-character hex strings at runtime. Lifecycle hooks and partial updates (`PartialWithId`) behave consistently across providers, and schema drops (`deleteModel` / `deleteStorage`) are cleanly separated from data purges (`truncateModel`).
+Also from 8.1, model identifiers and CRUD lifecycle behavior have been standardized across storage providers. A model's primary key can now be any field via `idField` (still defaulting to `id`), typed as `string` with `@Uuid` schema support, and SQL backends store UUID IDs compactly (16-byte binaries or native UUID columns) while returning standard 32-character hex strings at runtime. Lifecycle hooks and partial updates (`PartialWithId`) behave consistently across providers, and schema drops (`deleteModel` / `deleteStorage`) are cleanly separated from data purges (`truncateModel`).
 
 The `@View` decorator in `@travetto/schema` has also been removed. Standard TypeScript utility types like `Pick<T, K>` and `Omit<T, K>` cover those shapes without needing a separate framework concept.
 
@@ -50,14 +50,14 @@ On the testing side, `@SkipIf` and `@SkipUnless` decorators let you skip suites 
 
 The VS Code plugin picked up JSON schema validation for `travetto` fields in `package.json`, a lightweight watch integration that restarts the TypeScript language server when needed, and a `View Compiled Output` command to jump straight from a source file to its emitted `.js` output. Beyond that, the usual round of dependency updates, documentation refreshes, and code cleanup rounds out the release.
 
-### Upgrade Notes
+### Breaking Changes & Upgrade Notes
 
 If you are upgrading from 8.0, here are the main things to update:
 
 - Bump TypeScript to `^7.1.2` and extend `@travetto/transformer/tsconfig.trv.json` in `tsconfig.json` (or run `npx trv-sync-tsconfig` in a monorepo).
 - Rename `__index__.ts` files to `index.ts`, add explicit `.ts`/`.tsx` extensions to local imports, and mark type-only imports with `import type`.
 - Update any scripts referencing `.trv_output` to use `dist/`.
-- From the 8.1 changes: swap `@View` for `Pick`/`Omit`, remove `idSource`/`idGenerator`/`no-generate`, generate local TLS certs with `trv web:tls-dev`, and move tests to `node:assert`.
+- From the 8.1 changes: swap `@View` for `Pick`/`Omit`, remove `idSource`/`idGenerator`/`no-generate`, generate local TLS certs with `trv web:tls-dev`, and consider switching `node:assert` imports to `assert` from `@travetto/test` for assert-level reporting.
 
 For the full commit-level breakdown, see the [9.0](https://github.com/travetto/travetto/blob/main/notes/release/RELEASE_NOTES_9.0.md) and [8.1](https://github.com/travetto/travetto/blob/main/notes/release/RELEASE_NOTES_8.1.md) release notes on GitHub.
 
