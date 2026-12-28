@@ -42,9 +42,7 @@ module/scaffold/**/eslintrc.json
 resources/localhost-*.pem
 
 # Generated tsconfigs
-tsconfig.solution.json
 module/*/tsconfig.json
-module/*/tsconfig.test.json
 global-test/*/tsconfig.json
 doc-exec/*/tsconfig.json
 related/todo-app/tsconfig.json
