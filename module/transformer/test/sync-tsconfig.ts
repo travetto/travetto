@@ -83,7 +83,7 @@ class RepoSyncTsconfigTests {
         extends: './node_modules/@travetto/transformer/tsconfig.trv.json',
         compilerOptions: { noEmit: true },
         files: [],
-        references: [{ path: 'apps/demo' }, { path: 'packages/app-lib' }, { path: 'packages/core' }]
+        references: [{ path: './apps/demo' }, { path: './packages/app-lib' }, { path: './packages/core' }]
       });
 
       assert.strictEqual(await exists(path.join(fixtureRoot, 'tsconfig.root.json')), false);
@@ -122,7 +122,7 @@ class RepoSyncTsconfigTests {
       };
       assert.strictEqual(rootProjectTsconfig.extends, './node_modules/@travetto/transformer/tsconfig.trv.json');
       assert.strictEqual(rootProjectTsconfig.compilerOptions?.composite, true);
-      assert.deepStrictEqual(rootProjectTsconfig.references, [{ path: 'packages/core' }]);
+      assert.deepStrictEqual(rootProjectTsconfig.references, [{ path: './packages/core' }]);
     } finally {
       if (originalModule === undefined) {
         delete process.env.TRV_MODULE;
