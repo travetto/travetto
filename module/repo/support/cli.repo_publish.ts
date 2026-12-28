@@ -53,16 +53,13 @@ export class RepoPublishCommand implements CliCommandShape {
       return;
     }
 
-    let otp = this.otp;
+    let otp = this.otp?.trim() || undefined;
     if (!this.dryRun) {
       if (await PackageManager.needsLogin()) {
         throw new RuntimeError('NPM login is required to publish. Please run "npm login" to authenticate.');
       }
       if (!otp && (await PackageManager.needsOtp())) {
         otp = await PackageManager.requestOtp();
-      }
-      if (!otp) {
-        throw new RuntimeError('OTP token is required for publishing, but was not provided.');
       }
     }
 
@@ -96,6 +93,22 @@ export class RepoPublishCommand implements CliCommandShape {
       return;
     }
 
+    let remainingUnpublished = unpublishedSet;
+    if (!otp) {
+      const [firstModule, ...remainingModules] = unpublished;
+      console.log(cliTpl`Publishing ${{ identifier: firstModule.name }} first to complete interactive authentication...`);
+      const firstResult = await ExecUtil.getResult(PackageManager.publish(firstModule, false, undefined, true), { catch: true });
+      if (!firstResult.valid) {
+        this.#reportFailures('Failed to publish the following modules:', [[firstModule, PackageManager.classifyPublishError(firstResult)]]);
+        return;
+      }
+      remainingUnpublished = new Set(remainingModules);
+    }
+
+    if (remainingUnpublished.size === 0) {
+      return;
+    }
+
     const results: Map<IndexedModule, ExecutionResult> = await RepoExecUtil.execOnModules(
       'workspace',
       module => PackageManager.publish(module, false, otp),
@@ -104,7 +117,7 @@ export class RepoPublishCommand implements CliCommandShape {
         showStdout: false,
         showStderr: false,
         showProgressList: true,
-        filter: module => unpublishedSet.has(module)
+        filter: module => remainingUnpublished.has(module)
       }
     );
 

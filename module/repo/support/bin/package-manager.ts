@@ -46,11 +46,11 @@ export class PackageManager {
     if (TerminalUtil.isInteractive()) {
       console.log(
         [
-          'OTP token is required for publishing. Please provide an OTP token to proceed with publishing.',
-          'This value will not be stored, and is only used for the current publish operation.'
+          'Enter an OTP token to publish with one-time password authentication,',
+          'or leave blank to authenticate via your package manager (e.g., browser/web MFA).'
         ].join(' ')
       );
-      return await TerminalUtil.prompt('Enter OTP token: ');
+      return (await TerminalUtil.prompt('Enter OTP token (optional): ')).trim() || undefined;
     }
   }
 
@@ -216,7 +216,7 @@ export class PackageManager {
   /**
    * Publish a module
    */
-  static publish(module: IndexedModule, dryRun: boolean | undefined, otp?: string): ChildProcess {
+  static publish(module: IndexedModule, dryRun: boolean | undefined, otp?: string, inheritStdio = false): ChildProcess {
     if (dryRun) {
       return this.dryRunPackaging(module);
     }
@@ -233,7 +233,10 @@ export class PackageManager {
         args = ['publish', '--tag', versionTag, '--access', 'public', '--no-git-checks', ...(otp ? ['--otp', otp] : [])];
         break;
     }
-    return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
+    return spawn(Runtime.workspace.manager, args, {
+      cwd: module.sourcePath,
+      ...(inheritStdio ? { stdio: 'inherit' as const } : {})
+    });
   }
 
   /**
