@@ -55,8 +55,7 @@ export const text = async () => {
         </li>
         <li>
           Rewrites relative {d.path('.ts')} / {d.path('.tsx')} import extensions to {d.path('.js')} during emit using{' '}
-          {d.library('Typescript')}&apos;s {d.input('rewriteRelativeImportExtensions')} option (passed to {d.method('transpileModule')}{' '}
-          rather than {d.path('tsconfig.trv.json')} to avoid {d.input('TS2877')} on bare package subpath imports)
+          {d.library('Typescript')}&apos;s {d.input('rewriteRelativeImportExtensions')} option
         </li>
       </ul>
       Beyond the {d.library('Typescript')} compiler functionality, the module provides the primary entry point into the development process.

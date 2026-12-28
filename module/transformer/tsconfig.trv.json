@@ -28,9 +28,9 @@
     "noEmitHelpers": true,
     "rootDir": "${configDir}",
     "outDir": "${configDir}/dist",
-    "noEmit": true,
     "skipLibCheck": true
   },
+  "exclude": ["${configDir}/dist", "${configDir}/**/fixtures/**", "${configDir}/**/resources/**"],
   "watchOptions": {
     "excludeDirectories": ["**/node_modules", "**/.trv", "**/.git"]
   }

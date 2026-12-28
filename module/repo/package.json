@@ -17,14 +17,10 @@
     "url": "git+https://github.com/travetto/travetto.git",
     "directory": "module/repo"
   },
-  "bin": {
-    "trv-sync-tsconfig": "./bin/sync-tsconfig.js"
-  },
   "files": [
     "dist/index.*",
     "dist/support",
-    "!dist/**/*.d.ts.map",
-    "bin"
+    "!dist/**/*.d.ts.map"
   ],
   "type": "module",
   "main": "./dist/index.js",
