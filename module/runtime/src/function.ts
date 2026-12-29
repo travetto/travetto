@@ -30,8 +30,7 @@ const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
   return foreignTypeRegistry.getOrInsertComputed(id, () => {
     const cls = class {};
-    Object.defineProperty(cls, 'name', { value: id });
-    markManagedClass(cls);
+    defineConcrete(cls, id);
     return cls;
   });
 }
