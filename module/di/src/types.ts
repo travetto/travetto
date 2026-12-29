@@ -1,4 +1,4 @@
-import type { Class } from '@travetto/runtime';
+import { type Class, toClassId } from '@travetto/runtime';
 
 export type ResolutionType = 'strict' | 'loose' | 'any';
 
@@ -92,7 +92,7 @@ const defaultQualifiers = new WeakMap<Class, symbol>();
 export function getDefaultQualifier(cls: Class): symbol {
   let qualifier = defaultQualifiers.get(cls);
   if (!qualifier) {
-    qualifier = Symbol(cls.name);
+    qualifier = Symbol(toClassId(cls));
     defaultQualifiers.set(cls, qualifier);
   }
   return qualifier;
