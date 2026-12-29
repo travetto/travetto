@@ -49,7 +49,7 @@ export class ModelRegistryIndex implements RegistryIndex {
    * by requested store name.  This is the state at the
    * start of the application.
    */
-  #modelNameMapping = new Map<string, Set<string>>();
+  #modelNameMapping = new Map<string, Set<Class>>();
 
   store = new RegistryIndexStore(ModelRegistryAdapter);
 
@@ -70,12 +70,12 @@ export class ModelRegistryIndex implements RegistryIndex {
     if (!classes) {
       this.#modelNameMapping.set(store, (classes = new Set()));
     }
-    classes.add(toClassId(cls));
+    classes.add(cls);
 
     // Don't allow two models with same class name, or same store name
     if (classes.size > 1) {
       throw new RuntimeError('Duplicate models with same store name', {
-        details: { classes: [...classes].toSorted() }
+        details: { classes: [...classes].map(toClassId).toSorted() }
       });
     }
   }
