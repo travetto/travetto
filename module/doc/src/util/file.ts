@@ -34,6 +34,128 @@ type SnippetOutput = { file: string; startIdx: number; lines: string[]; language
  */
 export class DocFileUtil {
   static #decCache: Record<string, boolean> = {};
+  static #symbolCache = new Map<string, string | undefined>();
+
+  static #resolveModuleFile(specifier: string, fromFile: string): string | undefined {
+    if (specifier.startsWith('.')) {
+      const resolved = path.resolve(path.dirname(fromFile), specifier);
+      return existsSync(resolved) ? resolved : undefined;
+    }
+    const direct = RuntimeIndex.getFromImport(specifier)?.sourceFilePath;
+    if (direct && existsSync(direct)) {
+      return direct;
+    }
+    const mod = RuntimeIndex.getModule(specifier);
+    if (mod) {
+      const indexFile = path.resolve(mod.sourcePath, 'index.ts');
+      if (existsSync(indexFile)) {
+        return indexFile;
+      }
+    }
+    return undefined;
+  }
+
+  static #findExportedSymbol(file: string, symbolName: string, visited: Set<string>): string | undefined {
+    if (visited.has(file) || !existsSync(file)) {
+      return undefined;
+    }
+    visited.add(file);
+    const content = readFileSync(file, 'utf8');
+    const declarationPattern = new RegExp(`^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:class|function|interface|type|const)\\s+${RegExp.escape(symbolName)}\\b`, 'm');
+    if (declarationPattern.test(content)) {
+      return file;
+    }
+
+    // Check explicit named re-exports: export { a, b as c } from '...'
+    for (const match of content.matchAll(/export\s+\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/g)) {
+      const [, specifiers, source] = match;
+      for (const part of specifiers.split(',')) {
+        const trimmed = part.trim().replace(/^type\s+/, '');
+        const [origName, alias] = trimmed.split(/\s+as\s+/);
+        if ((alias ?? origName)?.trim() === symbolName) {
+          const targetFile = this.#resolveModuleFile(source, file);
+          if (targetFile) {
+            const found = this.#findExportedSymbol(targetFile, origName.trim(), visited);
+            if (found) {
+              return found;
+            }
+          }
+        }
+      }
+    }
+
+    // Check wildcard re-exports: export * from '...'
+    for (const match of content.matchAll(/export\s+\*\s+from\s+['"]([^'"]+)['"]/g)) {
+      const targetFile = this.#resolveModuleFile(match[1], file);
+      if (targetFile) {
+        const found = this.#findExportedSymbol(targetFile, symbolName, visited);
+        if (found) {
+          return found;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
+   * Resolve the source file defining a symbol imported by a documentation file
+   */
+  static resolveSymbolFile(entryFile: string, symbolName: string, visited = new Set<string>()): string | undefined {
+    const cacheKey = `${entryFile}#${symbolName}`;
+    if (this.#symbolCache.has(cacheKey)) {
+      return this.#symbolCache.get(cacheKey);
+    }
+    if (visited.has(entryFile) || !existsSync(entryFile)) {
+      return undefined;
+    }
+    visited.add(entryFile);
+
+    const content = readFileSync(entryFile, 'utf8');
+    const supportFiles: string[] = [];
+
+    for (const match of content.matchAll(/import\s+(?!type\b)(?:\{([^}]+)\}|([A-Za-z_$][\w$]*))\s+from\s+['"]([^'"]+)['"]/g)) {
+      const [, named, defaultImport, source] = match;
+      const targetFile = this.#resolveModuleFile(source, entryFile);
+      if (!targetFile) {
+        continue;
+      }
+      if (source.includes('doc.support')) {
+        supportFiles.push(targetFile);
+      }
+      if (defaultImport === symbolName) {
+        this.#symbolCache.set(cacheKey, targetFile);
+        return targetFile;
+      }
+      if (named) {
+        for (const part of named.split(',')) {
+          const trimmed = part.trim();
+          if (trimmed.startsWith('type ')) {
+            continue;
+          }
+          const [origName, alias] = trimmed.split(/\s+as\s+/);
+          if ((alias ?? origName)?.trim() === symbolName) {
+            const found = this.#findExportedSymbol(targetFile, origName.trim(), new Set());
+            if (found) {
+              this.#symbolCache.set(cacheKey, found);
+              return found;
+            }
+          }
+        }
+      }
+    }
+
+    for (const supportFile of supportFiles) {
+      const found = this.resolveSymbolFile(supportFile, symbolName, visited);
+      if (found) {
+        this.#symbolCache.set(cacheKey, found);
+        return found;
+      }
+    }
+
+    this.#symbolCache.set(cacheKey, undefined);
+    return undefined;
+  }
 
   static readSource(input: Exclude<CodeSourceInput, Promise<string>>): SourceOutput {
     let file: string | undefined;

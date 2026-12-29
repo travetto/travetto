@@ -37,7 +37,8 @@ export class DocRenderer {
   }
 
   async #buildLink(renderer: RenderProvider<RenderContext>, cls: Class, title?: string) {
-    const source = DocFileUtil.readSource(cls);
+    const target = DocFileUtil.resolveSymbolFile(this.#support.file, cls.name) ?? cls;
+    const source = DocFileUtil.readSource(target);
     if (source) {
       title = DocFileUtil.isDecorator(cls.name, source.file) ? `@${title ?? cls.name}` : (title ?? cls.name);
       const node = this.#support.createElement('CodeLink', {
