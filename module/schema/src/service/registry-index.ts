@@ -1,5 +1,5 @@
 import { type RegistrationMethods, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, classConstruct, getParentClass, RuntimeError, toClassId } from '@travetto/runtime';
+import { type Class, castKey, castTo, classConstruct, getParentClass, RuntimeError } from '@travetto/runtime';
 
 import { type SchemaDiscriminatedInfo, SchemaRegistryAdapter } from './registry-adapter.ts';
 import type { SchemaClassConfig, SchemaFieldConfig } from './types.ts';
@@ -59,6 +59,10 @@ export class SchemaRegistryIndex implements RegistryIndex {
     return `${module}/${relativePath}`;
   }
 
+  static toClassId(cls: Class | Function): string {
+    return this.#instance.getClassId(cls);
+  }
+
   static getOptional(cls: Class): Omit<SchemaRegistryAdapter, RegistrationMethods> | undefined {
     return this.#instance.store.getOptional(cls);
   }
@@ -96,6 +100,10 @@ export class SchemaRegistryIndex implements RegistryIndex {
     for (const cls of this.store.getClasses()) {
       this.#registerDiscriminatedTypes(cls);
     }
+  }
+
+  getClassId(cls: Class | Function): string {
+    return this.store.getOptional(castTo(cls))?.getClassId() ?? cls.name;
   }
 
   /**
@@ -153,7 +161,7 @@ export class SchemaRegistryIndex implements RegistryIndex {
    */
   resolveInstanceType<T>(cls: Class<T>, item: T): Class {
     if (!this.store.has(cls)) {
-      throw new RuntimeError(`Unknown type: ${toClassId(cls)}`);
+      throw new RuntimeError(`Unknown type: ${cls.name}`);
     }
     const { discriminatedField, discriminatedType, class: targetClass } = this.store.get(cls).get();
     if (!discriminatedField) {

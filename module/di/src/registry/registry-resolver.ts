@@ -1,4 +1,4 @@
-import { type Class, castTo, toClassId } from '@travetto/runtime';
+import { type Class, castTo } from '@travetto/runtime';
 import { SchemaRegistryIndex, UnknownType } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';
@@ -138,7 +138,7 @@ export class DependencyRegistryResolver {
         if (!this.#defaultSymbols.has(qualifier) && resolution === 'loose') {
           console.debug('Unable to find specific dependency, falling back to general instance', {
             qualifier,
-            target: toClassId(candidateType)
+            target: candidateType.name
           });
           return this.resolveCandidate(candidateType);
         }

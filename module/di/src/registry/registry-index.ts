@@ -1,5 +1,5 @@
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, getParentClass, isManagedClass, toClassId, TypedObject } from '@travetto/runtime';
+import { type Class, castKey, castTo, getParentClass, isManagedClass, TypedObject } from '@travetto/runtime';
 import { type SchemaFieldConfig, type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';
@@ -72,7 +72,7 @@ export class DependencyRegistryIndex implements RegistryIndex {
         return undefined;
       } else {
         if (error && error instanceof Error) {
-          error.message = `${error.message} via=${toClassId(cls)}[${input.name?.toString() ?? 'constructor'}]`;
+          error.message = `${error.message} via=${SchemaRegistryIndex.toClassId(cls)}[${input.name?.toString() ?? 'constructor'}]`;
         }
         throw error;
       }

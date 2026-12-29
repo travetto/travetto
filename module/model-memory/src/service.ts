@@ -48,7 +48,6 @@ import {
   type ByteRange,
   type Class,
   JSONUtil,
-  toClassId,
   type TimeSpan
 } from '@travetto/runtime';
 
@@ -68,7 +67,7 @@ export class MemoryModelConfig {
 }
 
 function indexName<T extends ModelType>(cls: Class<T>, idx: AllIndexes<T>): string {
-  return `${toClassId(cls)}:${idx.name}`;
+  return `${ModelRegistryIndex.getStoreName(cls)}:${idx.name}`;
 }
 
 function getFirstId(data: Map<string, unknown> | Set<string>, value?: string | number): string | undefined {
@@ -272,7 +271,7 @@ export class MemoryModelService
       for (const idx of Object.values(ModelRegistryIndex.getConfig(cls).indices ?? {})) {
         if (!isModelIndexedIndex(idx)) {
           console.error(`Indices of type ${idx.type} are not supported for`, {
-            cls: toClassId(cls),
+            cls: cls.name,
             name: idx.name,
             type: idx.type
           });

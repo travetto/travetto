@@ -1,5 +1,5 @@
 import { type RegistrationMethods, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, RuntimeError, toClassId } from '@travetto/runtime';
+import { type Class, castKey, castTo, RuntimeError } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { ModelType } from '../types/model.ts';
@@ -75,7 +75,7 @@ export class ModelRegistryIndex implements RegistryIndex {
     // Don't allow two models with same class name, or same store name
     if (classes.size > 1) {
       throw new RuntimeError('Duplicate models with same store name', {
-        details: { classes: [...classes].map(toClassId).toSorted() }
+        details: { classes: [...classes].map(item => SchemaRegistryIndex.toClassId(item)).toSorted() }
       });
     }
   }

@@ -7,7 +7,6 @@ import {
   Runtime,
   RuntimeError,
   RuntimeResources,
-  toClassId,
   toConcrete,
   type UnknownRecord,
   getConstructor
@@ -120,9 +119,9 @@ export class ConfigurationService {
    * Bind and validate configuration into class instance
    */
   async bindTo<T>(cls: Class<T>, item: T, namespace: string, validate = true): Promise<T> {
-    const classId = toClassId(cls);
+    const className = cls.name;
     if (!SchemaRegistryIndex.has(cls)) {
-      throw new RuntimeError(`${classId} is not a valid schema class, config is not supported`);
+      throw new RuntimeError(`${className} is not a valid schema class, config is not supported`);
     }
     BindUtil.bindSchemaToObject(cls, item, this.#get(namespace));
     if (validate) {
@@ -131,10 +130,10 @@ export class ConfigurationService {
       } catch (error) {
         if (error instanceof ValidationResultError) {
           const originalMessage = error.message;
-          error.message = `Failed to construct ${classId} as validation errors have occurred`;
+          error.message = `Failed to construct ${className} as validation errors have occurred`;
           error.stack = error.stack?.replace(originalMessage, error.message);
           const imp = SchemaRegistryIndex.resolveImport(cls);
-          Object.defineProperty(error, 'details', { value: { class: classId, import: imp, ...(error.details ?? {}) } });
+          Object.defineProperty(error, 'details', { value: { class: className, import: imp, ...(error.details ?? {}) } });
         }
         throw error;
       }

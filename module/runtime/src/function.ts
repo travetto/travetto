@@ -56,13 +56,6 @@ export function describeFunction(input?: Function): FunctionMetadata | undefined
   return resolved?.[MetadataSymbol];
 }
 
-/**
- * Resolve a deterministic string identifier for a class or function
- */
-export function toClassId(input: Function): string {
-  return describeFunction(input)?.id ?? input.name;
-}
-
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
   return foreignTypeRegistry.getOrInsertComputed(id, () => {

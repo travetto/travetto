@@ -1,4 +1,5 @@
-import { type Class, RuntimeError, toClassId } from '@travetto/runtime';
+import { type Class, RuntimeError } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
 function getName(symbol: symbol): string {
   return symbol.toString().split(/[()]/g)[1];
@@ -6,7 +7,7 @@ function getName(symbol: symbol): string {
 
 export class InjectionError extends RuntimeError {
   constructor(message: string, target: Class | Function, qualifiers?: symbol[]) {
-    const targetId = toClassId(target);
+    const targetId = SchemaRegistryIndex.toClassId(target);
     super(`${message}: [${targetId}]${qualifiers ? `[${qualifiers.map(getName)}]` : ''}`, {
       category: 'notfound',
       details: {
