@@ -18,7 +18,7 @@ type ValidStringField<T> = { [K in Extract<keyof T, string>]: T[K] extends strin
  */
 export function Schema(config?: Partial<Pick<SchemaClassConfig, 'validators' | 'methods' | 'module' | 'relativePath'>>) {
   return <T, U extends Class<T>>(cls: U): void => {
-    markManagedClass(cls, config);
+    markManagedClass(cls);
     cls.from ??= function <V>(this: Class<V>, data: DeepPartial<V>): V {
       return BindUtil.bindSchema(this, data) as V;
     };

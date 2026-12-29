@@ -48,7 +48,7 @@ export class ConcreteTransformer {
           state.createAccess(state[DefineConcreteImportSymbol].identifier, 'defineConcrete'),
           undefined,
           undefined,
-          [declaration.name!, state.fromLiteral(final), state.getModuleIdentifier()],
+          [declaration.name!, state.fromLiteral(final)],
           ts.NodeFlags.None
         )
       )

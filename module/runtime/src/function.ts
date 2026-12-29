@@ -1,34 +1,13 @@
-import { ManifestModuleUtil } from '@travetto/manifest';
-
 import type { Class } from './types.ts';
 
-export type FunctionMetadata = {
-  id: string;
-  import: string;
-  module: string;
-  modulePath: string;
-};
-
-const MetadataSymbol = Symbol();
 const ManagedClassSymbol = Symbol();
 
 /**
- * Mark a constructor/handle as a framework-managed class and optionally attach source metadata
+ * Mark a constructor/handle as a framework-managed class
  * @private
  */
-export function markManagedClass(input: Function, source?: { module?: string; relativePath?: string }): void {
+export function markManagedClass(input: Function): void {
   Object.defineProperty(input, ManagedClassSymbol, { value: true });
-  if (source?.module && source?.relativePath) {
-    const { module, relativePath } = source;
-    const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
-    const metadata: FunctionMetadata = {
-      id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
-      import: `${module}/${relativePath}`,
-      module,
-      modulePath
-    };
-    Object.defineProperty(input, MetadataSymbol, { value: metadata });
-  }
 }
 
 /**
@@ -42,17 +21,17 @@ export function isManagedClass(input: unknown): input is Class {
  * Register a synthetic concrete type handle for an interface or type alias
  * @private
  */
-export function defineConcrete(input: Function, name: string, [module, relativePath]: [string, string]): void {
+export function defineConcrete(input: Function, name: string): void {
   Object.defineProperty(input, 'name', { value: name });
-  markManagedClass(input, { module, relativePath });
+  markManagedClass(input);
 }
 
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
   return foreignTypeRegistry.getOrInsertComputed(id, () => {
     const cls = class {};
+    Object.defineProperty(cls, 'name', { value: id });
     markManagedClass(cls);
-    Object.defineProperty(cls, MetadataSymbol, { value: { id, import: id, module: id, modulePath: '' } });
     return cls;
   });
 }
