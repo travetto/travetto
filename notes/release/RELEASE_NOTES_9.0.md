@@ -30,7 +30,7 @@
 * **`verbatimModuleSyntax` & Explicit Type Imports**: Custom symbol-based type-only import/export elision was removed in favor of TypeScript's `verbatimModuleSyntax: true` in `tsconfig.trv.json` (`2da8c701b6`).
 * **Relative Import Extension Rewriting**: Custom `.ts` → `.js` import rewriting was replaced with TypeScript's `rewriteRelativeImportExtensions: true` (`1ab6a686dc`). Local imports require explicit `.ts` / `.tsx` extensions (`9d15caf003`).
 * **Custom AST Transformers Retired**:
-  * Removed the custom assert AST transformer; tests can continue using `node:assert`, with `assert` from `@travetto/test` encouraged for assert-level reporting (`bb80b2ffea`, `50b531438d`, `a950917588`).
+  * Removed the custom assert AST transformer; tests import standard `node:assert/strict` (or `node:assert`), and `@travetto/test` intercepts those imports at runtime via `module.registerHooks` for TAP assertion capture and source-expression diagnostics (`bb80b2ffea`, `50b531438d`, `#734`).
   * Replaced `DebugEntryTransformer` with standard VS Code breakpoints (`3f8943424b`).
   * Removed the hidden `PathImportTransformer` custom `path` wrapper and standardized manifest path field names (`e977ca9f09`).
   * Consolidated remaining built-in transformers into `module/transformer/src/builtin/` and removed custom transformer docs (`c3c03150e3`).
@@ -82,7 +82,7 @@
 
 * **Native CLI Argument Parsing**: Migrated `@travetto/cli` argument parsing to `node:util`'s `parseArgs` and prevented fallback short-flag collisions (`34725d1a35`, `5cd2fe9cb8`).
 * **Native `.env` Loading**: Loaded `.env` files in the `trv` loader via `process.loadEnvFile()` and removed the watch `engines` field (`7f0f564102`).
-* **Assertion Helpers in `@travetto/test`**: Added `assert` export with assert-level reporting, `startsWith` / `endsWith` helpers, and converted regex tests to `assert.match` / `doesNotMatch` (`a950917588`, `a00be6e95b`, `4aa2b0989d`).
+* **Transparent `node:assert` Interception in `@travetto/test`**: Replaced the custom assert AST transformer with a `module.registerHooks` proxy over `node:assert/strict` and `node:assert`, providing TAP assertion capture and lightweight single-line expression diagnostics on failing `assert()` / `assert.ok()` calls (`50b531438d`, `#734`).
 * **Explicit `node:path` Usage**: Removed the custom `path` wrapper transformer and standardized manifest path field names (`e977ca9f09`).
 * **Bin Entrypoint Alignment**: Converted `trv`, `trvc`, and `trv-sync-tsconfig` bin scripts to `.js` shims with `.ts` pre-build fallback (`32320a16c5`, `4de595b960`).
 

@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { Model, type ModelType } from '@travetto/model';
 import type { TableContext } from '@travetto/model-sql';
 import { SQLModelSchemaUtil } from '@travetto/model-sql';
 import type { Class } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { BaseSQLDialectSuite, UuidModel } from '@travetto/model-sql/support/test/dialect.ts';
 
@@ -37,8 +39,8 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
     const resolvedContext = this.dialect.resolvePath(tableContext, ['child', 'name'], 'read');
     const { sql } = this.dialect.compileArrayEquals(resolvedContext, '$$1', { name: 'bob' });
 
-    assert.includes(sql, 'json_patch(');
-    assert.includes(sql, '= elem.value');
+    assert(sql.includes('json_patch('));
+    assert(sql.includes('= elem.value'));
   }
 
   @Test()
@@ -62,6 +64,6 @@ export class SqliteDialectSuite extends BaseSQLDialectSuite {
   async testSqliteUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert.includes(createTableSql, '"id" TEXT PRIMARY KEY');
+    assert(createTableSql.includes('"id" TEXT PRIMARY KEY'));
   }
 }

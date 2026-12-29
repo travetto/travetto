@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { Model } from '@travetto/model';
 import type { WhereClause } from '@travetto/model-query';
 import { Registry } from '@travetto/registry';
 import { isPlainRecord } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchQueryUtil } from '@travetto/model-elasticsearch/src/internal/query.ts';
 
@@ -91,19 +93,19 @@ export class QueryTest {
     assert.ok(isBool(out));
 
     if (isBool(out)) {
-      assert.exists(out.bool);
+      assert(out.bool);
 
-      assert.exists(out.bool.must[0]);
+      assert(out.bool.must[0]);
 
-      assert.exists(out.bool.must[0].nested);
+      assert(out.bool.must[0].nested);
 
       assert.strictEqual(out.bool.must[0].nested.path, 'a');
 
-      assert.exists(out.bool.must[0].nested.query);
+      assert(out.bool.must[0].nested.query);
 
-      assert.exists(out.bool.must[0].nested.query.term);
+      assert(out.bool.must[0].nested.query.term);
 
-      assert.exists(out.bool.must[0].nested.query.term['a.b.c']);
+      assert(out.bool.must[0].nested.query.term['a.b.c']);
 
       assert.strictEqual(out.bool.must[0].nested.query.term['a.b.c'], 5);
     }

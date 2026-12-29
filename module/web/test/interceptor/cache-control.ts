@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 import { CacheControl, Controller, Get, Patch, SetHeaders, WebResponse } from '@travetto/web';
 
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';
@@ -59,8 +61,8 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.includes(response.headers, 'Cache-Control');
-    assert.match(response.headers.get('Cache-Control')!, /no-store/);
+    assert(response.headers.has('Cache-Control'));
+    assert(/no-store/.test(response.headers.get('Cache-Control')!));
   }
 
   @Test()
@@ -72,9 +74,9 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.includes(response.headers, 'Cache-Control');
-    assert.match(response.headers.get('Cache-Control')!, /max-age/);
-    assert.match(response.headers.get('Cache-Control')!, /private/);
+    assert(response.headers.has('Cache-Control'));
+    assert(/max-age/.test(response.headers.get('Cache-Control')!));
+    assert(/private/.test(response.headers.get('Cache-Control')!));
   }
 
   @Test()
@@ -86,7 +88,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.doesNotInclude(response.headers, 'Cache-Control');
+    assert(!response.headers.has('Cache-Control'));
   }
 
   @Test()
@@ -98,7 +100,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.includes(response.headers, 'Cache-Control');
+    assert(response.headers.has('Cache-Control'));
     assert.strictEqual('private,max-age=604800', response.headers.get('Cache-Control'));
   }
 
@@ -111,7 +113,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.includes(response.headers, 'Cache-Control');
+    assert(response.headers.has('Cache-Control'));
     assert.strictEqual('orange', response.headers.get('Cache-Control'));
 
     const response2 = await this.request({
@@ -121,7 +123,7 @@ class CacheControlInterceptorSuite extends BaseWebSuite {
       }
     });
 
-    assert.includes(response2.headers, 'Cache-Control');
+    assert(response2.headers.has('Cache-Control'));
     assert.strictEqual('blue', response2.headers.get('Cache-Control'));
   }
 }

@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
 import { isRecord, type Class } from '@travetto/runtime';
 import { SchemaValidator } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { getLlmSupportToolDefinitions, runLlmSupportFlow, runLlmSupportTool } from '../src/tooling.ts';
 import { ExecutionResponseSchema, PlanResponseSchema, RecommendationResponseSchema } from '../src/types.ts';
@@ -23,9 +24,9 @@ class LlmSupportToolingTest {
     const defs = getLlmSupportToolDefinitions();
     const names = defs.map(item => item.name);
 
-    assert.includes(names, 'llm_support_recommend');
-    assert.includes(names, 'llm_support_plan');
-    assert.includes(names, 'llm_support_execute');
+    assert(names.includes('llm_support_recommend'));
+    assert(names.includes('llm_support_plan'));
+    assert(names.includes('llm_support_execute'));
   }
 
   @Test()
@@ -33,7 +34,7 @@ class LlmSupportToolingTest {
     const output = await runLlmSupportTool('llm_support_recommend', { categories: ['web'] });
 
     const bound = await bindAndValidate(RecommendationResponseSchema, output);
-    assert.greaterThan(bound.operations.length, 0);
+    assert(bound.operations.length > 0);
   }
 
   @Test()
@@ -43,7 +44,7 @@ class LlmSupportToolingTest {
     });
 
     const bound = await bindAndValidate(PlanResponseSchema, output);
-    assert.hasSize(bound.plans, 1);
+    assert.strictEqual(bound.plans.length, 1);
     assert.strictEqual(bound.plans[0].operationId, 'create-web-route');
   }
 
@@ -58,7 +59,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, true);
-    assert.anySatisfy(bound.artifacts, item => item.status === 'planned');
+    assert(bound.artifacts.some(item => item.status === 'planned'));
 
     await assert.rejects(() => fs.access(path.join(target, 'package.json')), /ENOENT/);
   }
@@ -76,7 +77,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert.anySatisfy(bound.artifacts, item => item.status === 'created');
+    assert(bound.artifacts.some(item => item.status === 'created'));
 
     await fs.access(path.join(target, 'package.json'));
   }
@@ -101,8 +102,8 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert.anySatisfy(bound.artifacts, item => item.status === 'skipped');
-    assert.anySatisfy(bound.artifacts, item => item.reason === 'File already exists. Use --overwrite to replace.');
+    assert(bound.artifacts.some(item => item.status === 'skipped'));
+    assert(bound.artifacts.some(item => item.reason === 'File already exists. Use --overwrite to replace.'));
   }
 
   @Test()
@@ -121,7 +122,7 @@ class LlmSupportToolingTest {
 
     const bound = await bindAndValidate(ExecutionResponseSchema, output);
     assert.strictEqual(bound.dryRun, false);
-    assert.anySatisfy(bound.artifacts, item => item.status === 'created');
+    assert(bound.artifacts.some(item => item.status === 'created'));
 
     await fs.access(path.join(target, 'package.json'));
     await fs.access(path.join(target, 'packages/api-service/package.json'));
@@ -154,9 +155,9 @@ class LlmSupportToolingTest {
       }
     });
 
-    assert.anySatisfy(output.recommendation.operations, item => item.id === 'create-web-route');
-    assert.anySatisfy(output.plan.plans, item => item.operationId === 'create-web-route');
+    assert(output.recommendation.operations.some(item => item.id === 'create-web-route'));
+    assert(output.plan.plans.some(item => item.operationId === 'create-web-route'));
     assert.strictEqual(output.execution.dryRun, true);
-    assert.anySatisfy(output.execution.artifacts, item => item.stepId === 'generate-artifacts');
+    assert(output.execution.artifacts.some(item => item.stepId === 'generate-artifacts'));
   }
 }

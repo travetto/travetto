@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, Get, PathParam } from '@travetto/web';
 
 /**
@@ -26,14 +28,14 @@ export class ConfigureTest {
   @Test()
   async verifyConfiguration() {
     const config = ControllerRegistryIndex.getConfig(TestController);
-    assert.exists(config);
+    assert(config);
 
     assert.strictEqual(config.class, TestController);
     assert.strictEqual(config.basePath, '/test');
     const schema = SchemaRegistryIndex.getConfig(TestController);
-    assert.match(schema.description ?? '', /.*Fun.*/);
+    assert(/.*Fun.*/.test(schema.description ?? ''));
 
-    assert.hasSize(config.endpoints, 1);
+    assert.strictEqual(config.endpoints.length, 1);
 
     const ep = config.endpoints[0];
     const { parameters: params } = SchemaRegistryIndex.get(ep.class).getMethod(ep.methodName);
@@ -44,7 +46,7 @@ export class ConfigureTest {
     const endpointSchema = SchemaRegistryIndex.get(TestController).getMethod(ep.methodName);
     assert.strictEqual(endpointSchema.description, 'Get user by name');
 
-    assert.hasSize(ep.parameters, 1);
+    assert.strictEqual(ep.parameters.length, 1);
 
     assert.strictEqual(params[0].name, 'name');
     assert.strictEqual(params[0].description, 'User name as a number');

@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { AuthModelUtil } from '@travetto/auth-model';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 export class UtilTest {
@@ -12,7 +14,7 @@ export class UtilTest {
   @Test()
   async testPassword() {
     const { hash, salt } = await AuthModelUtil.generatePassword('hello', 32);
-    assert.hasSize(salt, 32);
+    assert.strictEqual(salt.length, 32);
     assert.notStrictEqual(hash, 'hello');
   }
 }

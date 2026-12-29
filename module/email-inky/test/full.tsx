@@ -1,8 +1,10 @@
 /** @jsxImportSource @travetto/email-inky/support */
 
+import assert from 'node:assert/strict';
+
 import { Container, If, InkyTemplate, prepare, Summary, Title, Unless, Value } from '@travetto/email-inky';
 import { Runtime } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite('InkyTemplate')
 class ContainerTest {
@@ -25,10 +27,10 @@ class ContainerTest {
 
     assert.strictEqual((await module.subject()).trim(), 'My Title');
 
-    assert.includes(await module.html(), 'My Summary');
+    assert((await module.html()).includes('My Summary'));
 
-    assert.match(await module.html(), /<head>.*<title>My Title<\/title>.*?<\/head>/gms);
-    assert.match(await module.html(), /<body>\s*<span id="summary".*?My Summary<\/span>/gms);
+    assert(/<head>.*<title>My Title<\/title>.*?<\/head>/gms.test(await module.html()));
+    assert(/<body>\s*<span id="summary".*?My Summary<\/span>/gms.test(await module.html()));
   }
 
   @Test('works when rendering an inky template with conditionals')
@@ -53,11 +55,11 @@ class ContainerTest {
     });
 
     const output = await wrapper.html();
-    assert.match(output, /[{]{2}#paid[}]{2}\s*Payment!\s*[{]{2}\/paid[}]{2}/gms);
-    assert.match(output, /[{]{2}\^unpaid[}]{2}\s*No Payment!\s*[{]{2}\/unpaid[}]{2}/gms);
-    assert.match(output, /[{]{2}amount[}]{2}/gms);
-    assert.match(output, /[{]{2}amount-two[}]{2}/gms);
-    assert.match(output, /[{]{3}amount-three[}]{3}/gms);
+    assert(/[{]{2}#paid[}]{2}\s*Payment!\s*[{]{2}\/paid[}]{2}/gms.test(output));
+    assert(/[{]{2}\^unpaid[}]{2}\s*No Payment!\s*[{]{2}\/unpaid[}]{2}/gms.test(output));
+    assert(/[{]{2}amount[}]{2}/gms.test(output));
+    assert(/[{]{2}amount-two[}]{2}/gms.test(output));
+    assert(/[{]{3}amount-three[}]{3}/gms.test(output));
   }
 
   @Test('works when including raw styles')
@@ -75,6 +77,6 @@ class ContainerTest {
     });
 
     const output = await wrapper.html();
-    assert.match(output, /background-image: url[(][/]green.gif[)]/gms);
+    assert(/background-image: url[(][/]green.gif[)]/gms.test(output));
   }
 }

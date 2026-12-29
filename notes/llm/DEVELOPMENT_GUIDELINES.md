@@ -89,14 +89,16 @@ module/<name>/
 - **Package imports** — use bare specifiers for npm packages and `@travetto/*` modules:
   ```ts
   import { Injectable } from '@travetto/di';
-  import { assert, Suite, Test } from '@travetto/test';
+  import assert from 'node:assert/strict';
+
+  import { Suite, Test } from '@travetto/test';
   ```
 
 ### Import Ordering
 
 Imports must be grouped in this order, separated by blank lines:
 
-1. **Node built-ins** — `node:fs/promises`, `node:path`, etc. (use `assert` from `@travetto/test` in tests)
+1. **Node built-ins** — `node:assert/strict`, `node:fs/promises`, `node:path`, etc.
 2. **External packages** — third-party npm packages
 3. **Travetto modules** — `@travetto/*` imports
 4. **Local imports** — relative `./` and `../` paths

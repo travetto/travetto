@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
-import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+import { Suite, Test, TestFixtures } from '@travetto/test';
 
 @Suite()
 export class BinaryMetadataUtilSuite {
@@ -19,11 +20,11 @@ export class BinaryMetadataUtilSuite {
     const blob = BinaryMetadataUtil.makeBlob(stream, await BinaryMetadataUtil.compute(stream));
     const blobBytes = await buffer(blob.stream());
     const allBytes = await this.fixture.readBinaryArray('/logo.png');
-    assert.greaterThan(blob.size, 0);
-    assert.hasSize(blob, blobBytes.length);
+    assert(blob.size > 0);
+    assert.strictEqual(blob.size, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
-    assert.instanceOf(blobBytes, Buffer);
-    assert.instanceOf(allBytes, Buffer);
+    assert(Buffer.isBuffer(blobBytes));
+    assert(Buffer.isBuffer(allBytes));
     assert.ok(blobBytes.equals(allBytes));
   }
 
@@ -37,7 +38,7 @@ export class BinaryMetadataUtilSuite {
     await BinaryMetadataUtil.compute(blob);
     const blobBytes = await buffer(blob.stream());
     const allBytes = await buffer(blob.stream());
-    assert.hasSize(blob, blobBytes.length);
+    assert.strictEqual(blob.size, blobBytes.length);
     assert.strictEqual(blobBytes.byteLength, allBytes.byteLength);
     assert.ok(BinaryUtil.isBinaryArray(blobBytes));
   }
@@ -83,6 +84,6 @@ export class BinaryMetadataUtilSuite {
   async verifyHashBinaryInput() {
     const input = Buffer.from('binary data');
     const hash = BinaryMetadataUtil.hash(input, { length: 10 });
-    assert.hasSize(hash, 10);
+    assert.strictEqual(hash.length, 10);
   }
 }

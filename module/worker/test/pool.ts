@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 import { WorkPool, WorkPoolResultError } from '@travetto/worker';
 
 @Suite()
@@ -29,7 +31,7 @@ export class WorkPoolTest {
       }
     );
 
-    assert.hasSize(completedInputs, 5);
+    assert.strictEqual(completedInputs.length, 5);
     completedInputs.sort((a, b) => a - b);
     assert.deepStrictEqual(completedInputs, [1, 2, 3, 4, 5]);
   }
@@ -74,8 +76,8 @@ export class WorkPoolTest {
         );
       },
       err => {
-        assert.instanceOf(err, WorkPoolResultError);
-        assert.hasSize(err.details.errors, 2);
+        assert(err instanceof WorkPoolResultError);
+        assert.strictEqual(err.details.errors.length, 2);
         assert.strictEqual(err.details.errors[0].message, 'Error 2');
         assert.strictEqual(err.details.errors[1].message, 'Error 3');
         return true;
@@ -93,10 +95,10 @@ export class WorkPoolTest {
     for await (const event of stream) {
       results.push(event.output);
       assert.strictEqual(event.success, true);
-      assert.inRange(event.progress.completed, 1, 3);
+      assert(event.progress.completed >= 1 && event.progress.completed <= 3);
     }
 
-    assert.hasSize(results, 3);
+    assert.strictEqual(results.length, 3);
     results.sort((a, b) => a - b);
     assert.deepStrictEqual(results, [11, 21, 31]);
   }

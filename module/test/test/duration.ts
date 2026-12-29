@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { TestDurationCache } from '../src/execute/duration.ts';
 import type { TestEvent } from '../src/model/event.ts';
@@ -105,12 +106,8 @@ class TestDurationCacheSuite {
         }
       }
       const averageIndex = indexSum / 400;
-      assert.lessThan(averageIndex, input.length * 0.3, `Expected average index < ${input.length * 0.3}, got ${averageIndex}`);
-      assert.greaterThanOrEqual(
-        spreadBeyondTopTenPercent,
-        30,
-        `Expected slow test spread beyond top 10%, got ${spreadBeyondTopTenPercent}/400`
-      );
+      assert(averageIndex < input.length * 0.3, `Expected average index < ${input.length * 0.3}, got ${averageIndex}`);
+      assert(spreadBeyondTopTenPercent >= 30, `Expected slow test spread beyond top 10%, got ${spreadBeyondTopTenPercent}/400`);
     } finally {
       await fs.rm(tempDirectory, { recursive: true, force: true });
     }

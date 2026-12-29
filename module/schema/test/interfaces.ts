@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import type { BinaryStream } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 import type { Address2 } from './models/address.ts';
 
@@ -36,7 +38,7 @@ class InterfacesTest {
 
   @Test()
   async testRegister() {
-    assert.exists(SchemaRegistryIndex.get(User).getFields().address.type);
+    assert(SchemaRegistryIndex.get(User).getFields().address.type);
   }
 
   @Test('Url and message')
@@ -47,7 +49,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert.instanceOf(err, ValidationResultError);
+      assert(err instanceof ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert.ok(findError(err.details.errors, 'address', 'is required'));
     }
@@ -58,7 +60,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert.instanceOf(err, ValidationResultError);
+      assert(err instanceof ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert.ok(findError(err.details.errors, 'address.street1', 'is required'));
     }
@@ -69,7 +71,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert.instanceOf(err, ValidationResultError);
+      assert(err instanceof ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert.ok(findError(err.details.errors, 'address.mode', 'is only allowed to be'));
     }
@@ -80,7 +82,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert.instanceOf(err, ValidationResultError);
+      assert(err instanceof ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert.ok(findError(err.details.errors, 'address2.mode', 'is only allowed to be'));
     }
@@ -91,7 +93,7 @@ class InterfacesTest {
       await SchemaValidator.validate(User, r);
       assert.fail('Validation should have failed');
     } catch (err) {
-      assert.instanceOf(err, ValidationResultError);
+      assert(err instanceof ValidationResultError);
       console.warn('Validation Failed', { error: err });
       assert.ok(findError(err.details.errors, 'address3.poBox', 'number'));
     }

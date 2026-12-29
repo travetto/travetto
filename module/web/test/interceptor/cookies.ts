@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { AsyncContext } from '@travetto/context';
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { type Cookie, CookieInterceptor, CookieJar, KeyGrip, WebAsyncContext, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()
@@ -50,7 +52,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(undefined, headers);
 
-    assert.hasSize(cookies, 1);
+    assert.strictEqual(cookies.length, 1);
     assert.strictEqual(cookies[0].name, 'valid');
     assert.strictEqual(cookies[0].value, 'true');
   }
@@ -71,7 +73,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['billy'], headers);
 
-    assert.hasSize(cookies, 1);
+    assert.strictEqual(cookies.length, 1);
     assert.strictEqual(cookies[0].name, 'valid');
     assert.ok(cookies[0].signed);
     assert.strictEqual(cookies[0].value, 'true');
@@ -84,7 +86,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['bally'], headers);
 
-    assert.hasSize(cookies, 1);
+    assert.strictEqual(cookies.length, 1);
     assert.strictEqual(cookies[0].name, 'age');
     assert.ok(cookies[0].signed);
     assert.strictEqual(cookies[0].value, '100');
@@ -110,7 +112,7 @@ class CookiesInterceptorSuite {
 
     const cookies = await this.getCookies(['bally'], headers);
 
-    assert.hasSize(cookies, 2);
+    assert.strictEqual(cookies.length, 2);
 
     assert.strictEqual(cookies[0].name, 'valid');
     assert.strictEqual(cookies[0].value, 'false');

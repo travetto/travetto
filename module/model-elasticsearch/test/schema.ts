@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import type { MappingTypeMapping } from '@elastic/elasticsearch/api/types';
 
 import { Model } from '@travetto/model';
 import { Registry } from '@travetto/registry';
 import { Currency, Float, Integer, Precision, Schema, Text } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchSchemaUtil } from '@travetto/model-elasticsearch/src/internal/schema.ts';
 
@@ -105,7 +107,7 @@ class SchemaSuite {
   async testNumericSchema() {
     const schema3 = ElasticsearchSchemaUtil.generateSchemaMapping(Numerical);
 
-    assert.exists(schema3.properties);
+    assert(schema3.properties);
     assert.strictEqual(schema3.properties.money.type, 'scaled_float');
     assert.strictEqual(schema3.properties.whole.type, 'integer');
     assert.strictEqual(schema3.properties.big.type, 'double');
@@ -157,9 +159,9 @@ class SchemaSuite {
     };
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
-    assert.hasSize(changed, 2);
-    assert.includes(changed, 'age');
-    assert.includes(changed, 'email');
+    assert.strictEqual(changed.length, 2);
+    assert(changed.includes('age'));
+    assert(changed.includes('email'));
   }
 
   @Test('should detect removed fields')
@@ -183,9 +185,9 @@ class SchemaSuite {
     };
 
     const changed = ElasticsearchSchemaUtil.getChangedFields(current, needed);
-    assert.hasSize(changed, 2);
-    assert.includes(changed, 'age');
-    assert.includes(changed, 'email');
+    assert.strictEqual(changed.length, 2);
+    assert(changed.includes('age'));
+    assert(changed.includes('email'));
   }
 
   @Test('should return empty array when schemas match')

@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 import {
   CliCommand,
   CliCommandRegistryAdapter,
@@ -9,7 +11,7 @@ import {
 } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 /**
  * My command
  */
@@ -127,9 +129,9 @@ class SchemaBindingSuite {
     assert.strictEqual(color.required?.active, false);
     assert.strictEqual(color.type, String);
     assert.ok(color.aliases);
-    assert.includes(color.aliases, 'env.COLOR_EO');
-    assert.includes(color.aliases, '-l');
-    assert.includes(color.aliases, '--color');
+    assert(color.aliases.includes('env.COLOR_EO'));
+    assert(color.aliases.includes('-l'));
+    assert(color.aliases.includes('--color'));
     assert.deepStrictEqual(color.enum?.values?.toSorted(), ['blue', 'green']);
 
     const age = schema.fields.age;
@@ -137,8 +139,8 @@ class SchemaBindingSuite {
     assert.strictEqual(age.required?.active, false);
     assert.strictEqual(age.type, Number);
     assert.ok(age.aliases);
-    assert.includes(age.aliases, '-g');
-    assert.includes(age.aliases, '--age');
+    assert(age.aliases.includes('-g'));
+    assert(age.aliases.includes('--age'));
   }
 
   @Test()

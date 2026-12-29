@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { Compiler } from '../src/compiler.ts';
 import { formatHelp, formatVersion, parseArgs } from '../support/flags.ts';
@@ -71,14 +72,14 @@ class CompilerCliTests {
   @Test()
   verifyHelpAndVersionFormatting() {
     const help = formatHelp();
-    assert.includes(help, 'trvc [options]');
-    assert.includes(help, '-b, --build');
-    assert.includes(help, '-w, --watch');
-    assert.includes(help, '--clean');
-    assert.includes(help, '--noEmit');
+    assert(help.includes('trvc [options]'));
+    assert(help.includes('-b, --build'));
+    assert(help.includes('-w, --watch'));
+    assert(help.includes('--clean'));
+    assert(help.includes('--noEmit'));
 
     const version = formatVersion();
-    assert.match(version, /^trvc \S+ \(TypeScript \S+\)$/);
+    assert(/^trvc \S+ \(TypeScript \S+\)$/.test(version));
   }
 
   @Test()

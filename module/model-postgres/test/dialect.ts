@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { Model, type ModelType } from '@travetto/model';
 import type { TableContext } from '@travetto/model-sql';
 import { SQLModelSchemaUtil } from '@travetto/model-sql';
 import type { Class } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { BaseSQLDialectSuite, UuidModel } from '@travetto/model-sql/support/test/dialect.ts';
 
@@ -40,7 +42,7 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
       class: ParentModel,
       fields: [{ child: { age: 1 } }]
     });
-    assert.includes(postgresCreateIndexSql, '((("child"->>\'age\')))::NUMERIC)');
+    assert(postgresCreateIndexSql.includes('((("child"->>\'age\')))::NUMERIC)'));
   }
 
   @Test()
@@ -64,6 +66,6 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
   async testPostgresUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert.includes(createTableSql, '"id" UUID PRIMARY KEY');
+    assert(createTableSql.includes('"id" UUID PRIMARY KEY'));
   }
 }

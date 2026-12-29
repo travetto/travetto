@@ -1,9 +1,10 @@
+import assert from 'node:assert/strict';
 import { brotliDecompressSync, createGunzip, gunzipSync, inflateSync } from 'node:zlib';
 
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { type BinaryType, BinaryUtil, CodecUtil } from '@travetto/runtime';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { CompressInterceptor, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()
@@ -73,7 +74,7 @@ class CompressInterceptorSuite {
       requestHeaders: { 'Accept-Encoding': 'gzip' }
     });
     assert.ok(BinaryUtil.isBinaryArray(response.body));
-    assert.lessThan(response.body.byteLength, 50000);
+    assert(response.body.byteLength < 50000);
   }
 
   @Test()
@@ -114,9 +115,9 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.exists(body);
+    assert(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
-    assert.lessThan(body.byteLength, 50000);
+    assert(body.byteLength < 50000);
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 
@@ -131,9 +132,9 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.exists(body);
+    assert(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
-    assert.lessThan(body.byteLength, 50000);
+    assert(body.byteLength < 50000);
 
     assert.doesNotThrow(() => gunzipSync(body));
 
@@ -148,9 +149,9 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.exists(body);
+    assert(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
-    assert.lessThan(body.byteLength, 50000);
+    assert(body.byteLength < 50000);
 
     assert.doesNotThrow(() => inflateSync(body));
 
@@ -165,9 +166,9 @@ class CompressInterceptorSuite {
     });
 
     const body = response.body;
-    assert.exists(body);
+    assert(body);
     assert.ok(BinaryUtil.isBinaryArray(body));
-    assert.lessThan(body.byteLength, 50000);
+    assert(body.byteLength < 50000);
 
     assert.doesNotThrow(() => brotliDecompressSync(body));
 
@@ -182,7 +183,7 @@ class CompressInterceptorSuite {
       requestHeaders: { 'Accept-Encoding': 'deflate;q=0.1,gzip;q=3,br;q=1' }
     });
 
-    assert.exists(response.body);
+    assert(response.body);
     assert.ok(BinaryUtil.isBinaryStream(response.body));
 
     const stream = createGunzip();

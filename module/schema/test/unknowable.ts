@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { SchemaRegistryIndex, UnknownType } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { Unknowable } from './models/unknown.ts';
 

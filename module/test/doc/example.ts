@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 class SimpleTest {
@@ -16,6 +18,6 @@ class SimpleTest {
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert.match(text, /abc/);
+    assert(/abc/.test(text));
   }
 }

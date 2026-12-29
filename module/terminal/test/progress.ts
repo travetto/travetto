@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import type tty from 'node:tty';
 
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { Terminal, WAIT_TOKEN } from '../src/terminal.ts';
 import { TerminalUtil } from '../src/util.ts';
@@ -15,9 +16,9 @@ class TerminalProgressTests {
     const first = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
     const second = updater({ completed: 5, total: 10, value: 'Task %completed/%total (%progress%)' });
 
-    assert.startsWith(first, `${WAIT_TOKEN} `);
-    assert.includes(first, 'Task 5/10 (50%)');
-    assert.includes(second, 'Task 5/10 (50%)');
+    assert(first.startsWith(`${WAIT_TOKEN} `));
+    assert(first.includes('Task 5/10 (50%)'));
+    assert(second.includes('Task 5/10 (50%)'));
   }
 
   @Test()
@@ -45,8 +46,8 @@ class TerminalProgressTests {
     await terminal.streamList(events());
 
     // Only 1 newline to allocate row 1 + 1 newline from finally cleanup
-    assert.hasSize(written, 6);
-    assert.doesNotSatisfyAny(written, x => x.includes('row-1-updated-with-very-long-text'));
-    assert.anySatisfy(written, x => x.includes('row-1-updated-with-…'));
+    assert.strictEqual(written.length, 6);
+    assert(!written.some(x => x.includes('row-1-updated-with-very-long-text')));
+    assert(written.some(x => x.includes('row-1-updated-with-…')));
   }
 }

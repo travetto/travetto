@@ -1,4 +1,5 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+import { Suite, Test } from '@travetto/test';
 
 import { renderTransactionalEmail } from '../../src/email/render.ts';
 
@@ -7,6 +8,6 @@ class EmailPreviewTest {
   @Test()
   async preview() {
     const html = await renderTransactionalEmail({ title: 'Hello', message: 'World' });
-    assert.includes(html, 'Hello');
+    assert(html.includes('Hello'));
   }
 }

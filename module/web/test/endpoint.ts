@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, EndpointUtil, Get, Post } from '@travetto/web';
 
 @Controller('/')

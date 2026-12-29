@@ -25,7 +25,8 @@ A simple example would be:
 
 **Code: Example Test Suite**
 ```typescript
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 class SimpleTest {
@@ -43,7 +44,7 @@ class SimpleTest {
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert.match(text, /abc/);
+    assert(/abc/.test(text));
   }
 }
 ```
@@ -57,7 +58,8 @@ Test execution can be customized using additional decorators on individual test 
 
 **Code: Configured Test Execution**
 ```typescript
-import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
+import assert from 'node:assert/strict';
+import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 
 @Suite()
 class ConfiguredSuite {
@@ -90,7 +92,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which wraps selected [assert](https://nodejs.org/api/assert.html) methods (such as `ok`, `strictEqual`, `deepStrictEqual`, `throws`, `rejects`, and `match`) with TAP assertion capture and adds Travetto helpers (`exists`, `notOk`, `hasProperty`, `doesNotHaveProperty`, `instanceOf`, `includes`, `doesNotInclude`, `startsWith`, `doesNotStartWith`, `endsWith`, `doesNotEndWith`, `anySatisfy`, `doesNotSatisfyAny`, `allSatisfy`, `doesNotSatisfyAll`, `hasSize`, `isEmpty`, `isNotEmpty`, `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `inRange`, and `typeOf`). When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods over raw `assert()` / `assert.ok()` calls where an equivalent exists.
+Tests use Node's built-in [assert](https://nodejs.org/api/assert.html) module (`node:assert/strict`). During test execution, [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") transparently intercepts `node:assert/strict` (and `node:assert`) imports to provide TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking

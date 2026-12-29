@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import { DependencyRegistryIndex, Injectable } from '@travetto/di';
 import { JsonLogFormatter, type LogDecorator, type LogEvent, LogFormatUtil, type Logger, LogService } from '@travetto/log';
 import { Registry } from '@travetto/registry';
 import { type ConsoleListener, ConsoleManager, castTo } from '@travetto/runtime';
-import { assert, BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
+import { BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
 
 @Injectable()
 class CustomLogger implements Logger {
@@ -54,7 +56,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasSize(logger.values, 1);
+    assert.strictEqual(logger.values.length, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.args, [1, 2, 3]);
@@ -79,7 +81,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasSize(logger.values, 1);
+    assert.strictEqual(logger.values.length, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.extra, { secret: true });
@@ -95,7 +97,7 @@ class LoggerTest {
     this.resetConsole();
 
     const logger = await DependencyRegistryIndex.getInstance(CustomLogger);
-    assert.hasSize(logger.values, 1);
+    assert.strictEqual(logger.values.length, 1);
     assert.strictEqual(logger.values[0].message, 'Hello');
     const context = LogFormatUtil.getContext(logger.values[0]);
     assert.deepStrictEqual(context?.secret, true);
@@ -112,7 +114,7 @@ class LoggerTest {
     console.error(logger);
     this.resetConsole();
 
-    assert.hasSize(logger.values, 3);
+    assert.strictEqual(logger.values.length, 3);
     assert.strictEqual(logger.values[0].message, 'Hello');
     assert.strictEqual(logger.values[0].args[0], 'Roger');
     const context = LogFormatUtil.getContext(logger.values[0]);

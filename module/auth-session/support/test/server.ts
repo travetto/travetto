@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { type AuthContext, AuthenticationError } from '@travetto/auth';
 import type { SessionContext, SessionService } from '@travetto/auth-session';
 import { type AsyncContext, WithAsyncContext } from '@travetto/context';
 import { Inject } from '@travetto/di';
 import type { Class } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 import { ModelSuite } from '@travetto/model/support/test/suite.ts';

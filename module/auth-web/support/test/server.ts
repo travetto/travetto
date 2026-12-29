@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { type AuthConfig, type AuthContext, AuthenticationError, type Authenticator } from '@travetto/auth';
 import { DependencyRegistryIndex, Inject, InjectableFactory } from '@travetto/di';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { Controller, type Cookie, CookieJar, Get, Post, type WebHeaders, WebResponse } from '@travetto/web';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
@@ -296,7 +297,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
       false
     );
     assert.strictEqual(lastStatus, 200);
-    assert.typeOf(body, 'string');
+    assert(typeof body === 'string');
 
     const codec = await DependencyRegistryIndex.getInstance(JWTPrincipalCodec, CommonPrincipalCodecSymbol);
     await assert.doesNotReject(() => codec.verify(body));
@@ -342,7 +343,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert.strictEqual(lastStatus, 200);
 
     const used = Date.now() - start;
-    assert.lessThan(used, 1000);
+    assert(used < 1000);
     await timers.setTimeout(Math.max(0, 1100 - used));
 
     const {
@@ -362,7 +363,7 @@ export abstract class AuthWebServerSuite extends BaseWebSuite {
     assert.ok(expiresRenew);
 
     const delta = expiresRenew.getTime() - expires.getTime();
-    assert.lessThan(delta, 1800);
-    assert.greaterThan(delta, 500);
+    assert(delta < 1800);
+    assert(delta > 500);
   }
 }

@@ -1,18 +1,20 @@
+import assert from 'node:assert/strict';
+
 import { isPlainRecord, Util } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 export class UtilTest {
   @Test()
   verifyUUID() {
-    assert.hasSize(Util.uuid(), 32);
-    assert.match(Util.uuid(), /^[0-9a-f]{32}$/);
+    assert.strictEqual(Util.uuid().length, 32);
+    assert(/^[0-9a-f]{32}$/.test(Util.uuid()));
   }
 
   @Test()
   verifyRandomId() {
-    assert.hasSize(Util.randomId(64), 64);
-    assert.match(Util.randomId(64), /^[0-9a-f]{64}$/);
+    assert.strictEqual(Util.randomId(64).length, 64);
+    assert(/^[0-9a-f]{64}$/.test(Util.randomId(64)));
   }
 
   @Test()
@@ -27,7 +29,7 @@ export class UtilTest {
     assert.ok(check('admin'));
     assert.ok(check('user'));
     assert.ok(check('guest'));
-    assert.notOk(check('other'));
+    assert(!check('other'));
   }
 
   @Test()
@@ -39,8 +41,8 @@ export class UtilTest {
       (rule: string, input: string) => rule === input
     );
 
-    assert.notOk(check('blocked'));
-    assert.notOk(check('banned'));
+    assert(!check('blocked'));
+    assert(!check('banned'));
     assert.ok(check('allowed'));
     assert.ok(check('other'));
   }
@@ -56,8 +58,8 @@ export class UtilTest {
 
     assert.ok(check('admin'));
     assert.ok(check('user'));
-    assert.notOk(check('guest'));
-    assert.notOk(check('other')); // Default deny when positive rules exist
+    assert(!check('guest'));
+    assert(!check('other')); // Default deny when positive rules exist
   }
 
   @Test()
@@ -75,8 +77,8 @@ export class UtilTest {
 
     assert.ok(check('admin'));
     assert.ok(check('user'));
-    assert.notOk(check('guest'));
-    assert.notOk(check('other'));
+    assert(!check('guest'));
+    assert(!check('other'));
   }
 
   @Test()
@@ -90,8 +92,8 @@ export class UtilTest {
 
     assert.ok(check('foo.test.ts'));
     assert.ok(check('bar.spec.ts'));
-    assert.notOk(check('baz.skip.ts'));
-    assert.notOk(check('main.ts'));
+    assert(!check('baz.skip.ts'));
+    assert(!check('main.ts'));
   }
 
   @Test()
@@ -118,7 +120,7 @@ export class UtilTest {
 
     // Different input - should invoke compare again
     assert.strictEqual(check('user'), true);
-    assert.greaterThan(compareCallCount, firstCallCount, 'Should compare for new input');
+    assert(compareCallCount > firstCallCount, 'Should compare for new input');
   }
 
   @Test()
@@ -185,7 +187,7 @@ export class UtilTest {
     ].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert.hasSize(parts, 2);
+    assert.strictEqual(parts.length, 2);
 
     assert.strictEqual(parts[0].message, 'at MyClass.myMethod');
     assert.strictEqual(parts[0].filename, '/project/src/file.ts');
@@ -204,7 +206,7 @@ export class UtilTest {
     const stack = '    at doWork (C:\\home\\user\\project\\src\\app.ts:42:7)';
 
     const parts = Util.stackTraceToParts(stack);
-    assert.hasSize(parts, 1);
+    assert.strictEqual(parts.length, 1);
     assert.strictEqual(parts[0].filename, 'C:/home/user/project/src/app.ts');
     assert.strictEqual(parts[0].line, 42);
     assert.strictEqual(parts[0].column, 7);
@@ -215,7 +217,7 @@ export class UtilTest {
     const stack = ['Error: oops', 'some plain text line', '    at realFrame (/src/index.ts:1:1)'].join('\n');
 
     const parts = Util.stackTraceToParts(stack);
-    assert.hasSize(parts, 1);
+    assert.strictEqual(parts.length, 1);
     assert.strictEqual(parts[0].filename, '/src/index.ts');
   }
 
@@ -225,7 +227,7 @@ export class UtilTest {
     const stack = '    at eval (eval at <anonymous> (/src/runner.ts:5:3))';
 
     const parts = Util.stackTraceToParts(stack);
-    assert.hasSize(parts, 1);
+    assert.strictEqual(parts.length, 1);
     // The inner filename segment after the second '(' won't have a colon-separated line
     assert.ok(parts[0].line === -1 || typeof parts[0].line === 'number');
     assert.strictEqual(parts[0].message, 'at eval (eval at <anonymous>');
@@ -237,18 +239,18 @@ export class UtilTest {
     const parts = Util.stackTraceToParts(err.stack);
 
     // Must have at least one frame
-    assert.greaterThan(parts.length, 0);
+    assert(parts.length > 0);
 
     // Every frame must have a valid filename ending in a known extension
     for (const part of parts) {
-      assert.match(part.filename, /[.]([cm]?[jt]s)$/);
-      assert.greaterThan(part.line, 0);
-      assert.greaterThan(part.column, 0);
+      assert(/[.]([cm]?[jt]s)$/.test(part.filename));
+      assert(part.line > 0);
+      assert(part.column > 0);
     }
 
     // The first frame should point back to this file
-    assert.endsWith(parts[0].filename, 'runtime/test/util.ts');
-    assert.strictEqual(parts[0].line, 236);
+    assert(parts[0].filename.endsWith('runtime/test/util.ts'));
+    assert.strictEqual(parts[0].line, 238);
     assert.strictEqual(parts[0].column, 17);
   }
 

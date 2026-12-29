@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -13,7 +14,7 @@ import {
   PackageUtil,
   path
 } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 function buildTestManifest(workspacePath: string): ManifestRoot {
   return {
@@ -116,7 +117,7 @@ class ManifestIndexCommandTests {
 
       const index = new ManifestIndex(buildTestManifest(workspacePath));
       const ownerModule = index.getModule('@test/owner');
-      assert.exists(ownerModule);
+      assert(ownerModule);
 
       // Resolves from manifest module directly (explicit and default command)
       assert.strictEqual(index.resolvePackageCommand('@test/tool', 'tool-cli'), path.join(toolPath, 'bin', 'tool-cli.js'));

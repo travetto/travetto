@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
-import { assert, AfterAll, AfterEach, BeforeAll, BeforeEach, ShouldThrow, SkipIf, Suite, Test, TestExecutionError } from '@travetto/test';
+import { AfterAll, AfterEach, BeforeAll, BeforeEach, ShouldThrow, SkipIf, Suite, Test, TestExecutionError } from '@travetto/test';
 
 let a: unknown = 0;
 a = 1;
@@ -130,8 +131,8 @@ class Simple {
   testTypes() {
     const op = () => [1, 2, 3];
 
-    assert.includes([1, 2, 3], 3);
-    assert.match('a', /[abc]/);
+    assert([1, 2, 3].includes(3));
+    assert(/[abc]/.test('a'));
 
     assert.ok(op().includes(3));
 

@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { Schema, SchemaRegistryIndex, type ValidationResultError, Validator } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { Controller, ControllerRegistryIndex, Get, type HttpMethod, PathParam, Post, QueryParam, WebResponse } from '@travetto/web';
 
 import { BaseWebSuite } from './base.ts';
@@ -126,7 +128,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
     assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
@@ -135,7 +137,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response3.context.httpStatusCode, 400);
-    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
     assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
@@ -153,7 +155,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
     assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
@@ -168,7 +170,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response3.context.httpStatusCode, 400);
-    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
     assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
@@ -187,7 +189,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
     assert.strictEqual(response2.body?.details.errors[0].path, 'id');
 
     const response3 = await this.request<ValidationResultError>(
@@ -202,7 +204,7 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response3.context.httpStatusCode, 400);
-    assert.match(response3.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response3.body?.message ?? ''));
     assert.strictEqual(response3.body?.details.errors[0].path, 'age');
   }
 
@@ -216,10 +218,10 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response1.context.httpStatusCode, 400);
-    assert.match(response1.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response1.body?.message ?? ''));
     console.error(response1.body);
     assert.ok(response1.body?.details.errors[0].path);
-    assert.startsWith(response1.body.details.errors[0].path, 'user2');
+    assert(response1.body.details.errors[0].path.startsWith('user2'));
 
     const response2 = await this.request<ValidationResultError>(
       { context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { user3: user } } },
@@ -227,9 +229,9 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response2.context.httpStatusCode, 400);
-    assert.match(response2.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response2.body?.message ?? ''));
     assert.ok(response2.body?.details.errors[0].path);
-    assert.doesNotStartWith(response2.body.details.errors[0].path, 'user');
+    assert(!response2.body.details.errors[0].path.startsWith('user'));
 
     const response3 = await this.request<User>({
       context: { httpMethod: 'GET', path: '/test/schema/interface-prefix', httpQuery: { ...user, user2: user } }
@@ -251,9 +253,9 @@ export abstract class SchemaWebServerSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(response4.context.httpStatusCode, 400);
-    assert.match(response4.body?.message ?? '', /Validation errors have occurred/);
+    assert(/Validation errors have occurred/.test(response4.body?.message ?? ''));
     assert.ok(response4.body?.details.errors[0].path);
-    assert.doesNotStartWith(response4.body.details.errors[0].path, 'user2.age');
+    assert(!response4.body.details.errors[0].path.startsWith('user2.age'));
   }
 
   @Test()

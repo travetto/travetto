@@ -1,9 +1,10 @@
+import assert from 'node:assert/strict';
 import { brotliCompressSync, createBrotliCompress, createDeflate, createGzip, deflateSync, gzipSync } from 'node:zlib';
 
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { type BinaryType, BinaryUtil, castTo, RuntimeError } from '@travetto/runtime';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { DecompressInterceptor, WebBodyUtil, WebRequest, WebResponse } from '@travetto/web';
 
 @Suite()
@@ -96,7 +97,7 @@ class DecompressInterceptorSuite {
       data: 10000,
       encoding: 'identity'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryArray(response));
     assert.strictEqual(response.byteLength, 10000);
   }
@@ -107,7 +108,7 @@ class DecompressInterceptorSuite {
       data: 10000,
       encoding: 'gzip'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryArray(response));
     assert.strictEqual(response.byteLength, 10000);
   }
@@ -118,7 +119,7 @@ class DecompressInterceptorSuite {
       data: 10000,
       encoding: 'br'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryArray(response));
     assert.strictEqual(response.byteLength, 10000);
   }
@@ -129,7 +130,7 @@ class DecompressInterceptorSuite {
       data: 10000,
       encoding: 'deflate'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryArray(response));
     assert.strictEqual(response.byteLength, 10000);
   }
@@ -142,7 +143,7 @@ class DecompressInterceptorSuite {
       data: preCompressed,
       encoding: 'identity'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryArray(response));
     assert.strictEqual(response.byteLength, preCompressed.byteLength);
   }
@@ -155,7 +156,7 @@ class DecompressInterceptorSuite {
       data: BinaryUtil.toReadableStream(data),
       encoding: 'gzip'
     });
-    assert.exists(response);
+    assert(response);
     assert.ok(BinaryUtil.isBinaryStream(response));
     const received = await BinaryUtil.toBinaryArray(response);
     assert.strictEqual(received.byteLength, data.byteLength);

@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 import { WebCommonUtil } from '@travetto/web';
 
 @Suite()
@@ -49,9 +51,9 @@ export class WebCommonUtilTest {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff', 'image/*']);
 
     assert.ok(validator('image/png'));
-    assert.notOk(validator('image/tiff'));
-    assert.notOk(validator('image'));
-    assert.notOk(validator('img'));
+    assert(!validator('image/tiff'));
+    assert(!validator('image'));
+    assert(!validator('img'));
   }
 
   @Test()
@@ -59,7 +61,7 @@ export class WebCommonUtilTest {
     const validator = WebCommonUtil.mimeTypeMatcher(['!image/tiff']);
 
     assert.ok(validator('image/png'));
-    assert.notOk(validator('image/tiff'));
+    assert(!validator('image/tiff'));
     assert.ok(validator('image'));
     assert.ok(validator('img'));
   }
@@ -70,7 +72,7 @@ export class WebCommonUtilTest {
 
     assert.ok(validator('image/png'));
     assert.ok(validator('image/tiff'));
-    assert.notOk(validator('image'));
-    assert.notOk(validator('img'));
+    assert(!validator('image'));
+    assert(!validator('img'));
   }
 }

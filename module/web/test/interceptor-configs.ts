@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import { Config } from '@travetto/config';
 import { DependencyRegistryIndex, Inject, Injectable } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { type Class, toConcrete } from '@travetto/runtime';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import {
   CacheControlInterceptor,
   ConfigureInterceptor,

@@ -1,6 +1,5 @@
 export type {} from './src/trv.d.ts';
 
-export * from './src/assert/assert.ts';
 export * from './src/consumer/registry-index.ts';
 export * from './src/consumer/types.ts';
 export * from './src/decorator/common.ts';

@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { Discriminated, Schema } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Schema()
 @Discriminated('flavor')

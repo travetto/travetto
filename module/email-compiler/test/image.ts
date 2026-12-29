@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { EmailCompileUtil } from '@travetto/email-compiler';
-import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+import { Suite, Test, TestFixtures } from '@travetto/test';
 
 @Suite()
 class ImageUtilTest {
@@ -17,11 +19,11 @@ class ImageUtilTest {
 
     const output = await EmailCompileUtil.inlineImages(text, { loader: this.fixture });
 
-    assert.doesNotInclude(output, 'red.gif');
-    assert.doesNotInclude(output, 'blue.gif');
-    assert.doesNotInclude(output, 'green.gif');
-    assert.match(output, /src="[^"]+"/);
-    assert.match(output, /background:\s*url[(]'[^')]+'[)]/);
-    assert.match(output, /background-image:\s*url[(][^)]+[)]/);
+    assert(!output.includes('red.gif'));
+    assert(!output.includes('blue.gif'));
+    assert(!output.includes('green.gif'));
+    assert(/src="[^"]+"/.test(output));
+    assert(/background:\s*url[(]'[^')]+'[)]/.test(output));
+    assert(/background-image:\s*url[(][^)]+[)]/.test(output));
   }
 }

@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { faker } from '@faker-js/faker';
 
 import { Registry } from '@travetto/registry';
 import { CommonRegex, Field, Max, Min, Precision, Schema, Uuid } from '@travetto/schema';
 import { SchemaFaker } from '@travetto/schema-faker';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 @Schema()
 class Tag {
@@ -72,23 +74,23 @@ class DataGenerationSuite {
   verifyValueGen() {
     const user = SchemaFaker.generate(User);
 
-    assert.exists(user);
+    assert(user);
 
-    assert.instanceOf(user, User);
+    assert(user instanceof User);
 
-    assert.exists(user.address);
+    assert(user.address);
 
-    assert.instanceOf(user.address, Address);
+    assert(user.address instanceof Address);
   }
 
   @Test()
   verifyNumberGen() {
     const user = SchemaFaker.generate(UserScore);
-    assert.greaterThanOrEqual(user.score, -10);
-    assert.lessThanOrEqual(user.score, 100);
+    assert(user.score >= -10);
+    assert(user.score <= 100);
     const scoreText = `${user.score}`;
     if (scoreText.includes('.')) {
-      assert.lessThan(scoreText.split('.')[1].length, 3);
+      assert(scoreText.split('.')[1].length < 3);
     }
   }
 
@@ -101,9 +103,9 @@ class DataGenerationSuite {
   @Test('Verify UUID generator')
   verifyUuidGenerator() {
     const instance = SchemaFaker.generate(UuidClass);
-    assert.typeOf(instance.uuidField, 'string');
-    assert.hasSize(instance.uuidField, 32);
-    assert.match(instance.uuidField, CommonRegex.uuid);
+    assert(typeof instance.uuidField === 'string');
+    assert.strictEqual(instance.uuidField.length, 32);
+    assert(CommonRegex.uuid.test(instance.uuidField));
   }
 
   @Test('Verify lastName matches lastName generator instead of firstName')

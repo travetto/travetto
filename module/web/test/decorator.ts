@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import type { Class } from '@travetto/runtime';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { CacheControl, Controller, ControllerRegistryIndex, Patch, SetHeaders } from '@travetto/web';
 
 @Controller('/test')
@@ -31,21 +33,21 @@ export class ConfigureTest {
     const endpoint = this.getEndpoint(TestController, 0);
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 1);
     assert.notStrictEqual(endpoint.responseContext?.isPrivate, true);
-    assert.notOk(endpoint.finalizedResponseHeaders?.has('Cache-Control'));
+    assert(!endpoint.finalizedResponseHeaders?.has('Cache-Control'));
   }
 
   @Test()
   async verifyBadMaxAge() {
     const endpoint = this.getEndpoint(TestController, 1);
-    assert.doesNotInclude(endpoint.finalizedResponseHeaders, 'Cache-Control');
+    assert(!endpoint.finalizedResponseHeaders.has('Cache-Control'));
     assert.strictEqual(endpoint.responseContext?.cacheableAge, 0);
   }
 
   @Test()
   async setMultipleHeaderS() {
     const { finalizedResponseHeaders: headers } = this.getEndpoint(TestController, 1);
-    assert.doesNotInclude(headers, 'Cache-Control');
-    assert.includes(headers, 'Content-Type');
+    assert(!headers.has('Cache-Control'));
+    assert(headers.has('Content-Type'));
     assert.strictEqual(headers?.get('Content-Type'), '20');
   }
 }

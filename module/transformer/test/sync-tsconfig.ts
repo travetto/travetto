@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { syncTsconfigs } from '../bin/sync-tsconfig.ts';
 
@@ -71,7 +72,7 @@ class RepoSyncTsconfigTests {
       const firstResult = await syncTsconfigs(demoDirectory);
 
       assert.strictEqual(firstResult.total, 4);
-      assert.hasSize(firstResult.written, 4);
+      assert.strictEqual(firstResult.written.length, 4);
 
       const solutionTsconfig = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
         extends: string;
@@ -107,7 +108,7 @@ class RepoSyncTsconfigTests {
 
       const secondResult = await syncTsconfigs(demoDirectory);
       assert.strictEqual(secondResult.total, 4);
-      assert.hasSize(secondResult.written, 0);
+      assert.strictEqual(secondResult.written.length, 0);
 
       await fs.mkdir(path.join(fixtureRoot, 'support'), { recursive: true });
       await fs.writeFile(path.join(fixtureRoot, 'support/helper.ts'), "import '@fixture/core';\n", 'utf8');
@@ -233,7 +234,7 @@ class RepoSyncTsconfigTests {
 
       const secondResult = await syncTsconfigs(fixtureRoot);
       assert.strictEqual(secondResult.total, 1);
-      assert.hasSize(secondResult.written, 0);
+      assert.strictEqual(secondResult.written.length, 0);
 
       const preserved = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
         compilerOptions?: { strict?: boolean };

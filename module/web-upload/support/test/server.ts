@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { BinaryMetadataUtil, castTo } from '@travetto/runtime';
-import { assert, BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
+import { BeforeAll, Suite, Test, TestFixtures } from '@travetto/test';
 import { Controller, Post } from '@travetto/web';
 
 import { BaseWebSuite } from '@travetto/web/support/test/suite/base.ts';

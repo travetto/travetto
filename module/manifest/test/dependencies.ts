@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { getManifestContext, PackageModuleVisitor, PackageUtil, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });
@@ -63,10 +64,10 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, {}).visit(),
         (error: unknown) => {
-          assert.instanceOf(error, Error);
-          assert.match(error.message, /Duplicate package detected: @test\/shared/);
-          assert.match(error.message, /1\.0\.0 at node_modules\/@test\/dep-a\/node_modules\/@test\/shared/);
-          assert.match(error.message, /2\.0\.0 at node_modules\/@test\/dep-b\/node_modules\/@test\/shared/);
+          assert(error instanceof Error);
+          assert(/Duplicate package detected: @test\/shared/.test(error.message));
+          assert(/1\.0\.0 at node_modules\/@test\/dep-a\/node_modules\/@test\/shared/.test(error.message));
+          assert(/2\.0\.0 at node_modules\/@test\/dep-b\/node_modules\/@test\/shared/.test(error.message));
           return true;
         }
       );
@@ -120,10 +121,10 @@ class PackageDependencyTests {
       await assert.rejects(
         () => new PackageModuleVisitor(context, { '@test/shared': workspaceSharedDirectory, '@test/consumer': consumerDirectory }).visit(),
         (error: unknown) => {
-          assert.instanceOf(error, Error);
-          assert.match(error.message, /Duplicate package detected: @test\/shared/);
-          assert.match(error.message, /1\.0\.0 at packages\/shared/);
-          assert.match(error.message, /0\.9\.0 at packages\/consumer\/node_modules\/@test\/shared/);
+          assert(error instanceof Error);
+          assert(/Duplicate package detected: @test\/shared/.test(error.message));
+          assert(/1\.0\.0 at packages\/shared/.test(error.message));
+          assert(/0\.9\.0 at packages\/consumer\/node_modules\/@test\/shared/.test(error.message));
           return true;
         }
       );

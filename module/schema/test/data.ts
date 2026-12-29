@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { DataUtil } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 class DataUtilTests {
@@ -11,11 +13,11 @@ class DataUtilTests {
 
   @Test()
   testCoerceBooleanType() {
-    assert.notOk(DataUtil.coerceType(false, Boolean));
-    assert.notOk(DataUtil.coerceType('false', Boolean));
-    assert.notOk(DataUtil.coerceType('off', Boolean));
-    assert.notOk(DataUtil.coerceType('no', Boolean));
-    assert.notOk(DataUtil.coerceType('0', Boolean));
+    assert(!DataUtil.coerceType(false, Boolean));
+    assert(!DataUtil.coerceType('false', Boolean));
+    assert(!DataUtil.coerceType('off', Boolean));
+    assert(!DataUtil.coerceType('no', Boolean));
+    assert(!DataUtil.coerceType('0', Boolean));
     assert.ok(DataUtil.coerceType('1', Boolean));
     assert.ok(DataUtil.coerceType(true, Boolean));
     assert.ok(DataUtil.coerceType('yes', Boolean));
@@ -23,7 +25,7 @@ class DataUtilTests {
     assert.ok(DataUtil.coerceType('true', Boolean));
     assert.throws(() => DataUtil.coerceType('trueE', Boolean));
     assert.doesNotThrow(() => DataUtil.coerceType('trueE', Boolean, false));
-    assert.notOk(DataUtil.coerceType('trueE', Boolean, false));
+    assert(!DataUtil.coerceType('trueE', Boolean, false));
   }
 
   @Test()
@@ -181,7 +183,7 @@ class DataUtilTests {
     assert.ok(DataUtil.isSimpleValue(Function));
     assert.ok(DataUtil.isSimpleValue(() => {}));
     assert.ok(DataUtil.isSimpleValue(class {}));
-    assert.notOk(DataUtil.isSimpleValue(new (class {})()));
+    assert(!DataUtil.isSimpleValue(new (class {})()));
   }
 
   @Test()
@@ -191,7 +193,7 @@ class DataUtilTests {
     }
 
     for (const v of [[], {}, () => {}, new (class {})(), null, undefined]) {
-      assert.notOk(DataUtil.isPrimitive(v));
+      assert(!DataUtil.isPrimitive(v));
     }
   }
 
@@ -211,8 +213,8 @@ class DataUtilTests {
     assert.ok(DataUtil.isPrimitive(new Date()));
     assert.ok(DataUtil.isPrimitive(/./));
     assert.ok(DataUtil.isPrimitive(new RegExp('.')));
-    assert.notOk(DataUtil.isPrimitive(Function));
-    assert.notOk(DataUtil.isPrimitive(class {}));
-    assert.notOk(DataUtil.isPrimitive(new (class {})()));
+    assert(!DataUtil.isPrimitive(Function));
+    assert(!DataUtil.isPrimitive(class {}));
+    assert(!DataUtil.isPrimitive(new (class {})()));
   }
 }

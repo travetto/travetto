@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { MemoryModelConfig, MemoryModelService } from '@travetto/model-memory';
 import { TimeUtil } from '@travetto/runtime';
-import { assert, SkipUnless, Suite, Test } from '@travetto/test';
+import { SkipUnless, Suite, Test } from '@travetto/test';
 
 import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
 import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';
@@ -76,7 +78,7 @@ class MemoryExpirySuite extends ModelExpirySuite {
     console.log('Final memory', finalMemory / KB);
     total = await this.getSize(ExpiryUser);
     assert.strictEqual(total, 0);
-    assert.lessThan(finalMemory / KB, 1); // Decreased by 50mb
+    assert(finalMemory / KB < 1); // Decreased by 50mb
   }
 }
 

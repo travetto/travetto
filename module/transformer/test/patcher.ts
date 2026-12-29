@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -6,7 +7,7 @@ import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
 import { path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { AstPatcher } from '@travetto/transformer';
 
 @Suite()
@@ -71,11 +72,11 @@ export class AstPatcherSuite {
       });
 
       assert.strictEqual(result.usedFallback, false);
-      assert.includes(result.outputText, 'return input + 1;');
+      assert(result.outputText.includes('return input + 1;'));
       assert.ok(
         result.outputText.includes("export const marker = 'patched';") || result.outputText.includes('export const marker = "patched";')
       );
-      assert.doesNotInclude(result.outputText, ': number');
+      assert(!result.outputText.includes(': number'));
       assert.ok(result.sourceMapText);
 
       const parsedMap = JSON.parse(result.sourceMapText) as {

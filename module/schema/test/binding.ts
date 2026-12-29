@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { castTo, RuntimeError } from '@travetto/runtime';
 import { BindUtil, SchemaValidator } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 import { Address } from './models/address.ts';
 import { Accessors, BasePoly, Count, Person, Poly1, Poly2, RegexSimple, Response, SuperAddress } from './models/binding.ts';
@@ -32,12 +34,12 @@ class DataBinding {
     });
 
     assert.strictEqual(person.age, 19);
-    assert.instanceOf(person.address, Address);
-    assert.instanceOf(person.dob, Date);
+    assert(person.address instanceof Address);
+    assert(person.dob instanceof Date);
     assert.strictEqual(person.dob.toISOString(), '2018-01-01T00:00:00.000Z');
     assert.strictEqual(person.address.street1, '1234 Fun');
-    assert.hasSize(person.counts, 2);
-    assert.instanceOf(person.counts[0], Count);
+    assert.strictEqual(person.counts.length, 2);
+    assert(person.counts[0] instanceof Count);
     assert.strictEqual(person.counts[0].value, 20.55555);
   }
 
@@ -99,11 +101,11 @@ class DataBinding {
       ]
     });
 
-    assert.exists(p.counts);
-    assert.hasSize(p.counts, 3);
-    assert.instanceOf(p.counts[0], Count);
+    assert(p.counts);
+    assert.strictEqual(p.counts.length, 3);
+    assert(p.counts[0] instanceof Count);
     assert.strictEqual(p.counts[1], null);
-    assert.instanceOf(p.counts[2], Count);
+    assert(p.counts[2] instanceof Count);
   }
 
   @Test('Should handle polymorphic structure')
@@ -123,15 +125,15 @@ class DataBinding {
       }
     ].map(v => BasePoly.from(v));
 
-    assert.exists(items);
-    assert.hasSize(items, 2);
-    assert.instanceOf(items[0], Poly1);
+    assert(items);
+    assert.strictEqual(items.length, 2);
+    assert(items[0] instanceof Poly1);
     assert.strictEqual(items[0].type, 'poly1');
-    assert.doesNotHaveProperty(items[0], 'names');
-    assert.instanceOf(items[1], Poly2);
+    assert(!('names' in items[0]));
+    assert(items[1] instanceof Poly2);
     assert.strictEqual(items[1].type, 'poly2');
-    assert.doesNotHaveProperty(items[1], 'name');
-    assert.typeOf(items[1].age, 'string');
+    assert(!('name' in items[1]));
+    assert(typeof items[1].age === 'string');
   }
 
   @Test('Should handle invalid-polymorphic structure')
@@ -154,11 +156,11 @@ class DataBinding {
 
     const simple = BindUtil.bindSchema(RegexSimple, item);
 
-    assert.instanceOf(simple.regex, RegExp);
+    assert(simple.regex instanceof RegExp);
     assert.strictEqual(simple.regex.source, 'helloWorld');
     assert.ok(simple.regex.ignoreCase);
-    assert.notOk(simple.regex.global);
-    assert.notOk(simple.regex.dotAll);
+    assert(!simple.regex.global);
+    assert(!simple.regex.dotAll);
 
     const item2 = {
       regex: 'helloWorld'
@@ -166,11 +168,11 @@ class DataBinding {
 
     const simple2 = BindUtil.bindSchema(RegexSimple, item2);
 
-    assert.instanceOf(simple2.regex, RegExp);
+    assert(simple2.regex instanceof RegExp);
     assert.strictEqual(simple2.regex.source, 'helloWorld');
-    assert.notOk(simple2.regex.ignoreCase);
-    assert.notOk(simple2.regex.global);
-    assert.notOk(simple2.regex.dotAll);
+    assert(!simple2.regex.ignoreCase);
+    assert(!simple2.regex.global);
+    assert(!simple2.regex.dotAll);
 
     const item3 = {
       regex: '/helloWorld'
@@ -178,11 +180,11 @@ class DataBinding {
 
     const simple3 = BindUtil.bindSchema(RegexSimple, item3);
 
-    assert.instanceOf(simple3.regex, RegExp);
+    assert(simple3.regex instanceof RegExp);
     assert.strictEqual(simple3.regex.source, '\\/helloWorld');
-    assert.notOk(simple3.regex.ignoreCase);
-    assert.notOk(simple3.regex.global);
-    assert.notOk(simple3.regex.dotAll);
+    assert(!simple3.regex.ignoreCase);
+    assert(!simple3.regex.global);
+    assert(!simple3.regex.dotAll);
   }
 
   @Test()
@@ -190,13 +192,13 @@ class DataBinding {
     const simple = BindUtil.bindSchema(Address, {
       street1: undefined
     });
-    assert.hasProperty(simple, 'street1');
+    assert('street1' in simple);
     assert.strictEqual(simple.street1, undefined);
 
     const simple2 = BindUtil.bindSchema(Address, {
       street1: null
     });
-    assert.hasProperty(simple2, 'street1');
+    assert('street1' in simple2);
     assert.strictEqual(simple2.street1, null);
 
     const simple3 = Address.from({
@@ -205,10 +207,10 @@ class DataBinding {
       street2: undefined
     });
 
-    assert.hasProperty(simple3, 'street1');
+    assert('street1' in simple3);
     assert.strictEqual(simple3.street1, null);
 
-    assert.hasProperty(simple3, 'street2');
+    assert('street2' in simple3);
     assert.strictEqual(simple3.street2, undefined);
   }
 
@@ -260,7 +262,7 @@ class DataBinding {
       address: 'test'
     });
 
-    assert.instanceOf(person.address, Address);
+    assert(person.address instanceof Address);
 
     await assert.rejects(() => SchemaValidator.validate(Person, person), /Validation/);
   }

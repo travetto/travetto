@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
 import { Compiler } from '../src/compiler.ts';
@@ -153,7 +154,7 @@ class CompilerTscAlignmentTests {
 
       assert.strictEqual(result, false);
       assert.strictEqual(process.exitCode, 1);
-      assert.includes(output, 'error TS2322:', `Expected TS2322 diagnostic in output:\n${output}`);
+      assert(output.includes('error TS2322:'), `Expected TS2322 diagnostic in output:\n${output}`);
       assert.strictEqual(await fs.promises.readFile(existingOutput, 'utf8'), 'export const existing = true;\n');
       assert.strictEqual(fs.existsSync(orphanOutput), true);
       assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context)), false);
@@ -204,7 +205,13 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(manifest.build.outputFolder, 'build-out');
       assert.strictEqual(manifest.modules['test-app'].outputFolder, 'build-out');
 
-      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/alpha.ts'], 'build-out'), false, false, 'build-out');
+      state = await CompilerState.get(
+        tempDirectory,
+        this.#createEntries(tempDirectory, ['src/alpha.ts'], 'build-out'),
+        false,
+        false,
+        'build-out'
+      );
       await state.initializeTypescript();
       assert.strictEqual(state.getOutputFolder(), 'build-out');
 
@@ -266,8 +273,8 @@ class CompilerTscAlignmentTests {
       assert.strictEqual(state.getTotalErrorCount(), 3);
 
       const formatted = CompilerEmitUtil.formatDiagnosticsForDisplay(diagnostics, state.getFormatDiagnosticsHost(), false);
-      assert.includes(formatted, 'error TS2322:', `Expected TS2322 in formatted output:\n${formatted}`);
-      assert.doesNotMatch(formatted, /^\d{4}-\d{2}-\d{2}T/, `Expected no ISO timestamp prefix:\n${formatted}`);
+      assert(formatted.includes('error TS2322:'), `Expected TS2322 in formatted output:\n${formatted}`);
+      assert(!/^\d{4}-\d{2}-\d{2}T/.test(formatted), `Expected no ISO timestamp prefix:\n${formatted}`);
     } finally {
       state?.dispose();
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
@@ -341,9 +348,9 @@ class CompilerTscAlignmentTests {
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'kept.ts'), 'export const kept = 2;\n', 'utf8');
 
       await watchPromise;
-      assert.includes(seenFiles, 'src/kept.ts');
-      assert.doesNotSatisfyAny(seenFiles, file => file.includes('excluded.ts'), `Unexpected excluded event: ${seenFiles.join(', ')}`);
-      assert.doesNotSatisfyAny(seenFiles, file => file.includes('ignored.ts'), `Unexpected ignored event: ${seenFiles.join(', ')}`);
+      assert(seenFiles.includes('src/kept.ts'));
+      assert(!seenFiles.some(file => file.includes('excluded.ts')), `Unexpected excluded event: ${seenFiles.join(', ')}`);
+      assert(!seenFiles.some(file => file.includes('ignored.ts')), `Unexpected ignored event: ${seenFiles.join(', ')}`);
     } finally {
       controller.abort();
       await watcher?.close();
@@ -388,8 +395,8 @@ class CompilerTscAlignmentTests {
 
       const sigintResult = await this.#waitForWatchExit(tempDirectory, 'SIGINT');
       assert.strictEqual(sigintResult.code, 130);
-      assert.match(sigintResult.stdout, /^\[[^\]]+\] Starting compilation in watch mode\.\.\.$/m);
-      assert.match(sigintResult.stdout, /^\[[^\]]+\] Found 0 errors\. Watching for file changes\.$/m);
+      assert(/^\[[^\]]+\] Starting compilation in watch mode\.\.\.$/m.test(sigintResult.stdout));
+      assert(/^\[[^\]]+\] Found 0 errors\. Watching for file changes\.$/m.test(sigintResult.stdout));
 
       const sigtermResult = await this.#waitForWatchExit(tempDirectory, 'SIGTERM');
       assert.strictEqual(sigtermResult.code, 143);

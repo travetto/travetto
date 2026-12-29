@@ -1,7 +1,8 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { type TimeSpan, TimeUtil } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { NotFoundError } from '../../src/error/not-found.ts';
 import { ExpiresAt, Model } from '../../src/registry/decorator.ts';
@@ -40,10 +41,10 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     const expiry = ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id));
-    assert.notOk(expiry.expired);
+    assert(!expiry.expired);
   }
 
   @Test()
@@ -56,7 +57,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     await this.wait(200);
 
@@ -73,7 +74,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     await this.wait(200);
 
@@ -89,11 +90,11 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     await this.wait(50);
 
-    assert.notOk(ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
+    assert(!ModelExpiryUtil.getExpiryState(ExpiryUser, await service.get(ExpiryUser, result.id)).expired);
 
     await service.updatePartial(ExpiryUser, {
       id: result.id,
@@ -115,7 +116,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       })
     );
 
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     await this.wait(200);
 
@@ -138,7 +139,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
         expiresAt: this.timeFromNow('2s')
       })
     );
-    assert.instanceOf(result, ExpiryUser);
+    assert(result instanceof ExpiryUser);
 
     const targetExpiry = this.timeFromNow(-100);
     const updated = await service.updatePartial(ExpiryUser, {
@@ -146,7 +147,7 @@ export abstract class ModelExpirySuite extends BaseModelSuite<ModelExpirySupport
       expiresAt: targetExpiry
     });
 
-    assert.instanceOf(updated, ExpiryUser);
+    assert(updated instanceof ExpiryUser);
     assert.strictEqual(updated.id, result.id);
     assert.strictEqual(updated.expiresAt?.getTime(), targetExpiry.getTime());
 

@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import { CliCommand, CliModuleFlag, CliParseUtil, HELP_FLAG } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
 import { Env } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 /**
  * My command
  */
@@ -32,7 +34,7 @@ class ParseSuite {
     assert.deepStrictEqual(CliParseUtil.getArgs(['bob', HELP_FLAG]), expected);
     assert.deepStrictEqual(CliParseUtil.getArgs([...process.argv.slice(0, 2), 'bob', HELP_FLAG]), expected);
     assert.deepStrictEqual(CliParseUtil.getArgs([...process.argv.slice(0, 2), HELP_FLAG, 'bob']), expectedWithoutCmd);
-    assert.match(CliParseUtil.getArgs(process.argv).cmd!, /test(:.*)?$/);
+    assert(/test(:.*)?$/.test(CliParseUtil.getArgs(process.argv).cmd!));
   }
 
   @Test()

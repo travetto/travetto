@@ -1,9 +1,10 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { Model, type ModelCrudSupport, NotFoundError, PersistValue, SubTypeNotSupportedError } from '@travetto/model';
 import { castTo } from '@travetto/runtime';
 import { DiscriminatorField, Schema, Text, TypeMismatchError } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { ExistsError } from '../../src/error/exists.ts';
 import { BaseModelSuite } from './base.ts';
@@ -50,40 +51,40 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     await this.saveAll(Worker, people);
     const [doc, fire, eng] = people;
 
-    assert.instanceOf(doc, Doctor);
+    assert(doc instanceof Doctor);
     assert.notStrictEqual(doc.updatedDate, undefined);
 
     await assert.rejects(() => service.get(Engineer, doc.id), NotFoundError);
 
-    assert.instanceOf(doc, Doctor);
-    assert.instanceOf(fire, Firefighter);
-    assert.instanceOf(eng, Engineer);
+    assert(doc instanceof Doctor);
+    assert(fire instanceof Firefighter);
+    assert(eng instanceof Engineer);
 
     const doc2 = await service.get(Worker, doc.id);
-    assert.instanceOf(doc2, Doctor);
+    assert(doc2 instanceof Doctor);
     const fire2 = await service.get(Worker, fire.id);
-    assert.instanceOf(fire2, Firefighter);
+    assert(fire2 instanceof Firefighter);
 
     const all = await this.listAll(Worker);
-    assert.hasSize(all, 3);
+    assert.strictEqual(all.length, 3);
 
     const doc3 = all.find(x => x instanceof Doctor);
-    assert.instanceOf(doc3, Doctor);
+    assert(doc3 instanceof Doctor);
     assert.strictEqual(doc3.specialty, 'feet');
     assert.strictEqual(doc3.name, 'bob');
 
     const fire3 = all.find(x => x instanceof Firefighter);
-    assert.instanceOf(fire3, Firefighter);
+    assert(fire3 instanceof Firefighter);
     assert.strictEqual(fire3.firehouse, 20);
     assert.strictEqual(fire3.name, 'rob');
 
     const eng3 = all.find(x => x instanceof Engineer);
-    assert.instanceOf(eng3, Engineer);
+    assert(eng3 instanceof Engineer);
     assert.strictEqual(eng3.major, 'oranges');
     assert.strictEqual(eng3.name, 'cob');
 
     const engineers = await this.listAll(Engineer);
-    assert.hasSize(engineers, 1);
+    assert.strictEqual(engineers.length, 1);
 
     await service.create(
       Engineer,
@@ -94,10 +95,10 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
     );
 
     const all2 = await this.listAll(Worker);
-    assert.hasSize(all2, 4);
+    assert.strictEqual(all2.length, 4);
 
     const engineers2 = await this.listAll(Engineer);
-    assert.hasSize(engineers2, 2);
+    assert.strictEqual(engineers2.length, 2);
   }
 
   @Test('Polymorphic upsert and delete')
@@ -111,8 +112,8 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
 
     await this.saveAll(Worker, [doc, fire, eng]);
 
-    assert.instanceOf(await service.get(Worker, doc.id), Doctor);
-    assert.instanceOf(await service.get(Worker, fire.id), Firefighter);
+    assert((await service.get(Worker, doc.id)) instanceof Doctor);
+    assert((await service.get(Worker, fire.id)) instanceof Firefighter);
 
     const update = new Date();
 
@@ -145,9 +146,9 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
         })
       );
 
-      assert.greaterThan(result.updatedDate!.getTime(), update.getTime());
+      assert(result.updatedDate!.getTime() > update.getTime());
     } catch (err) {
-      assert.instanceOf(err, SubTypeNotSupportedError);
+      assert(err instanceof SubTypeNotSupportedError);
     }
 
     const resAlt = await service.upsert(
@@ -159,7 +160,7 @@ export abstract class ModelPolymorphismSuite extends BaseModelSuite<ModelCrudSup
       })
     );
 
-    assert.greaterThan(resAlt.updatedDate!.getTime(), update.getTime());
+    assert(resAlt.updatedDate!.getTime() > update.getTime());
 
     // Delete by wrong class
     await assert.rejects(

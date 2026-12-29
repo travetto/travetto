@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { Writable } from 'node:stream';
 
@@ -7,7 +8,7 @@ import type { HttpError } from 'http-errors';
 import { DependencyRegistryIndex, Inject, Injectable, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { castTo } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 class Item {
   follow: number;
@@ -73,12 +74,12 @@ class ForeignTest {
   async testSetter() {
     await Registry.init();
     const inst = await DependencyRegistryIndex.getInstance(Child);
-    assert.exists(inst.db);
-    assert.exists(inst.stream);
-    assert.exists(inst.item);
-    assert.exists(inst.item.follow);
+    assert(inst.db);
+    assert(inst.stream);
+    assert(inst.item);
+    assert(inst.item.follow);
     assert.strictEqual(inst.item.follow, 5);
-    assert.exists(inst.ctx);
+    assert(inst.ctx);
     assert.strictEqual(inst.stream.writable, false);
     assert.strictEqual(inst.stream2.writable, true);
   }

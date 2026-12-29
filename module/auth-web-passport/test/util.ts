@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { PassportUtil } from '@travetto/auth-web-passport';
 import { JSONUtil } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 class PassportUtilSuite {

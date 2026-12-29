@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { asFull, toConcrete } from '@travetto/runtime';
-import { assert, BeforeEach, Suite, Test } from '@travetto/test';
+import { BeforeEach, Suite, Test } from '@travetto/test';
 
 abstract class Common {}
 @Injectable()
@@ -83,27 +85,27 @@ class ComplexDiTest {
 
   @Test()
   async commonWithSingle() {
-    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithSingle), SubCommonSingle);
+    assert((await DependencyRegistryIndex.getInstance(CommonWithSingle)) instanceof SubCommonSingle);
   }
 
   @Test()
   async commonWithPrimary() {
-    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithPrimary), SubCommonWithPrimaryA);
+    assert((await DependencyRegistryIndex.getInstance(CommonWithPrimary)) instanceof SubCommonWithPrimaryA);
   }
 
   @Test()
   async commonWithCustom() {
-    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithCustom), SubCommonWithCustomB);
+    assert((await DependencyRegistryIndex.getInstance(CommonWithCustom)) instanceof SubCommonWithCustomB);
   }
 
   @Test()
   async commonWithCustomFactory() {
-    assert.instanceOf(await DependencyRegistryIndex.getInstance(CommonWithFactory), CommonWithFactory);
+    assert((await DependencyRegistryIndex.getInstance(CommonWithFactory)) instanceof CommonWithFactory);
   }
 
   @Test()
   async primaryWithFactory() {
-    assert.notOk((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA);
+    assert(!((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA));
   }
 
   @Test()

@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { type BinaryArray, BinaryUtil, CodecUtil, JSONUtil, RuntimeError, Util } from '@travetto/runtime';
 import { Specifier } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { Body, Controller, Delete, Get, Post, Put } from '@travetto/web';
 
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';
@@ -106,7 +108,7 @@ class WebRpcSuite extends BaseWebSuite {
     );
 
     assert.strictEqual(createdStatus, 200);
-    assert.exists(created);
+    assert(created);
     assert.ok(created.id);
     assert.strictEqual(created.text, 'A new item');
 
@@ -121,9 +123,9 @@ class WebRpcSuite extends BaseWebSuite {
       body: JSONUtil.toUTF8([])
     });
 
-    assert.instanceOf(list, Array);
-    assert.hasSize(list, 1);
-    assert.exists(list[0]);
+    assert(Array.isArray(list));
+    assert.strictEqual(list.length, 1);
+    assert(list[0]);
     assert.ok(list[0].id);
     assert.strictEqual(list[0].text, 'A new item');
 
@@ -175,19 +177,19 @@ class WebRpcSuite extends BaseWebSuite {
     };
 
     const plain = JSONUtil.cloneForTransmit(payload);
-    assert.typeOf(plain, 'object');
-    assert.exists(plain);
-    assert.hasProperty(plain, 'err');
-    assert.typeOf(plain.err, 'object');
-    assert.exists(plain.err);
-    assert.hasProperty(plain.err, '$trv');
-    assert.hasProperty(plain.err, 'stack');
-    assert.typeOf(plain.err.stack, 'string');
+    assert(typeof plain === 'object');
+    assert(plain);
+    assert('err' in plain);
+    assert(typeof plain.err === 'object');
+    assert(plain.err);
+    assert('$trv' in plain.err);
+    assert('stack' in plain.err);
+    assert(typeof plain.err.stack === 'string');
 
     const complex: typeof payload = JSONUtil.cloneFromTransmit(plain);
 
-    assert.instanceOf(complex.err, RuntimeError);
+    assert(complex.err instanceof RuntimeError);
     assert.strictEqual(complex.err.stack, payload.err.stack);
-    assert.typeOf(complex.count, 'bigint');
+    assert(typeof complex.count === 'bigint');
   }
 }

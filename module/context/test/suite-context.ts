@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { type AsyncContext, AsyncContextValue, WithAsyncContext } from '@travetto/context';
 import { Inject } from '@travetto/di';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { WithSuiteContext } from '@travetto/context/support/test/context.ts';
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';

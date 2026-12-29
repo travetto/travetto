@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import { Model, ModelCrudUtil, type ModelId, ModelRegistryIndex, type OptionalId, type PartialWithId } from '@travetto/model';
 import { Registry } from '@travetto/registry';
 import { castTo } from '@travetto/runtime';
 import { Generator, Schema, SchemaValidator, ValidationResultError } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { CustomIdModel } from '../support/test/crud.ts';
 
@@ -57,8 +59,8 @@ export class ModelIdSourceSuite {
     assert.strictEqual(source.idField.class, DefaultModel);
 
     const generatedId = source.generator();
-    assert.typeOf(generatedId, 'string');
-    assert.hasSize(generatedId, 32);
+    assert(typeof generatedId === 'string');
+    assert.strictEqual(generatedId.length, 32);
 
     const item: DefaultModel = { id: 'test-123', name: 'Sample' };
     assert.strictEqual(source.get(item), 'test-123');
@@ -99,8 +101,8 @@ export class ModelIdSourceSuite {
     const source = ModelRegistryIndex.get(AutoDiscoveredIdModel).idSource;
     assert.strictEqual(source.field, 'isbn');
     const generated = source.generator();
-    assert.typeOf(generated, 'string');
-    assert.hasSize(generated, 32);
+    assert(typeof generated === 'string');
+    assert.strictEqual(generated.length, 32);
   }
 
   @Test('Verify OptionalId and PartialWithId type behavior')
@@ -128,8 +130,8 @@ export class ModelIdSourceSuite {
     adapter.finalize();
     const source = ModelRegistryIndex.get(PlainIdModel).idSource;
     assert.strictEqual(source.field, 'id');
-    assert.typeOf(source.generator, 'function');
-    assert.hasSize(source.generator(), 32);
+    assert(typeof source.generator === 'function');
+    assert.strictEqual(source.generator().length, 32);
 
     const emptyItem: OptionalId<PlainIdModel> = {};
     assert.strictEqual(emptyItem.id, undefined);

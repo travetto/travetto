@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { Alias, Min, Required, SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import {
   ContextParam,
   Controller,
@@ -199,7 +201,7 @@ export class EndpointParameterTest {
     const req = { context: { path: '/path' } };
     const items = await EndpointParameterTest.extract(ep, req);
 
-    assert.hasSize(items, 0);
+    assert.strictEqual(items.length, 0);
   }
 
   @Test()
