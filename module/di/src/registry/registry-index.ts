@@ -62,10 +62,10 @@ export class DependencyRegistryIndex implements RegistryIndex {
 
   async #resolveDependencyValue(dependency: Dependency, input: SchemaFieldConfig | SchemaParameterConfig, cls: Class): Promise<unknown> {
     try {
-      const target: Class = dependency.target ?? castTo(input.type);
-      if (!isManagedClass(input.type) && !this.#resolver.getCandidateEntries(target).length) {
+      if (!isManagedClass(input.type)) {
         throw new InjectionError(`Expected complex type for dependency injection`, input.type);
       }
+      const target: Class = dependency.target ?? input.type;
       return await this.getInstance(target, dependency.qualifier, dependency.resolution);
     } catch (error) {
       if (input.required?.active === false && error instanceof InjectionError && error.category === 'notfound') {
