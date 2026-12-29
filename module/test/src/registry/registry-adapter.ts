@@ -113,7 +113,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
     this.#config.lineEnd ??= schemaLines?.[1] ?? 0;
     this.#config.sourceHash ??= TestModelUtil.computeSourceHash(this.#config.import, schemaLines);
     if (schemaConfig.abstract) {
-      this.#config.skip ??= instance => !!SchemaRegistryIndex.getOptional(getConstructor(instance))?.get().abstract;
+      this.#config.skip ??= instance => !!SchemaRegistryIndex.getConfig(getConstructor(instance)).abstract;
     }
 
     for (const test of Object.values(this.#config.tests)) {
