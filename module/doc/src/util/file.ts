@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { type ManifestModuleFileType, ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
@@ -155,6 +156,35 @@ export class DocFileUtil {
     return undefined;
   }
 
+  /**
+   * Resolve the source file defining a symbol by walking the call stack for the closest caller outside @travetto/doc
+   */
+  static resolveSymbolFromStack(symbolName: string): string | undefined {
+    const docRoot = path.dirname(fileURLToPath(new URL('../..', import.meta.url)));
+    const stack = new Error().stack ?? '';
+    const seen = new Set<string>();
+
+    for (const line of stack.split('\n')) {
+      const match = /\(([^():]+):\d+:\d+\)|^\s*at\s+([^():]+):\d+:\d+/.exec(line);
+      const raw = match?.[1] ?? match?.[2];
+      if (!raw || raw.startsWith('node:')) {
+        continue;
+      }
+      const filePath = raw.startsWith('file://') ? fileURLToPath(raw) : raw;
+      if (filePath.startsWith(docRoot) || seen.has(filePath)) {
+        continue;
+      }
+      seen.add(filePath);
+
+      const sourceFile = RuntimeIndex.getFromSource(filePath)?.sourceFilePath ?? filePath;
+      const found = this.resolveSymbolFile(sourceFile, symbolName);
+      if (found) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+
   static readSource(input: Exclude<CodeSourceInput, Promise<string>>): SourceOutput {
     let file: string | undefined;
     let content: string | undefined;
@@ -177,7 +207,7 @@ export class DocFileUtil {
     } else {
       file = SchemaRegistryIndex.has(input)
         ? RuntimeIndex.getSourceFile(SchemaRegistryIndex.resolveImport(input))
-        : this.resolveSymbolFile(path.join(Runtime.mainSourcePath, 'DOC.tsx'), input.name);
+        : (this.resolveSymbolFromStack(input.name) ?? this.resolveSymbolFile(path.join(Runtime.mainSourcePath, 'DOC.tsx'), input.name));
       if (!file || !existsSync(file)) {
         throw new RuntimeError(`Unknown file: ${input.name} => ${file}`);
       }

@@ -1,12 +1,11 @@
 /** @jsxImportSource @travetto/doc/support */
 import { DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d } from '@travetto/doc';
-import { castKey, RuntimeIndex } from '@travetto/runtime';
+import { castKey, toConcrete } from '@travetto/runtime';
 
-const toLink = (title: string, importPath: string, name: string): DocJSXElementByFn<'CodeLink'> =>
-  d.codeLink(title, RuntimeIndex.getSourceFile(importPath), new RegExp(`\\binterface\\s+${name}`));
+import type { ModelIndexedSupport } from '../src/types/service.ts';
 
 export const Links = {
-  Indexed: toLink('Indexed', '@travetto/model-indexed/src/types/service.ts', 'ModelIndexedSupport')
+  Indexed: d.codeLink('Indexed', toConcrete<ModelIndexedSupport>())
 };
 
 export const ModelIndexedTypes = (fn: Function): DocJSXElement[] => {

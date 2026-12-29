@@ -3,6 +3,7 @@ import { type Class as ClassType, castTo, TypedObject } from '@travetto/runtime'
 import { type JSXComponentFunction as CompFn, createElement, type JSXElement } from '../support/jsx-runtime.ts';
 import type { LIBRARIES } from './mapping/library.ts';
 import type { MODULES } from './mapping/module.ts';
+import { DocFileUtil } from './util/file.ts';
 import { PackageDocUtil } from './util/package.ts';
 import type { CodeProps, CodeSourceInput, RunConfig } from './util/types.ts';
 
@@ -106,11 +107,20 @@ export function getComponentName(fn: Function | string): string {
 }
 
 function CodeLinker(node: JSXElement): JSXElementByFn<'CodeLink'>;
-function CodeLinker(title: string, src: string, startRe: RegExp): JSXElementByFn<'CodeLink'>;
-function CodeLinker(titleOrNode: string | JSXElement, src?: string, startRe?: RegExp): JSXElementByFn<'CodeLink'> {
+function CodeLinker(title: string, src: string | Function, startRe?: RegExp): JSXElementByFn<'CodeLink'>;
+function CodeLinker(titleOrNode: string | JSXElement, src?: string | Function, startRe?: RegExp): JSXElementByFn<'CodeLink'> {
   let props: CodeLinkProps;
   if (typeof titleOrNode === 'string') {
-    props = { title: titleOrNode, src: src!, startRe: startRe! };
+    if (typeof src === 'function') {
+      const resolved = DocFileUtil.resolveSymbolFromStack(src.name) ?? src;
+      props = {
+        title: titleOrNode,
+        src: resolved,
+        startRe: startRe ?? new RegExp(`\\b(?:interface|class|type|function)\\s+${RegExp.escape(src.name)}\\b`)
+      };
+    } else {
+      props = { title: titleOrNode, src: src!, startRe: startRe! };
+    }
   } else if (titleOrNode.type === Code) {
     const node: JSXElementByFn<'Code'> = castTo(titleOrNode);
     const srcName =
