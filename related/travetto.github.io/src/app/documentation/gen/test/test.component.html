@@ -32,6 +32,7 @@ A simple example would be:
 
 </figcaption>
     <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert/strict'</span><span class="token punctuation">;</span>
+
 <span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
 
 <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
@@ -70,6 +71,7 @@ Test execution can be customized using additional decorators on individual test 
 
 </figcaption>
     <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert/strict'</span><span class="token punctuation">;</span>
+
 <span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> ShouldThrow<span class="token punctuation">,</span> SkipIf<span class="token punctuation">,</span> SkipUnless<span class="token punctuation">,</span> Suite<span class="token punctuation">,</span> Test<span class="token punctuation">,</span> Timeout <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
 
 <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>

@@ -131,6 +131,12 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
    */
   register(...configs: Partial<CliCommandConfig>[]): CliCommandConfig {
     this.#config ??= { cls: this.#cls, name: '', preMain: [], runTarget: false };
+    if (!this.#config.name && SchemaRegistryIndex.has(this.#cls)) {
+      const schema = SchemaRegistryIndex.getConfig(this.#cls);
+      if (schema.module && schema.relativePath) {
+        this.#config.name = getName(SchemaRegistryIndex.resolveImport(this.#cls));
+      }
+    }
     return combineClasses(this.#config, ...configs);
   }
 

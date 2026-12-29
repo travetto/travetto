@@ -133,7 +133,7 @@ export class DocFileUtil {
         for (const part of named.split(',')) {
           const trimmed = part.trim().replace(/^type\s+/, '');
           const [origName, alias] = trimmed.split(/\s+as\s+/);
-          if ((alias ?? origName)?.trim() === symbolName) {
+          if (origName?.trim() === symbolName || alias?.trim() === symbolName) {
             const found = this.#findExportedSymbol(targetFile, origName.trim(), new Set());
             if (found) {
               this.#symbolCache.set(cacheKey, found);
@@ -205,9 +205,15 @@ export class DocFileUtil {
         content = readFileSync(file, 'utf8');
       }
     } else {
+      const normalized = input.name.replace(/^[$]/, '');
+      const docEntry = path.join(Runtime.mainSourcePath, 'DOC.tsx');
       file = SchemaRegistryIndex.has(input)
         ? RuntimeIndex.getSourceFile(SchemaRegistryIndex.resolveImport(input))
-        : (this.resolveSymbolFromStack(input.name) ?? this.resolveSymbolFile(path.join(Runtime.mainSourcePath, 'DOC.tsx'), input.name));
+        : (this.resolveSymbolFromStack(input.name) ??
+          this.resolveSymbolFile(docEntry, input.name) ??
+          (normalized !== input.name
+            ? (this.resolveSymbolFromStack(normalized) ?? this.resolveSymbolFile(docEntry, normalized))
+            : undefined));
       if (!file || !existsSync(file)) {
         throw new RuntimeError(`Unknown file: ${input.name} => ${file}`);
       }

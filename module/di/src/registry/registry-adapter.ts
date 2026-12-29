@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct, safeAssign } from '@travetto/runtime';
+import { type Class, castTo, classConstruct, safeAssign } from '@travetto/runtime';
 import { CONSTRUCTOR_PROPERTY, SchemaRegistryIndex } from '@travetto/schema';
 
 import { getDefaultQualifier, type InjectableCandidate, type InjectableConfig } from '../types.ts';
@@ -64,8 +64,9 @@ export class DependencyRegistryAdapter implements RegistryAdapter<InjectableConf
       const candidate = this.#config.candidates[method];
       const returnType = SchemaRegistryIndex.get(candidate.class).getMethodReturnType(method);
       if (typeof returnType?.type === 'function') {
-        candidate.candidateType = returnType.type;
-        candidate.qualifier ??= getDefaultQualifier(returnType.type);
+        const target = castTo<Class>(returnType.type);
+        candidate.candidateType = target;
+        candidate.qualifier ??= getDefaultQualifier(target);
       }
     }
     // Inherit post construct from parent
