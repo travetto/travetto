@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct, isManagedClass, safeAssign } from '@travetto/runtime';
+import { type Class, classConstruct, safeAssign } from '@travetto/runtime';
 import { CONSTRUCTOR_PROPERTY, SchemaRegistryIndex } from '@travetto/schema';
 
 import { getDefaultQualifier, type InjectableCandidate, type InjectableConfig } from '../types.ts';
@@ -63,7 +63,7 @@ export class DependencyRegistryAdapter implements RegistryAdapter<InjectableConf
     for (const method of Object.keys(this.#config.candidates)) {
       const candidate = this.#config.candidates[method];
       const returnType = SchemaRegistryIndex.get(candidate.class).getMethodReturnType(method);
-      if (isManagedClass(returnType?.type)) {
+      if (typeof returnType?.type === 'function') {
         candidate.candidateType = returnType.type;
         candidate.qualifier ??= getDefaultQualifier(returnType.type);
       }
