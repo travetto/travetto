@@ -47,8 +47,8 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'planned');
-    assert.anySatisfy(output.artifacts, item => item.file.endsWith('package.json'));
+    assert(output.artifacts.some(item => item.status === 'planned'));
+    assert(output.artifacts.some(item => item.file.endsWith('package.json')));
 
     await assert.rejects(() => loader.resolve('resources/application.yml'), /Unable to find/);
 
@@ -66,7 +66,7 @@ class LlmSupportExecuteTest {
       projectName: 'sample-bootstrap-app'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -82,11 +82,11 @@ class LlmSupportExecuteTest {
     assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
-    assert.includes(gitignore, 'node_modules/');
-    assert.includes(gitignore, 'dist/');
-    assert.includes(gitignore, '.trv/');
-    assert.includes(gitignore, '*.tsbuildinfo');
-    assert.includes(gitignore, 'local.yml');
+    assert(gitignore.includes('node_modules/'));
+    assert(gitignore.includes('dist/'));
+    assert(gitignore.includes('.trv/'));
+    assert(gitignore.includes('*.tsbuildinfo'));
+    assert(gitignore.includes('local.yml'));
 
     const pkgRaw: {
       name?: string;
@@ -117,7 +117,7 @@ class LlmSupportExecuteTest {
       monorepo: true
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -134,8 +134,8 @@ class LlmSupportExecuteTest {
     assert.strictEqual(tsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
 
     const gitignore = await loader.readUTF8('.gitignore');
-    assert.includes(gitignore, 'dist/');
-    assert.includes(gitignore, '.trv/');
+    assert(gitignore.includes('dist/'));
+    assert(gitignore.includes('.trv/'));
 
     const rootPkgRaw: {
       name?: string;
@@ -150,7 +150,7 @@ class LlmSupportExecuteTest {
 
     assert.strictEqual(rootPkgRaw.name, 'sample-mono-app');
     assert.ok(rootPkgRaw.workspaces);
-    assert.includes(rootPkgRaw.workspaces, 'packages/*');
+    assert(rootPkgRaw.workspaces.includes('packages/*'));
     assert.strictEqual(rootPkgRaw.scripts?.start, 'npm run -w sample-mono-app-app start');
     assert.strictEqual(rootPkgRaw.scripts?.test, 'npm run -w sample-mono-app-app test');
 
@@ -174,7 +174,7 @@ class LlmSupportExecuteTest {
       workspaceName: 'sample-mono-workspace'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
 
     await assertFilesExist(loader, [
       'package.json',
@@ -208,8 +208,8 @@ class LlmSupportExecuteTest {
       controllerName: 'OrderController'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
-    assert.anySatisfy(output.artifacts, item => item.stepId === 'generate-artifacts');
+    assert(output.artifacts.some(item => item.status === 'created'));
+    assert(output.artifacts.some(item => item.stepId === 'generate-artifacts'));
     await assertFilesExist(loader, ['src/service/order.ts', 'src/web/order.ts']);
 
     const expectedService = await renderSnippet('create-web-route.service.ts.tpl', {
@@ -236,8 +236,8 @@ class LlmSupportExecuteTest {
       dryRun: true
     });
 
-    assert.hasSize(output.warnings, 1);
-    assert.includes(output.warnings[0], 'unknown-op');
+    assert.strictEqual(output.warnings.length, 1);
+    assert(output.warnings[0].includes('unknown-op'));
   }
 
   @Test()
@@ -260,7 +260,7 @@ class LlmSupportExecuteTest {
       sendRoutePath: 'mail/send'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/email/templates/welcome.mustache',
       'src/email/schema.ts',
@@ -285,7 +285,7 @@ class LlmSupportExecuteTest {
       modelName: 'OrderItem'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/model/order-item.ts',
       'src/model/order-item.indexes.ts',
@@ -306,7 +306,7 @@ class LlmSupportExecuteTest {
       projectName: 'support-app'
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/client/orders.ts',
       'src/client/index.ts',
@@ -328,7 +328,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       '.github/workflows/deploy-api.yml',
       '.github/workflows/deploy-ui.yml',
@@ -354,7 +354,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       '.github/workflows/openapi-spec.yml',
       '.github/workflows/openapi-client.yml',
@@ -378,14 +378,14 @@ class LlmSupportExecuteTest {
       'excluded-log-config'
     ]);
 
-    assert.doesNotInclude(missing, 'workflow-gcp-deploy');
-    assert.doesNotInclude(missing, 'workflow-cloudfront-deploy');
-    assert.doesNotInclude(missing, 'create-web-interceptor');
-    assert.doesNotInclude(missing, 'cache-enhancements');
-    assert.doesNotInclude(missing, 'enable-file-upload');
-    assert.doesNotInclude(missing, 'enable-auth-session');
-    assert.doesNotInclude(missing, 'enable-linting');
-    assert.includes(missing, 'excluded-log-config');
+    assert(!missing.includes('workflow-gcp-deploy'));
+    assert(!missing.includes('workflow-cloudfront-deploy'));
+    assert(!missing.includes('create-web-interceptor'));
+    assert(!missing.includes('cache-enhancements'));
+    assert(!missing.includes('enable-file-upload'));
+    assert(!missing.includes('enable-auth-session'));
+    assert(!missing.includes('enable-linting'));
+    assert(missing.includes('excluded-log-config'));
   }
 
   @Test()
@@ -393,7 +393,7 @@ class LlmSupportExecuteTest {
     const ids = recommendOperations({ includeExcluded: false }).map(item => item.id);
     const missing = getUnimplementedOperations(ids);
 
-    assert.hasSize(missing, 0);
+    assert.strictEqual(missing.length, 0);
   }
 
   @Test()
@@ -406,7 +406,7 @@ class LlmSupportExecuteTest {
       dryRun: false
     });
 
-    assert.anySatisfy(output.artifacts, item => item.status === 'created');
+    assert(output.artifacts.some(item => item.status === 'created'));
     await assertFilesExist(loader, [
       'src/web/upload.ts',
       'src/config/upload.ts',
@@ -416,7 +416,7 @@ class LlmSupportExecuteTest {
     ]);
 
     const pkg = await loader.readUTF8('package.json');
-    assert.includes(pkg, 'trv lint:register');
+    assert(pkg.includes('trv lint:register'));
   }
 
   @Test()

@@ -38,7 +38,7 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     assert.strictEqual(await svc.countByQuery(Doctor, { where: { name: 'bob' } }), 1);
     assert.strictEqual(await svc.countByQuery(Engineer, { where: { name: 'bob' } }), 0);
 
-    assert.instanceOf(await svc.getByQuery(Worker, { where: { name: 'bob' } }), Doctor);
+    assert((await svc.getByQuery(Worker, { where: { name: 'bob' } })) instanceof Doctor);
     await assert.rejects(() => svc.getByQuery(Firefighter, { where: { name: 'bob' } }), NotFoundError);
   }
 
@@ -86,7 +86,7 @@ export abstract class ModelQueryPolymorphismSuite extends BaseModelSuite<ModelQu
     assert.strictEqual((await svc.suggestByQuery(Worker, 'name', '')).length, 4);
     assert.strictEqual((await svc.suggestValuesByQuery(Worker, 'name', '')).length, 4);
     assert.strictEqual((await svc.suggestByQuery(Worker, 'name', 'r')).length, 1);
-    assert.instanceOf((await svc.suggestByQuery(Worker, 'name', 'r'))[0], Firefighter);
+    assert((await svc.suggestByQuery(Worker, 'name', 'r'))[0] instanceof Firefighter);
     assert.strictEqual((await svc.suggestByQuery(Doctor, 'name', 'r')).length, 0);
     assert.strictEqual((await svc.suggestByQuery(Firefighter, 'name', 'r')).length, 1);
 

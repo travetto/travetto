@@ -17,13 +17,13 @@ class ImageUtilSuite {
   async resizeImage() {
     const imgBuffer = await this.fixture.readBinaryArray('apple.jpg');
 
-    assert.greaterThan(imgBuffer.byteLength, 0);
+    assert(imgBuffer.byteLength > 0);
 
     const resizedBuffer = await BinaryUtil.toBinaryArray(ImageUtil.convert(imgBuffer, { h: 100, w: 100 }));
 
-    assert.greaterThan(resizedBuffer.byteLength, 0);
+    assert(resizedBuffer.byteLength > 0);
 
-    assert.greaterThan(imgBuffer.byteLength, resizedBuffer.byteLength);
+    assert(imgBuffer.byteLength > resizedBuffer.byteLength);
   }
 
   @Test('compress png')
@@ -35,9 +35,9 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(out);
 
-    assert.greaterThan(optimized.byteLength, 0);
+    assert(optimized.byteLength > 0);
 
-    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
+    assert(imgBuffer.byteLength >= optimized.byteLength);
   }
 
   @Test('compress jpeg via pipe')
@@ -47,9 +47,9 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(imgStream);
 
-    assert.greaterThan(optimized.byteLength, 0);
+    assert(optimized.byteLength > 0);
 
-    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
+    assert(imgBuffer.byteLength >= optimized.byteLength);
 
     assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'avif');
   }
@@ -63,9 +63,9 @@ class ImageUtilSuite {
 
     const optimized = await BinaryUtil.toBinaryArray(out);
 
-    assert.greaterThan(optimized.byteLength, 0);
+    assert(optimized.byteLength > 0);
 
-    assert.greaterThanOrEqual(imgBuffer.byteLength, optimized.byteLength);
+    assert(imgBuffer.byteLength >= optimized.byteLength);
 
     assert.strictEqual((await ImageUtil.getMetadata(optimized)).format, 'jpeg');
   }

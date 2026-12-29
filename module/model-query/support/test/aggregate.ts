@@ -24,9 +24,9 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
 
     const aggregate = await service.aggregateFieldByQuery(Aged, 'createdAt');
     assert.strictEqual(aggregate.count, 3);
-    assert.instanceOf(aggregate.min, Date);
+    assert(aggregate.min instanceof Date);
     assert.strictEqual(aggregate.min.getTime(), firstDate.getTime());
-    assert.instanceOf(aggregate.max, Date);
+    assert(aggregate.max instanceof Date);
     assert.strictEqual(aggregate.max.getTime(), thirdDate.getTime());
   }
 
@@ -42,7 +42,7 @@ export abstract class ModelQueryAggregateSuite extends BaseModelSuite<ModelQuery
     const dateStats = await service.aggregateFieldByQuery(MultiFieldModel, 'createdAt');
     const dateCheck: DateFieldAggregateResult = dateStats;
     assert.strictEqual(dateCheck.count, 2);
-    assert.instanceOf(dateCheck.min, Date);
+    assert(dateCheck.min instanceof Date);
 
     const numberStats = await service.aggregateFieldByQuery(MultiFieldModel, 'score');
     const numberCheck: NumberFieldAggregateResult = numberStats;

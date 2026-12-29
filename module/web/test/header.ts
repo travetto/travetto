@@ -8,13 +8,13 @@ import { WebHeaderUtil } from '../src/util/header.ts';
 class WebHeaderUtilSuite {
   @Test('parseCookieHeader - empty and single')
   testParseCookieHeader() {
-    assert.hasSize(WebHeaderUtil.parseCookieHeader(''), 0);
+    assert.strictEqual(WebHeaderUtil.parseCookieHeader('').length, 0);
     const single = WebHeaderUtil.parseCookieHeader('foo=bar');
-    assert.hasSize(single, 1);
+    assert.strictEqual(single.length, 1);
     assert.strictEqual(single[0].name, 'foo');
     assert.strictEqual(single[0].value, 'bar');
     const multi = WebHeaderUtil.parseCookieHeader('foo = bar;   baz= qux       ');
-    assert.hasSize(multi, 2);
+    assert.strictEqual(multi.length, 2);
     assert.strictEqual(multi[0].name, 'foo');
     assert.strictEqual(multi[0].value, 'bar');
     assert.strictEqual(multi[1].name, 'baz');
@@ -30,7 +30,7 @@ class WebHeaderUtilSuite {
     assert.strictEqual(cookie.path, '/');
     assert.strictEqual(cookie.secure, true);
     assert.strictEqual(cookie.httponly, true);
-    assert.instanceOf(cookie.expires, Date);
+    assert(cookie.expires instanceof Date);
     assert.strictEqual(cookie.expires.toUTCString(), 'Wed, 21 Oct 2015 07:28:00 GMT');
   }
 
@@ -46,7 +46,7 @@ class WebHeaderUtilSuite {
   @Test('parseHeader - multiple segments')
   testParseHeader() {
     const arr = WebHeaderUtil.parseHeader('text/html; q=0.8, application/json; q=1.0');
-    assert.hasSize(arr, 2);
+    assert.strictEqual(arr.length, 2);
     assert.strictEqual(arr[0].value, 'text/html');
     assert.strictEqual(arr[1].value, 'application/json');
     assert.strictEqual(arr[1].q, 1.0);
@@ -67,14 +67,14 @@ class WebHeaderUtilSuite {
       partitioned: true
     };
     const parts = WebHeaderUtil.buildCookieSuffix(c);
-    assert.includes(parts, 'path=/');
-    assert.includes(parts, 'expires=Wed, 01 Jan 2020 00:00:00 GMT');
-    assert.includes(parts, 'domain=example.com');
-    assert.includes(parts, 'priority=high');
-    assert.includes(parts, 'samesite=strict');
-    assert.includes(parts, 'secure');
-    assert.includes(parts, 'httponly');
-    assert.includes(parts, 'partitioned');
+    assert(parts.includes('path=/'));
+    assert(parts.includes('expires=Wed, 01 Jan 2020 00:00:00 GMT'));
+    assert(parts.includes('domain=example.com'));
+    assert(parts.includes('priority=high'));
+    assert(parts.includes('samesite=strict'));
+    assert(parts.includes('secure'));
+    assert(parts.includes('httponly'));
+    assert(parts.includes('partitioned'));
   }
 
   @Test('negotiateHeader - wildcard and q')
@@ -106,13 +106,13 @@ class WebHeaderUtilSuite {
   testGetRange() {
     const headers = new WebHeaders({ Range: 'bytes=100-200' });
     const range = WebHeaderUtil.getRange(headers, 1024);
-    assert.exists(range);
+    assert(range);
     assert.strictEqual(range.start, 100);
     assert.strictEqual(range.end, 200);
 
     const headers2 = new WebHeaders({ Range: 'bytes=100-' });
     const range2 = WebHeaderUtil.getRange(headers2, 50);
-    assert.exists(range2);
+    assert(range2);
     assert.strictEqual(range2.start, 100);
     assert.strictEqual(range2.end, 150);
 
@@ -125,7 +125,7 @@ class WebHeaderUtilSuite {
     // No-cache disables freshness
     let req = new WebHeaders({ 'Cache-Control': 'no-cache' });
     let res = new WebHeaders({});
-    assert.notOk(WebHeaderUtil.isFresh(req, res));
+    assert(!WebHeaderUtil.isFresh(req, res));
 
     // ETag match
     req = new WebHeaders({ 'If-None-Match': 'abc' });
@@ -140,7 +140,7 @@ class WebHeaderUtilSuite {
     // ETag no match
     req = new WebHeaders({ 'If-None-Match': 'def' });
     res = new WebHeaders({ ETag: 'abc' });
-    assert.notOk(WebHeaderUtil.isFresh(req, res));
+    assert(!WebHeaderUtil.isFresh(req, res));
 
     // If-Modified-Since and Last-Modified
     req = new WebHeaders({ 'If-Modified-Since': 'Wed, 21 Oct 2015 07:28:00 GMT' });
@@ -150,7 +150,7 @@ class WebHeaderUtilSuite {
     // If-Modified-Since newer than Last-Modified
     req = new WebHeaders({ 'If-Modified-Since': 'Thu, 22 Oct 2015 07:28:00 GMT' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert.notOk(WebHeaderUtil.isFresh(req, res));
+    assert(!WebHeaderUtil.isFresh(req, res));
   }
 
   @Test('isFresh - additional scenarios')
@@ -158,7 +158,7 @@ class WebHeaderUtilSuite {
     // No conditional headers, should not be fresh
     let req = new WebHeaders({});
     let res = new WebHeaders({});
-    assert.notOk(WebHeaderUtil.isFresh(req, res));
+    assert(!WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match with multiple values, one matches
     req = new WebHeaders({ 'If-None-Match': 'abc, def, ghi' });
@@ -183,7 +183,7 @@ class WebHeaderUtilSuite {
     // If-Modified-Since with invalid date (should not be fresh)
     req = new WebHeaders({ 'If-Modified-Since': 'invalid-date' });
     res = new WebHeaders({ 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
-    assert.notOk(WebHeaderUtil.isFresh(req, res));
+    assert(!WebHeaderUtil.isFresh(req, res));
 
     // If-None-Match present, If-Modified-Since present, ETag matches, should be fresh
     req = new WebHeaders({ 'If-None-Match': 'abc', 'If-Modified-Since': 'Wed, 21 Oct 2015 07:28:00 GMT' });

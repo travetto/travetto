@@ -30,7 +30,7 @@ class EtagInterceptorSuite {
     });
 
     assert.notStrictEqual(post1.context.httpStatusCode, 304);
-    assert.includes(post1.headers, 'ETag');
+    assert(post1.headers.has('ETag'));
     assert.strictEqual(post1.headers.get('ETag'), `"${interceptor.computeTag(data)}"`);
 
     const post2 = await interceptor.filter({
@@ -58,7 +58,7 @@ class EtagInterceptorSuite {
     });
 
     assert.notStrictEqual(get1.context.httpStatusCode, 304);
-    assert.includes(get1.headers, 'ETag');
+    assert(get1.headers.has('ETag'));
     assert.strictEqual(get1.headers.get('ETag'), `"${interceptor.computeTag(data)}"`);
 
     const get2 = await interceptor.filter({
@@ -75,9 +75,9 @@ class EtagInterceptorSuite {
     });
 
     assert.strictEqual(get2.context.httpStatusCode, 304);
-    assert.includes(get2.headers, 'Content-Type');
-    assert.includes(get2.headers, 'Etag');
-    assert.doesNotInclude(get2.headers, 'Content-Length');
+    assert(get2.headers.has('Content-Type'));
+    assert(get2.headers.has('Etag'));
+    assert(!get2.headers.has('Content-Length'));
   }
 
   @Test()

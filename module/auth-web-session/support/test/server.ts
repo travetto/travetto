@@ -136,7 +136,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     const response = await this.request<{ body: number }>({ context: { httpMethod: 'PUT', path: '/test/session/body' }, body: payload });
-    assert.hasSize(response.headers.getSetCookie(), 0);
+    assert.strictEqual(response.headers.getSetCookie().length, 0);
   }
 
   @Test()
@@ -183,7 +183,7 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
 
     const payload = { name: 'Bob', color: 'green', faves: [1, 2, 3] };
     const response = await this.request<{ body: number }>({ context: { httpMethod: 'PUT', path: '/test/session/body' }, body: payload });
-    assert.doesNotInclude(response.headers, key);
+    assert(!response.headers.has(key));
   }
 
   @Test()
@@ -254,16 +254,16 @@ export abstract class AuthWebSessionServerSuite extends BaseWebSuite {
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
     assert.strictEqual(response.context.httpStatusCode, 200);
     assert.deepStrictEqual(response.body?.payload, payload);
-    assert.doesNotInclude(response.headers, key);
+    assert(!response.headers.has(key));
     await timers.setTimeout(500);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
     assert.deepStrictEqual(response.body?.payload, payload);
-    assert.doesNotInclude(response.headers, key);
+    assert(!response.headers.has(key));
     await timers.setTimeout(650);
 
     response = await this.request({ context: { httpMethod: 'GET', path: '/test/session' }, headers: { [key]: header } });
-    assert.includes(response.headers, key);
+    assert(response.headers.has(key));
     assert.deepStrictEqual(response.body?.payload, payload);
     assert.strictEqual(response.body?.age, 3);
   }

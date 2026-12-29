@@ -91,19 +91,19 @@ export class QueryTest {
     assert.ok(isBool(out));
 
     if (isBool(out)) {
-      assert.exists(out.bool);
+      assert(out.bool);
 
-      assert.exists(out.bool.must[0]);
+      assert(out.bool.must[0]);
 
-      assert.exists(out.bool.must[0].nested);
+      assert(out.bool.must[0].nested);
 
       assert.strictEqual(out.bool.must[0].nested.path, 'a');
 
-      assert.exists(out.bool.must[0].nested.query);
+      assert(out.bool.must[0].nested.query);
 
-      assert.exists(out.bool.must[0].nested.query.term);
+      assert(out.bool.must[0].nested.query.term);
 
-      assert.exists(out.bool.must[0].nested.query.term['a.b.c']);
+      assert(out.bool.must[0].nested.query.term['a.b.c']);
 
       assert.strictEqual(out.bool.must[0].nested.query.term['a.b.c'], 5);
     }

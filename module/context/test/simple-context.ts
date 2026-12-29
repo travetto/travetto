@@ -55,7 +55,7 @@ class VerifyContext {
         }
       });
 
-    assert.hasSize(attempts, 10);
+    assert.strictEqual(attempts.length, 10);
 
     await Promise.all(attempts.map(x => this.context.run(x)));
   }

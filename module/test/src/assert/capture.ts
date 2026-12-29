@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import { isPromise } from 'node:util/types';
 
 import type { Assertion, TestConfig } from '../model/test.ts';
+import { AssertExpression } from './expression.ts';
 import { AssertUtil } from './util.ts';
 
 export interface CapturedAssertion extends Partial<Assertion> {
@@ -34,10 +35,10 @@ class $AssertCapture {
   }
 
   /**
-   * Capture the caller source location relative to `boundary` when listeners are attached
+   * Capture the caller source location relative to `boundary` when listeners are attached (or when forced)
    */
-  capturePosition(boundary: Function): { import: string; line: number } | undefined {
-    if (!this.hasListeners()) {
+  capturePosition(boundary: Function, force = false): { import: string; line: number } | undefined {
+    if (!force && !this.hasListeners()) {
       return undefined;
     }
     const holder = new Error();
@@ -46,19 +47,38 @@ class $AssertCapture {
   }
 
   /**
-   * Evaluate a condition, recording the assertion outcome and throwing on failure
+   * Evaluate a truthy assertion (`assert()` / `assert.ok()`), parsing the source expression for richer diagnostics
    */
-  check(condition: boolean, operator: string, stackStartFn: Function, createError: () => AssertionError): void {
-    const position = this.capturePosition(stackStartFn);
-    if (!condition) {
-      const error = createError();
-      if (position) {
-        this.record(operator, position, error);
+  checkOk(value: unknown, stackStartFn: Function, message?: string | Error): void {
+    const listening = this.hasListeners();
+    if (!value) {
+      const position = this.capturePosition(stackStartFn, true);
+      const parsed = AssertExpression.parseAtPosition(position, message !== undefined);
+      const operator = parsed?.operator ?? 'ok';
+      const hasActual = !parsed || operator === 'ok' || parsed.actualIsLiteral;
+      const hasExpected = !parsed || parsed.expectedIsLiteral;
+      const actual = !parsed || operator === 'ok' ? value : parsed.actual;
+      const expected = parsed ? parsed.expected : true;
+      const error =
+        message instanceof Error
+          ? message
+          : new AssertionError({
+              message: message ?? parsed?.message ?? `Expected truthy value, received ${String(value)}`,
+              ...(hasActual ? { actual } : {}),
+              ...(hasExpected ? { expected } : {}),
+              operator,
+              stackStartFn
+            });
+      if (listening && position) {
+        this.record({ operator, position, error, text: parsed?.callText, hasActual, hasExpected });
       }
       throw error;
     }
-    if (position) {
-      this.record(operator, position);
+    if (listening) {
+      const position = this.capturePosition(stackStartFn);
+      if (position) {
+        this.record({ operator: 'ok', position });
+      }
     }
   }
 
@@ -74,25 +94,25 @@ class $AssertCapture {
           return result.then(
             value => {
               if (position) {
-                this.record(operator, position);
+                this.record({ operator, position });
               }
               return value;
             },
             error => {
               if (position) {
-                this.record(operator, position, error);
+                this.record({ operator, position, error });
               }
               throw error;
             }
           );
         }
         if (position) {
-          this.record(operator, position);
+          this.record({ operator, position });
         }
         return result;
       } catch (error) {
         if (position) {
-          this.record(operator, position, error);
+          this.record({ operator, position, error });
         }
         throw error;
       }
@@ -103,7 +123,15 @@ class $AssertCapture {
   /**
    * Record an assertion outcome, enriching error details and source line text
    */
-  record(operator: string, position: { import: string; line: number } | undefined, error?: unknown): void {
+  record(input: {
+    operator: string;
+    position?: { import: string; line: number };
+    error?: unknown;
+    text?: string;
+    hasActual?: boolean;
+    hasExpected?: boolean;
+  }): void {
+    const { operator, position, error, text, hasActual = true, hasExpected = true } = input;
     const importName = position?.import ?? '';
     const line = position?.line ?? 1;
     const assertionError = error instanceof AssertionError ? error : undefined;
@@ -113,9 +141,20 @@ class $AssertCapture {
       import: importName,
       line,
       operator: assertionError?.operator ?? operator,
-      text: AssertUtil.readSourceLine(importName, line) ?? operator,
+      text:
+        text ??
+        (line > 0
+          ? AssertUtil.readSourceLines(importName)
+              ?.at(line - 1)
+              ?.trim()
+          : undefined) ??
+        operator,
       ...(assertionError
-        ? { actual: assertionError.actual, expected: assertionError.expected, message: assertionError.message }
+        ? {
+            ...(hasActual ? { actual: assertionError.actual } : {}),
+            ...(hasExpected ? { expected: assertionError.expected } : {}),
+            message: assertionError.message
+          }
         : normalizedError
           ? { message: normalizedError.message }
           : {}),

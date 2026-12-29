@@ -24,17 +24,17 @@ class TextTestSuite {
   async validateTextSchema() {
     const schema = ElasticsearchSchemaUtil.generateSingleMapping(TextAble);
 
-    assert.exists(schema.properties);
-    assert.exists(schema.properties.bio);
+    assert(schema.properties);
+    assert(schema.properties.bio);
     assert.strictEqual(schema.properties.bio.type, 'keyword');
-    assert.exists(schema.properties.bio.fields);
-    assert.exists(schema.properties.bio.fields.text);
+    assert(schema.properties.bio.fields);
+    assert(schema.properties.bio.fields.text);
     assert.strictEqual(schema.properties.bio.fields.text.type, 'text');
 
-    assert.exists(schema.properties.messages);
+    assert(schema.properties.messages);
     assert.strictEqual(schema.properties.messages.type, 'keyword');
-    assert.exists(schema.properties.messages.fields);
-    assert.exists(schema.properties.messages.fields.text);
+    assert(schema.properties.messages.fields);
+    assert(schema.properties.messages.fields.text);
     assert.strictEqual(schema.properties.messages.fields.text.type, 'text');
   }
 }

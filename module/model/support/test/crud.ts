@@ -181,7 +181,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     assert.strictEqual(o3.age, 20);
     assert.strictEqual(o3.gender, 'f');
     assert.strictEqual(o3.address.street1, 'changed\n');
-    assert.doesNotHaveProperty(o3.address, 'street2');
+    assert(!('street2' in o3.address));
   }
 
   @Test('Verify update partial on missing item fails')
@@ -266,7 +266,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
 
     const o3 = await service.get(User2, o.id);
 
-    assert.exists(o3.address);
+    assert(o3.address);
     assert.strictEqual(o3.address.street1, 'blue');
     assert.strictEqual(o3.address.street2, undefined);
   }
@@ -276,7 +276,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const result = await service.create(Dated, Dated.from({ createdDate: new Date() }));
 
-    assert.instanceOf(result.createdDate, Date);
+    assert(result.createdDate instanceof Date);
   }
 
   @Test('verify pre-persist on create/update')
@@ -284,16 +284,16 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const service = await this.service;
     const result = await service.create(Dated, Dated.from({}));
     const created = result.createdDate;
-    assert.instanceOf(result.createdDate, Date);
-    assert.instanceOf(result.updatedDate, Date);
+    assert(result.createdDate instanceof Date);
+    assert(result.updatedDate instanceof Date);
 
     await timers.setTimeout(100);
 
     const final = await service.updatePartial(Dated, { id: result.id, value: 'random' });
-    assert.instanceOf(final.createdDate, Date);
+    assert(final.createdDate instanceof Date);
     assert.strictEqual(final.createdDate.getTime(), created?.getTime());
-    assert.instanceOf(final.updatedDate, Date);
-    assert.lessThan(final.createdDate.getTime(), final.updatedDate?.getTime());
+    assert(final.updatedDate instanceof Date);
+    assert(final.createdDate.getTime() < final.updatedDate?.getTime());
   }
 
   @Test('verify list')
@@ -347,9 +347,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     }
 
     if (this.indexLimitSkew) {
-      assert.inRange(found.length, 1, this.indexLimitSkew - 1);
+      assert(found.length >= 1 && found.length <= this.indexLimitSkew - 1);
     } else {
-      assert.hasSize(found, 1);
+      assert.strictEqual(found.length, 1);
     }
   }
 
@@ -420,9 +420,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       names: ['rob', 'tom'],
       simples: [{ name: 'roger' }, { name: 'dodger' }]
     });
-    assert.hasSize(o.names, 2);
-    assert.exists(o.simples);
-    assert.hasSize(o.simples, 2);
+    assert.strictEqual(o.names.length, 2);
+    assert(o.simples);
+    assert.strictEqual(o.simples.length, 2);
 
     const o2 = await service.updatePartial(SimpleList, {
       id: o.id,
@@ -430,9 +430,9 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
       simples: [{ name: 'jim' }]
     });
 
-    assert.hasSize(o2.names, 1);
-    assert.exists(o2.simples);
-    assert.hasSize(o2.simples, 1);
+    assert.strictEqual(o2.names.length, 1);
+    assert(o2.simples);
+    assert.strictEqual(o2.simples.length, 1);
   }
 
   @Test('Verify bigint storage and retrieval')
@@ -473,7 +473,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     // Verify update persisted
     const final = await service.get(BigIntModel, created.id);
     assert.strictEqual(final.largeNumber, 18014398509481982n);
-    assert.notOk(final.optionalBigInt);
+    assert(!final.optionalBigInt);
   }
 
   @Test('Verify custom id field name with default UUID generation')
@@ -513,7 +513,7 @@ export abstract class ModelCrudSuite extends BaseModelSuite<ModelCrudSupport> {
     const created = await service.create(SkuModel, SkuModel.from({ title: 'Item 1' }));
 
     assert.ok(created.sku);
-    assert.match(created.sku, /^SKU-\d+$/);
+    assert(/^SKU-\d+$/.test(created.sku));
     assert.strictEqual(created.title, 'Item 1');
 
     const retrieved = await service.get(SkuModel, created.sku);

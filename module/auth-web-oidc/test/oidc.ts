@@ -107,10 +107,10 @@ class OidcAuthenticatorSuite {
 
       const setCookie = response.headers.get('Set-Cookie');
       assert.ok(setCookie);
-      assert.includes(setCookie, 'trv_oidc_state=');
-      assert.includes(setCookie, 'httponly');
-      assert.includes(setCookie, 'samesite=lax');
-      assert.includes(setCookie, 'trv_oidc_state.sig=');
+      assert(setCookie.includes('trv_oidc_state='));
+      assert(setCookie.includes('httponly'));
+      assert(setCookie.includes('samesite=lax'));
+      assert(setCookie.includes('trv_oidc_state.sig='));
 
       const cookieHeader = setCookie
         .split(/,\s*(?=[^;]+=)/)
@@ -176,7 +176,7 @@ class OidcAuthenticatorSuite {
       const response = await captureRedirectResponse(authenticator, createContext());
       const setCookie = response.headers.get('Set-Cookie');
       assert.ok(setCookie);
-      assert.includes(setCookie, 'secure');
+      assert(setCookie.includes('secure'));
     } finally {
       restoreFetch();
     }
@@ -221,9 +221,9 @@ class OidcAuthenticatorSuite {
       await assert.rejects(
         () => authenticator.authenticate({}, callbackContext),
         error => {
-          assert.instanceOf(error, AuthenticationError);
+          assert(error instanceof AuthenticationError);
           assert.strictEqual(error.category, 'authentication');
-          assert.instanceOf(error.cause, client.ClientError);
+          assert(error.cause instanceof client.ClientError);
           return true;
         }
       );

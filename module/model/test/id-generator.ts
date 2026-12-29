@@ -45,14 +45,14 @@ export class ModelIdGeneratorSuite {
   async testDefaultIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(DefaultModel).idSource.generator;
-    assert.typeOf(generator, 'function');
+    assert(typeof generator === 'function');
 
     const generatedId = generator();
-    assert.hasSize(generatedId, 32);
-    assert.match(generatedId, /^[0-9a-f]{32}$/i);
+    assert.strictEqual(generatedId.length, 32);
+    assert(/^[0-9a-f]{32}$/i.test(generatedId));
 
     const secondId = generator();
-    assert.hasSize(secondId, 32);
+    assert.strictEqual(secondId.length, 32);
     assert.notStrictEqual(generatedId, secondId);
   }
 
@@ -60,13 +60,13 @@ export class ModelIdGeneratorSuite {
   async testCustomIdGenerator() {
     await Registry.init();
     const generator = ModelRegistryIndex.get(CustomModel).idSource.generator;
-    assert.typeOf(generator, 'function');
+    assert(typeof generator === 'function');
 
     const id1 = generator();
-    assert.startsWith(id1, customPrefix);
+    assert(id1.startsWith(customPrefix));
 
     const id2 = generator();
-    assert.startsWith(id2, customPrefix);
+    assert(id2.startsWith(customPrefix));
     assert.notStrictEqual(id1, id2);
   }
 
@@ -75,11 +75,11 @@ export class ModelIdGeneratorSuite {
     await Registry.init();
     const defaultItem = await ModelCrudUtil.preCreate(DefaultModel, DefaultModel.from({ name: 'test' }));
     assert.notStrictEqual(defaultItem.id, undefined);
-    assert.hasSize(defaultItem.id, 32);
+    assert.strictEqual(defaultItem.id.length, 32);
 
     const customItem = await ModelCrudUtil.preCreate(CustomModel, CustomModel.from({ value: 'val' }));
     assert.notStrictEqual(customItem.id, undefined);
-    assert.startsWith(customItem.id, customPrefix);
+    assert(customItem.id.startsWith(customPrefix));
   }
 
   @Test('Verify preCreate preserves provided id')
@@ -95,7 +95,7 @@ export class ModelIdGeneratorSuite {
     await Registry.init();
     const customItem = await ModelCrudUtil.preUpsert(CustomModel, CustomModel.from({ value: 'val' }));
     assert.notStrictEqual(customItem.id, undefined);
-    assert.startsWith(customItem.id, customPrefix);
+    assert(customItem.id.startsWith(customPrefix));
   }
 
   @Test('Verify inheritance of field generator')
@@ -103,7 +103,7 @@ export class ModelIdGeneratorSuite {
     await Registry.init();
     const inheritedGenerator = ModelRegistryIndex.get(InheritedModel).idSource.generator;
     const inheritedId = inheritedGenerator();
-    assert.startsWith(inheritedId, customPrefix);
+    assert(inheritedId.startsWith(customPrefix));
   }
 
   @Test('Verify ID pattern behavior with and without @Uuid')

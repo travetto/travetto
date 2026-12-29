@@ -29,10 +29,10 @@ class RepoPublishTests {
       for (const moduleFolder of moduleFolders) {
         const module = { sourcePath: path.resolve(Runtime.workspace.path, moduleFolder) } as IndexedModule;
         const packedFiles = await PackageManager.validatePackedTarball(module);
-        assert.anySatisfy(packedFiles, file => file === 'dist/index.js');
-        assert.anySatisfy(packedFiles, file => file === 'dist/index.d.ts');
-        assert.anySatisfy(packedFiles, file => file === 'dist/index.js.map');
-        assert.doesNotSatisfyAny(packedFiles, file => file.startsWith('src/') || file.startsWith('test/') || file.endsWith('.d.ts.map'));
+        assert(packedFiles.some(file => file === 'dist/index.js'));
+        assert(packedFiles.some(file => file === 'dist/index.d.ts'));
+        assert(packedFiles.some(file => file === 'dist/index.js.map'));
+        assert(!packedFiles.some(file => file.startsWith('src/') || file.startsWith('test/') || file.endsWith('.d.ts.map')));
       }
     } finally {
       if (previousCache === undefined) {

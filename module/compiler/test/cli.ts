@@ -71,14 +71,14 @@ class CompilerCliTests {
   @Test()
   verifyHelpAndVersionFormatting() {
     const help = formatHelp();
-    assert.includes(help, 'trvc [options]');
-    assert.includes(help, '-b, --build');
-    assert.includes(help, '-w, --watch');
-    assert.includes(help, '--clean');
-    assert.includes(help, '--noEmit');
+    assert(help.includes('trvc [options]'));
+    assert(help.includes('-b, --build'));
+    assert(help.includes('-w, --watch'));
+    assert(help.includes('--clean'));
+    assert(help.includes('--noEmit'));
 
     const version = formatVersion();
-    assert.match(version, /^trvc \S+ \(TypeScript \S+\)$/);
+    assert(/^trvc \S+ \(TypeScript \S+\)$/.test(version));
   }
 
   @Test()

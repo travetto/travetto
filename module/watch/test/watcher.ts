@@ -63,7 +63,7 @@ class WatchTests {
         false
       );
       const resourceCreate = createdBatch.find(event => event.file === 'resources/config.yml');
-      assert.exists(resourceCreate);
+      assert(resourceCreate);
       assert.strictEqual(resourceCreate.action, 'create');
       assert.strictEqual(resourceCreate.folder, 'resources');
 
@@ -76,7 +76,7 @@ class WatchTests {
       await fs.promises.rm(path.join(temporaryDirectory, 'resources', 'config.yml'));
       const deletedBatch = await nextBatch(iterator);
       const resourceDelete = deletedBatch.find(event => event.file === 'resources/config.yml');
-      assert.exists(resourceDelete);
+      assert(resourceDelete);
       assert.strictEqual(resourceDelete.action, 'delete');
 
       const afterDelete = ManifestUtil.readManifestSync(path.join(temporaryDirectory, '.trv', 'manifest.json'));
@@ -127,12 +127,12 @@ class WatchTests {
       assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'build-status.json')), false);
 
       const distEvent = batch.find(event => event.outputFilePath === distFile);
-      assert.exists(distEvent);
+      assert(distEvent);
       assert.strictEqual(distEvent.moduleFile, 'src/index.js');
       assert.strictEqual(distEvent.import, 'output-app/src/index.js');
 
       const testEvent = batch.find(event => event.outputFilePath === testFile);
-      assert.exists(testEvent);
+      assert(testEvent);
       assert.strictEqual(testEvent.moduleFile, 'test/sample.js');
       assert.strictEqual(testEvent.import, 'output-app/test/sample.js');
     } finally {

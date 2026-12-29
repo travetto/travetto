@@ -43,7 +43,7 @@ class SimpleTest {
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert.match(text, /abc/);
+    assert(/abc/.test(text));
   }
 }
 ```
@@ -90,7 +90,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which wraps selected [assert](https://nodejs.org/api/assert.html) methods (such as `ok`, `strictEqual`, `deepStrictEqual`, `throws`, `rejects`, and `match`) with TAP assertion capture and adds Travetto helpers (`exists`, `notOk`, `hasProperty`, `doesNotHaveProperty`, `instanceOf`, `includes`, `doesNotInclude`, `startsWith`, `doesNotStartWith`, `endsWith`, `doesNotEndWith`, `anySatisfy`, `doesNotSatisfyAny`, `allSatisfy`, `doesNotSatisfyAll`, `hasSize`, `isEmpty`, `isNotEmpty`, `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `inRange`, and `typeOf`). When using [Lint Support](https://github.com/travetto/travetto/tree/main/module/lint#readme "Lint Support"), the `travetto/prefer-explicit-assert` rule encourages explicit methods over raw `assert()` / `assert.ok()` calls where an equivalent exists.
+Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which mirrors [assert](https://nodejs.org/api/assert.html) (`assert()`, `ok`, `strictEqual`, `notStrictEqual`, `deepStrictEqual`, `notDeepStrictEqual`, `throws`, `doesNotThrow`, `rejects`, `doesNotReject`, `match`, `doesNotMatch`, `fail`, and `ifError`) with TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking

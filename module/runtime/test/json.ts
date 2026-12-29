@@ -30,7 +30,7 @@ export class JSONUtilSuite {
         return value;
       }
     });
-    assert.instanceOf(obj.date, Date);
+    assert(obj.date instanceof Date);
     assert.strictEqual(obj.date.toISOString().split('T')[0], '2025-12-21');
 
     const obj2: { date: Date } = JSONUtil.fromUTF8(
@@ -39,7 +39,7 @@ export class JSONUtilSuite {
       }),
       { reviver: JSONUtil.TRANSMIT_REVIVER }
     );
-    assert.instanceOf(obj2.date, Date);
+    assert(obj2.date instanceof Date);
     assert.strictEqual(obj2.date.toISOString().split('T')[0], '2025-12-21');
   }
 
@@ -53,7 +53,7 @@ export class JSONUtilSuite {
   async encodeBase64JSONComplex() {
     const data = { items: [1, 2, 3], nested: { key: 'value' } };
     const encoded = JSONUtil.toBase64(data);
-    assert.typeOf(encoded, 'string');
+    assert(typeof encoded === 'string');
     // Verify it can be decoded back
     const decoded: typeof data = JSONUtil.fromBase64(encoded!);
     assert.deepStrictEqual(decoded, data);
@@ -113,7 +113,7 @@ export class JSONUtilSuite {
       .map<Shape>(JSONUtil.fromUTF8)
       .toArray();
 
-    assert.hasSize(records, 3);
+    assert.strictEqual(records.length, 3);
     assert.deepStrictEqual(records[0], { id: 1, name: 'first', active: true });
     assert.deepStrictEqual(records[1], { id: 2, name: 'second', active: false });
     assert.deepStrictEqual(records[2], { id: 3, name: 'third', tags: ['a', 'b'] });
@@ -132,7 +132,7 @@ export class JSONUtilSuite {
 
     const records = lines.filter(x => x.trim()).map(v => JSONUtil.fromUTF8<{ identifier: number; message: string }>(v));
 
-    assert.hasSize(records, 3);
+    assert.strictEqual(records.length, 3);
     assert.deepStrictEqual(records[0], { identifier: 100, message: 'hello' });
     assert.deepStrictEqual(records[1], { identifier: 200, message: 'world' });
     assert.deepStrictEqual(records[2], { identifier: 300, message: 'test' });
@@ -147,7 +147,7 @@ export class JSONUtilSuite {
         records.push(JSONUtil.fromUTF8<object>(record));
       }
     }, SyntaxError);
-    assert.hasSize(records, 1);
+    assert.strictEqual(records.length, 1);
     assert.deepStrictEqual(records[0], { valid: true });
   }
 }

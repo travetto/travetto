@@ -33,6 +33,6 @@ class TapEmitterSuite {
       }
     });
 
-    assert.anySatisfy(lines, line => line.includes('ok'));
+    assert(lines.some(line => line.includes('ok')));
   }
 }

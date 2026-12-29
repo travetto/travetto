@@ -53,11 +53,11 @@ class GenericInstantiationSuite {
   @Test()
   async testGenericInstantiation() {
     const fields = SchemaRegistryIndex.get(GenericContainer).getFields();
-    assert.exists(fields.value);
+    assert(fields.value);
     assert.ok(isClass(fields.value.type));
 
     const valueConfig = SchemaRegistryIndex.get(fields.value.type).getFields();
-    assert.exists(valueConfig.items);
+    assert(valueConfig.items);
     assert.ok(valueConfig.items.array);
     assert.strictEqual(valueConfig.items.type, GenericItem);
   }
@@ -65,7 +65,7 @@ class GenericInstantiationSuite {
   @Test()
   async testInnerTypePropertyResolution() {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getItems');
-    assert.exists(method.returnType);
+    assert(method.returnType);
     assert.ok(method.returnType.array);
     assert.strictEqual(method.returnType.type, GenericItem);
   }
@@ -73,7 +73,7 @@ class GenericInstantiationSuite {
   @Test()
   async testGenericClass() {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getArray');
-    assert.exists(method.returnType);
+    assert(method.returnType);
     assert.ok(isClass(method.returnType.type));
     assert.notStrictEqual(method.returnType.type, GenericArray);
     assert.strictEqual(Object.getPrototypeOf(method.returnType.type), GenericArray);

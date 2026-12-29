@@ -7,6 +7,6 @@ class EmailPreviewTest {
   @Test()
   async preview() {
     const html = await renderTransactionalEmail({ title: 'Hello', message: 'World' });
-    assert.includes(html, 'Hello');
+    assert(html.includes('Hello'));
   }
 }

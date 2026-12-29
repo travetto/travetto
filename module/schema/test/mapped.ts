@@ -46,30 +46,30 @@ class MappedTypeSuite {
   @Test()
   async testMappedTypes() {
     const config = SchemaRegistryIndex.get(Container);
-    assert.exists(config);
+    assert(config);
 
     const picked = config.getFields().picked;
     assert.ok(isClass(picked.type));
     // Verify structure of picked.type
     const pickedConfig = SchemaRegistryIndex.get(picked.type);
-    assert.exists(pickedConfig.getFields().name);
-    assert.exists(pickedConfig.getFields().age);
-    assert.notOk(pickedConfig.getFields().id);
+    assert(pickedConfig.getFields().name);
+    assert(pickedConfig.getFields().age);
+    assert(!pickedConfig.getFields().id);
     assert.strictEqual(pickedConfig.getFields().age.min?.limit, 1);
     assert.strictEqual(pickedConfig.getFields().age.max?.limit, 110);
 
     const omitted = config.getFields().omitted;
     assert.ok(isClass(omitted.type));
     const omittedConfig = SchemaRegistryIndex.get(omitted.type);
-    assert.exists(omittedConfig.getFields().name);
-    assert.exists(omittedConfig.getFields().age);
-    assert.notOk(omittedConfig.getFields().id);
+    assert(omittedConfig.getFields().name);
+    assert(omittedConfig.getFields().age);
+    assert(!omittedConfig.getFields().id);
 
     const part = config.getFields().part;
     assert.ok(isClass(part.type));
     const partConfig = SchemaRegistryIndex.get(part.type);
-    assert.notOk(partConfig.getFields().id.required?.active);
-    assert.notOk(partConfig.getFields().name.required?.active);
+    assert(!partConfig.getFields().id.required?.active);
+    assert(!partConfig.getFields().name.required?.active);
 
     const req = config.getFields().req;
     assert.ok(isClass(req.type));
@@ -80,32 +80,32 @@ class MappedTypeSuite {
   @Test()
   async testMappedTypeParameters() {
     const method = SchemaRegistryIndex.get(Container).getMethod('process');
-    assert.exists(method);
+    assert(method);
 
     const p = method.parameters[0];
     assert.ok(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
-    assert.exists(pConfig.getFields().name);
-    assert.notOk(pConfig.getFields().id);
+    assert(pConfig.getFields().name);
+    assert(!pConfig.getFields().id);
 
     const o = method.parameters[1];
     assert.ok(isClass(o.type));
     const oConfig = SchemaRegistryIndex.get(o.type);
-    assert.exists(oConfig.getFields().name);
-    assert.notOk(oConfig.getFields().id);
+    assert(oConfig.getFields().name);
+    assert(!oConfig.getFields().id);
   }
 
   @Test()
   async testInlineMappedTypes() {
     const method = SchemaRegistryIndex.get(Container).getMethod('processInline');
-    assert.exists(method);
+    assert(method);
 
     const p = method.parameters[0];
     assert.ok(isClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
-    assert.exists(pConfig.getFields().name);
-    assert.notOk(pConfig.getFields().id);
-    assert.notOk(pConfig.getFields().age);
+    assert(pConfig.getFields().name);
+    assert(!pConfig.getFields().id);
+    assert(!pConfig.getFields().age);
 
     const r = method.parameters[1];
     assert.ok(isClass(r.type));
@@ -119,9 +119,9 @@ class MappedTypeSuite {
     assert.ok(isClass(field?.type));
 
     const mixed = SchemaRegistryIndex.get(field.type);
-    assert.exists(mixed);
-    assert.exists(mixed.getField('age'));
-    assert.exists(mixed.getField('name'));
-    assert.notOk(mixed.getField('id'));
+    assert(mixed);
+    assert(mixed.getField('age'));
+    assert(mixed.getField('name'));
+    assert(!mixed.getField('id'));
   }
 }

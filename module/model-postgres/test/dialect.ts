@@ -40,7 +40,7 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
       class: ParentModel,
       fields: [{ child: { age: 1 } }]
     });
-    assert.includes(postgresCreateIndexSql, '((("child"->>\'age\')))::NUMERIC)');
+    assert(postgresCreateIndexSql.includes('((("child"->>\'age\')))::NUMERIC)'));
   }
 
   @Test()
@@ -64,6 +64,6 @@ export class PostgresDialectSuite extends BaseSQLDialectSuite {
   async testPostgresUuidColumn() {
     const tableContext = getTableContext(UuidModel);
     const createTableSql = this.dialect.getCreateTableSQL(tableContext);
-    assert.includes(createTableSql, '"id" UUID PRIMARY KEY');
+    assert(createTableSql.includes('"id" UUID PRIMARY KEY'));
   }
 }

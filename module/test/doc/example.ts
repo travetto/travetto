@@ -16,6 +16,6 @@ class SimpleTest {
   @Test()
   test2() {
     const text = this.#complexService.getText();
-    assert.match(text, /abc/);
+    assert(/abc/.test(text));
   }
 }

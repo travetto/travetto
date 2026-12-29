@@ -71,8 +71,8 @@ class S3BlobSuite extends ModelBlobSuite {
     const blob = await service.getBlob(hash);
     const resolved = await BinaryMetadataUtil.hash(blob);
     const blobBytes = await blob.bytes();
-    assert.greaterThan(buffer.byteLength, 0);
-    assert.greaterThan(blobBytes.byteLength, 0);
+    assert(buffer.byteLength > 0);
+    assert(blobBytes.byteLength > 0);
     assert.strictEqual(buffer.byteLength, blobBytes.byteLength, 'Size mismatch');
     assert.ok(buffer.equals(blobBytes), 'Content mismatch');
     assert.strictEqual(resolved, hash);
@@ -126,7 +126,7 @@ class S3BlobSuite extends ModelBlobSuite {
 
     // 7. getBlobReadUrl with omitted/default (returns 1h signed URL)
     const readSignedUrl = await customService.getBlobReadUrl('test-path/file.txt');
-    assert.includes(readSignedUrl, 'test-path/file.txt?');
-    assert.includes(readSignedUrl, 'X-Amz-Expires=3600');
+    assert(readSignedUrl.includes('test-path/file.txt?'));
+    assert(readSignedUrl.includes('X-Amz-Expires=3600'));
   }
 }

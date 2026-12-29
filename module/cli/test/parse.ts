@@ -32,7 +32,7 @@ class ParseSuite {
     assert.deepStrictEqual(CliParseUtil.getArgs(['bob', HELP_FLAG]), expected);
     assert.deepStrictEqual(CliParseUtil.getArgs([...process.argv.slice(0, 2), 'bob', HELP_FLAG]), expected);
     assert.deepStrictEqual(CliParseUtil.getArgs([...process.argv.slice(0, 2), HELP_FLAG, 'bob']), expectedWithoutCmd);
-    assert.match(CliParseUtil.getArgs(process.argv).cmd!, /test(:.*)?$/);
+    assert(/test(:.*)?$/.test(CliParseUtil.getArgs(process.argv).cmd!));
   }
 
   @Test()

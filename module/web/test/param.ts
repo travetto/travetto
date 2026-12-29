@@ -199,7 +199,7 @@ export class EndpointParameterTest {
     const req = { context: { path: '/path' } };
     const items = await EndpointParameterTest.extract(ep, req);
 
-    assert.hasSize(items, 0);
+    assert.strictEqual(items.length, 0);
   }
 
   @Test()
