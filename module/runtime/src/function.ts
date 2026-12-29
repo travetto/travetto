@@ -47,15 +47,6 @@ export function defineConcrete(input: Function, name: string, [module, relativeP
   markManagedClass(input, { module, relativePath });
 }
 
-/**
- * Read metadata
- */
-export function describeFunction(input: Function): FunctionMetadata;
-export function describeFunction(input?: Function): FunctionMetadata | undefined {
-  const resolved: (Function & { [MetadataSymbol]?: FunctionMetadata }) | undefined = input;
-  return resolved?.[MetadataSymbol];
-}
-
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
   return foreignTypeRegistry.getOrInsertComputed(id, () => {

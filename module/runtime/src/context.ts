@@ -5,7 +5,6 @@ import { pathToFileURL } from 'node:url';
 import { type ManifestContext, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
 
 import { Env, type Role } from './env.ts';
-import { describeFunction } from './function.ts';
 import { JSONUtil } from './json.ts';
 import { RuntimeIndex } from './manifest-index.ts';
 
@@ -96,16 +95,6 @@ class $Runtime {
     return [
       ...new Set([...paths, ...(Env.TRV_RESOURCES.list ?? []), '@#resources', '@@#resources'].map(module => this.modulePath(module)))
     ];
-  }
-
-  /** Get source for function */
-  getSourceFile(handle: Function): string {
-    return this.#idx.getFromImport(this.getImport(handle))?.sourceFilePath ?? undefined!;
-  }
-
-  /** Get import for function */
-  getImport(handle: Function): string {
-    return describeFunction(handle).import;
   }
 
   /** Import from a given path */

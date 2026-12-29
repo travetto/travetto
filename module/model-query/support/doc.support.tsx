@@ -1,22 +1,16 @@
 /** @jsxImportSource @travetto/doc/support */
 import { DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d } from '@travetto/doc';
-import { castKey, Runtime, toConcrete } from '@travetto/runtime';
+import { castKey, RuntimeIndex } from '@travetto/runtime';
 
-import type { ModelQueryAggregateSupport } from '../src/types/aggregate.ts';
-import type { ModelQueryCrudSupport } from '../src/types/crud.ts';
-import type { ModelQueryFacetSupport } from '../src/types/facet.ts';
-import type { ModelQuerySupport } from '../src/types/query.ts';
-import type { ModelQuerySuggestSupport } from '../src/types/suggest.ts';
-
-const toLink = (title: string, target: Function): DocJSXElementByFn<'CodeLink'> =>
-  d.codeLink(title, Runtime.getSourceFile(target), new RegExp(`\\binterface\\s+${target.name}`));
+const toLink = (title: string, importPath: string, name: string): DocJSXElementByFn<'CodeLink'> =>
+  d.codeLink(title, RuntimeIndex.getSourceFile(importPath), new RegExp(`\\binterface\\s+${name}`));
 
 export const Links = {
-  QueryAggregate: toLink('Aggregate', toConcrete<ModelQueryAggregateSupport>()),
-  QueryCrud: toLink('Query Crud', toConcrete<ModelQueryCrudSupport>()),
-  QueryFacet: toLink('Facet', toConcrete<ModelQueryFacetSupport>()),
-  QuerySuggest: toLink('Suggest', toConcrete<ModelQuerySuggestSupport>()),
-  Query: toLink('Query', toConcrete<ModelQuerySupport>())
+  QueryAggregate: toLink('Aggregate', '@travetto/model-query/src/types/aggregate.ts', 'ModelQueryAggregateSupport'),
+  QueryCrud: toLink('Query Crud', '@travetto/model-query/src/types/crud.ts', 'ModelQueryCrudSupport'),
+  QueryFacet: toLink('Facet', '@travetto/model-query/src/types/facet.ts', 'ModelQueryFacetSupport'),
+  QuerySuggest: toLink('Suggest', '@travetto/model-query/src/types/suggest.ts', 'ModelQuerySuggestSupport'),
+  Query: toLink('Query', '@travetto/model-query/src/types/query.ts', 'ModelQuerySupport')
 };
 
 export const ModelQueryTypes = (fn: Function): DocJSXElement[] => {

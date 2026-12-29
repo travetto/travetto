@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { type ManifestModuleFileType, ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { CodeSourceInput } from './types.ts';
 
@@ -66,8 +67,8 @@ export class DocFileUtil {
       return file;
     }
 
-    // Check explicit named re-exports: export { a, b as c } from '...'
-    for (const match of content.matchAll(/export\s+\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/g)) {
+    // Check explicit named re-exports: export (type)? { a, b as c } from '...'
+    for (const match of content.matchAll(/export\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/g)) {
       const [, specifiers, source] = match;
       for (const part of specifiers.split(',')) {
         const trimmed = part.trim().replace(/^type\s+/, '');
@@ -114,7 +115,7 @@ export class DocFileUtil {
     const content = readFileSync(entryFile, 'utf8');
     const supportFiles: string[] = [];
 
-    for (const match of content.matchAll(/import\s+(?!type\b)(?:\{([^}]+)\}|([A-Za-z_$][\w$]*))\s+from\s+['"]([^'"]+)['"]/g)) {
+    for (const match of content.matchAll(/import\s+(?:type\s+)?(?:\{([^}]+)\}|([A-Za-z_$][\w$]*))\s+from\s+['"]([^'"]+)['"]/g)) {
       const [, named, defaultImport, source] = match;
       const targetFile = this.#resolveModuleFile(source, entryFile);
       if (!targetFile) {
@@ -129,10 +130,7 @@ export class DocFileUtil {
       }
       if (named) {
         for (const part of named.split(',')) {
-          const trimmed = part.trim();
-          if (trimmed.startsWith('type ')) {
-            continue;
-          }
+          const trimmed = part.trim().replace(/^type\s+/, '');
           const [origName, alias] = trimmed.split(/\s+as\s+/);
           if ((alias ?? origName)?.trim() === symbolName) {
             const found = this.#findExportedSymbol(targetFile, origName.trim(), new Set());
@@ -177,9 +175,11 @@ export class DocFileUtil {
         content = readFileSync(file, 'utf8');
       }
     } else {
-      file = Runtime.getSourceFile(input);
-      if (!existsSync(file)) {
-        throw new RuntimeError(`Unknown file: ${typeof input === 'string' ? input : input.name} => ${file}`);
+      file = SchemaRegistryIndex.has(input)
+        ? RuntimeIndex.getSourceFile(SchemaRegistryIndex.resolveImport(input))
+        : this.resolveSymbolFile(path.join(Runtime.mainSourcePath, 'DOC.tsx'), input.name);
+      if (!file || !existsSync(file)) {
+        throw new RuntimeError(`Unknown file: ${input.name} => ${file}`);
       }
       content = readFileSync(file, 'utf8');
     }
