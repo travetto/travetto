@@ -128,6 +128,15 @@ export class CompilerWatchFeature extends BaseFeature {
     this.#start();
   }
 
+  #clean(): void {
+    const child = Workspace.spawnPackageCommand('trvc', ['--clean'], {
+      cwd: Workspace.path,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    child.stdout?.on('data', chunk => this.#output?.append(chunk.toString()));
+    child.stderr?.on('data', chunk => this.#output?.append(chunk.toString()));
+  }
+
   async #viewOutput(): Promise<void> {
     const currentDocument = vscode.window.activeTextEditor?.document;
     if (!currentDocument) {
@@ -157,6 +166,7 @@ export class CompilerWatchFeature extends BaseFeature {
 
     this.register('restart', () => this.#restart());
     this.register('stop', () => this.#stop());
+    this.register('clean', () => this.#clean());
     this.register('showOutput', () => this.#output?.show(true));
     this.register('viewOutput', () => this.#viewOutput());
 
