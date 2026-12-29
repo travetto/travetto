@@ -43,6 +43,7 @@
   * `tsconfig.trv.json` and `AstPatcher` moved from `@travetto/compiler` to `@travetto/transformer` (`9f4bb5c983`, `dc7bc153eb`).
   * Tooling manifests moved to `.trv/` and per-file `mtime` tracking / `ManifestDeltaUtil` were removed (`db10634f92`).
   * `manifest:production` moved from `@travetto/runtime` to `@travetto/pack` (`f9a4d769df`).
+* **`@travetto/registry` Merged into `@travetto/runtime`**: Consolidated `@travetto/registry` (`Registry`, `RegistryIndex`, `RegistryAdapter`, `RegistryIndexStore`, and related types) into `@travetto/runtime/src/registry/` and removed the standalone `@travetto/registry` package; its docs were archived to `archived/registry/` (`#737`).
 * **pnpm Workspace Adoption**: The monorepo replaced npm lockfiles and legacy pnpm configuration with `pnpm-lock.yaml`, `pnpm-workspace.yaml`, and `workspace:^` internal dependencies (`7357f4fd11`, `9899a388b0`, `85cba0228b`).
 * **Earlier 8.1 Breaking Changes**: Also includes `@View` removal, `ModelId` / custom `idField` (defaulting to `id`) / `idSource` / `idGenerator` removal, batched watch events, in-memory PID management, `suggestByIndex` prefix typing, and `trv web:tls-dev` (see [RELEASE_NOTES_8.1.md](./RELEASE_NOTES_8.1.md#breaking-changes)).
 
