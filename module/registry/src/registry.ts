@@ -6,16 +6,9 @@ class $Registry {
   #initialized?: Promise<unknown>;
   #indexByClass = new Map<RegistryIndexClass, RegistryIndex>();
   #indexes: RegistryIndex[] = [];
-  #pending = new Set<Class>();
-
-  markPending(cls: Class): void {
-    this.#pending.add(cls);
-  }
 
   #flushPending(): Class[] {
-    const classes = [...this.#pending];
-    this.#pending.clear();
-    return classes;
+    return [...new Set(this.#indexes.flatMap(index => index.store.flushPending()))];
   }
 
   #finalizeItems(classes: Class[]): void {

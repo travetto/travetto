@@ -1,6 +1,5 @@
 import { type Class, castTo, getParentClass, RuntimeError, toClassId } from '@travetto/runtime';
 
-import { Registry } from './registry.ts';
 import type { RegistrationMethods, RegistryAdapter, RegistrySimpleStore } from './types.ts';
 
 /**
@@ -11,6 +10,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
   #adapters = new Map<Class, A>();
   #adapterCls: new (cls: Class) => A;
   #finalized = new Map<Class, boolean>();
+  #pending = new Set<Class>();
 
   constructor(adapterCls: new (cls: Class) => A) {
     this.#adapterCls = adapterCls;
@@ -29,6 +29,12 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     this.#finalized.set(cls, true);
   }
 
+  flushPending(): Class[] {
+    const classes = [...this.#pending];
+    this.#pending.clear();
+    return classes;
+  }
+
   has(cls: Class): boolean {
     return this.#adapters.has(cls);
   }
@@ -37,7 +43,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     if (!this.#adapters.has(cls)!) {
       const adapter = new this.#adapterCls(cls);
       this.#adapters.set(cls, adapter);
-      Registry.markPending(cls);
+      this.#pending.add(cls);
     }
 
     return castTo(this.#adapters.get(cls));
