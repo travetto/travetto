@@ -13,11 +13,22 @@ const MetadataSymbol = Symbol();
 const ManagedClassSymbol = Symbol();
 
 /**
- * Mark a constructor/handle as a framework-managed class
+ * Mark a constructor/handle as a framework-managed class and optionally attach source metadata
  * @private
  */
-export function markManagedClass(input: Function): void {
+export function markManagedClass(input: Function, source?: [string, string]): void {
   Object.defineProperty(input, ManagedClassSymbol, { value: true });
+  if (source) {
+    const [module, relativePath] = source;
+    const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
+    const metadata: FunctionMetadata = {
+      id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
+      import: `${module}/${relativePath}`,
+      module,
+      modulePath
+    };
+    Object.defineProperty(input, MetadataSymbol, { value: metadata });
+  }
 }
 
 /**
@@ -28,31 +39,21 @@ export function isManagedClass(input: unknown): input is Class {
 }
 
 /**
- * Initialize the meta data for a function/class
- * @param input Class or function to register
- * @param [module, relativePath] File location
- * @private
- */
-export function registerFunction(input: Function, [module, relativePath]: [string, string]): void {
-  const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
-
-  const metadata: FunctionMetadata = {
-    id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
-    import: `${module}/${relativePath}`,
-    module,
-    modulePath
-  };
-  Object.defineProperty(input, MetadataSymbol, { value: metadata });
-}
-
-/**
  * Register a synthetic concrete type handle for an interface or type alias
  * @private
  */
 export function defineConcrete(input: Function, name: string, source: [string, string]): void {
   Object.defineProperty(input, 'name', { value: name });
-  markManagedClass(input);
-  registerFunction(input, source);
+  markManagedClass(input, source);
+}
+
+/**
+ * Legacy alias for `markManagedClass` kept so pre-compiled toolchain packages can bootstrap.
+ * @deprecated
+ * @private
+ */
+export function registerFunction(input: Function, source: [string, string]): void {
+  markManagedClass(input, source);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { type Class, castTo, type DeepPartial, markManagedClass, registerFunction } from '@travetto/runtime';
+import { type Class, castTo, type DeepPartial, markManagedClass } from '@travetto/runtime';
 
 import { BindUtil } from '../bind-util.ts';
 import { SchemaRegistryIndex } from '../service/registry-index.ts';
@@ -18,10 +18,7 @@ type ValidStringField<T> = { [K in Extract<keyof T, string>]: T[K] extends strin
  */
 export function Schema(config?: Partial<Pick<SchemaClassConfig, 'validators' | 'methods' | 'module' | 'relativePath'>>) {
   return <T, U extends Class<T>>(cls: U): void => {
-    markManagedClass(cls);
-    if (config?.module && config?.relativePath) {
-      registerFunction(cls, [config.module, config.relativePath]);
-    }
+    markManagedClass(cls, config?.module && config?.relativePath ? [config.module, config.relativePath] : undefined);
     cls.from ??= function <V>(this: Class<V>, data: DeepPartial<V>): V {
       return BindUtil.bindSchema(this, data) as V;
     };
