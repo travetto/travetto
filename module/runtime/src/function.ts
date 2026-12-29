@@ -17,15 +17,15 @@ export function isManagedClass(input: unknown): input is Class {
   return typeof input === 'function' && ManagedClassSymbol in input;
 }
 
+const foreignTypeRegistry = new Map<string, Function>();
+
 /**
- * Register a synthetic concrete type handle for an interface or type alias
+ * Resolve or create a singleton concrete type handle for a foreign or `@concrete` type
  * @private
  */
-export function defineConcrete(input: Function, name: string): typeof input {
-  return markManagedClass(Object.defineProperty(input, 'name', { value: name }));
-}
-
-const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
-  return foreignTypeRegistry.getOrInsertComputed(id, () => defineConcrete(class {}, id));
+  return foreignTypeRegistry.getOrInsertComputed(id, () => {
+    const name = id.split(/[#+]/).at(-1) || id;
+    return markManagedClass(Object.defineProperty(class {}, 'name', { value: name }));
+  });
 }

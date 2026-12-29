@@ -137,8 +137,9 @@ export class SchemaTransformer {
         for (const typeExpression of clause.types) {
           const resolvedType = state.resolveType(typeExpression);
           if (resolvedType.key === 'managed') {
-            const resolved = state.getOrImport(resolvedType);
-            interfaces.push(resolved);
+            interfaces.push(state.getOrImport(resolvedType));
+          } else if (resolvedType.key === 'foreign') {
+            interfaces.push(state.getForeignTarget(resolvedType));
           }
         }
       }

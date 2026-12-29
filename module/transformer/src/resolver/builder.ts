@@ -488,10 +488,11 @@ export const TypeBuilder: {
 
       const [tag] = DocUtil.readDocTagType(type, 'concrete', checker);
       let [importName, name] = tag?.split('#') ?? [];
+      let rawSourceFile = '';
 
       // Resolving relative to source file
       if (!importName || importName.startsWith('.')) {
-        const rawSourceFile: string =
+        rawSourceFile =
           DeclarationUtil.getDeclarations(type)
             ?.find(declaration => ts.getAllJSDocTags(declaration, (node): node is ts.JSDocTag => node.tagName.text === 'concrete').length)
             ?.getSourceFile().fileName ?? '';
@@ -504,12 +505,18 @@ export const TypeBuilder: {
         }
       }
 
-      // Convert name to $Concrete suffix if not provided
+      // Resolve bare @concrete declarations as foreign singleton tokens instead of generating $Concrete exports
       if (!name) {
         const [primaryDeclaration] = DeclarationUtil.getDeclarations(type).filter(
           declaration => ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration)
         );
-        name = `${primaryDeclaration.name.text}$Concrete`;
+        const typeName = primaryDeclaration.name.text;
+        return {
+          key: 'foreign',
+          name: typeName,
+          source: rawSourceFile,
+          classId: `${importName}#${typeName}`
+        };
       }
 
       return { key: 'managed', name, importName };

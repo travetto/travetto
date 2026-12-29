@@ -137,7 +137,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
         break;
       }
       case 'foreign': {
-        break;
+        return state.getForeignTarget(type);
       }
       default: {
         // Object
@@ -244,12 +244,7 @@ class ${uniqueId} extends ${type.mappedClassName} {
     }
 
     const resolved = this.toConcreteType(state, typeExpr, node, config?.root ?? node);
-    const type =
-      typeExpr.key === 'foreign'
-        ? state.getConcreteType(node, state.factory.createIdentifier('Object'))
-        : ts.isArrayLiteralExpression(resolved)
-          ? resolved.elements[0]
-          : resolved;
+    const type = ts.isArrayLiteralExpression(resolved) ? resolved.elements[0] : resolved;
 
     params.unshift(
       LiteralUtil.fromLiteral(state.factory, {
