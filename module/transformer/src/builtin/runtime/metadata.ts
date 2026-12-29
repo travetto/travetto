@@ -52,27 +52,4 @@ export class MetadataRegistrationUtil {
     );
     state.addStatements([state.factory.createExpressionStatement(metadata)]);
   }
-
-  /**
-   * Register metadata on a class
-   */
-  static registerClass(state: TransformerState & MetadataInfo, node: ts.ClassDeclaration): ts.ClassDeclaration {
-    state[RegisterImportSymbol] ??= state.importFile(this.REGISTER_IMPORT);
-
-    const metadata = state.factory.createCallExpression(
-      state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
-      undefined,
-      undefined,
-      [state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword), state.getModuleIdentifier()],
-      ts.NodeFlags.None
-    );
-
-    return state.factory.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, [
-      state.factory.createClassStaticBlockDeclaration(
-        undefined,
-        state.factory.createBlock([state.factory.createExpressionStatement(metadata)])
-      ),
-      ...node.members
-    ]);
-  }
 }
