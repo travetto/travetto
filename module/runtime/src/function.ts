@@ -6,8 +6,8 @@ const ManagedClassSymbol = Symbol();
  * Mark a constructor/handle as a framework-managed class
  * @private
  */
-export function markManagedClass(input: Function): void {
-  Object.defineProperty(input, ManagedClassSymbol, { value: true });
+export function markManagedClass(input: Function): typeof input {
+  return Object.defineProperty(input, ManagedClassSymbol, { value: true });
 }
 
 /**
@@ -21,10 +21,8 @@ export function isManagedClass(input: unknown): input is Class {
  * Register a synthetic concrete type handle for an interface or type alias
  * @private
  */
-export function defineConcrete(input: Function, name: string): Function {
-  Object.defineProperty(input, 'name', { value: name });
-  markManagedClass(input);
-  return input;
+export function defineConcrete(input: Function, name: string): typeof input {
+  return markManagedClass(Object.defineProperty(input, 'name', { value: name }));
 }
 
 const foreignTypeRegistry = new Map<string, Function>();
