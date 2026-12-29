@@ -9,7 +9,7 @@ import {
   CliParseUtil,
   type ParsedState
 } from '@travetto/cli';
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 /**

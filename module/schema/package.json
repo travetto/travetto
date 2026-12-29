@@ -47,7 +47,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^"
   },
   "travetto": {

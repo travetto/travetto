@@ -49,9 +49,9 @@ importers:
       '@travetto/model-mysql':
         specifier: workspace:^
         version: link:../../module/model-mysql
-      '@travetto/registry':
+      '@travetto/runtime':
         specifier: workspace:^
-        version: link:../../module/registry
+        version: link:../../module/runtime
     devDependencies:
       '@travetto/compiler':
         specifier: workspace:^
@@ -78,9 +78,6 @@ importers:
       '@travetto/di':
         specifier: workspace:^
         version: link:../../module/di
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../../module/registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../../module/runtime
@@ -446,9 +443,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -507,9 +501,6 @@ importers:
       '@travetto/di':
         specifier: workspace:^
         version: link:../di
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -519,9 +510,6 @@ importers:
 
   module/di:
     dependencies:
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -543,9 +531,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -612,9 +597,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -762,9 +744,6 @@ importers:
       '@travetto/doc':
         specifier: workspace:^
         version: link:../doc
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -879,9 +858,6 @@ importers:
       '@travetto/model-indexed':
         specifier: workspace:^
         version: link:../model-indexed
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -900,9 +876,6 @@ importers:
       '@travetto/model':
         specifier: workspace:^
         version: link:../model
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1161,9 +1134,6 @@ importers:
       '@travetto/model-query':
         specifier: workspace:^
         version: link:../model-query
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1221,9 +1191,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1261,12 +1228,6 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
 
-  module/registry:
-    dependencies:
-      '@travetto/runtime':
-        specifier: workspace:^
-        version: link:../runtime
-
   module/repo:
     dependencies:
       '@travetto/cli':
@@ -1302,9 +1263,6 @@ importers:
 
   module/schema:
     dependencies:
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1338,9 +1296,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1410,9 +1365,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1443,9 +1395,6 @@ importers:
       '@travetto/pack':
         specifier: workspace:^
         version: link:../pack
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1485,9 +1434,6 @@ importers:
       '@travetto/di':
         specifier: workspace:^
         version: link:../di
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1515,9 +1461,6 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1539,9 +1482,6 @@ importers:
       '@travetto/di':
         specifier: workspace:^
         version: link:../di
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -1615,9 +1555,6 @@ importers:
 
   related/vscode-plugin:
     dependencies:
-      '@travetto/registry':
-        specifier: workspace:^
-        version: link:../../module/registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../../module/runtime

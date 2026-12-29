@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, castKey, castTo, RuntimeError, safeAssign } from '@travetto/runtime';
+import { type Class, castKey, castTo, RuntimeError, safeAssign, type RegistryAdapter } from '@travetto/runtime';
 
 import {
   CONSTRUCTOR_PROPERTY,

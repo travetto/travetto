@@ -122,7 +122,7 @@ export const text = (
             src={`
 # Debug
 $ DEBUG=-@travetto/model ${d.trv} run app
-$ DEBUG=-@travetto/registry ${d.trv} run app
+$ DEBUG=-@travetto/schema ${d.trv} run app
 $ DEBUG=@travetto/web ${d.trv} run app
 $ DEBUG=@travetto/*,-@travetto/model ${d.trv} run app
 `}

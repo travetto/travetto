@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, RuntimeError, castTo } from '@travetto/runtime';
+import { type Class, RuntimeError, castTo, type RegistryAdapter } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { ModelIdSource } from './model-id.ts';

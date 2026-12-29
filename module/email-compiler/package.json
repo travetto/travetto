@@ -52,7 +52,6 @@
     "@travetto/email": "workspace:^",
     "@travetto/image": "workspace:^",
     "@travetto/manifest": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/worker": "workspace:^",
     "html-entities": "^2.6.0",

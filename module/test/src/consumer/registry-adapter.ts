@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct, type UnknownRecord } from '@travetto/runtime';
+import { type Class, classConstruct, type UnknownRecord, type RegistryAdapter } from '@travetto/runtime';
 
 import type { TestConsumerConfig, TestConsumerShape } from './types.ts';
 

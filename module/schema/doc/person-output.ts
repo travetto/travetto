@@ -1,4 +1,4 @@
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 
 import { Test } from './person-binding.ts';
 

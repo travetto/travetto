@@ -1,5 +1,8 @@
-import { type Class, castTo, Env, Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
-
+import { Runtime } from '../context.ts';
+import { Env } from '../env.ts';
+import { RuntimeError } from '../error.ts';
+import { RuntimeIndex } from '../manifest-index.ts';
+import { type Class, castTo } from '../types.ts';
 import type { RegistryIndex, RegistryIndexClass } from './types.ts';
 
 class $Registry {

@@ -1,5 +1,16 @@
-import { Registry, type RegistryAdapter, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Any, type Class, getConstructor, getParentClass, isManagedClass, Runtime, RuntimeIndex } from '@travetto/runtime';
+import {
+  type Any,
+  type Class,
+  getConstructor,
+  getParentClass,
+  isManagedClass,
+  Runtime,
+  RuntimeIndex,
+  Registry,
+  type RegistryAdapter,
+  type RegistryIndex,
+  RegistryIndexStore
+} from '@travetto/runtime';
 import { type SchemaClassConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import type { CliCommandConfig, CliCommandShape, PreMainHandler } from '../types.ts';

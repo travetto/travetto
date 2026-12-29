@@ -299,11 +299,6 @@ export const PAGES = [
         loadComponent: (): Promise<Type<unknown>> => import('./gen/schema/schema.component').then(item => item.SchemaComponent)
       },
       {
-        path: 'registry',
-        title: 'Registry',
-        loadComponent: (): Promise<Type<unknown>> => import('./gen/registry/registry.component').then(item => item.RegistryComponent)
-      },
-      {
         path: 'compiler',
         title: 'Compiler',
         loadComponent: (): Promise<Type<unknown>> => import('./gen/compiler/compiler.component').then(item => item.CompilerComponent)

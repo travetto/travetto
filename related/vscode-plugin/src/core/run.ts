@@ -51,7 +51,6 @@ export class RunUtil {
         'internal/**',
         '**/@travetto/runtime/src/types.*',
         '**/@travetto/runtime/src/console.*',
-        '**/@travetto/registry/src/proxy.*',
         '**/@travetto/log/src/**',
         '**/@travetto/test/src/execute/barrier.*',
         '**/@travetto/context/src/service.*',

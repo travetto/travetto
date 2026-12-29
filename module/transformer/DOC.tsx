@@ -6,7 +6,7 @@ export const text = () => (
     <c.StdHeader />
     This module provides internal AST transformation support, declarative transformer registration, and shared utilities used by the
     framework's built-in transformers. Many modules build upon the foundational transformers defined in {d.module('Manifest')},{' '}
-    {d.module('Registry')}, {d.module('Schema')}, and {d.module('Di')}, which center around defining a registry of classes and associated
+    {d.module('Runtime')}, {d.module('Schema')}, and {d.module('Di')}, which center around defining a registry of classes and associated
     type information. <br />
     Because working with the {d.library('Typescript')} API is delicate and subject to breaking changes, writing custom transformers is not
     recommended.

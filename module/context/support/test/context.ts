@@ -1,6 +1,5 @@
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { type Class, castKey, castTo } from '@travetto/runtime';
+import { type Class, castKey, castTo, Registry } from '@travetto/runtime';
 import { type SuitePhaseHandler, SuiteRegistryIndex } from '@travetto/test';
 
 import { AsyncContext } from '../../src/service.ts';

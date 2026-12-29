@@ -1,4 +1,4 @@
-import type { Class } from '@travetto/runtime';
+import type { Class } from '../types.ts';
 
 export type RegistrationMethods = `register${string}` | `finalize${string}`;
 

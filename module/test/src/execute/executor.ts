@@ -1,5 +1,4 @@
-import { Registry } from '@travetto/registry';
-import { castTo, classConstruct, Env, Runtime, TimeUtil } from '@travetto/runtime';
+import { castTo, classConstruct, Env, Runtime, TimeUtil, Registry } from '@travetto/runtime';
 
 import { AssertCapture } from '../assert/capture.ts';
 import { AssertCheck } from '../assert/check.ts';

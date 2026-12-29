@@ -218,7 +218,7 @@ const OPERATIONS: LlmOperation[] = [
     title: 'Monorepo version release via CLI',
     summary: 'Manual monorepo versioning and publishing using trv repo:version CLI.',
     requiredModules: ['@travetto/repo'],
-    optionalModules: ['@travetto/pack', '@travetto/registry']
+    optionalModules: ['@travetto/pack']
   },
   {
     id: 'excluded-log-config',

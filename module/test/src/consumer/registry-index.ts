@@ -1,5 +1,4 @@
-import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, RuntimeIndex } from '@travetto/runtime';
+import { type Class, RuntimeIndex, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/runtime';
 
 import type { TestConsumerConfig } from '../execute/types.ts';
 import { TestConsumerRegistryAdapter } from './registry-adapter.ts';

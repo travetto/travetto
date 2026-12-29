@@ -219,7 +219,7 @@ export const WORKFLOWS: WorkflowGuidance[] = [
     title: 'Monorepo version release flow via CLI',
     intent: 'Version monorepo packages manually using the trv repo:version CLI tool with change-aware mode and semver levels.',
     recommendedModules: ['@travetto/repo'],
-    optionalModules: ['@travetto/registry', '@travetto/pack'],
+    optionalModules: ['@travetto/pack'],
     commandDiscoveryRule:
       'Validate repo:version and repo:publish command signatures with npx trv cli:schema before recommending CLI flags.',
     verification: [

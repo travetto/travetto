@@ -4,8 +4,7 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 
 import type { IndexedFile } from '@travetto/manifest';
-import { Registry } from '@travetto/registry';
-import { Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
+import { Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util, Registry } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { WorkPool } from '@travetto/worker';
 

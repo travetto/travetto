@@ -1,6 +1,14 @@
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, type ClassInstance, castTo, getClass, getConstructor } from '@travetto/runtime';
+import {
+  type Class,
+  type ClassInstance,
+  castTo,
+  getClass,
+  getConstructor,
+  Registry,
+  type RegistryIndex,
+  RegistryIndexStore
+} from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { WebAsyncContext } from '../context.ts';

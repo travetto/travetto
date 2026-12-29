@@ -3,8 +3,7 @@ import { Blob, Buffer, File } from 'node:buffer';
 import { Readable } from 'node:stream';
 import { ReadableStream } from 'node:stream/web';
 
-import { Registry } from '@travetto/registry';
-import { type BinaryArray, type BinaryStream, type BinaryType, castTo } from '@travetto/runtime';
+import { type BinaryArray, type BinaryStream, type BinaryType, castTo, Registry } from '@travetto/runtime';
 import { Schema, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

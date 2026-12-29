@@ -1,5 +1,5 @@
-import { type Class, castTo, getParentClass, RuntimeError } from '@travetto/runtime';
-
+import { RuntimeError } from '../error.ts';
+import { type Class, castTo, getParentClass } from '../types.ts';
 import type { RegistrationMethods, RegistryAdapter, RegistrySimpleStore } from './types.ts';
 
 /**

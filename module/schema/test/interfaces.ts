@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { Registry } from '@travetto/registry';
-import type { BinaryStream } from '@travetto/runtime';
+import { type BinaryStream, Registry } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

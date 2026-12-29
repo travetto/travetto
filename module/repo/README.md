@@ -172,7 +172,6 @@ module/model-sql
 module/model-sqlite
 module/openapi
 module/pack
-module/registry
 module/repo
 module/runtime
 module/schema
@@ -273,7 +272,6 @@ global-test/model_auth-session <workspace-root>/global-test/model_auth-session
            module/model-sqlite <workspace-root>/module/model-sqlite
                 module/openapi <workspace-root>/module/openapi
                    module/pack <workspace-root>/module/pack
-               module/registry <workspace-root>/module/registry
                    module/repo .
                 module/runtime <workspace-root>/module/runtime
                  module/schema <workspace-root>/module/schema

@@ -1,7 +1,6 @@
 import { CliCommand } from '@travetto/cli';
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { Env, toConcrete } from '@travetto/runtime';
+import { Env, toConcrete, Registry } from '@travetto/runtime';
 import { WebHttpConfig, type WebHttpServer } from '@travetto/web-http';
 
 import './config-override.ts';

@@ -1,5 +1,4 @@
-import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, RuntimeError } from '@travetto/runtime';
+import { type Class, RuntimeError, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';

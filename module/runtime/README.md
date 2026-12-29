@@ -241,7 +241,7 @@ The `debug` messages can be filtered using the patterns from the [debug](https:/
 
 # Debug
 $ DEBUG=-@travetto/model npx trv run app
-$ DEBUG=-@travetto/registry npx trv run app
+$ DEBUG=-@travetto/schema npx trv run app
 $ DEBUG=@travetto/web npx trv run app
 $ DEBUG=@travetto/*,-@travetto/model npx trv run app
 ```

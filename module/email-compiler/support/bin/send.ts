@@ -1,7 +1,6 @@
 import { DependencyRegistryIndex, Injectable } from '@travetto/di';
 import { type EmailOptions, MailService, type MailTransport } from '@travetto/email';
-import { Registry } from '@travetto/registry';
-import { castTo, toConcrete } from '@travetto/runtime';
+import { castTo, toConcrete, Registry } from '@travetto/runtime';
 
 import { EditorConfig } from './config.ts';
 

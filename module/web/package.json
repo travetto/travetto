@@ -50,7 +50,6 @@
     "@travetto/context": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/manifest": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "find-my-way": "^9.11.0"

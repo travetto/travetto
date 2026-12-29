@@ -1,5 +1,4 @@
-import { Registry } from '@travetto/registry';
-import type { Class } from '@travetto/runtime';
+import { type Class, Registry } from '@travetto/runtime';
 import { type SuitePhaseHandler, SuiteRegistryIndex } from '@travetto/test';
 
 import { DependencyRegistryIndex } from '../../src/registry/registry-index.ts';

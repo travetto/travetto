@@ -441,8 +441,7 @@ If the goal is to run a more complex application, which may include depending on
 ```typescript
 import { CliCommand, type CliCommandShape, CliDebugIpcFlag, CliModuleFlag, CliProfilesFlag, CliRestartOnChangeFlag } from '@travetto/cli';
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { Runtime, toConcrete } from '@travetto/runtime';
+import { Runtime, toConcrete, Registry } from '@travetto/runtime';
 import { NetUtil } from '@travetto/web';
 
 import type { WebHttpServer } from '../src/types.ts';

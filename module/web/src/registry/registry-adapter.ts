@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, castTo, safeAssign, BinaryUtil } from '@travetto/runtime';
+import { asFull, type Class, castTo, safeAssign, BinaryUtil, type RegistryAdapter } from '@travetto/runtime';
 import { type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { HTTP_METHODS } from '../types/core.ts';
