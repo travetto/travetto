@@ -63,7 +63,10 @@ export class DocFileUtil {
     }
     visited.add(file);
     const content = readFileSync(file, 'utf8');
-    const declarationPattern = new RegExp(`^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:class|function|interface|type|const)\\s+${RegExp.escape(symbolName)}\\b`, 'm');
+    const declarationPattern = new RegExp(
+      `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:class|function|interface|type|const)\\s+${RegExp.escape(symbolName)}\\b`,
+      'm'
+    );
     if (declarationPattern.test(content)) {
       return file;
     }

@@ -1,13 +1,4 @@
-import {
-  type Class,
-  type ClassInstance,
-  castTo,
-  ConsoleManager,
-  Env,
-  getConstructor,
-  Runtime,
-  RuntimeIndex
-} from '@travetto/runtime';
+import { type Class, type ClassInstance, castTo, ConsoleManager, Env, getConstructor, Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex, type ValidationError } from '@travetto/schema';
 
 import { CliModuleUtil } from '../module.ts';

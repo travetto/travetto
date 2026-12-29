@@ -105,9 +105,7 @@ export class CompilerUtil {
         const parsed = parsedConfigs.get(configFile)!;
         const configDirectory = path.dirname(configFile);
         const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-        const outDir = parsed.options.outDir
-          ? path.resolve(configDirectory, parsed.options.outDir)
-          : path.resolve(rootDir, outputFolder);
+        const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, outputFolder);
 
         for (const fileName of parsed.fileNames ?? []) {
           const sourceFilePath = path.toPosix(path.resolve(fileName));
@@ -189,9 +187,7 @@ export class CompilerUtil {
         foldersToRemove.push(path.resolve(root, context.build.outputFolder));
       }
 
-      await Promise.all(
-        foldersToRemove.map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index))
-      );
+      await Promise.all(foldersToRemove.map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
       void fs.rm(deletingRoot, { recursive: true, force: true });
       await Promise.all([
         fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),
