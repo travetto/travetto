@@ -30,8 +30,6 @@ interface EcosystemCard {
   imports: [RouterLink]
 })
 export class LandingComponent {
-  readonly installCommand = 'npm install @travetto/cli @travetto/web-http @travetto/schema';
-  copied = false;
   activeTabId = 'controller';
 
   readonly codeExamples: CodeExample[] = [
@@ -201,14 +199,5 @@ class TodoSuite {
 
   selectTab(id: string): void {
     this.activeTabId = id;
-  }
-
-  copyInstall(): void {
-    navigator.clipboard?.writeText(this.installCommand).then(() => {
-      this.copied = true;
-      setTimeout(() => {
-        this.copied = false;
-      }, 2000);
-    });
   }
 }

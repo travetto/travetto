@@ -16,12 +16,6 @@
       <a class="btn btn-primary" [routerLink]="['/guide']">Get Started</a>
       <a class="btn btn-secondary" [routerLink]="['/docs']">Explore Docs</a>
     </div>
-
-    <button type="button" class="install-box" (click)="copyInstall()" [attr.aria-label]="'Copy install command'">
-      <span class="prompt">$</span>
-      <code>{{ installCommand }}</code>
-      <span class="copy-label">{{ copied ? 'Copied' : 'Copy' }}</span>
-    </button>
   </div>
 </section>
 

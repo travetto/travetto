@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="travetto-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#1d4ed8" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#travetto-bg)" />
-  <path d="M14 18H40L36.5 26H14V18Z" fill="#ffffff" />
-  <path d="M43 18H50L46.5 26H39.5L43 18Z" fill="#bfdbfe" />
-  <path d="M26 29H36V44.5L31 48L26 44.5V29Z" fill="#ffffff" />
+  <polygon points="32,6 54.5,19 54.5,45 32,58 9.5,45 9.5,19" stroke="#16a34a" stroke-width="5" stroke-linejoin="round" />
+  <path d="M21 22.5H43" stroke="#16a34a" stroke-width="5.5" stroke-linecap="square" />
+  <path d="M32 22.5V44.5" stroke="#16a34a" stroke-width="5.5" stroke-linecap="square" />
 </svg>
