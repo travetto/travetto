@@ -21,16 +21,13 @@ export function isManagedClass(input: unknown): input is Class {
  * Register a synthetic concrete type handle for an interface or type alias
  * @private
  */
-export function defineConcrete(input: Function, name: string): void {
+export function defineConcrete(input: Function, name: string): Function {
   Object.defineProperty(input, 'name', { value: name });
   markManagedClass(input);
+  return input;
 }
 
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
-  return foreignTypeRegistry.getOrInsertComputed(id, () => {
-    const cls = class {};
-    defineConcrete(cls, id);
-    return cls;
-  });
+  return foreignTypeRegistry.getOrInsertComputed(id, () => defineConcrete(class {}, id));
 }
