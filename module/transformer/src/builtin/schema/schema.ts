@@ -2,6 +2,7 @@ import * as ts from 'typescript/ast';
 
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
+import { CoreUtil } from '../../util/core.ts';
 import { DeclarationUtil } from '../../util/declaration.ts';
 import { DecoratorUtil } from '../../util/decorator.ts';
 import { DocUtil } from '../../util/doc.ts';
@@ -108,6 +109,9 @@ export class SchemaTransformer {
     }
 
     attrs.lines = MetadataRegistrationUtil.tag(state, node).lines;
+    if (CoreUtil.isAbstract(node)) {
+      attrs.abstract = true;
+    }
 
     // Extract all interfaces
     const interfaces: ts.Node[] = [];

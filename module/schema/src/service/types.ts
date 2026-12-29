@@ -127,6 +127,10 @@ export interface SchemaClassConfig extends SchemaCoreConfig {
    * Are there any restrictions in the mapped type
    */
   mappedFields?: string[];
+  /**
+   * Is the class abstract
+   */
+  abstract?: boolean;
 }
 
 /**

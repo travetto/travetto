@@ -3,6 +3,7 @@ import { Required } from '@travetto/schema';
 
 import { type AltConfig, DbConfig, Empty } from './config.ts';
 
+@Injectable()
 export abstract class BasePattern {}
 
 @Injectable()

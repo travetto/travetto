@@ -9,7 +9,7 @@ import type {
   TagObject
 } from 'openapi3-ts/oas31';
 
-import { type Class, type UnknownRecord, BinaryUtil, castTo, describeFunction, RuntimeError, TypedObject } from '@travetto/runtime';
+import { type Class, type UnknownRecord, BinaryUtil, castTo, RuntimeError, TypedObject } from '@travetto/runtime';
 import {
   type SchemaBasicType,
   type SchemaClassConfig,
@@ -244,7 +244,7 @@ export class OpenapiVisitor implements ControllerVisitor<GeneratedSpec> {
           const subClasses = SchemaRegistryIndex.getDiscriminatedClasses(cls);
           if (subClasses) {
             extra.oneOf = subClasses
-              .filter(subCls => !describeFunction(subCls)?.abstract)
+              .filter(subCls => !SchemaRegistryIndex.getConfig(subCls).abstract)
               .map(subCls => {
                 this.onSchema(SchemaRegistryIndex.getConfig(subCls));
                 return this.#getType(subCls);

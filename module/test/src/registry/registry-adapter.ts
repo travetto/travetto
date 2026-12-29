@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, describeFunction, Runtime, RuntimeError, safeAssign } from '@travetto/runtime';
+import { asFull, type Class, getConstructor, Runtime, RuntimeError, safeAssign } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';
@@ -67,7 +67,6 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
 
   register(...data: Partial<SuiteConfig>[]): SuiteConfig {
     if (!this.#config) {
-      const isAbstract = describeFunction(this.#cls)?.abstract;
       const importName = Runtime.getImport(this.#cls);
       this.#config = asFull<SuiteConfig>({
         class: this.#cls,
@@ -75,12 +74,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
         tags: [],
         import: importName,
         tests: {},
-        phaseHandlers: [],
-        ...(isAbstract
-          ? {
-              skip: instance => !!describeFunction(instance.constructor)?.abstract
-            }
-          : {})
+        phaseHandlers: []
       });
     }
     combineClasses(this.#config, ...data);
@@ -113,10 +107,14 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
     }
 
     const schema = SchemaRegistryIndex.get(this.#cls);
-    const schemaLines = schema.get().lines;
+    const schemaConfig = schema.get();
+    const schemaLines = schemaConfig.lines;
     this.#config.lineStart ??= schemaLines?.[0] ?? 0;
     this.#config.lineEnd ??= schemaLines?.[1] ?? 0;
     this.#config.sourceHash ??= TestModelUtil.computeSourceHash(this.#config.import, schemaLines);
+    if (schemaConfig.abstract) {
+      this.#config.skip ??= instance => !!SchemaRegistryIndex.getOptional(getConstructor(instance))?.get().abstract;
+    }
 
     for (const test of Object.values(this.#config.tests)) {
       test.tags = [...new Set([...(test.tags ?? []), ...(this.#config.tags ?? [])])];

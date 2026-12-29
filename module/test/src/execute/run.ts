@@ -5,7 +5,8 @@ import readline from 'node:readline/promises';
 
 import type { IndexedFile } from '@travetto/manifest';
 import { Registry } from '@travetto/registry';
-import { describeFunction, Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
+import { Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 import { WorkPool } from '@travetto/worker';
 
 import { TestConsumerRegistryIndex } from '../consumer/registry-index.ts';
@@ -152,8 +153,8 @@ export class RunUtil {
     const imported = await Registry.manualInit([importPath]);
     const classes = Object.fromEntries(
       imported
-        .filter(cls => !describeFunction(cls).abstract)
         .filter(cls => SuiteRegistryIndex.hasConfig(cls))
+        .filter(cls => !SchemaRegistryIndex.getConfig(cls).abstract)
         .map(cls => [cls.name, SuiteRegistryIndex.getConfig(cls)])
     );
 

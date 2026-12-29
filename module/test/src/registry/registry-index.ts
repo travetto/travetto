@@ -1,5 +1,6 @@
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, describeFunction, Runtime, RuntimeError } from '@travetto/runtime';
+import { type Class, Runtime, RuntimeError } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';
 import type { TestConfig, TestRun } from '../model/test.ts';
@@ -49,7 +50,7 @@ export class SuiteRegistryIndex implements RegistryIndex {
    * Find all valid tests (ignoring abstract)
    */
   getValidClasses(): Class[] {
-    return this.store.getClasses().filter(cls => !describeFunction(cls).abstract);
+    return this.store.getClasses().filter(cls => !SchemaRegistryIndex.getOptional(cls)?.get().abstract);
   }
 
   getConfig(cls: Class): SuiteConfig {

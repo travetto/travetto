@@ -5,7 +5,6 @@ export type FunctionMetadata = {
   import: string;
   module: string;
   modulePath: string;
-  abstract?: boolean;
 };
 
 const MetadataSymbol = Symbol();
@@ -16,18 +15,16 @@ const pending = new Set<Function>([]);
  * Initialize the meta data for a function/class
  * @param input Class or function to register
  * @param [module, relativePath] File location
- * @param abstract Is the class abstract
  * @private
  */
-export function registerFunction(input: Function, [module, relativePath]: [string, string], abstract?: boolean): void {
+export function registerFunction(input: Function, [module, relativePath]: [string, string]): void {
   const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
 
   const metadata: FunctionMetadata = {
     id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
     import: `${module}/${relativePath}`,
     module,
-    modulePath,
-    abstract
+    modulePath
   };
   pending.add(input);
   Object.defineProperty(input, MetadataSymbol, { value: metadata });

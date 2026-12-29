@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, castKey, castTo, describeFunction, RuntimeError, safeAssign, toClassId } from '@travetto/runtime';
+import { type Class, castKey, castTo, RuntimeError, safeAssign, toClassId } from '@travetto/runtime';
 
 import {
   CONSTRUCTOR_PROPERTY,
@@ -252,7 +252,7 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
       combineClassWithParent(config, parent);
     }
 
-    if (config.discriminatedField && !config.discriminatedType && !describeFunction(this.#cls).abstract) {
+    if (config.discriminatedField && !config.discriminatedType && !config.abstract) {
       config.discriminatedType = classToDiscriminatedType(this.#cls);
     }
 

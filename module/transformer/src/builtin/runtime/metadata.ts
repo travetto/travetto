@@ -2,7 +2,6 @@ import * as ts from 'typescript/ast';
 
 import type { TransformerState } from '../../state.ts';
 import type { Import } from '../../types/shared.ts';
-import { CoreUtil } from '../../util/core.ts';
 
 export type FunctionMetadataTag = { lines: [start: number, end: number, bodyStart?: number] };
 
@@ -64,11 +63,7 @@ export class MetadataRegistrationUtil {
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
       undefined,
       undefined,
-      [
-        state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword),
-        state.getModuleIdentifier(),
-        state.fromLiteral(CoreUtil.isAbstract(node))
-      ],
+      [state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword), state.getModuleIdentifier()],
       ts.NodeFlags.None
     );
 
