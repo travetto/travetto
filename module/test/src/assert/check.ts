@@ -7,7 +7,7 @@ import type { TestConfig, TestStatus, ThrowableError } from '../model/test.ts';
 import { AssertCapture } from './capture.ts';
 import { AssertUtil } from './util.ts';
 
-const isManagedClass = (input: unknown): input is Class =>
+const isClass = (input: unknown): input is Class =>
   input === Error || input === RuntimeError || Object.getPrototypeOf(input) !== Object.getPrototypeOf(Function);
 
 /**
@@ -43,7 +43,7 @@ export class AssertCheck {
           expected: shouldThrow.source
         });
       }
-    } else if (isManagedClass(shouldThrow)) {
+    } else if (isClass(shouldThrow)) {
       if (!(error instanceof shouldThrow)) {
         return new assert.AssertionError({
           message: `Expected to throw ${shouldThrow.name}, but got ${error}`,
