@@ -598,14 +598,14 @@ $ trv service status
 
 Service          Version    Status
 -------------------------------------------------
-dynamodb           3.3.2    Failed to start
-elasticsearch      9.6.0    Failed to start
-firestore         latest    Failed to start
-mongodb              8.3    Failed to start
-mysql              26.10    Failed to start
-postgresql          19.0    Failed to start
-redis               8.12    Failed to start
-s3                   5.2    Failed to start
+dynamodb           3.3.2    Running 93af422e793a
+elasticsearch      9.6.0    Running ed76ee063d13
+firestore         latest    Running feec2e5e95b4
+mongodb              8.3    Running 5513eba6734e
+mysql              26.10    Running 307bc66d442a
+postgresql          19.0    Running e78291e71040
+redis               8.12    Running 77ba279b4e30
+s3                   5.2    Running fdacfc55b9e3
 ```
 
 ### Defining new Services
