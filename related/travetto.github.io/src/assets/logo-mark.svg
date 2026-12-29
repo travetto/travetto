@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <polygon points="32,6 54.5,19 54.5,45 32,58 9.5,45 9.5,19" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
-  <path d="M21 22.5H43" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" />
-  <path d="M32 22.5V44.5" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" />
+  <defs>
+    <mask id="travetto-cube-cut-mark">
+      <rect width="64" height="64" fill="#ffffff" />
+      <path d="M5.84 13.9L32 19.34L58.16 13.9M32 19.34V55.54" stroke="#000000" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="square" />
+    </mask>
+  </defs>
+  <g mask="url(#travetto-cube-cut-mark)">
+    <polygon points="5.84,13.9 32,8.46 58.16,13.9 32,19.34" fill="currentColor" opacity="0.45" />
+    <polygon points="5.84,50.1 5.84,13.9 32,19.34 32,55.54" fill="currentColor" opacity="0.82" />
+    <polygon points="32,55.54 32,19.34 58.16,13.9 58.16,50.1" fill="currentColor" />
+  </g>
 </svg>
