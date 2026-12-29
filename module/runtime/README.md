@@ -26,7 +26,6 @@ Runtime is the foundation of all [Travetto](https://travetto.dev) applications. 
    *  Process Execution
    *  Shutdown Management
    *  Path behavior
-   *  Registry
 
 ## Runtime Context
 While running any code within the framework, there are common patterns/goals for interacting with the underlying code repository. These include:
@@ -381,86 +380,3 @@ export function registerShutdownHandler() {
 
 ## Path Behavior
 To ensure consistency in path usage throughout the framework, imports pointing at `node:path` and `path` are rewritten at compile time. These imports are pointing towards [Manifest](https://github.com/travetto/travetto/tree/main/module/manifest#readme "Support for project indexing, manifesting, along with file watching")'s `path` implementation. This allows for seamless import/usage patterns with the reliability needed for cross platform support.
-
-## Registry
-The [Registry](https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8) is the backbone for all "discovered" and "registered" behaviors within the framework. This is primarily used for building modules within the framework and not directly useful for application development.
-
-### Initial Flows
-The primary flow occurs on initialization of the application. At that point, the module will:
-   1. Initialize [Registry](https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8) and will automatically register/load all relevant files
-   1. As files are imported, decorators within the files will record various metadata relevant to the respective registries
-   1. When all files are processed, the [Registry](https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8) is finished, and it will signal to anything waiting on registered data that it is free to use it.
-
-This flow ensures all files are loaded and processed before application starts. A sample registry could look like:
-
-**Code: Sample Registry**
-```typescript
-import { type Class, Registry, type RegistryAdapter, type RegistryIndex, RegistryIndexStore } from '@travetto/runtime';
-
-interface Group {
-  class: Class;
-  name: string;
-  children: Child[];
-}
-
-interface Child {
-  name: string;
-  method: Function;
-}
-
-/**
- * The adapter to handle mapping/modeling a specific class
- */
-class SampleRegistryAdapter implements RegistryAdapter<Group> {
-  #class: Class;
-  #config: Group;
-
-  constructor(cls: Class) {
-    this.#class = cls;
-  }
-
-  register(...groups: Partial<Partial<Group>>[]): Group {
-    for (const group of groups) {
-      Object.assign(this.#config, {
-        ...group,
-        children: [...(this.#config?.children ?? []), ...(group.children ?? [])]
-      });
-    }
-    return this.#config;
-  }
-
-  registerChild(method: Function, name: string): void {
-    this.register({ children: [{ method, name }] });
-  }
-
-  finalize?(parent?: Partial<Group> | undefined): void {
-    // Nothing to do
-  }
-
-  get(): Group {
-    return this.#config;
-  }
-}
-
-/**
- * Basic Index that handles cross-class activity
- */
-export class SampleRegistryIndex implements RegistryIndex {
-  static #instance = Registry.registerIndex(SampleRegistryIndex);
-
-  static getForRegister(cls: Class): SampleRegistryAdapter {
-    return this.#instance.store.getForRegister(cls);
-  }
-
-  store = new RegistryIndexStore(SampleRegistryAdapter);
-
-  onCreate(cls: Class): void {
-    // Nothing to do
-  }
-}
-```
-
-The registry index is a [RegistryIndex](https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/types.ts#L33) that is similar to [Schema](https://github.com/travetto/travetto/tree/main/module/schema#readme "Data type registry for runtime validation, reflection and binding.")'s Schema registry and [Dependency Injection](https://github.com/travetto/travetto/tree/main/module/di#readme "Dependency registration/management and injection support.")'s Dependency registry.
-
-### Live Flow
-At runtime, the framework is designed to listen for changes and restart any running processes as needed.

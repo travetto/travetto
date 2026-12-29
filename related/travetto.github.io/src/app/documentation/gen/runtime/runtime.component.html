@@ -28,7 +28,6 @@ Runtime is the foundation of all <a target="_blank" class="external-link" href="
 <li>Process Execution</li>
 <li>Shutdown Management</li>
 <li>Path behavior</li>
-<li>Registry</li>
 </ul>
 
 <h2 id="runtime-context">Runtime Context</h2>
@@ -428,91 +427,3 @@ As a registered shutdown handler, you can do.
 <h2 id="path-behavior">Path Behavior</h2>
 
 To ensure consistency in path usage throughout the framework, imports pointing at <code class="item input">node:path</code> and <code class="item input">path</code> are rewritten at compile time. These imports are pointing towards <a class="module-link" routerLink="/docs/manifest" title="Support for project indexing, manifesting, along with file watching">Manifest</a>'s <code class="item input">path</code> implementation. This allows for seamless import/usage patterns with the reliability needed for cross platform support.
-
-<h2 id="registry">Registry</h2>
-
-The <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8">Registry</a> is the backbone for all "discovered" and "registered" behaviors within the framework. This is primarily used for building modules within the framework and not directly useful for application development.
-<h3 id="initial-flows">Initial Flows</h3>
-
-The primary flow occurs on initialization of the application. At that point, the module will:
-<ol> <li>Initialize <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8">Registry</a> and will automatically register/load all relevant files</li>
-<li>As files are imported, decorators within the files will record various metadata relevant to the respective registries</li>
-<li>When all files are processed, the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/registry.ts#L8">Registry</a> is finished, and it will signal to anything waiting on registered data that it is free to use it.</li>
-</ol>
-This flow ensures all files are loaded and processed before application starts. A sample registry could look like:
-
-  <figure class="code">
-    <figcaption class="code">Sample Registry
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/runtime/doc/registry.ts">Source</a></cite>
-
-</figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> <span class="token keyword">type</span> <span class="token class-name">Class</span><span class="token punctuation">,</span> Registry<span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">RegistryAdapter</span><span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">RegistryIndex</span><span class="token punctuation">,</span> RegistryIndexStore <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/runtime'</span><span class="token punctuation">;</span>
-
-<span class="token keyword">interface</span> <span class="token class-name">Group</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token keyword">class</span><span class="token operator">:</span> Class<span class="token punctuation">;</span>
-  name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
-  children<span class="token operator">:</span> Child<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-<span class="token punctuation">{{'}'}}</span>
-
-<span class="token keyword">interface</span> <span class="token class-name">Child</span> <span class="token punctuation">{{'{'}}</span>
-  name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
-  method<span class="token operator">:</span> <span class="token builtin">Function</span><span class="token punctuation">;</span>
-<span class="token punctuation">{{'}'}}</span>
-
-<span class="token comment">/**
- * The adapter to handle mapping/modeling a specific class
- */</span>
-<span class="token keyword">class</span> <span class="token class-name">SampleRegistryAdapter</span> <span class="token keyword">implements</span> <span class="token class-name">RegistryAdapter<span class="token operator">&lt;</span>Group<span class="token operator">></span></span> <span class="token punctuation">{{'{'}}</span>
-  #<span class="token keyword">class</span><span class="token operator">:</span> Class<span class="token punctuation">;</span>
-  #config<span class="token operator">:</span> Group<span class="token punctuation">;</span>
-
-  <span class="token function">constructor</span><span class="token punctuation">(</span>cls<span class="token operator">:</span> Class<span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#<span class="token keyword">class</span> <span class="token operator">=</span> cls<span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-
-  <span class="token function">register</span><span class="token punctuation">(</span><span class="token operator">...</span>groups<span class="token operator">:</span> Partial<span class="token operator">&lt;</span>Partial<span class="token operator">&lt;</span>Group<span class="token operator">>></span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">:</span> Group <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> group <span class="token keyword">of</span> groups<span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-      Object<span class="token punctuation">.</span><span class="token function">assign</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#config<span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span>
-        <span class="token operator">...</span>group<span class="token punctuation">,</span>
-        children<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#config<span class="token operator">?.</span>children <span class="token operator">??</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token operator">...</span><span class="token punctuation">(</span>group<span class="token punctuation">.</span>children <span class="token operator">??</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
-      <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">{{'}'}}</span>
-    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#config<span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-
-  <span class="token function">registerChild</span><span class="token punctuation">(</span>method<span class="token operator">:</span> <span class="token builtin">Function</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token keyword">void</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">register</span><span class="token punctuation">(</span><span class="token punctuation">{{'{'}}</span> children<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">{{'{'}}</span> method<span class="token punctuation">,</span> name <span class="token punctuation">{{'}'}}</span><span class="token punctuation">]</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-
-  finalize<span class="token operator">?</span><span class="token punctuation">(</span>parent<span class="token operator">?</span><span class="token operator">:</span> Partial<span class="token operator">&lt;</span>Group<span class="token operator">></span> <span class="token operator">|</span> <span class="token keyword">undefined</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token keyword">void</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token comment">// Nothing to do</span>
-  <span class="token punctuation">{{'}'}}</span>
-
-  <span class="token function">get</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> Group <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#config<span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span>
-
-<span class="token comment">/**
- * Basic Index that handles cross-class activity
- */</span>
-<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">SampleRegistryIndex</span> <span class="token keyword">implements</span> <span class="token class-name">RegistryIndex</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token keyword">static</span> #instance <span class="token operator">=</span> Registry<span class="token punctuation">.</span><span class="token function">registerIndex</span><span class="token punctuation">(</span>SampleRegistryIndex<span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-  <span class="token keyword">static</span> <span class="token function">getForRegister</span><span class="token punctuation">(</span>cls<span class="token operator">:</span> Class<span class="token punctuation">)</span><span class="token operator">:</span> SampleRegistryAdapter <span class="token punctuation">{{'{'}}</span>
-    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#instance<span class="token punctuation">.</span>store<span class="token punctuation">.</span><span class="token function">getForRegister</span><span class="token punctuation">(</span>cls<span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">{{'}'}}</span>
-
-  store <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RegistryIndexStore</span><span class="token punctuation">(</span>SampleRegistryAdapter<span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-  <span class="token function">onCreate</span><span class="token punctuation">(</span>cls<span class="token operator">:</span> Class<span class="token punctuation">)</span><span class="token operator">:</span> <span class="token keyword">void</span> <span class="token punctuation">{{'{'}}</span>
-    <span class="token comment">// Nothing to do</span>
-  <span class="token punctuation">{{'}'}}</span>
-<span class="token punctuation">{{'}'}}</span></code></pre>
-  </figure>
-
-The registry index is a <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/runtime/src/registry/types.ts#L33">RegistryIndex</a> that is similar to <a class="module-link" routerLink="/docs/schema" title="Data type registry for runtime validation, reflection and binding.">Schema</a>'s Schema registry and <a class="module-link" routerLink="/docs/di" title="Dependency registration/management and injection support.">Dependency Injection</a>'s Dependency registry.
-
-<h3 id="live-flow">Live Flow</h3>
-
-At runtime, the framework is designed to listen for changes and restart any running processes as needed.
