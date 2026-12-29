@@ -100,6 +100,25 @@ export class TodoService {
 }`
     },
     {
+      id: 'cli',
+      label: 'CLI',
+      filename: 'support/cli.todo_seed.ts',
+      code: `import { CliCommand } from '@travetto/cli';
+import { DependencyRegistryIndex } from '@travetto/di';
+import { TodoService } from '../src/service/todo.ts';
+
+@CliCommand()
+export class TodoSeedCommand {
+  title: string;
+  priority: 'low' | 'medium' | 'high' = 'medium';
+
+  async main(): Promise<void> {
+    const service = await DependencyRegistryIndex.getInstance(TodoService);
+    await service.create({ title: this.title, priority: this.priority });
+  }
+}`
+    },
+    {
       id: 'test',
       label: 'Test',
       filename: 'test/todo.ts',
@@ -180,9 +199,9 @@ class TodoSuite {
       link: '/docs/di'
     },
     {
-      tag: 'trv CLI · Test · Pack',
+      tag: 'Typed CLI Apps · Test · Pack',
       title: 'CLI & Tooling',
-      description: 'One extensible CLI entrypoint for dev servers, watch tests, linting, OpenAPI export, Docker, and Lambda packaging.',
+      description: 'Build schema-validated CLI applications with @CliCommand(), plus dev servers, watch tests, linting, Docker, and Lambda packaging.',
       link: '/docs/cli'
     },
     {
