@@ -12,6 +12,7 @@ class Custom {
   pointer: SpecialType;
   plain?: PlainInterface;
   concrete?: ConcreteInterface;
+  concreteList?: ConcreteInterface[];
 }
 
 @Suite()
@@ -27,6 +28,9 @@ class PointerSuite {
     assert.strictEqual(fields.pointer.type, SpecialTypeTarget);
     assert.ok(isManagedClass(fields.plain.type));
     assert.ok(isManagedClass(fields.concrete.type));
+    assert.strictEqual(fields.concrete.type.name, 'ConcreteInterface');
+    assert.strictEqual(fields.concreteList.array, true);
+    assert.strictEqual(fields.concreteList.type, fields.concrete.type);
   }
 
   @Test()

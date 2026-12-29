@@ -130,8 +130,8 @@ export class TransformerResolverSuite {
     }
   }
 
-  @Test('Verify @concrete type resolved from compiled .d.ts produces package .js import')
-  async verifyConcreteTypeFromCompiledDtsResolvesAndImports(): Promise<void> {
+  @Test('Verify @concrete type resolved from compiled .d.ts produces foreign singleton token')
+  async verifyConcreteTypeFromCompiledDtsResolvesAsForeignToken(): Promise<void> {
     const tempDirectory = path.toPosix(
       await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'transformer-resolver-concrete-')))
     );
@@ -170,21 +170,14 @@ export class TransformerResolverSuite {
       const program = snapshot.operation.createdPrograms![0];
       const resolver = new SimpleResolver(program.getProject().checker, program);
       const sourceFile = program.getSourceFile(useFile)!;
-      const importManager = new ImportManager(sourceFile, resolver);
 
       const classDeclaration = sourceFile.statements.find(ts.isClassDeclaration)!;
       const propertyDeclaration = classDeclaration.members.find(ts.isPropertyDeclaration)!;
 
       const resolvedType = resolver.resolveType(propertyDeclaration, '@test/app/src/use.ts');
-      assert.strictEqual(resolvedType.key, 'managed');
-      assert.strictEqual(resolvedType.name, 'CustomToken$Concrete');
-      assert.strictEqual(resolvedType.importName, '@test/ext/src/token.ts');
-
-      importManager.importFromResolved(resolvedType);
-      const updatedSourceFile = importManager.finalizeNewImports(sourceFile)!;
-      assert(updatedSourceFile);
-      const printed = api.printer.printFile(updatedSourceFile);
-      assert(printed.includes('@test/ext/src/token.js'));
+      assert.strictEqual(resolvedType.key, 'foreign');
+      assert.strictEqual(resolvedType.name, 'CustomToken');
+      assert.strictEqual(resolvedType.classId, '@test/ext/src/token.ts#CustomToken');
     } finally {
       snapshot?.dispose();
       api.close();
