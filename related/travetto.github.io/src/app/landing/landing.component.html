@@ -45,7 +45,7 @@
         }
         <span class="code-filename">{{ activeExample.filename }}</span>
       </div>
-      <pre class="code-body"><code>{{ activeExample.code }}</code></pre>
+      <pre class="code-body"><code class="language-typescript" [innerHTML]="activeHighlightedCode"></code></pre>
     </div>
   </div>
 </section>

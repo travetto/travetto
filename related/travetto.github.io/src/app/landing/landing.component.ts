@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+
+import { highlightCode } from '../highlight';
 
 interface CodeExample {
   id: string;
@@ -193,8 +196,14 @@ class TodoSuite {
     }
   ];
 
+  constructor(private readonly sanitizer: DomSanitizer) {}
+
   get activeExample(): CodeExample {
     return this.codeExamples.find(item => item.id === this.activeTabId) ?? this.codeExamples[0];
+  }
+
+  get activeHighlightedCode(): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(highlightCode(this.activeExample.code, 'typescript'));
   }
 
   selectTab(id: string): void {

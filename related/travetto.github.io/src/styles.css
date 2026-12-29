@@ -129,6 +129,86 @@ kbd {
   font-family: var(--font-mono);
 }
 
+/* Global Prism token palette shared by docs, landing, and guide */
+code[class*="language-"] .token {
+  &.class-name,
+  &.type {
+    color: #7dd3fc;
+  }
+
+  &.meta {
+    color: #fbbf24;
+  }
+
+  &.comment,
+  &.prolog,
+  &.doctype,
+  &.cdata {
+    color: #71717a;
+    font-style: italic;
+  }
+
+  &.punctuation {
+    color: #a1a1aa;
+  }
+
+  &.function {
+    color: #93c5fd;
+  }
+
+  &.property,
+  &.tag,
+  &.boolean,
+  &.number,
+  &.constant,
+  &.symbol {
+    color: #fda4af;
+  }
+
+  &.selector,
+  &.attr-name,
+  &.string,
+  &.char,
+  &.builtin,
+  &.inserted {
+    color: #86efac;
+  }
+
+  &.operator,
+  &.entity,
+  &.url,
+  .language-css &.string,
+  .style &.string,
+  &.variable {
+    color: #fcd34d;
+  }
+
+  /* cspell:words atrule */
+  &.atrule,
+  &.attr-value,
+  &.keyword {
+    color: #c4b5fd;
+  }
+
+  &.regex,
+  &.important {
+    color: #6ee7b7;
+  }
+
+  &.important,
+  &.bold {
+    font-weight: 600;
+  }
+
+  &.italic {
+    font-style: italic;
+  }
+
+  &.deleted {
+    color: #f87171;
+  }
+}
+
 /* Shared button utilities */
 .btn {
   display: inline-flex;
@@ -504,85 +584,6 @@ figcaption::before {
         &.inline {
           background: var(--color-inline-code-bg);
           color: var(--color-inline-code-text);
-        }
-
-        .token {
-          &.class-name,
-          &.type {
-            color: #7dd3fc;
-          }
-
-          &.meta {
-            color: #fbbf24;
-          }
-
-          &.comment,
-          &.prolog,
-          &.doctype,
-          &.cdata {
-            color: #71717a;
-            font-style: italic;
-          }
-
-          &.punctuation {
-            color: #a1a1aa;
-          }
-
-          &.function {
-            color: #93c5fd;
-          }
-
-          &.property,
-          &.tag,
-          &.boolean,
-          &.number,
-          &.constant,
-          &.symbol {
-            color: #fda4af;
-          }
-
-          &.selector,
-          &.attr-name,
-          &.string,
-          &.char,
-          &.builtin,
-          &.inserted {
-            color: #86efac;
-          }
-
-          &.operator,
-          &.entity,
-          &.url,
-          .language-css &.string,
-          .style &.string,
-          &.variable {
-            color: #fcd34d;
-          }
-
-          /* cspell:words atrule */
-          &.atrule,
-          &.attr-value,
-          &.keyword {
-            color: #c4b5fd;
-          }
-
-          &.regex,
-          &.important {
-            color: #6ee7b7;
-          }
-
-          &.important,
-          &.bold {
-            font-weight: 600;
-          }
-
-          &.italic {
-            font-style: italic;
-          }
-
-          &.deleted {
-            color: #f87171;
-          }
         }
       }
 

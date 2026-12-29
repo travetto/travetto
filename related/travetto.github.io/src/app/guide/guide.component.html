@@ -42,7 +42,7 @@
                 {{ copiedKey === 'install' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ installSnippet }}</code></pre>
+            <pre><code class="language-bash" [innerHTML]="highlight(installSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -59,7 +59,7 @@
                 {{ copiedKey === 'model' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ modelSnippet }}</code></pre>
+            <pre><code class="language-typescript" [innerHTML]="highlight(modelSnippet, 'typescript')"></code></pre>
           </div>
         </div>
       </li>
@@ -76,7 +76,7 @@
                 {{ copiedKey === 'controller' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ controllerSnippet }}</code></pre>
+            <pre><code class="language-typescript" [innerHTML]="highlight(controllerSnippet, 'typescript')"></code></pre>
           </div>
         </div>
       </li>
@@ -93,7 +93,7 @@
                 {{ copiedKey === 'run' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ runSnippet }}</code></pre>
+            <pre><code class="language-bash" [innerHTML]="highlight(runSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -112,7 +112,7 @@
                 {{ copiedKey === 'llm-install' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ llmInstallSnippet }}</code></pre>
+            <pre><code class="language-bash" [innerHTML]="highlight(llmInstallSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -146,7 +146,7 @@
                 {{ copiedKey === 'llm-flow' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code>{{ llmFlowSnippet }}</code></pre>
+            <pre><code class="language-bash" [innerHTML]="highlight(llmFlowSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
