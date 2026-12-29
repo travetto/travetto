@@ -124,8 +124,8 @@ export class SchemaTransformer {
 
     const moduleIdentifier = state.getModuleIdentifier();
     attrs.lines = this.#tag(state, node).lines;
-    attrs.module = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(0));
-    attrs.relativePath = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(1));
+    attrs.module = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(0), ts.NodeFlags.None);
+    attrs.relativePath = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(1), ts.NodeFlags.None);
     if (CoreUtil.isAbstract(node)) {
       attrs.abstract = true;
     }
