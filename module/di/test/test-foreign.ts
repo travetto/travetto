@@ -8,10 +8,8 @@ import type { HttpError } from 'http-errors';
 import { DependencyRegistryIndex, Inject, Injectable, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { castTo } from '@travetto/runtime';
-import { Schema } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 
-@Schema()
 class Item {
   follow: number;
 }
