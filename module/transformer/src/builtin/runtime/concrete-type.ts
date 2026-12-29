@@ -56,7 +56,7 @@ export class ConcreteTransformer {
   static onInterface(state: TransformerState, node: ts.InterfaceDeclaration): typeof node {
     if (this.#isConcreteSimple(node)) {
       const func = this.#createConcreteFunction(state, node.name);
-      MetadataRegistrationUtil.registerFunction(state, func, node);
+      MetadataRegistrationUtil.registerFunction(state, func);
     }
     return node;
   }
@@ -67,7 +67,7 @@ export class ConcreteTransformer {
   static onTypeAlias(state: TransformerState, node: ts.TypeAliasDeclaration): typeof node {
     if (this.#isConcreteSimple(node)) {
       const func = this.#createConcreteFunction(state, node.name);
-      MetadataRegistrationUtil.registerFunction(state, func, node);
+      MetadataRegistrationUtil.registerFunction(state, func);
     }
     return node;
   }

@@ -1,5 +1,7 @@
 import type { Readable } from 'node:stream';
 
+import { describeFunction } from './function.ts';
+
 export type Any = any;
 
 export type AnyMap = { [key: string]: Any };
@@ -48,7 +50,7 @@ export function castTo<T>(input: unknown): T {
 export const isRecord = (value: unknown): value is UnknownRecord => typeof value === 'object' && !!value && !Array.isArray(value);
 export const isPlainRecord = (value: unknown): value is UnknownRecord => typeof value === 'object' && value?.constructor === Object;
 
-export const isClass = (input: unknown): input is Class => typeof input === 'function' && 'Ⲑid' in input;
+export const isClass = (input: unknown): input is Class => typeof input === 'function' && !!describeFunction(input);
 export const castKey = <T>(input: string | number | symbol): keyof T => castTo(input);
 export const asFull = <T>(input: Partial<T>): T => castTo(input);
 export const asConstructable = <Z = unknown>(input: Class | unknown): { constructor: Class<Z> } => castTo(input);
@@ -88,7 +90,7 @@ export const getConstructor = <T>(value: T): Class<T> => asConstructable<T>(valu
  * Get the class from an instance or class
  */
 export const getClass = <T = unknown>(target: Class | ClassInstance): Class<T> =>
-  'Ⲑid' in target ? castTo(target) : asConstructable<T>(target).constructor;
+  isClass(target) ? castTo(target) : asConstructable<T>(target).constructor;
 
 const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
 export const isUnsafeProperty = (key: string): key is '__proto__' | 'prototype' | 'constructor' => UNSAFE_PROPERTIES.includes(key);

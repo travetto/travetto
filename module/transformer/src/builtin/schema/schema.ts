@@ -5,6 +5,7 @@ import type { TransformerState } from '../../state.ts';
 import { DeclarationUtil } from '../../util/declaration.ts';
 import { DecoratorUtil } from '../../util/decorator.ts';
 import { DocUtil } from '../../util/doc.ts';
+import { MetadataRegistrationUtil } from '../runtime/metadata.ts';
 import { SchemaTransformUtil } from './util.ts';
 
 const SCHEMA_SCOPE = '@travetto/schema';
@@ -106,6 +107,8 @@ export class SchemaTransformer {
       attrs.examples = comments.examples;
     }
 
+    attrs.lines = MetadataRegistrationUtil.tag(state, node).lines;
+
     // Extract all interfaces
     const interfaces: ts.Node[] = [];
     for (const clause of node.heritageClauses ?? []) {
@@ -199,6 +202,7 @@ export class SchemaTransformer {
     if (DeclarationUtil.isStatic(node)) {
       params.push(state.fromLiteral({ isStatic: true }));
     }
+    params.push(state.fromLiteral(MetadataRegistrationUtil.tag(state, node)));
     params.push(...SchemaTransformUtil.computeReturnTypeDecoratorParams(state, node));
 
     return state.factory.updateMethodDeclaration(

@@ -6,11 +6,11 @@ import { TestModelUtil } from '../../model/util.ts';
 import type { TestConsumerShape } from '../types.ts';
 import { DelegatingConsumer } from './delegating.ts';
 
-type ClassId = string;
+type ClassName = string;
 type ImportName = string;
 
 type CumulativeTestResult = Pick<TestResult, 'sourceHash' | 'status' | 'duration' | 'selfDuration'>;
-type CumulativeSuiteResult = Pick<SuiteCore, 'import' | 'classId' | 'sourceHash'> & {
+type CumulativeSuiteResult = Pick<SuiteCore, 'import' | 'className' | 'sourceHash'> & {
   tests: Record<string, CumulativeTestResult>;
 };
 
@@ -21,18 +21,18 @@ export class CumulativeSummaryConsumer extends DelegatingConsumer {
   /**
    * Total state of all tests run so far
    */
-  #state: Record<ImportName, Record<ClassId, CumulativeSuiteResult>> = {};
+  #state: Record<ImportName, Record<ClassName, CumulativeSuiteResult>> = {};
 
   constructor(target: TestConsumerShape) {
     super([target]);
   }
 
-  getSuite(core: Pick<SuiteCore, 'import' | 'classId'>): CumulativeSuiteResult {
-    return this.#state[core.import]?.[core.classId];
+  getSuite(core: Pick<SuiteCore, 'import' | 'className'>): CumulativeSuiteResult {
+    return this.#state[core.import]?.[core.className];
   }
 
   getOrCreateSuite({ tests: _, ...core }: SuiteConfig | SuiteResult): CumulativeSuiteResult {
-    return ((this.#state[core.import] ??= {})[core.classId] ??= { ...core, tests: {} });
+    return ((this.#state[core.import] ??= {})[core.className] ??= { ...core, tests: {} });
   }
 
   onTestBefore(config: TestConfig): TestConfig {
@@ -61,18 +61,18 @@ export class CumulativeSummaryConsumer extends DelegatingConsumer {
     return { ...result, ...results, status: TestModelUtil.computeTestStatus(results) };
   }
 
-  removeTest(importName: string, classId?: string, methodName?: string): void {
-    if (methodName && classId && importName) {
-      delete this.getSuite({ import: importName, classId }).tests[methodName];
-    } else if (classId && importName) {
-      delete this.#state[importName][classId];
+  removeTest(importName: string, className?: string, methodName?: string): void {
+    if (methodName && className && importName) {
+      delete this.getSuite({ import: importName, className }).tests[methodName];
+    } else if (className && importName) {
+      delete this.#state[importName][className];
     } else if (importName) {
       delete this.#state[importName];
     }
   }
 
   transformRemove(event: TestRemoveEvent): TestRemoveEvent {
-    this.removeTest(event.import, event.classId, event.methodName);
+    this.removeTest(event.import, event.className, event.methodName);
     return event;
   }
 

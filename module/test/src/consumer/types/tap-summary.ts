@@ -38,8 +38,9 @@ export class TapSummaryEmitter implements TestConsumerShape {
   }
 
   #computeTimings(suite: SuiteResult): void {
-    const [module] = suite.classId.split(/:/);
-    const [file] = suite.classId.split(/#/);
+    const suiteKey = `${suite.import}#${suite.className}`;
+    const module = suite.import.startsWith('@') ? suite.import.split('/').slice(0, 2).join('/') : suite.import.split('/')[0];
+    const file = suite.import;
 
     const testCount = Object.keys(suite.tests).length;
 
@@ -55,8 +56,8 @@ export class TapSummaryEmitter implements TestConsumerShape {
     foundFile.duration += suite.duration;
     foundFile.tests += testCount;
 
-    this.#timings.getOrInsert('suite', new Map<string, Result>()).set(suite.classId, {
-      key: suite.classId,
+    this.#timings.getOrInsert('suite', new Map<string, Result>()).set(suiteKey, {
+      key: suiteKey,
       duration: suite.duration,
       tests: testCount
     });
@@ -99,7 +100,7 @@ export class TapSummaryEmitter implements TestConsumerShape {
           TestModelUtil.countTestResult(total, [value]);
           const statusLine = `${total.failed} failed, ${total.errored} errored, ${total.skipped} skipped`;
           return {
-            value: `Tests %completed/%total [${statusLine}] -- ${value.classId}`,
+            value: `Tests %completed/%total [${statusLine}] -- ${value.import}#${value.className}`,
             total: this.#state.testCount,
             completed: total.passed,
             failed: total.failed + total.errored
@@ -125,8 +126,9 @@ export class TapSummaryEmitter implements TestConsumerShape {
         this.#consumer.onEvent(event);
       }
       const tests = this.#timings.getOrInsert('test', new Map<string, Result>());
-      tests.set(`${event.test.classId}/${event.test.methodName}`, {
-        key: `${event.test.classId}/${event.test.methodName}`,
+      const testKey = `${event.test.import}#${event.test.className}/${event.test.methodName}`;
+      tests.set(testKey, {
+        key: testKey,
         duration: test.selfDuration,
         tests: 1
       });

@@ -55,7 +55,7 @@ export class AssertUtil {
     return {
       import: position?.import ?? testImport,
       methodName: test.methodName,
-      classId: suite.classId,
+      className: suite.className,
       operator: 'throw',
       error,
       line,

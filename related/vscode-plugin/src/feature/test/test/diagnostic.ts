@@ -12,10 +12,9 @@ export const testDiagnostics = vscode.languages.createDiagnosticCollection('Trav
  */
 export class DiagnosticManager {
   static build(test: TestResult, message: string, line: number): vscode.Diagnostic {
-    const clsName = test.classId.split(/[^a-z-/]+/i).at(-1);
     const item = new vscode.Diagnostic(
       new vscode.Range(new vscode.Position(line - 1, 0), new vscode.Position(line - 1, 1000)),
-      `${clsName}.${test.methodName} - ${message}`,
+      `${test.className}.${test.methodName} - ${message}`,
       vscode.DiagnosticSeverity.Error
     );
     item.source = '@travetto/test';
@@ -60,16 +59,16 @@ export class DiagnosticManager {
 
   afterTest(test: TestResult): void {
     const file = Workspace.resolveImport(test.import);
-    this.#tracked.getOrInsert(file, new Map()).getOrInsert(test.classId, new Map()).set(test.methodName, test);
+    this.#tracked.getOrInsert(file, new Map()).getOrInsert(test.className, new Map()).set(test.methodName, test);
     this.#setDiagnostics(file);
   }
 
   onTestRemove(event: TestRemoveEvent): void {
     const file = Workspace.resolveImport(event.import);
-    if (event.methodName && event.classId) {
-      this.#tracked.get(file)?.get(event.classId)?.delete(event.methodName);
-    } else if (event.classId) {
-      this.#tracked.get(file)?.delete(event.classId);
+    if (event.methodName && event.className) {
+      this.#tracked.get(file)?.get(event.className)?.delete(event.methodName);
+    } else if (event.className) {
+      this.#tracked.get(file)?.delete(event.className);
     } else {
       this.#tracked.delete(file);
     }

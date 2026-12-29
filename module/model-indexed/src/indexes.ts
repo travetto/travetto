@@ -1,5 +1,5 @@
 import { type IndexConfig, ModelRegistryIndex, type ModelType } from '@travetto/model';
-import { type Class, type ClassInstance, type UnknownRecord, castTo, hasProperty, isRecord } from '@travetto/runtime';
+import { type Class, type ClassInstance, type UnknownRecord, castTo, hasProperty, isRecord, toClassId } from '@travetto/runtime';
 
 import type {
   AllIndexes,
@@ -106,7 +106,11 @@ export const warnIfIndexedUniqueIndex = (service: ClassInstance, cls: Class<Mode
   let warned = false;
   for (const idx of indexes) {
     if (isModelIndexedIndex(idx) && 'unique' in idx && idx.unique) {
-      console.debug('Unique indices are not supported', { cls: cls.Ⲑid, idx: idx.name, service: service.constructor.Ⲑid });
+      console.debug('Unique indices are not supported', {
+        cls: toClassId(cls),
+        idx: idx.name,
+        service: toClassId(service.constructor)
+      });
       warned = true;
     }
   }
@@ -117,7 +121,11 @@ export const warnIfNonIndexedIndex = (service: ClassInstance, cls: Class<ModelTy
   let warned = false;
   for (const idx of indexes) {
     if (!isModelIndexedIndex(idx)) {
-      console.debug('Non-indexed indices are not supported', { cls: cls.Ⲑid, idx: idx.name, service: service.constructor.Ⲑid });
+      console.debug('Non-indexed indices are not supported', {
+        cls: toClassId(cls),
+        idx: idx.name,
+        service: toClassId(service.constructor)
+      });
       warned = true;
     }
   }

@@ -60,13 +60,13 @@ export class SuiteRegistryIndex implements RegistryIndex {
    * Get run parameters from provided input
    */
   getSuiteTests(run: TestRun): SuiteTests[] {
-    const clsId = run.classId;
+    const className = run.className;
     const imp = run.import;
     const methodNames = run.methodNames ?? [];
 
-    if (clsId && /^\d+$/.test(clsId)) {
+    if (className && /^\d+$/.test(className)) {
       // If we only have a line number
-      const line = parseInt(clsId, 10);
+      const line = parseInt(className, 10);
       const suites = this.getValidClasses()
         .filter(cls => Runtime.getImport(cls) === imp)
         .map(cls => this.getConfig(cls));
@@ -82,17 +82,17 @@ export class SuiteRegistryIndex implements RegistryIndex {
     } else {
       // Else lookup directly
       if (methodNames.length) {
-        const cls = this.getValidClasses().find(type => type.Ⲑid === clsId);
+        const cls = this.getValidClasses().find(type => Runtime.getImport(type) === imp && type.name === className);
         if (!cls) {
-          throw new RuntimeError('Unable to find suite for class ID', { details: { classId: clsId } });
+          throw new RuntimeError('Unable to find suite for class', { details: { import: imp, className } });
         }
         const suite = this.getConfig(cls);
         const tests = sortedTests(suite).filter(config => methodNames.includes(config.methodName));
         return [{ suite, tests }];
-      } else if (clsId) {
-        const cls = this.getValidClasses().find(type => type.Ⲑid === clsId)!;
+      } else if (className) {
+        const cls = this.getValidClasses().find(type => Runtime.getImport(type) === imp && type.name === className)!;
         if (!cls) {
-          throw new RuntimeError('Unable to find suite for class ID', { details: { classId: clsId } });
+          throw new RuntimeError('Unable to find suite for class', { details: { import: imp, className } });
         }
         const suite = this.getConfig(cls);
         return suite ? [{ suite, tests: sortedTests(suite) }] : [];

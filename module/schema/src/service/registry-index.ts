@@ -1,6 +1,5 @@
 import { type RegistrationMethods, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, classConstruct, getParentClass, RuntimeError } from '@travetto/runtime';
-import { isClass } from '@travetto/runtime';
+import { type Class, castKey, castTo, classConstruct, getParentClass, isClass, RuntimeError, toClassId } from '@travetto/runtime';
 
 import { type SchemaDiscriminatedInfo, SchemaRegistryAdapter } from './registry-adapter.ts';
 import type { SchemaClassConfig, SchemaFieldConfig } from './types.ts';
@@ -152,7 +151,7 @@ export class SchemaRegistryIndex implements RegistryIndex {
    */
   resolveInstanceType<T>(cls: Class<T>, item: T): Class {
     if (!this.store.has(cls)) {
-      throw new RuntimeError(`Unknown type: ${cls.Ⲑid}`);
+      throw new RuntimeError(`Unknown type: ${toClassId(cls)}`);
     }
     const { discriminatedField, discriminatedType, class: targetClass } = this.store.get(cls).get();
     if (!discriminatedField) {

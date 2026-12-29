@@ -7,6 +7,7 @@ import {
   Runtime,
   RuntimeError,
   RuntimeResources,
+  toClassId,
   toConcrete,
   type UnknownRecord,
   getConstructor
@@ -119,7 +120,7 @@ export class ConfigurationService {
    * Bind and validate configuration into class instance
    */
   async bindTo<T>(cls: Class<T>, item: T, namespace: string, validate = true): Promise<T> {
-    const classId = cls.Ⲑid;
+    const classId = toClassId(cls);
     if (!SchemaRegistryIndex.has(cls)) {
       throw new RuntimeError(`${classId} is not a valid schema class, config is not supported`);
     }

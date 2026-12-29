@@ -59,7 +59,7 @@ function flattenKeys(obj: UnknownRecord, prefix = ''): Record<string, 1 | -1> {
  */
 export class MongoUtil {
   static namespaceIndex(cls: Class, name: string): string {
-    return `${cls.Ⲑid}__${name}`.replace(/[^a-zA-Z0-9_]+/g, '_');
+    return `${ModelRegistryIndex.getStoreName(cls)}__${name}`.replace(/[^a-zA-Z0-9_]+/g, '_');
   }
 
   static uuid(value: string): Binary | string {
@@ -128,7 +128,7 @@ export class MongoUtil {
         } else {
           throw new RuntimeError('Invalid id query');
         }
-      } else if ((isPlain && !firstKey.startsWith('$')) || value?.constructor?.Ⲑid) {
+      } else if ((isPlain && !firstKey.startsWith('$')) || isClass(value?.constructor)) {
         if (recursive) {
           const nextBase = isClass(subField?.type) ? subField.type : undefined;
           Object.assign(out, this.extractSimple(nextBase, value, `${subpath}.`, recursive));

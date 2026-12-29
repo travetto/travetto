@@ -8,9 +8,9 @@ export type Skip<T = Any> = (instance: T) => boolean | Promise<boolean>;
  */
 export interface SuiteCore {
   /**
-   * The class id
+   * The suite class name
    */
-  classId: string;
+  className: string;
   /**
    * The import location for the suite
    */

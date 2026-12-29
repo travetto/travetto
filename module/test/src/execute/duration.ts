@@ -54,9 +54,9 @@ export class TestDurationCache implements TestConsumerShape {
           continue;
         }
         const suites = new Map<string, number>();
-        for (const [classId, duration] of Object.entries(suiteMap)) {
+        for (const [className, duration] of Object.entries(suiteMap)) {
           if (typeof duration === 'number') {
-            suites.set(classId, duration);
+            suites.set(className, duration);
           }
         }
         if (suites.size > 0) {
@@ -107,12 +107,12 @@ export class TestDurationCache implements TestConsumerShape {
   onEvent(event: TestEvent): void {
     if (event.type === 'suite' && event.phase === 'after') {
       const suites = this.#durations.getOrInsert(event.suite.import, new Map());
-      const previous = suites.get(event.suite.classId);
+      const previous = suites.get(event.suite.className);
       const next =
         previous === undefined
           ? event.suite.duration
           : Math.round(previous * PREVIOUS_WEIGHT + event.suite.duration * (1 - PREVIOUS_WEIGHT));
-      suites.set(event.suite.classId, next);
+      suites.set(event.suite.className, next);
       this.#scheduleSave();
     }
   }

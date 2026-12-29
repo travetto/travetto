@@ -1,5 +1,5 @@
 import type { ModelStorageSupport, ModelType } from '@travetto/model';
-import type { Class } from '@travetto/runtime';
+import { type Class, toClassId } from '@travetto/runtime';
 
 export class ModelInstallUtil {
   static async run(provider: ModelStorageSupport, models: Class<ModelType>[]): Promise<void> {
@@ -7,7 +7,7 @@ export class ModelInstallUtil {
       throw new Error(`${provider} does not support model installation`);
     }
     for (const cls of models) {
-      console.log('Installing', { name: cls.Ⲑid });
+      console.log('Installing', { name: toClassId(cls) });
       await provider.upsertModel(cls);
     }
   }

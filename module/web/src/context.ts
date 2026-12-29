@@ -10,7 +10,7 @@ import { WebRequest } from './types/request.ts';
 @Injectable()
 export class WebAsyncContext {
   #request = new AsyncContextValue<WebRequest>(this);
-  #byType = new Map<string, () => unknown>();
+  #byType = new Map<Class, () => unknown>();
 
   @Inject()
   context: AsyncContext;
@@ -32,11 +32,11 @@ export class WebAsyncContext {
   }
 
   registerSource<T>(cls: Class<T>, provider: () => T): void {
-    this.#byType.set(cls.Ⲑid, provider);
+    this.#byType.set(cls, provider);
   }
 
   getSource<T>(cls: Class<T>): () => T {
-    const item = this.#byType.get(cls.Ⲑid);
+    const item = this.#byType.get(cls);
     if (!item) {
       throw new RuntimeError('Unknown type for web context');
     }

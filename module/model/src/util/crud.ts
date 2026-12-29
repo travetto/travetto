@@ -65,7 +65,7 @@ export class ModelCrudUtil {
 
     const result = SchemaRegistryIndex.getBaseClass(cls).from(resolvedInput);
 
-    if (!(result instanceof cls || result.constructor.Ⲑid === cls.Ⲑid)) {
+    if (!(result instanceof cls)) {
       if (onTypeMismatch === 'notfound') {
         throw NotFoundError.for(cls, result);
       } else {

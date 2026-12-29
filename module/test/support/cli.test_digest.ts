@@ -38,7 +38,11 @@ export class TestDigestCommand {
       .filter(config => !describeFunction(config.class).abstract)
       .flatMap(config => Object.values(config.tests))
       .toSorted((a, b) => {
-        const classComp = a.classId.localeCompare(b.classId);
+        const importComp = a.import.localeCompare(b.import);
+        if (importComp !== 0) {
+          return importComp;
+        }
+        const classComp = a.className.localeCompare(b.className);
         return classComp !== 0 ? classComp : a.methodName.localeCompare(b.methodName);
       });
 
@@ -46,7 +50,7 @@ export class TestDigestCommand {
       console.log(JSONUtil.toUTF8(all));
     } else {
       for (const item of all) {
-        console.log(`${item.classId}#${item.methodName}`, item.tags?.join('|') ?? '');
+        console.log(`${item.import}#${item.className}#${item.methodName}`, item.tags?.join('|') ?? '');
       }
     }
   }

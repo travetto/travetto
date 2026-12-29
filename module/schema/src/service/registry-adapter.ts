@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, castKey, castTo, describeFunction, RuntimeError, safeAssign } from '@travetto/runtime';
+import { type Class, castKey, castTo, describeFunction, RuntimeError, safeAssign, toClassId } from '@travetto/runtime';
 
 import {
   CONSTRUCTOR_PROPERTY,
@@ -308,7 +308,7 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
   getMethod(method: string): SchemaMethodConfig {
     const methodConfig = this.#config.methods[method];
     if (!methodConfig) {
-      throw new RuntimeError(`Unknown method ${method} on class ${this.#cls.Ⲑid}`);
+      throw new RuntimeError(`Unknown method ${method} on class ${toClassId(this.#cls)}`);
     }
     return methodConfig;
   }

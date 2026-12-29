@@ -29,7 +29,8 @@ type CliFlagOptions = { full?: string; short?: string; envVars?: string[] };
  */
 export function CliCommand(config: CliCommandConfigOptions = {}) {
   return function <T extends CliCommandShape>(target: Class<T>): void {
-    if (target.Ⲑid && !describeFunction(target)?.abstract) {
+    const metadata = describeFunction(target);
+    if (metadata && !metadata.abstract) {
       CliCommandRegistryIndex.getForRegister(target).register(config);
       if (config.supportDebug !== false) {
         CliCommandRegistryIndex.registerPreMain(target, 10000, () => ConsoleManager.debug(Runtime.debug));

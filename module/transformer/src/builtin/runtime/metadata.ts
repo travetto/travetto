@@ -41,20 +41,14 @@ export class MetadataRegistrationUtil {
   /**
    * Register metadata on a function
    */
-  static registerFunction(
-    state: TransformerState & MetadataInfo,
-    node: ts.FunctionDeclaration | ts.FunctionExpression,
-    source?: ts.FunctionDeclaration | ts.FunctionExpression | ts.InterfaceDeclaration | ts.TypeAliasDeclaration
-  ): void {
-    // If we have a class like function
+  static registerFunction(state: TransformerState & MetadataInfo, node: ts.FunctionDeclaration | ts.FunctionExpression): void {
     state[RegisterImportSymbol] ??= state.importFile(this.REGISTER_IMPORT);
 
-    const tag = this.tag(state, source ?? node);
     const metadata = state.factory.createCallExpression(
       state.createAccess(state[RegisterImportSymbol].identifier, this.REGISTER_FN),
       undefined,
       undefined,
-      [state.createIdentifier(node.name!.text), state.getModuleIdentifier(), state.fromLiteral(tag)],
+      [state.createIdentifier(node.name!.text), state.getModuleIdentifier()],
       ts.NodeFlags.None
     );
     state.addStatements([state.factory.createExpressionStatement(metadata)]);
@@ -63,12 +57,7 @@ export class MetadataRegistrationUtil {
   /**
    * Register metadata on a class
    */
-  static registerClass(
-    state: TransformerState & MetadataInfo,
-    node: ts.ClassDeclaration,
-    cls: FunctionMetadataTag,
-    methods?: Record<string, FunctionMetadataTag>
-  ): ts.ClassDeclaration {
+  static registerClass(state: TransformerState & MetadataInfo, node: ts.ClassDeclaration): ts.ClassDeclaration {
     state[RegisterImportSymbol] ??= state.importFile(this.REGISTER_IMPORT);
 
     const metadata = state.factory.createCallExpression(
@@ -78,8 +67,6 @@ export class MetadataRegistrationUtil {
       [
         state.factory.createKeywordExpression(ts.SyntaxKind.ThisKeyword),
         state.getModuleIdentifier(),
-        state.fromLiteral(cls),
-        state.extendObjectLiteral(methods ?? {}),
         state.fromLiteral(CoreUtil.isAbstract(node))
       ],
       ts.NodeFlags.None

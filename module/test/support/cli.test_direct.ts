@@ -22,7 +22,7 @@ export class TestDirectCommand {
    */
   formatOptions?: string[];
 
-  main(importOrFile: string, clsId?: string, methodsNames: string[] = []): Promise<void> {
+  main(importOrFile: string, className?: string, methodsNames: string[] = []): Promise<void> {
     Env.TRV_ROLE.set('test');
     Env.TRV_LOG_PLAIN.set(true);
     Env.TRV_LOG_TIME.clear();
@@ -37,7 +37,7 @@ export class TestDirectCommand {
       },
       {
         import: importPath,
-        classId: clsId,
+        className,
         methodNames: methodsNames
       }
     );

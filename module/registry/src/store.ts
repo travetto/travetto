@@ -1,4 +1,4 @@
-import { type Class, castTo, getParentClass, RuntimeError } from '@travetto/runtime';
+import { type Class, castTo, getParentClass, RuntimeError, toClassId } from '@travetto/runtime';
 
 import type { RegistrationMethods, RegistryAdapter, RegistrySimpleStore } from './types.ts';
 
@@ -43,14 +43,14 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
 
   getForRegister(cls: Class, allowFinalized = false): A {
     if (this.#finalized.get(cls) && !allowFinalized) {
-      throw new RuntimeError(`Class ${cls.Ⲑid} is already finalized`);
+      throw new RuntimeError(`Class ${toClassId(cls)} is already finalized`);
     }
     return this.adapter(cls);
   }
 
   get(cls: Class): Omit<A, RegistrationMethods> {
     if (!this.has(cls)) {
-      throw new RuntimeError(`Class ${cls.Ⲑid} is not registered for ${this.#adapterCls.Ⲑid}`);
+      throw new RuntimeError(`Class ${toClassId(cls)} is not registered for ${toClassId(this.#adapterCls)}`);
     }
     return this.adapter(cls);
   }

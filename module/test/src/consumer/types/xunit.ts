@@ -76,7 +76,7 @@ export class XunitEmitter implements TestConsumerShape {
     <testcase
       name="${name}"
       time="${test.duration}"
-      classname="${test.classId}"
+      classname="${test.import}#${test.className}"
     >
       ${body}
       <system-out>${this.buildMeta({ log: groupedByLevel.log, info: groupedByLevel.info, debug: groupedByLevel.debug })}</system-out>
@@ -89,7 +89,7 @@ export class XunitEmitter implements TestConsumerShape {
 
       const out = `
   <testsuite
-    name="${suite.classId}"
+    name="${suite.import}#${suite.className}"
     time="${suite.duration}"
     tests="${suite.total}"
     failures="${suite.failed}"

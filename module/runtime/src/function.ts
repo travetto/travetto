@@ -1,13 +1,10 @@
 import { ManifestModuleUtil } from '@travetto/manifest';
 
-export type FunctionMetadataTag = { lines: [start: number, end: number, bodyStart?: number] };
-export type FunctionMetadata = FunctionMetadataTag & {
+export type FunctionMetadata = {
   id: string;
   import: string;
   module: string;
   modulePath: string;
-  methods?: Record<string | symbol, FunctionMetadataTag>;
-  class?: boolean;
   abstract?: boolean;
 };
 
@@ -19,18 +16,10 @@ const pending = new Set<Function>([]);
  * Initialize the meta data for a function/class
  * @param input Class or function to register
  * @param [module, relativePath] File location
- * @param `tag` Line range metadata
- * @param `methods` Methods and their line metadata
- * @param `abstract` Is the class abstract
+ * @param abstract Is the class abstract
  * @private
  */
-export function registerFunction(
-  input: Function,
-  [module, relativePath]: [string, string],
-  tag: FunctionMetadataTag,
-  methods?: Record<string, FunctionMetadataTag>,
-  abstract?: boolean
-): void {
+export function registerFunction(input: Function, [module, relativePath]: [string, string], abstract?: boolean): void {
   const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
 
   const metadata: FunctionMetadata = {
@@ -38,13 +27,10 @@ export function registerFunction(
     import: `${module}/${relativePath}`,
     module,
     modulePath,
-    ...tag,
-    methods,
-    abstract,
-    class: methods !== undefined
+    abstract
   };
   pending.add(input);
-  Object.defineProperties(input, { Ⲑid: { value: metadata.id }, [MetadataSymbol]: { value: metadata } });
+  Object.defineProperty(input, MetadataSymbol, { value: metadata });
 }
 
 /**
@@ -65,12 +51,18 @@ export function describeFunction(input?: Function): FunctionMetadata | undefined
   return resolved?.[MetadataSymbol];
 }
 
+/**
+ * Resolve a deterministic string identifier for a class or function
+ */
+export function toClassId(input: Function): string {
+  return describeFunction(input)?.id ?? input.name;
+}
+
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
-  return foreignTypeRegistry.getOrInsert(
-    id,
-    class {
-      static Ⲑid = id;
-    }
-  );
+  return foreignTypeRegistry.getOrInsertComputed(id, () => {
+    const cls = class {};
+    Object.defineProperty(cls, MetadataSymbol, { value: { id, import: id, module: id, modulePath: '' } });
+    return cls;
+  });
 }

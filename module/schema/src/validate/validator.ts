@@ -265,7 +265,7 @@ export class SchemaValidator {
    * @param item The object to validate
    */
   static async validate<T>(cls: Class<T>, item: T): Promise<T> {
-    if (isClassInstance(item) && !(item instanceof cls || cls.Ⲑid === item.constructor.Ⲑid)) {
+    if (isClassInstance(item) && !(item instanceof cls)) {
       throw new TypeMismatchError(cls.name, item.constructor.name);
     }
     cls = SchemaRegistryIndex.resolveInstanceType(cls, item);

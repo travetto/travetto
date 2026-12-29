@@ -18,7 +18,7 @@ type EventTpl<T extends EventEntity, P extends EventPhase, V extends {}> = { typ
 export type TestRemoveEvent = {
   type: 'removeTest';
   import: string;
-  classId?: string;
+  className?: string;
   methodName?: string;
   metadata?: UnknownRecord;
 };
