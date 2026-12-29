@@ -19,7 +19,7 @@ type Result = {
 /**
  * Streamed summary results
  */
-@TestConsumer()
+@TestConsumer('tap-summary')
 export class TapSummaryEmitter implements TestConsumerShape {
   #timings = new Map<'test' | 'module' | 'file' | 'suite', Map<string, Result>>();
 

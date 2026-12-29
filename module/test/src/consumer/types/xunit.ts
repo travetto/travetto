@@ -12,7 +12,7 @@ import { TestConsumerUtil } from './util.ts';
 /**
  * Xunit consumer, compatible with JUnit formatters
  */
-@TestConsumer()
+@TestConsumer('xunit')
 export class XunitEmitter implements TestConsumerShape {
   #tests: string[] = [];
   #suites: string[] = [];

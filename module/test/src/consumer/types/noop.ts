@@ -4,7 +4,7 @@ import type { TestConsumerShape } from '../types.ts';
 /**
  * Does nothing consumer
  */
-@TestConsumer()
+@TestConsumer('noop')
 export class NoopConsumer implements TestConsumerShape {
   onEvent(): void {}
 }

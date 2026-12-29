@@ -4,13 +4,11 @@ import { TestConsumerRegistryIndex } from './registry-index.ts';
 import type { TestConsumerShape } from './types.ts';
 
 /**
- * Registers a class a valid test consumer
- * @augments `@travetto/schema:Schema`
- * @example opt-in
+ * Registers a class as a valid test consumer
  * @kind decorator
  */
-export function TestConsumer(): (cls: Class<TestConsumerShape>) => void {
+export function TestConsumer(type: string): (cls: Class<TestConsumerShape>) => void {
   return function (cls: Class<TestConsumerShape>): void {
-    TestConsumerRegistryIndex.getForRegister(cls).register();
+    TestConsumerRegistryIndex.getForRegister(cls).register({ type });
   };
 }

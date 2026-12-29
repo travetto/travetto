@@ -33,6 +33,7 @@
   * Removed the custom assert AST transformer; tests import standard `node:assert/strict` (or `node:assert`), and `@travetto/test` intercepts those imports at runtime via `module.registerHooks` for TAP assertion capture and source-expression diagnostics (`bb80b2ffea`, `50b531438d`, `#734`).
   * Replaced `DebugEntryTransformer` with standard VS Code breakpoints (`3f8943424b`).
   * Removed the hidden `PathImportTransformer` custom `path` wrapper and standardized manifest path field names (`e977ca9f09`).
+  * Removed the `function-metadata` AST transformer, `Function.Ⲑid`, `registerFunction`, `describeFunction`, `Runtime.getImport`, and `Runtime.getSourceFile`; moved source/line/abstract metadata onto `@Schema`, renamed `isClass` to `isManagedClass`, required decorators on abstract base classes used in DI/testing, replaced `TestRun.classId` with `className`, and switched MongoDB index namespacing to use model store names (`#735`).
   * Consolidated remaining built-in transformers into `module/transformer/src/builtin/` and removed custom transformer docs (`c3c03150e3`).
   * Moved test `sourceHash` computation to lazy runtime evaluation (`bd9c13f6f4`) and removed the unused `scope` field from the console logging contract (`87060c294c`).
 * **Unified Log Suppression (`TRV_LOG_LEVEL`)**: Consolidated log suppression under `TRV_LOG_LEVEL` and simplified compiler logging (`d6f88e8df5`).

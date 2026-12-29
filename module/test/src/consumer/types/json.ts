@@ -8,7 +8,7 @@ import type { SuitesSummary } from '../types.ts';
 /**
  * Returns the entire result set as a single JSON document
  */
-@TestConsumer()
+@TestConsumer('json')
 export class JSONEmitter {
   #stream: Writable;
 

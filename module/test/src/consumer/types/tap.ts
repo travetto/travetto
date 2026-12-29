@@ -16,7 +16,7 @@ const SPACE = ' ';
 /**
  * TAP Format consumer
  */
-@TestConsumer()
+@TestConsumer('tap')
 export class TapEmitter implements TestConsumerShape {
   #count = 0;
   #enhancer: TestResultsEnhancer;
