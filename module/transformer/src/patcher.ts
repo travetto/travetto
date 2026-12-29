@@ -46,7 +46,7 @@ const isFunctionLike = (node: ts.Node): node is FunctionLikeNode =>
   ts.isFunctionExpression(node) ||
   ts.isArrowFunction(node);
 
-const LEADING_JSX_PRAGMA_PATTERN = /^\s*(?:\/\*\*?[^]*?@jsx[^\n*]*?\*\/\s*)+/;
+const LEADING_JSX_PRAGMA_PATTERN = /^\s*(?:\/\*(?:[^*]|\*(?!\/)){0,500}?@jsx[^\n*]{0,200}?\*\/\s*){1,16}/;
 
 /**
  * Patches transformed AST subtrees onto original source text via MagicString

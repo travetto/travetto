@@ -34,4 +34,14 @@ class PassportUtilSuite {
     assert.strictEqual(PassportUtil.decodeState(added)?.name, 'bob');
     assert.strictEqual(PassportUtil.decodeState<{ det: { age: number } }>(added)?.det.age, 20);
   }
+
+  @Test()
+  async verifyUnsafeKeyIgnored() {
+    const current = JSONUtil.toBase64({ name: 'bob' });
+    for (const unsafeKey of ['__proto__', 'constructor', 'prototype']) {
+      const updated = PassportUtil.addToState({ polluted: true }, current, unsafeKey);
+      assert.deepStrictEqual(PassportUtil.decodeState(updated), { name: 'bob' });
+      assert.strictEqual(({} as Record<string, unknown>).polluted, undefined);
+    }
+  }
 }

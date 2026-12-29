@@ -37,6 +37,9 @@ export class PassportUtil {
    */
   static addToState(state: string | UnknownRecord, current?: string | WebRequest, key?: string): string {
     const original = this.decodeState(current) ?? {};
+    if (key && isUnsafeProperty(key)) {
+      return this.encodeState(original)!;
+    }
     const toAdd: UnknownRecord = typeof state === 'string' ? JSONUtil.fromUTF8(state) : state;
     const base: UnknownRecord = key ? castTo((original[key] ??= {})) : original;
     for (const property of Object.keys(toAdd)) {
