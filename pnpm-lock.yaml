@@ -543,6 +543,9 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
+      '@travetto/registry':
+        specifier: workspace:^
+        version: link:../registry
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime

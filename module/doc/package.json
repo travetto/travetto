@@ -55,6 +55,7 @@
   },
   "dependencies": {
     "@travetto/manifest": "workspace:^",
+    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@types/markdown-it": "^14.2.0",

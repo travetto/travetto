@@ -20,9 +20,6 @@ export class CliCommandRegistryIndex implements RegistryIndex {
   }
 
   static get(cls: Class): CliCommandConfig {
-    if (!this.#instance.store.finalized(cls)) {
-      Registry.process([cls]);
-    }
     return this.#instance.store.get(cls).get();
   }
 

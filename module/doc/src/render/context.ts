@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { CliCommandRegistryIndex } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
+import { Registry } from '@travetto/registry';
 import { type Class, castKey, Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
@@ -108,6 +109,7 @@ export class RenderContext {
    * Resolve CLI command metadata for a class from cli:schema output.
    */
   resolveCliCommandFromClass(commandClass: Class): { name: string; description?: string } {
+    Registry.process([commandClass]);
     const { name } = CliCommandRegistryIndex.get(commandClass);
     const { description } = SchemaRegistryIndex.getConfig(commandClass);
     return { name, description };
