@@ -131,6 +131,10 @@ export interface SchemaClassConfig extends SchemaCoreConfig {
    * Is the class abstract
    */
   abstract?: boolean;
+  /**
+   * Source location [module, relativePath]
+   */
+  source?: [module: string, relativePath: string];
 }
 
 /**

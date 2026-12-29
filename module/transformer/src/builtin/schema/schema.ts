@@ -109,6 +109,7 @@ export class SchemaTransformer {
     }
 
     attrs.lines = MetadataRegistrationUtil.tag(state, node).lines;
+    attrs.source = state.getModuleIdentifier();
     if (CoreUtil.isAbstract(node)) {
       attrs.abstract = true;
     }

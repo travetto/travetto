@@ -28,6 +28,15 @@ export function registerFunction(input: Function, [module, relativePath]: [strin
 }
 
 /**
+ * Register a synthetic concrete type handle for an interface or type alias
+ * @private
+ */
+export function defineConcrete(input: Function, name: string, source: [string, string]): void {
+  Object.defineProperty(input, 'name', { value: name });
+  registerFunction(input, source);
+}
+
+/**
  * Read metadata
  */
 export function describeFunction(input: Function): FunctionMetadata;

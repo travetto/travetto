@@ -2,10 +2,16 @@ import * as ts from 'typescript/ast';
 
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
+import type { Import } from '../../types/shared.ts';
 import { DocUtil } from '../../util/doc.ts';
-import { MetadataRegistrationUtil } from './metadata.ts';
 
 const SRC = '@travetto/runtime/src/types.ts';
+const FUNCTION_SRC = '@travetto/runtime/src/function.ts';
+const DefineConcreteImportSymbol = Symbol();
+
+interface ConcreteState {
+  [DefineConcreteImportSymbol]?: Import;
+}
 
 /**
  * Providing support for concrete types
@@ -21,8 +27,9 @@ export class ConcreteTransformer {
     return DocUtil.hasDocTag(node, 'concrete') && DocUtil.readDocTag(node, 'concrete').length === 0;
   }
 
-  static #createConcreteFunction(state: TransformerState, name: string | ts.Identifier): ts.FunctionDeclaration {
+  static #createConcreteFunction(state: TransformerState & ConcreteState, name: string | ts.Identifier): void {
     const final = typeof name === 'string' ? name : state.getText(name);
+    state[DefineConcreteImportSymbol] ??= state.importFile(FUNCTION_SRC);
 
     const declaration = state.factory.createFunctionDeclaration(
       [state.factory.createToken(ts.SyntaxKind.ExportKeyword)],
@@ -38,25 +45,22 @@ export class ConcreteTransformer {
       declaration,
       state.factory.createExpressionStatement(
         state.factory.createCallExpression(
-          state.createAccess('Object', 'defineProperty'),
+          state.createAccess(state[DefineConcreteImportSymbol].identifier, 'defineConcrete'),
           undefined,
           undefined,
-          [declaration.name!, state.fromLiteral('name'), state.fromLiteral({ value: final })],
+          [declaration.name!, state.fromLiteral(final), state.getModuleIdentifier()],
           ts.NodeFlags.None
         )
       )
     ]);
-
-    return declaration;
   }
 
   /**
    * Handle concrete interface
    */
-  static onInterface(state: TransformerState, node: ts.InterfaceDeclaration): typeof node {
+  static onInterface(state: TransformerState & ConcreteState, node: ts.InterfaceDeclaration): typeof node {
     if (this.#isConcreteSimple(node)) {
-      const func = this.#createConcreteFunction(state, node.name);
-      MetadataRegistrationUtil.registerFunction(state, func);
+      this.#createConcreteFunction(state, node.name);
     }
     return node;
   }
@@ -64,10 +68,9 @@ export class ConcreteTransformer {
   /**
    * Handle type alias
    */
-  static onTypeAlias(state: TransformerState, node: ts.TypeAliasDeclaration): typeof node {
+  static onTypeAlias(state: TransformerState & ConcreteState, node: ts.TypeAliasDeclaration): typeof node {
     if (this.#isConcreteSimple(node)) {
-      const func = this.#createConcreteFunction(state, node.name);
-      MetadataRegistrationUtil.registerFunction(state, func);
+      this.#createConcreteFunction(state, node.name);
     }
     return node;
   }

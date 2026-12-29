@@ -67,12 +67,10 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
 
   register(...data: Partial<SuiteConfig>[]): SuiteConfig {
     if (!this.#config) {
-      const importName = Runtime.getImport(this.#cls);
       this.#config = asFull<SuiteConfig>({
         class: this.#cls,
         className: this.#cls.name,
         tags: [],
-        import: importName,
         tests: {},
         phaseHandlers: []
       });
@@ -85,12 +83,9 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
     const suite = this.register();
 
     if (!(method in this.#config.tests)) {
-      const importName = Runtime.getImport(this.#cls);
       const config = asFull<TestConfig>({
         class: this.#cls,
         tags: [],
-        declarationImport: importName,
-        import: importName,
         methodName: method
       });
       this.#config.tests[method] = config;
@@ -102,6 +97,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
   }
 
   finalize(parent?: SuiteConfig): void {
+    this.#config.import ||= Runtime.getImport(this.#cls);
     if (parent) {
       combineWithParent(this.#config, parent);
     }
@@ -117,13 +113,15 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
     }
 
     for (const test of Object.values(this.#config.tests)) {
+      test.import ||= this.#config.import;
+      test.declarationImport ||= this.#config.import;
       test.tags = [...new Set([...(test.tags ?? []), ...(this.#config.tags ?? [])])];
       const method = schema.getMethod(test.methodName);
       test.description ||= method.description;
       test.lineStart ??= method.lines?.[0] ?? 0;
       test.lineEnd ??= method.lines?.[1] ?? 0;
       test.lineBodyStart ??= method.lines?.[2] ?? 0;
-      test.sourceHash ??= TestModelUtil.computeSourceHash(test.declarationImport ?? this.#config.import, method.lines);
+      test.sourceHash ??= TestModelUtil.computeSourceHash(test.declarationImport, method.lines);
     }
   }
 

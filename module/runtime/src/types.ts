@@ -90,7 +90,7 @@ export const getConstructor = <T>(value: T): Class<T> => asConstructable<T>(valu
  * Get the class from an instance or class
  */
 export const getClass = <T = unknown>(target: Class | ClassInstance): Class<T> =>
-  isClass(target) ? castTo(target) : asConstructable<T>(target).constructor;
+  typeof target === 'function' ? castTo(target) : asConstructable<T>(target).constructor;
 
 const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
 export const isUnsafeProperty = (key: string): key is '__proto__' | 'prototype' | 'constructor' => UNSAFE_PROPERTIES.includes(key);
