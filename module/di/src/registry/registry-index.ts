@@ -1,5 +1,5 @@
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, getParentClass, isClass, toClassId, TypedObject } from '@travetto/runtime';
+import { type Class, castKey, castTo, getParentClass, isManagedClass, toClassId, TypedObject } from '@travetto/runtime';
 import { type SchemaFieldConfig, type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';
@@ -62,7 +62,7 @@ export class DependencyRegistryIndex implements RegistryIndex {
 
   async #resolveDependencyValue(dependency: Dependency, input: SchemaFieldConfig | SchemaParameterConfig, cls: Class): Promise<unknown> {
     try {
-      if (!isClass(input.type)) {
+      if (!isManagedClass(input.type)) {
         throw new InjectionError(`Expected complex type for dependency injection`, input.type);
       }
       const target: Class = dependency.target ?? input.type;

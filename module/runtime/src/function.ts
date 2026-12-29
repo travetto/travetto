@@ -22,7 +22,6 @@ export function markManagedClass(input: Function): void {
 
 /**
  * Check if a value is a framework-managed class
- * @private
  */
 export function isManagedClass(input: unknown): input is Class {
   return typeof input === 'function' && ManagedClassSymbol in input;

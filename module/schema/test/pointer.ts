@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { isClass } from '@travetto/runtime';
+import { isManagedClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
@@ -24,9 +24,9 @@ class PointerSuite {
   @Test()
   testTypeKinds() {
     const fields = SchemaRegistryIndex.get(Custom).getFields();
-    assert.ok(isClass(fields.pointer.type));
-    assert.ok(isClass(fields.plain.type));
-    assert.ok(isClass(fields.concrete.type));
+    assert.ok(isManagedClass(fields.pointer.type));
+    assert.ok(isManagedClass(fields.plain.type));
+    assert.ok(isManagedClass(fields.concrete.type));
   }
 
   @Test()

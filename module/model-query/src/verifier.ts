@@ -1,6 +1,6 @@
 /* eslint @typescript-eslint/no-unused-vars: ["error", { "args": "none"} ] */
 
-import { type Class, isClass, isPlainRecord, JSONUtil } from '@travetto/runtime';
+import { type Class, isManagedClass, isPlainRecord, JSONUtil } from '@travetto/runtime';
 import { SchemaRegistryIndex, type ValidationError, ValidationResultError } from '@travetto/schema';
 
 import { TypeUtil } from './internal/types.ts';
@@ -74,7 +74,7 @@ export class QueryVerifier {
       // If a simple operation
       if (type) {
         handler.onSimpleType(state.extend(key), type, value, field.array ?? false);
-      } else if (isClass(field.type)) {
+      } else if (isManagedClass(field.type)) {
         // Otherwise recurse
         const subClass = field.type;
         const subValue = value;

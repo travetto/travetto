@@ -1,5 +1,5 @@
 import { Registry, type RegistryAdapter, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Any, type Class, getConstructor, getParentClass, isClass, Runtime, RuntimeIndex } from '@travetto/runtime';
+import { type Any, type Class, getConstructor, getParentClass, isManagedClass, Runtime, RuntimeIndex } from '@travetto/runtime';
 import { type SchemaClassConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import type { CliCommandConfig, CliCommandShape, PreMainHandler } from '../types.ts';
@@ -73,7 +73,7 @@ export class CliCommandRegistryIndex implements RegistryIndex {
     }
 
     const found = this.#commandMapping.get(name)!;
-    const exported = Object.values(await Runtime.importFrom<Record<string, Class>>(found)).filter(isClass);
+    const exported = Object.values(await Runtime.importFrom<Record<string, Class>>(found)).filter(isManagedClass);
     const filtered = exported.reduce<Class[]>((classes, cls) => {
       const parent = getParentClass(cls);
       if (parent && !classes.includes(parent)) {

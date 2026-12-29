@@ -21,7 +21,7 @@ import {
   toConcrete,
   type UnknownRecord,
   isPlainRecord,
-  isClass,
+  isManagedClass,
   isRecord
 } from '@travetto/runtime';
 import { DataUtil, type Point, SchemaRegistryIndex } from '@travetto/schema';
@@ -128,9 +128,9 @@ export class MongoUtil {
         } else {
           throw new RuntimeError('Invalid id query');
         }
-      } else if ((isPlain && !firstKey.startsWith('$')) || isClass(value?.constructor)) {
+      } else if ((isPlain && !firstKey.startsWith('$')) || isManagedClass(value?.constructor)) {
         if (recursive) {
-          const nextBase = isClass(subField?.type) ? subField.type : undefined;
+          const nextBase = isManagedClass(subField?.type) ? subField.type : undefined;
           Object.assign(out, this.extractSimple(nextBase, value, `${subpath}.`, recursive));
         } else {
           out[subpath] = value;

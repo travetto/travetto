@@ -1,4 +1,4 @@
-import { type Class, type ClassInstance, getClass, isClass, type TimeSpan, TimeUtil } from '@travetto/runtime';
+import { type Class, type ClassInstance, getClass, type TimeSpan, TimeUtil } from '@travetto/runtime';
 
 import { AcceptInterceptor } from '../interceptor/accept.ts';
 import { ControllerRegistryIndex } from '../registry/registry-index.ts';
@@ -8,7 +8,7 @@ import type { WebInterceptor, WebInterceptorConfigInput } from '../types/interce
 function register(config: Partial<EndpointConfig | ControllerConfig>): EndpointDecorator {
   return function (target: Class | ClassInstance, property?: string, _?: EndpointFunctionDescriptor) {
     const adapter = ControllerRegistryIndex.getForRegister(getClass(target));
-    if (isClass(target)) {
+    if (typeof target === 'function') {
       adapter.register(config);
     } else {
       adapter.registerEndpoint(property!, config);

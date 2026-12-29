@@ -10,7 +10,7 @@ import {
   RuntimeError,
   type UnknownRecord,
   isRecord,
-  isClass
+  isManagedClass
 } from '@travetto/runtime';
 import { SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
 
@@ -223,7 +223,7 @@ export class ModelCrudUtil {
 
     for (const [key, field] of Object.entries(schema.fields)) {
       const currentField = castTo<UnknownRecord>(result)[key];
-      if (isClass(field.type) && !isCleanTarget(key) && currentField !== undefined && currentField !== null) {
+      if (isManagedClass(field.type) && !isCleanTarget(key) && currentField !== undefined && currentField !== null) {
         const fieldType = field.type;
         if (field.array && Array.isArray(currentField)) {
           let changed = false;
