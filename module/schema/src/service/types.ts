@@ -49,6 +49,10 @@ export interface SchemaCoreConfig {
    * Metadata that is related to the schema structure
    */
   metadata?: Record<symbol, unknown>;
+  /**
+   * Source line range [start, end, bodyStart?]
+   */
+  lines?: [start: number, end: number, bodyStart?: number];
 }
 
 /**
@@ -71,10 +75,6 @@ export interface SchemaMethodConfig extends SchemaCoreConfig {
    * The return type configuration
    */
   returnType?: SchemaBasicType;
-  /**
-   * Source line range [start, end, bodyStart?]
-   */
-  lines?: [start: number, end: number, bodyStart?: number];
 }
 
 /**
@@ -127,10 +127,6 @@ export interface SchemaClassConfig extends SchemaCoreConfig {
    * Are there any restrictions in the mapped type
    */
   mappedFields?: string[];
-  /**
-   * Source line range [start, end]
-   */
-  lines?: [start: number, end: number];
 }
 
 /**
