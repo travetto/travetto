@@ -31,7 +31,8 @@ A simple example would be:
 <cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/test/doc/example.ts">Source</a></cite>
 
 </figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> assert<span class="token punctuation">,</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
+    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert/strict'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Suite<span class="token punctuation">,</span> Test <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
 
 <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
 <span class="token keyword">class</span> <span class="token class-name">SimpleTest</span> <span class="token punctuation">{{'{'}}</span>
@@ -68,7 +69,8 @@ Test execution can be customized using additional decorators on individual test 
 <cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/test/doc/configuration.ts">Source</a></cite>
 
 </figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> assert<span class="token punctuation">,</span> ShouldThrow<span class="token punctuation">,</span> SkipIf<span class="token punctuation">,</span> SkipUnless<span class="token punctuation">,</span> Suite<span class="token punctuation">,</span> Test<span class="token punctuation">,</span> Timeout <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
+    <pre><code class="language-typescript"><span class="token keyword">import</span> assert <span class="token keyword">from</span> <span class="token string">'node:assert/strict'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> ShouldThrow<span class="token punctuation">,</span> SkipIf<span class="token punctuation">,</span> SkipUnless<span class="token punctuation">,</span> Suite<span class="token punctuation">,</span> Test<span class="token punctuation">,</span> Timeout <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/test'</span><span class="token punctuation">;</span>
 
 <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Suite</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
 <span class="token keyword">class</span> <span class="token class-name">ConfiguredSuite</span> <span class="token punctuation">{{'{'}}</span>
@@ -102,7 +104,7 @@ Test execution can be customized using additional decorators on individual test 
 
 <h2 id="assertions">Assertions</h2>
 
-Tests should import <code class="item method">assert</code> from <a class="module-link" routerLink="/docs/test" title="Declarative test framework">Testing</a>, which mirrors <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> (<code class="item method">assert()</code>, <code class="item method">ok</code>, <code class="item method">strictEqual</code>, <code class="item method">notStrictEqual</code>, <code class="item method">deepStrictEqual</code>, <code class="item method">notDeepStrictEqual</code>, <code class="item method">throws</code>, <code class="item method">doesNotThrow</code>, <code class="item method">rejects</code>, <code class="item method">doesNotReject</code>, <code class="item method">match</code>, <code class="item method">doesNotMatch</code>, <code class="item method">fail</code>, and <code class="item method">ifError</code>) with TAP assertion capture and source-expression diagnostics on failing <code class="item method">assert()</code> / <code class="item method">assert.ok()</code> calls.
+Tests use Node's built-in <a target="_blank" class="external-link" href="https://nodejs.org/api/assert.html">assert</a> module (<code class="item input">node:assert/strict</code>). During test execution, <a class="module-link" routerLink="/docs/test" title="Declarative test framework">Testing</a> transparently intercepts <code class="item input">node:assert/strict</code> (and <code class="item input">node:assert</code>) imports to provide TAP assertion capture and source-expression diagnostics on failing <code class="item method">assert()</code> / <code class="item method">assert.ok()</code> calls.
 
 <h2 id="running-tests">Running Tests</h2>
 

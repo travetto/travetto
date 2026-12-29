@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import * as client from 'openid-client';
 
 import { AuthenticationError } from '@travetto/auth';
 import { OidcAuthenticator, type OidcAuthenticatorOptions } from '@travetto/auth-web-oidc';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { type WebFilterContext, WebRequest, WebResponse } from '@travetto/web';
 
 function createContext(

@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import type { Any, Class } from '@travetto/runtime';
 import { SchemaValidator } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import {
   handleMcpRequest,

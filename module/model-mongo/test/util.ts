@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import type { IndexDescriptionInfo } from 'mongodb';
 
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { type BasicIdx, MongoUtil } from '../src/internal/util.ts';
 

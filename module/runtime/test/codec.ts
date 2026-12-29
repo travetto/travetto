@@ -1,7 +1,8 @@
+import assert from 'node:assert/strict';
 import { isUint8Array } from 'node:util/types';
 
 import { AsyncIterableHelper, type BinaryStream, CodecUtil, castTo, RuntimeError, BinaryUtil } from '@travetto/runtime';
-import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+import { Suite, Test, TestFixtures } from '@travetto/test';
 
 const addNewline = (input: string) => `${input}\n`;
 type Person = { name: string; age: string; city: string };

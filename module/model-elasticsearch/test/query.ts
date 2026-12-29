@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { Model } from '@travetto/model';
 import type { WhereClause } from '@travetto/model-query';
 import { Registry } from '@travetto/registry';
 import { isPlainRecord } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 import { ElasticsearchQueryUtil } from '@travetto/model-elasticsearch/src/internal/query.ts';
 

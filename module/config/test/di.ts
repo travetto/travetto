@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { DependencyRegistryIndex, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { CustomEmptySymbol, DbConfig, Empty } from './di-config.ts';
 

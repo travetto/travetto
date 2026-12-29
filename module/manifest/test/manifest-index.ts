@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -13,7 +14,7 @@ import {
   PackageUtil,
   path
 } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 function buildTestManifest(workspacePath: string): ManifestRoot {
   return {

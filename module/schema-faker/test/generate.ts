@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { faker } from '@faker-js/faker';
 
 import { Registry } from '@travetto/registry';
 import { CommonRegex, Field, Max, Min, Precision, Schema, Uuid } from '@travetto/schema';
 import { SchemaFaker } from '@travetto/schema-faker';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 @Schema()
 class Tag {

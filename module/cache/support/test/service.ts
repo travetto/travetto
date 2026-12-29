@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { Inject, Injectable } from '@travetto/di';
@@ -5,7 +6,7 @@ import type { ModelExpirySupport } from '@travetto/model';
 import { ModelIndexedUtil } from '@travetto/model-indexed';
 import { type Class, castTo } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 import { ModelSuite } from '@travetto/model/support/test/suite.ts';

@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 import {
   type BulkOperation,
   type BulkOperationSource,
@@ -17,7 +19,7 @@ import {
 import { Registry } from '@travetto/registry';
 import { castTo, type Class } from '@travetto/runtime';
 import { DiscriminatorField, Schema, Text, ValidationResultError } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Model()
 class BulkItem {

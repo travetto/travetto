@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { AuthVerifyInterceptor } from '@travetto/auth-web';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 const base = {
   applies: true,

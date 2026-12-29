@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { isClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 @Schema()
 export class OptionalAsUnion {

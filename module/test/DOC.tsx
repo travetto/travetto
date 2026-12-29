@@ -40,11 +40,9 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Assertions">
-      Tests should import {d.method('assert')} from {d.module('Test')}, which mirrors {d.library('NodeAssert')} ({d.method('assert()')},{' '}
-      {d.method('ok')}, {d.method('strictEqual')}, {d.method('notStrictEqual')}, {d.method('deepStrictEqual')},{' '}
-      {d.method('notDeepStrictEqual')}, {d.method('throws')}, {d.method('doesNotThrow')}, {d.method('rejects')}, {d.method('doesNotReject')}
-      , {d.method('match')}, {d.method('doesNotMatch')}, {d.method('fail')}, and {d.method('ifError')}) with TAP assertion capture and
-      source-expression diagnostics on failing {d.method('assert()')} / {d.method('assert.ok()')} calls.
+      Tests use Node's built-in {d.library('NodeAssert')} module ({d.input('node:assert/strict')}). During test execution,{' '}
+      {d.module('Test')} transparently intercepts {d.input('node:assert/strict')} (and {d.input('node:assert')}) imports to provide TAP
+      assertion capture and source-expression diagnostics on failing {d.method('assert()')} / {d.method('assert.ok()')} calls.
     </c.Section>
     <c.Section title="Running Tests">
       To run the tests you can either call the {d.module('Cli')} by invoking

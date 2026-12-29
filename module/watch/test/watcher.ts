@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { type ManifestContext, ManifestModuleUtil, ManifestUtil, PackageUtil, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { BaseWatcher, OutputWatcher, WorkspaceWatcher } from '@travetto/watch';
 
 async function nextBatch<T>(iterator: AsyncIterator<T[]>, timeoutMs = 5000): Promise<T[]> {

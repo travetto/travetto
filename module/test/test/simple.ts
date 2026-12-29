@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
-import { assert, AfterAll, AfterEach, BeforeAll, BeforeEach, ShouldThrow, SkipIf, Suite, Test, TestExecutionError } from '@travetto/test';
+import { AfterAll, AfterEach, BeforeAll, BeforeEach, ShouldThrow, SkipIf, Suite, Test, TestExecutionError } from '@travetto/test';
 
 let a: unknown = 0;
 a = 1;

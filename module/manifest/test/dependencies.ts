@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { getManifestContext, PackageModuleVisitor, PackageUtil, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 async function writePackageJson(directory: string, content: Record<string, unknown>): Promise<void> {
   await fs.promises.mkdir(directory, { recursive: true });

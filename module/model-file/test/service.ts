@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
 import { DependencyRegistryIndex } from '@travetto/di';
 import { ModelRegistryIndex } from '@travetto/model';
 import { FileModelConfig, FileModelService } from '@travetto/model-file';
 import { TimeUtil } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { ModelBasicSuite } from '@travetto/model/support/test/basic.ts';
 import { ModelBlobSuite } from '@travetto/model/support/test/blob.ts';

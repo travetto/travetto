@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { isPlainRecord, Util } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 export class UtilTest {
@@ -248,7 +250,7 @@ export class UtilTest {
 
     // The first frame should point back to this file
     assert(parts[0].filename.endsWith('runtime/test/util.ts'));
-    assert.strictEqual(parts[0].line, 236);
+    assert.strictEqual(parts[0].line, 238);
     assert.strictEqual(parts[0].column, 17);
   }
 

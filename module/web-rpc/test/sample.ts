@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict';
+
 import { type BinaryArray, BinaryUtil, CodecUtil, JSONUtil, RuntimeError, Util } from '@travetto/runtime';
 import { Specifier } from '@travetto/schema';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { Body, Controller, Delete, Get, Post, Put } from '@travetto/web';
 
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';

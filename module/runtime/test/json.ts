@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { AsyncIterableHelper, CodecUtil, JSONUtil } from '@travetto/runtime';
-import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+import { Suite, Test, TestFixtures } from '@travetto/test';
 
 const addNewline = (input: string) => `${input}\n`;
 

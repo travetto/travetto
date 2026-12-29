@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { isRecord } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import './controller.ts'; // Ensure imported
 import { BaseWebSuite } from './base.ts';

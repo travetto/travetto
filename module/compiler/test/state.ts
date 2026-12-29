@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import * as tss from 'typescript/sync';
 
 import { ManifestIndex, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { TransformerManager } from '@travetto/transformer';
 
 import { CompilerEmitUtil } from '../src/emit.ts';

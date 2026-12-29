@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 import { Model } from '../../src/registry/decorator.ts';
 import type { ModelBulkSupport } from '../../src/types/bulk.ts';

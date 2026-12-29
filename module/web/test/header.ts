@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 import type { Cookie } from '../src/types/cookie.ts';
 import { WebHeaders } from '../src/types/headers.ts';

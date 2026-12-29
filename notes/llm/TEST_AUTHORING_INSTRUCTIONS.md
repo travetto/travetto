@@ -162,10 +162,10 @@ class MyTest {
 
 ## Assertions
 
-Tests import `assert` from `@travetto/test` (never `node:assert` or `node:assert/strict`). It mirrors `node:assert/strict` (callable `assert(...)`, `ok`, `strictEqual`, `notStrictEqual`, `deepStrictEqual`, `notDeepStrictEqual`, `equal`, `notEqual`, `deepEqual`, `notDeepEqual`, `throws`, `doesNotThrow`, `rejects`, `doesNotReject`, `match`, `doesNotMatch`, `fail`, `ifError`) with TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
+Tests import `assert` directly from `node:assert/strict`. During test execution, `@travetto/test` transparently intercepts `node:assert/strict` (and `node:assert`) imports to provide TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
 
 ```ts
-import { assert } from '@travetto/test';
+import assert from 'node:assert/strict';
 
 // Basic assertions
 assert(value);
@@ -217,7 +217,9 @@ checkArgs(result: ParsedArgs, expected: Record<string, unknown>) {
 Simple tests with no external dependencies:
 
 ```ts
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 export class UtilTest {
@@ -234,7 +236,9 @@ export class UtilTest {
 Tests that need the DI/registry system initialized:
 
 ```ts
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { Registry } from '@travetto/registry';
 import { DependencyRegistryIndex } from '@travetto/di';
 
@@ -258,7 +262,9 @@ class ServiceTest {
 When tests need `@Inject()` fields populated automatically:
 
 ```ts
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 import { Inject } from '@travetto/di';
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';
 
@@ -476,7 +482,9 @@ When creating a new reusable test suite (e.g., for a new model contract):
 Place in `module/<name>/support/test/<feature>.ts`:
 
 ```ts
-import { assert, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Test } from '@travetto/test';
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 
 export abstract class ModelFeatureSuite extends BaseModelSuite<MyServiceType> {
@@ -597,7 +605,7 @@ async validateInput() {
 1. **One suite per file** — each test file typically contains one `@Suite()` class, sometimes more for closely related scenarios.
 2. **Descriptive test names** — use `@Test('description')` or rely on method names that read as behavior descriptions.
 3. **Async by default** — all test methods should be `async`, even if synchronous, for consistency.
-4. **Import assert from `@travetto/test`** — always `import { assert, ... } from '@travetto/test'` in tests, never `node:assert` or `node:assert/strict`.
+4. **Import assert from `node:assert/strict`** — always `import assert from 'node:assert/strict'` in tests (never loose `node:assert`).
 5. **Registry init** — if tests involve DI, schema, or model registries, call `await Registry.init()` in `@BeforeAll()`.
 6. **Schema `from()`** — use `MyModel.from({...})` to construct schema-bound objects in tests.
 7. **Clean up after yourself** — shared suites use `@ModelSuite` for automatic cleanup; standalone tests should manually clean up resources.

@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import { AuthModelUtil } from '@travetto/auth-model';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 export class UtilTest {

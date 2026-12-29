@@ -1,4 +1,6 @@
-import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 
 @Suite()
 class ConfiguredSuite {

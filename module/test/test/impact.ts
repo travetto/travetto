@@ -1,9 +1,10 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
 import { ManifestIndex, type ManifestRoot, path } from '@travetto/manifest';
 import { AsyncQueue } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import type { OutputChangeEvent } from '@travetto/watch';
 
 import { CumulativeSummaryConsumer } from '../src/consumer/types/cumulative.ts';

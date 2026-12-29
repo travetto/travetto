@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { type AuthConfig, type AuthContext, AuthenticationError, type Authenticator } from '@travetto/auth';
 import { DependencyRegistryIndex, Inject, InjectableFactory } from '@travetto/di';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { Controller, type Cookie, CookieJar, Get, Post, type WebHeaders, WebResponse } from '@travetto/web';
 
 import { InjectableSuite } from '@travetto/di/support/test/suite.ts';

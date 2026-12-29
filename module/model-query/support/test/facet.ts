@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+
 import type { ModelCrudSupport } from '@travetto/model';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { BaseModelSuite } from '@travetto/model/support/test/base.ts';
 

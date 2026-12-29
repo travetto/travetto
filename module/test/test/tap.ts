@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 import { CONSOLE_ENHANCER } from '../src/consumer/enhancer.ts';
 import { TapEmitter } from '../src/consumer/types/tap.ts';

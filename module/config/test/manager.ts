@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
+
 import { Config, type ConfigSource, ConfigurationService, MemoryConfigSource } from '@travetto/config';
 import { DependencyRegistryIndex, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { Env, type UnknownRecord } from '@travetto/runtime';
 import { ValidationResultError } from '@travetto/schema';
-import { assert, BeforeEach, Suite, Test } from '@travetto/test';
+import { BeforeEach, Suite, Test } from '@travetto/test';
 
 @Config('ignore')
 class TestConfig {

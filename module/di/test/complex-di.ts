@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
 import { Registry } from '@travetto/registry';
 import { asFull, toConcrete } from '@travetto/runtime';
-import { assert, BeforeEach, Suite, Test } from '@travetto/test';
+import { BeforeEach, Suite, Test } from '@travetto/test';
 
 abstract class Common {}
 @Injectable()

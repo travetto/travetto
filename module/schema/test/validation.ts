@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { Registry } from '@travetto/registry';
 import { asFull, castTo } from '@travetto/runtime';
 import { SchemaRegistryIndex, SchemaValidator, type ValidationError, ValidationResultError } from '@travetto/schema';
-import { assert, BeforeAll, ShouldThrow, Suite, Test } from '@travetto/test';
+import { BeforeAll, ShouldThrow, Suite, Test } from '@travetto/test';
 
 import { Accessors } from './models/binding.ts';
 import {

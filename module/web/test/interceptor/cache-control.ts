@@ -1,4 +1,6 @@
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 import { CacheControl, Controller, Get, Patch, SetHeaders, WebResponse } from '@travetto/web';
 
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';

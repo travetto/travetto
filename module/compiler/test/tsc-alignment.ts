@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { type ManifestContext, type ManifestRoot, ManifestUtil, path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 import { WorkspaceWatcher } from '@travetto/watch';
 
 import { Compiler } from '../src/compiler.ts';

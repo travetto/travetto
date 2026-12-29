@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 
 import { BinaryMetadataUtil, BinaryUtil } from '@travetto/runtime';
-import { assert, Suite, Test, TestFixtures } from '@travetto/test';
+import { Suite, Test, TestFixtures } from '@travetto/test';
 
 @Suite()
 export class BinaryMetadataUtilSuite {

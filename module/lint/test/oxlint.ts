@@ -1,10 +1,11 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 
 import { path } from '@travetto/manifest';
 import { ExecUtil, RuntimeIndex } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { baseOxlintConfig } from '../support/oxlint.ts';
 

@@ -1,8 +1,10 @@
+import assert from 'node:assert/strict';
+
 import { OpenapiVisitor } from '@travetto/openapi';
 import { Registry } from '@travetto/registry';
 import { BinaryUtil } from '@travetto/runtime';
 import { IsPrivate } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 import { Controller, ControllerVisitUtil, Delete, Get, Head, Patch, Post, Put, QueryParam } from '@travetto/web';
 
 import { TestUser } from './model.ts';

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -5,7 +6,7 @@ import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
 import { path } from '@travetto/manifest';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { ImportManager } from '../src/importer.ts';
 import { SimpleResolver } from '../src/resolver/service.ts';

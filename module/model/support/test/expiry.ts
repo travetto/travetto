@@ -1,7 +1,8 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { type TimeSpan, TimeUtil } from '@travetto/runtime';
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { NotFoundError } from '../../src/error/not-found.ts';
 import { ExpiresAt, Model } from '../../src/registry/decorator.ts';

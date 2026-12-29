@@ -25,7 +25,8 @@ A simple example would be:
 
 **Code: Example Test Suite**
 ```typescript
-import { assert, Suite, Test } from '@travetto/test';
+import assert from 'node:assert/strict';
+import { Suite, Test } from '@travetto/test';
 
 @Suite()
 class SimpleTest {
@@ -57,7 +58,8 @@ Test execution can be customized using additional decorators on individual test 
 
 **Code: Configured Test Execution**
 ```typescript
-import { assert, ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
+import assert from 'node:assert/strict';
+import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 
 @Suite()
 class ConfiguredSuite {
@@ -90,7 +92,7 @@ class ConfiguredSuite {
 ```
 
 ## Assertions
-Tests should import `assert` from [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework"), which mirrors [assert](https://nodejs.org/api/assert.html) (`assert()`, `ok`, `strictEqual`, `notStrictEqual`, `deepStrictEqual`, `notDeepStrictEqual`, `throws`, `doesNotThrow`, `rejects`, `doesNotReject`, `match`, `doesNotMatch`, `fail`, and `ifError`) with TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
+Tests use Node's built-in [assert](https://nodejs.org/api/assert.html) module (`node:assert/strict`). During test execution, [Testing](https://github.com/travetto/travetto/tree/main/module/test#readme "Declarative test framework") transparently intercepts `node:assert/strict` (and `node:assert`) imports to provide TAP assertion capture and source-expression diagnostics on failing `assert()` / `assert.ok()` calls.
 
 ## Running Tests
 To run the tests you can either call the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework") by invoking

@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import type tty from 'node:tty';
 
-import { assert, Suite, Test } from '@travetto/test';
+import { Suite, Test } from '@travetto/test';
 
 import { Terminal, WAIT_TOKEN } from '../src/terminal.ts';
 import { TerminalUtil } from '../src/util.ts';

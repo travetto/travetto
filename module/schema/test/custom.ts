@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
 import { Registry } from '@travetto/registry';
 import { Schema, SchemaValidator, ValidationResultError, Validator } from '@travetto/schema';
-import { assert, BeforeAll, Suite, Test } from '@travetto/test';
+import { BeforeAll, Suite, Test } from '@travetto/test';
 
 @Schema()
 @Validator((user: User) => {

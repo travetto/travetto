@@ -1,4 +1,8 @@
-import { assert, AssertionError, Suite, Test } from '@travetto/test';
+// oxlint-disable-next-line no-restricted-imports
+import looseAssert from 'node:assert';
+import assert, { AssertionError, strictEqual } from 'node:assert/strict';
+
+import { Suite, Test } from '@travetto/test';
 
 import { AssertCapture } from '@travetto/test/src/assert/capture.ts';
 import { AssertCheck } from '@travetto/test/src/assert/check.ts';
@@ -114,6 +118,8 @@ class AssertSuite {
     assert.match('hello world', /world/);
     assert.doesNotMatch('hello world', /xyz/);
     assert.ifError(undefined);
+    strictEqual(2, 2);
+    looseAssert.equal(1, '1');
     assert.throws(() => assert.fail('boom'), AssertionError);
     assert.doesNotThrow(() => 'ok');
 
@@ -124,6 +130,7 @@ class AssertSuite {
     assert(captured.some(item => item.operator === 'notDeepEqual'));
     assert(captured.some(item => item.operator === 'notDeepStrictEqual'));
     assert(captured.some(item => item.operator === 'ifError'));
+    assert(captured.some(item => item.operator === 'strictEqual'));
     assert(captured.some(item => item.operator === 'fail'));
   }
 
