@@ -83,7 +83,7 @@ export class SuiteRegistryIndex implements RegistryIndex {
     } else {
       // Else lookup directly
       if (methodNames.length) {
-        const cls = this.getValidClasses().find(type => Runtime.getImport(type) === imp && type.name === className);
+        const cls = this.getValidClasses().find(type => SchemaRegistryIndex.resolveImport(type) === imp && type.name === className);
         if (!cls) {
           throw new RuntimeError('Unable to find suite for class', { details: { import: imp, className } });
         }
@@ -91,7 +91,7 @@ export class SuiteRegistryIndex implements RegistryIndex {
         const tests = sortedTests(suite).filter(config => methodNames.includes(config.methodName));
         return [{ suite, tests }];
       } else if (className) {
-        const cls = this.getValidClasses().find(type => Runtime.getImport(type) === imp && type.name === className)!;
+        const cls = this.getValidClasses().find(type => SchemaRegistryIndex.resolveImport(type) === imp && type.name === className)!;
         if (!cls) {
           throw new RuntimeError('Unable to find suite for class', { details: { import: imp, className } });
         }

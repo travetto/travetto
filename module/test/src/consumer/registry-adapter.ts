@@ -1,7 +1,9 @@
 import path from 'node:path';
 
+import { ManifestModuleUtil } from '@travetto/manifest';
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct, describeFunction, type UnknownRecord } from '@travetto/runtime';
+import { type Class, classConstruct, type UnknownRecord } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { TestConsumerConfig, TestConsumerShape } from './types.ts';
 
@@ -17,17 +19,22 @@ export class TestConsumerRegistryAdapter implements RegistryAdapter<TestConsumer
   }
 
   register(...data: Partial<TestConsumerConfig>[]): TestConsumerConfig {
-    const desc = describeFunction(this.#cls);
     this.config ??= {
       cls: this.#cls,
-      type: desc.module?.includes('@travetto') ? path.basename(desc.modulePath) : desc.import
+      type: ''
     };
     Object.assign(this.config, ...data);
     return this.config;
   }
 
   finalize(): void {
-    // Do nothing for now
+    if (!this.config.type) {
+      const schema = SchemaRegistryIndex.getConfig(this.#cls);
+      const modulePath = schema.relativePath ? ManifestModuleUtil.withoutSourceExtension(schema.relativePath) : '';
+      this.config.type = schema.module?.includes('@travetto')
+        ? path.basename(modulePath)
+        : SchemaRegistryIndex.resolveImport(this.#cls);
+    }
   }
 
   get(): TestConsumerConfig {

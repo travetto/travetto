@@ -3,7 +3,6 @@ import {
   type ClassInstance,
   castTo,
   ConsoleManager,
-  describeFunction,
   Env,
   getConstructor,
   Runtime,
@@ -90,8 +89,6 @@ export function CliProfilesFlag(config: CliFlagOptions = {}) {
 export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'command' } = { scope: 'current' }) {
   return function (instance: ClassInstance, property: string): void {
     const cls = getConstructor(instance);
-    const description = describeFunction(cls) ?? {};
-    const commandModule = description.module;
 
     SchemaRegistryIndex.getForRegister(cls).registerField(property, {
       ...CliParseUtil.buildAliases(config, Env.TRV_MODULE.key),
@@ -103,6 +100,7 @@ export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'co
     SchemaRegistryIndex.getForRegister(cls).register({
       validators: [
         async (cmd: CliCommandShape): Promise<ValidationError | undefined> => {
+          const commandModule = SchemaRegistryIndex.getConfig(cls).module!;
           const typed: typeof cmd & { [property]?: string } = castTo(cmd);
           const providedModule = typed[property];
           const runModule = (config.scope === 'command' ? commandModule : providedModule) || Runtime.main.name;
@@ -125,6 +123,7 @@ export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'co
     });
 
     CliCommandRegistryIndex.registerPreMain<typeof instance>(cls, 5, cmd => {
+      const commandModule = SchemaRegistryIndex.getConfig(cls).module!;
       const typed: typeof cmd & { [property]?: string } = cmd;
       const providedModule = typed[property];
       const runModule = (config.scope === 'command' ? commandModule : providedModule) || Runtime.main.name;

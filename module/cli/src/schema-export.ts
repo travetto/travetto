@@ -1,4 +1,4 @@
-import { type Class, describeFunction } from '@travetto/runtime';
+import type { Class } from '@travetto/runtime';
 import { type SchemaInputConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { CliCommandRegistryIndex } from './registry/registry-index.ts';
@@ -89,7 +89,7 @@ export class CliSchemaExportUtil {
     const args = (schema.methods.main?.parameters ?? []).map(value => this.processInput(value));
     return {
       name: config.name,
-      module: describeFunction(config.cls).module,
+      module: schema.module!,
       description: schema.description,
       flags: flags.filter(value => value.flagNames && value.flagNames.length > 0),
       args,
