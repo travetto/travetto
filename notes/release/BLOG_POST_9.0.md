@@ -28,7 +28,7 @@ The bundler module (`@travetto/pack`) has moved from Rollup to Rolldown. On top 
 
 ### Leaning on NodeJS & TypeScript
 
-Continuing the trend from previous releases, several custom compile-time conveniences have been retired in favor of standard platform features. The custom assert AST transformer is gone; tests can keep using `node:assert`, though importing `assert` from `@travetto/test` is encouraged for its matching API and assert-level reporting. CLI argument parsing has moved to `node:util`'s `parseArgs`, `.env` loading uses `process.loadEnvFile()`, and debugging relies on regular VS Code breakpoints rather than a compile-time debug-entry transform. The hidden `path` import rewriter is also gone in favor of explicit `node:path` imports.
+Continuing the trend from previous releases, several custom compile-time conveniences have been retired in favor of standard platform features. The custom assert AST transformer is gone; tests simply import standard `node:assert/strict` (or `node:assert`), and `@travetto/test` hooks those imports at runtime for assert-level reporting and readable failure messages on `assert()` calls. CLI argument parsing has moved to `node:util`'s `parseArgs`, `.env` loading uses `process.loadEnvFile()`, and debugging relies on regular VS Code breakpoints rather than a compile-time debug-entry transform. The hidden `path` import rewriter is also gone in favor of explicit `node:path` imports.
 
 ### Full-Text Search
 
@@ -57,7 +57,7 @@ If you are upgrading from 8.0, here are the main things to update:
 - Bump TypeScript to `^7.1.2` and extend `@travetto/transformer/tsconfig.trv.json` in `tsconfig.json` (or run `npx trv-sync-tsconfig` in a monorepo).
 - Rename `__index__.ts` files to `index.ts`, add explicit `.ts`/`.tsx` extensions to local imports, and mark type-only imports with `import type`.
 - Update any scripts referencing `.trv_output` to use `dist/`.
-- From the 8.1 changes: swap `@View` for `Pick`/`Omit`, remove `idSource`/`idGenerator`/`no-generate`, generate local TLS certs with `trv web:tls-dev`, and consider switching `node:assert` imports to `assert` from `@travetto/test` for assert-level reporting.
+- From the 8.1 changes: swap `@View` for `Pick`/`Omit`, remove `idSource`/`idGenerator`/`no-generate`, generate local TLS certs with `trv web:tls-dev`, and switch `node:assert` imports to `node:assert/strict`.
 
 For the full commit-level breakdown, see the [9.0](https://github.com/travetto/travetto/blob/main/notes/release/RELEASE_NOTES_9.0.md) and [8.1](https://github.com/travetto/travetto/blob/main/notes/release/RELEASE_NOTES_8.1.md) release notes on GitHub.
 
