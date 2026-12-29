@@ -3,8 +3,8 @@ import { type Class as ClassType, castTo, TypedObject } from '@travetto/runtime'
 import { type JSXComponentFunction as CompFn, createElement, type JSXElement } from '../support/jsx-runtime.ts';
 import type { LIBRARIES } from './mapping/library.ts';
 import type { MODULES } from './mapping/module.ts';
-import { DocFileUtil } from './util/file.ts';
 import { PackageDocUtil } from './util/package.ts';
+import { DocSymbolUtil } from './util/symbol.ts';
 import type { CodeProps, CodeSourceInput, RunConfig } from './util/types.ts';
 
 type InstallProps = { title: string; pkg: string };
@@ -112,7 +112,7 @@ function CodeLinker(titleOrNode: string | JSXElement, src?: string | Function, s
   let props: CodeLinkProps;
   if (typeof titleOrNode === 'string') {
     if (typeof src === 'function') {
-      const resolved = DocFileUtil.resolveSymbolFromStack(src.name) ?? src;
+      const resolved = DocSymbolUtil.resolveSymbolFromStack(src.name) ?? src;
       props = {
         title: titleOrNode,
         src: resolved,
