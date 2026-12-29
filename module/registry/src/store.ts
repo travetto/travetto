@@ -1,5 +1,6 @@
 import { type Class, castTo, getParentClass, RuntimeError, toClassId } from '@travetto/runtime';
 
+import { Registry } from './registry.ts';
 import type { RegistrationMethods, RegistryAdapter, RegistrySimpleStore } from './types.ts';
 
 /**
@@ -36,6 +37,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     if (!this.#adapters.has(cls)!) {
       const adapter = new this.#adapterCls(cls);
       this.#adapters.set(cls, adapter);
+      Registry.markPending(cls);
     }
 
     return castTo(this.#adapters.get(cls));

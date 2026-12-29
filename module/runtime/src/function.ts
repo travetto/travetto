@@ -9,8 +9,6 @@ export type FunctionMetadata = {
 
 const MetadataSymbol = Symbol();
 
-const pending = new Set<Function>([]);
-
 /**
  * Initialize the meta data for a function/class
  * @param input Class or function to register
@@ -26,17 +24,7 @@ export function registerFunction(input: Function, [module, relativePath]: [strin
     module,
     modulePath
   };
-  pending.add(input);
   Object.defineProperty(input, MetadataSymbol, { value: metadata });
-}
-
-/**
- * Flush all pending function registers
- */
-export function flushPendingFunctions(): Function[] {
-  const functions = [...pending];
-  pending.clear();
-  return functions;
 }
 
 /**
