@@ -1,5 +1,5 @@
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, Runtime, RuntimeError } from '@travetto/runtime';
+import { type Class, RuntimeError } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';
@@ -69,7 +69,7 @@ export class SuiteRegistryIndex implements RegistryIndex {
       // If we only have a line number
       const line = parseInt(className, 10);
       const suites = this.getValidClasses()
-        .filter(cls => Runtime.getImport(cls) === imp)
+        .filter(cls => SchemaRegistryIndex.resolveImport(cls) === imp)
         .map(cls => this.getConfig(cls));
       const suite = suites.find(config => line >= config.lineStart && line <= config.lineEnd);
 

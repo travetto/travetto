@@ -54,6 +54,11 @@ export class SchemaRegistryIndex implements RegistryIndex {
     return this.#instance.store.get(cls);
   }
 
+  static resolveImport(cls: Class): string {
+    const { module, relativePath } = this.#instance.store.get(cls).get();
+    return `${module}/${relativePath}`;
+  }
+
   static getOptional(cls: Class): Omit<SchemaRegistryAdapter, RegistrationMethods> | undefined {
     return this.#instance.store.getOptional(cls);
   }

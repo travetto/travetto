@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, getConstructor, Runtime, RuntimeError, safeAssign } from '@travetto/runtime';
+import { asFull, type Class, getConstructor, RuntimeError, safeAssign } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';
@@ -97,7 +97,7 @@ export class SuiteRegistryAdapter implements RegistryAdapter<SuiteConfig> {
   }
 
   finalize(parent?: SuiteConfig): void {
-    this.#config.import ||= Runtime.getImport(this.#cls);
+    this.#config.import ||= SchemaRegistryIndex.resolveImport(this.#cls);
     if (parent) {
       combineWithParent(this.#config, parent);
     }

@@ -133,7 +133,7 @@ export class ConfigurationService {
           const originalMessage = error.message;
           error.message = `Failed to construct ${classId} as validation errors have occurred`;
           error.stack = error.stack?.replace(originalMessage, error.message);
-          const imp = Runtime.getImport(cls);
+          const imp = SchemaRegistryIndex.resolveImport(cls);
           Object.defineProperty(error, 'details', { value: { class: classId, import: imp, ...(error.details ?? {}) } });
         }
         throw error;
