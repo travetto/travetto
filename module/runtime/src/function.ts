@@ -48,15 +48,6 @@ export function defineConcrete(input: Function, name: string, [module, relativeP
 }
 
 /**
- * Legacy alias for `markManagedClass` kept so pre-compiled toolchain packages can bootstrap.
- * @deprecated
- * @private
- */
-export function registerFunction(input: Function, [module, relativePath]: [string, string]): void {
-  markManagedClass(input, { module, relativePath });
-}
-
-/**
  * Read metadata
  */
 export function describeFunction(input: Function): FunctionMetadata;
