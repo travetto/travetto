@@ -1,5 +1,4 @@
-import { Registry } from '@travetto/registry';
-import { JSONUtil } from '@travetto/runtime';
+import { JSONUtil, Registry } from '@travetto/runtime';
 import { SchemaValidator } from '@travetto/schema';
 
 import { LocationAware } from './custom-type-usage.ts';

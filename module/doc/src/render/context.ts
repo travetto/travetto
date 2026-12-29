@@ -2,8 +2,7 @@ import path from 'node:path';
 
 import { CliCommandRegistryIndex } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
-import { Registry } from '@travetto/registry';
-import { type Class, castKey, Runtime, RuntimeIndex } from '@travetto/runtime';
+import { type Class, castKey, Runtime, RuntimeIndex, Registry } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { createElement, JSXRuntimeTag } from '../../support/jsx-runtime.ts';

@@ -1,5 +1,4 @@
-import { Registry, type RegistryAdapter, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import type { Class } from '@travetto/runtime';
+import { type Class, Registry, type RegistryAdapter, type RegistryIndex, RegistryIndexStore } from '@travetto/runtime';
 
 interface Group {
   class: Class;

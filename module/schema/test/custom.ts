@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import timers from 'node:timers/promises';
 
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { Schema, SchemaValidator, ValidationResultError, Validator } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

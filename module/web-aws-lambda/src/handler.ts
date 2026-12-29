@@ -2,8 +2,7 @@ import type lambda from 'aws-lambda';
 
 import { ConfigurationService } from '@travetto/config';
 import { DependencyRegistryIndex, Inject, Injectable } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { ConsoleManager, Runtime } from '@travetto/runtime';
+import { ConsoleManager, Runtime, Registry } from '@travetto/runtime';
 import type { StandardWebRouter } from '@travetto/web';
 
 import { AwsLambdaWebUtil } from './util.ts';

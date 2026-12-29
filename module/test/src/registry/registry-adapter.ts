@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { asFull, type Class, getConstructor, RuntimeError, safeAssign } from '@travetto/runtime';
+import { asFull, type Class, getConstructor, RuntimeError, safeAssign, type RegistryAdapter } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import type { SuiteConfig } from '../model/suite.ts';

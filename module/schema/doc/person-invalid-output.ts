@@ -1,5 +1,4 @@
-import { Registry } from '@travetto/registry';
-import { JSONUtil } from '@travetto/runtime';
+import { JSONUtil, Registry } from '@travetto/runtime';
 
 import { validate } from './person-binding-invalid.ts';
 

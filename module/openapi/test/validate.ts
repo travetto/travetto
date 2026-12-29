@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { DependencyRegistryIndex } from '@travetto/di';
 import { OpenApiService } from '@travetto/openapi';
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
 import './validate-source/user-controller.ts';

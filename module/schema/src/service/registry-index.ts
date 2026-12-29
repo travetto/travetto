@@ -1,5 +1,15 @@
-import { type RegistrationMethods, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, classConstruct, getParentClass, RuntimeError } from '@travetto/runtime';
+import {
+  type Class,
+  castKey,
+  castTo,
+  classConstruct,
+  getParentClass,
+  RuntimeError,
+  type RegistrationMethods,
+  Registry,
+  type RegistryIndex,
+  RegistryIndexStore
+} from '@travetto/runtime';
 
 import { type SchemaDiscriminatedInfo, SchemaRegistryAdapter } from './registry-adapter.ts';
 import type { SchemaClassConfig, SchemaFieldConfig } from './types.ts';

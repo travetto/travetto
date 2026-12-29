@@ -1,5 +1,4 @@
-import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, castTo, classConstruct, markManagedClass, safeAssign } from '@travetto/runtime';
+import { type Class, castTo, classConstruct, markManagedClass, safeAssign, type RegistryAdapter } from '@travetto/runtime';
 import { CONSTRUCTOR_PROPERTY, SchemaRegistryIndex } from '@travetto/schema';
 
 import { getDefaultQualifier, type InjectableCandidate, type InjectableConfig } from '../types.ts';

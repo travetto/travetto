@@ -54,7 +54,6 @@
     "@travetto/model": "workspace:^",
     "@travetto/model-indexed": "workspace:^",
     "@travetto/model-query": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@travetto/worker": "workspace:^"

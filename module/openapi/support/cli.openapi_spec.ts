@@ -3,8 +3,7 @@ import path from 'node:path';
 
 import { CliCommand, type CliCommandShape, CliModuleFlag } from '@travetto/cli';
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { Env, JSONUtil } from '@travetto/runtime';
+import { Env, JSONUtil, Registry } from '@travetto/runtime';
 
 /**
  * Generate the OpenAPI specification for the selected module.

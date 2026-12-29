@@ -6,8 +6,7 @@ import type debug from 'debug';
 import type { HttpError } from 'http-errors';
 
 import { DependencyRegistryIndex, Inject, Injectable, InjectableFactory } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { castTo } from '@travetto/runtime';
+import { castTo, Registry } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
 class Item {

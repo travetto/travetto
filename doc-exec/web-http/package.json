@@ -7,7 +7,6 @@
     "@travetto/cli": "workspace:^",
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/web-http": "workspace:^"
   },

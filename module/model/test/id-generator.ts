@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Model, ModelCrudUtil, ModelRegistryIndex } from '@travetto/model';
-import { Registry } from '@travetto/registry';
-import { castTo } from '@travetto/runtime';
+import { castTo, Registry } from '@travetto/runtime';
 import { Generator, Match, Schema, SchemaValidator, Uuid, ValidationResultError } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 

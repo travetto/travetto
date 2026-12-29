@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { MappingTypeMapping } from '@elastic/elasticsearch/api/types';
 
 import { Model } from '@travetto/model';
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { Currency, Float, Integer, Precision, Schema, Text } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

@@ -1,5 +1,14 @@
-import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, getParentClass, isManagedClass, TypedObject } from '@travetto/runtime';
+import {
+  type Class,
+  castKey,
+  castTo,
+  getParentClass,
+  isManagedClass,
+  TypedObject,
+  Registry,
+  type RegistryIndex,
+  RegistryIndexStore
+} from '@travetto/runtime';
 import { type SchemaFieldConfig, type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';

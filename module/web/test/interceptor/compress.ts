@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { brotliDecompressSync, createGunzip, gunzipSync, inflateSync } from 'node:zlib';
 
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { type BinaryType, BinaryUtil, CodecUtil } from '@travetto/runtime';
+import { type BinaryType, BinaryUtil, CodecUtil, Registry } from '@travetto/runtime';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 import { CompressInterceptor, WebRequest, WebResponse } from '@travetto/web';
 

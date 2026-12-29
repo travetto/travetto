@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { MongoModelConfig } from '@travetto/model-mongo';
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { Suite, Test } from '@travetto/test';
 
 @Suite()

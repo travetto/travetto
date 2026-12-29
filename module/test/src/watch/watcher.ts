@@ -1,5 +1,4 @@
-import { Registry } from '@travetto/registry';
-import { AsyncQueue, RuntimeIndex, ShutdownManager, TimeUtil } from '@travetto/runtime';
+import { AsyncQueue, RuntimeIndex, ShutdownManager, TimeUtil, Registry } from '@travetto/runtime';
 import { WorkPool } from '@travetto/worker';
 
 import { TestConsumerRegistryIndex } from '../consumer/registry-index.ts';

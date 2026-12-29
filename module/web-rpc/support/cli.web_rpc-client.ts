@@ -2,8 +2,7 @@ import path from 'node:path';
 
 import { CliCommand, type CliCommandShape, CliModuleFlag, CliProfilesFlag } from '@travetto/cli';
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { Env } from '@travetto/runtime';
+import { Env, Registry } from '@travetto/runtime';
 import { ValidationResultError } from '@travetto/schema';
 
 import type { WebRpcClient } from '../src/config.ts';

@@ -1,7 +1,6 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 
-import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct } from '@travetto/runtime';
+import { type Class, classConstruct, type RegistryAdapter } from '@travetto/runtime';
 import { type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { CliParseUtil, ENV_PREFIX, isBoolFlag } from '../parse.ts';

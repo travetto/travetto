@@ -1,7 +1,6 @@
 import type { ConfigPayload, ConfigSource } from '@travetto/config';
 import { DependencyRegistryIndex, Injectable } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { type Class, castTo } from '@travetto/runtime';
+import { type Class, castTo, Registry } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { AfterAll, BeforeAll } from '@travetto/test';
 

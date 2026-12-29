@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 
 import { DependencyRegistryIndex, Injectable } from '@travetto/di';
 import { JsonLogFormatter, type LogDecorator, type LogEvent, LogFormatUtil, type Logger, LogService } from '@travetto/log';
-import { Registry } from '@travetto/registry';
-import { type ConsoleListener, ConsoleManager, castTo } from '@travetto/runtime';
+import { type ConsoleListener, ConsoleManager, castTo, Registry } from '@travetto/runtime';
 import { BeforeAll, BeforeEach, Suite, Test } from '@travetto/test';
 
 @Injectable()

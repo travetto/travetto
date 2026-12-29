@@ -16,8 +16,7 @@ import {
   NotFoundError,
   SubTypeNotSupportedError
 } from '@travetto/model';
-import { Registry } from '@travetto/registry';
-import { castTo, type Class } from '@travetto/runtime';
+import { castTo, type Class, Registry } from '@travetto/runtime';
 import { DiscriminatorField, Schema, Text, ValidationResultError } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 

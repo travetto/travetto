@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { Registry } from '@travetto/registry';
-import type { Class } from '@travetto/runtime';
+import { type Class, Registry } from '@travetto/runtime';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 import { CacheControl, Controller, ControllerRegistryIndex, Patch, SetHeaders } from '@travetto/web';
 

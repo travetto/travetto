@@ -9,14 +9,18 @@ import {
   ExecUtil,
   FileLoader,
   JSONUtil,
+  Registry,
+  type RegistryIndex,
   Runtime,
   RuntimeError,
   RuntimeIndex,
   TimeUtil,
+  toConcrete,
   Util
 } from '@travetto/runtime';
 
 const EnvLink = d.codeLink('Env', 'src/env.ts', /export const Env/);
+const RegistryIndexContract = toConcrete<RegistryIndex>();
 
 export const text = (
   <>
@@ -38,6 +42,7 @@ export const text = (
       <li>Process Execution</li>
       <li>Shutdown Management</li>
       <li>Path behavior</li>
+      <li>Registry</li>
     </ul>
     <c.Section title="Runtime Context">
       While running any code within the framework, there are common patterns/goals for interacting with the underlying code repository.
@@ -122,7 +127,7 @@ export const text = (
             src={`
 # Debug
 $ DEBUG=-@travetto/model ${d.trv} run app
-$ DEBUG=-@travetto/registry ${d.trv} run app
+$ DEBUG=-@travetto/schema ${d.trv} run app
 $ DEBUG=@travetto/web ${d.trv} run app
 $ DEBUG=@travetto/*,-@travetto/model ${d.trv} run app
 `}
@@ -264,6 +269,28 @@ tpl\`{{age:20}} {{name: 'bob'}}</>;
       To ensure consistency in path usage throughout the framework, imports pointing at {d.input('node:path')} and {d.input('path')} are
       rewritten at compile time. These imports are pointing towards {d.module('Manifest')}'s {d.input('path')} implementation. This allows
       for seamless import/usage patterns with the reliability needed for cross platform support.
+    </c.Section>
+    <c.Section title="Registry">
+      The {Registry} is the backbone for all &quot;discovered&quot; and &quot;registered&quot; behaviors within the framework. This is
+      primarily used for building modules within the framework and not directly useful for application development.
+      <c.SubSection title="Initial Flows">
+        The primary flow occurs on initialization of the application. At that point, the module will:
+        <ol>
+          <li>Initialize {Registry} and will automatically register/load all relevant files</li>
+          <li>As files are imported, decorators within the files will record various metadata relevant to the respective registries</li>
+          <li>
+            When all files are processed, the {Registry} is finished, and it will signal to anything waiting on registered data that it is
+            free to use it.
+          </li>
+        </ol>
+        This flow ensures all files are loaded and processed before application starts. A sample registry could look like:
+        <c.Code title="Sample Registry" src="doc/registry.ts" />
+        The registry index is a {RegistryIndexContract} that is similar to {d.module('Schema')}&apos;s Schema registry and {d.module('Di')}
+        &apos;s Dependency registry.
+      </c.SubSection>
+      <c.SubSection title="Live Flow">
+        At runtime, the framework is designed to listen for changes and restart any running processes as needed.
+      </c.SubSection>
     </c.Section>
   </>
 );

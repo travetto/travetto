@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { Model, type ModelType } from '@travetto/model';
 import { type ModelQuery, type Query, QueryVerifier } from '@travetto/model-query';
 import { QueryLanguageParser } from '@travetto/model-query-language';
-import { Registry } from '@travetto/registry';
-import { type Class, castTo } from '@travetto/runtime';
+import { type Class, castTo, Registry } from '@travetto/runtime';
 import { Schema } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

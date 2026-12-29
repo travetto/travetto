@@ -48,7 +48,6 @@
   },
   "dependencies": {
     "@travetto/di": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^"
   },
   "peerDependencies": {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { asFull, toConcrete } from '@travetto/runtime';
+import { asFull, toConcrete, Registry } from '@travetto/runtime';
 import { BeforeEach, Suite, Test } from '@travetto/test';
 
 @Injectable()

@@ -196,114 +196,21 @@ As indicated, any of the pack operations can be ejected, and produce an output t
 ```bash
 $ trv pack:docker -x /dev/stdout web:http
 
-#!/bin/sh
-export ROOT=<workspace-root>/related/todo-app
-export TRV_OUT=<workspace-root>
-export REPO_ROOT=<workspace-root>
-export DIST=/tmp/<temp-folder>
-export MODULE=@travetto/todo-app
+RuntimeError: WARNING: Error loading config file: open /Users/arcsine/.docker/config.json: operation not permitted
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
 
-# Cleaning Output $DIST 
-
-echo "Cleaning Output $DIST"
-
-rm -rf $DIST
-mkdir -p $DIST
-
-# Writing $DIST/.env 
-
-echo "Writing $DIST/.env"
-
-echo "NODE_ENV=production" > $DIST/.env
-echo "TRV_MANIFEST=manifest.json" >> $DIST/.env
-echo "TRV_MODULE=$MODULE" >> $DIST/.env
-echo "TRV_CLI_IPC=" >> $DIST/.env
-echo "TRV_RESOURCE_OVERRIDES=@#resources=@@#resources" >> $DIST/.env
-
-# Writing package.json 
-
-echo "Writing package.json"
-
-echo "{\"type\":\"module\",\"main\":\"todo-app.js\"}" > $DIST/package.json
-
-# Writing entry scripts todo-app.sh args=(web:http) 
-
-echo "Writing entry scripts todo-app.sh args=(web:http)"
-
-echo "#!/bin/sh" > $DIST/todo-app.sh
-echo "cd \$(dirname \"\$0\")" >> $DIST/todo-app.sh
-echo "node --env-file-if-exists=.env --disable-proto=delete todo-app.js web:http \$@" >> $DIST/todo-app.sh
-chmod 755 $DIST/todo-app.sh
-
-# Writing entry scripts todo-app.cmd args=(web:http) 
-
-echo "Writing entry scripts todo-app.cmd args=(web:http)"
-
-echo "cd %~p0" > $DIST/todo-app.cmd
-echo "node --env-file-if-exists=.env --disable-proto=delete todo-app.js web:http %*" >> $DIST/todo-app.cmd
-chmod 755 $DIST/todo-app.cmd
-
-# Copying over module resources 
-
-echo "Copying over module resources"
-
-mkdir -p $DIST/resources
-cp -r -p $ROOT/resources/* $DIST/resources
-
-# Writing Manifest manifest.json 
-
-echo "Writing Manifest manifest.json"
-
-export TRV_MODULE=$MODULE
-export TRV_AUTO_BUILD=true
-cd $TRV_OUT
-node $TRV_OUT/module/cli/bin/trv.js manifest:production $DIST/manifest.json
-cd $ROOT
-
-# Bundling Output minify=true sourcemap=false entryPoint=@travetto/cli/support/entry.trv.ts 
-
-echo "Bundling Output minify=true sourcemap=false entryPoint=@travetto/cli/support/entry.trv.ts"
-
-export BUNDLE_ENTRY=module/cli/dist/support/entry.trv.js
-export BUNDLE_MAIN_FILE=todo-app.js
-export BUNDLE_COMPRESS=true
-export BUNDLE_SOURCEMAP=false
-export BUNDLE_SOURCES=false
-export BUNDLE_OUTPUT=$DIST
-export TRV_MANIFEST=$TRV_OUT/.trv/manifests/$MODULE.json
-cd $TRV_OUT
-node $TRV_OUT/node_modules/rolldown/bin/cli.mjs -c $TRV_OUT/module/pack/dist/support/rollup/build.js
-cd $ROOT
-
-# Pulling Docker Base Image node:26-alpine 
-
-echo "Pulling Docker Base Image node:26-alpine"
-
-docker pull node:26-alpine
-
-# Detected Image OS node:26-alpine as alpine 
-
-echo "Detected Image OS node:26-alpine as alpine"
-
-# Generating Docker File $DIST/Dockerfile @travetto/pack/support/pack.dockerfile.ts 
-
-echo "Generating Docker File $DIST/Dockerfile @travetto/pack/support/pack.dockerfile.ts"
-
-echo "FROM node:26-alpine" > $DIST/Dockerfile
-echo "RUN addgroup -g 2000 app && adduser -D -G app -u 2000 app" >> $DIST/Dockerfile
-echo "RUN mkdir /app && chown app:app /app" >> $DIST/Dockerfile
-echo "COPY --chown=\"app:app\" . /app" >> $DIST/Dockerfile
-echo "ENV NODE_OPTIONS=\"\"" >> $DIST/Dockerfile
-echo "" >> $DIST/Dockerfile
-echo "USER app" >> $DIST/Dockerfile
-echo "WORKDIR /app" >> $DIST/Dockerfile
-echo "ENTRYPOINT [\"/app/todo-app.sh\"]" >> $DIST/Dockerfile
-
-# Building Docker Container latest 
-
-echo "Building Docker Container latest"
-
-cd $DIST
-docker build -t <module>:latest .
-cd $ROOT
+    at PackUtil.runCommand (./support/bin/util.ts:92:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async detectDockerImageOs (./support/bin/docker-operation.ts:24:31)
+    at async PackDockerCommand.runOperations (./support/pack.base.ts:112:24)
+    at async PackUtil.writeEjectOutput (./support/bin/util.ts:70:22)
+    at async PackDockerCommand.main (./support/pack.base.ts:151:7)
+    at async ExecutionManager.execute (<workspace-root>/module/cli/src/execute.ts:23:5)
+    at async ExecutionManager.run (<workspace-root>/module/cli/src/execute.ts:67:7)
+    at async <anonymous> (<workspace-root>/module/cli/support/entry.trv.ts:4:1) {
+  type: 'RuntimeError',
+  category: 'general',
+  at: 2029-03-14T04:00:00.618Z,
+  details: undefined
+}
 ```

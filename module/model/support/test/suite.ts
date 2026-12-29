@@ -1,6 +1,5 @@
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { Util, type Class } from '@travetto/runtime';
+import { Util, type Class, Registry } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { type SuitePhaseHandler, SuiteRegistryIndex, TestFixtures } from '@travetto/test';
 

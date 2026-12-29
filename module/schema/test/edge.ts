@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { Registry } from '@travetto/registry';
-import { isManagedClass } from '@travetto/runtime';
+import { isManagedClass, Registry } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 

@@ -1,6 +1,5 @@
 import { CliCommand } from '@travetto/cli';
-import { Registry } from '@travetto/registry';
-import { Env, JSONUtil, Runtime } from '@travetto/runtime';
+import { Env, JSONUtil, Runtime, Registry } from '@travetto/runtime';
 import { IsPrivate, SchemaRegistryIndex } from '@travetto/schema';
 
 import { RunUtil } from '../src/execute/run.ts';

@@ -49,7 +49,6 @@
   "dependencies": {
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@travetto/web": "workspace:^"

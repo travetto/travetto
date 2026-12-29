@@ -7,7 +7,7 @@
     "@travetto/cli": "workspace:^",
     "@travetto/model": "workspace:^",
     "@travetto/model-mysql": "workspace:^",
-    "@travetto/registry": "workspace:^"
+    "@travetto/runtime": "workspace:^"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

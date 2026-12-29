@@ -41,7 +41,6 @@
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "temporal-polyfill-lite": "^1.0.3"
   },

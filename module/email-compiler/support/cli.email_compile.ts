@@ -1,6 +1,5 @@
 import { CliCommand, type CliCommandShape, cliTpl } from '@travetto/cli';
-import { Registry } from '@travetto/registry';
-import { Env, Runtime, ShutdownManager } from '@travetto/runtime';
+import { Env, Runtime, ShutdownManager, Registry } from '@travetto/runtime';
 
 import { EmailCompiler } from '../src/compiler.ts';
 import { EmailCompileUtil } from '../src/util.ts';

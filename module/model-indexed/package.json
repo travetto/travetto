@@ -51,7 +51,6 @@
   },
   "dependencies": {
     "@travetto/model": "workspace:^",
-    "@travetto/registry": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^"
   },

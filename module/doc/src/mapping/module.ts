@@ -245,12 +245,6 @@ export const MODULES = {
     displayName: 'Pack',
     description: 'Code packing utilities'
   },
-  Registry: {
-    name: '@travetto/registry',
-    folder: '@travetto/registry',
-    displayName: 'Registry',
-    description: 'Patterns and utilities for handling registration of metadata and functionality for run-time use'
-  },
   Repo: {
     name: '@travetto/repo',
     folder: '@travetto/repo',

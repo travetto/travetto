@@ -2,8 +2,7 @@ import util from 'node:util';
 
 import { ConfigurationService } from '@travetto/config';
 import { DependencyRegistryIndex } from '@travetto/di';
-import { Registry } from '@travetto/registry';
-import { hasToJSON } from '@travetto/runtime';
+import { hasToJSON, Registry } from '@travetto/runtime';
 
 import { DBConfig } from './dbconfig.ts';
 

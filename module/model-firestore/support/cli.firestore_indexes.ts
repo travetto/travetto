@@ -6,8 +6,7 @@ import { DependencyRegistryIndex } from '@travetto/di';
 import { ManifestFileUtil } from '@travetto/manifest';
 import { ModelRegistryIndex } from '@travetto/model';
 import { isModelIndexedIndex } from '@travetto/model-indexed';
-import { Registry } from '@travetto/registry';
-import { Env, ExecUtil, JSONUtil, Runtime } from '@travetto/runtime';
+import { Env, ExecUtil, JSONUtil, Runtime, Registry } from '@travetto/runtime';
 
 import { FirestoreModelConfig } from '../src/config.ts';
 import { FirestoreModelService } from '../src/service.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { Registry } from '@travetto/registry';
+import { Registry } from '@travetto/runtime';
 import { LongText, Schema, Text } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
