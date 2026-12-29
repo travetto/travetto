@@ -1,5 +1,5 @@
 import { DependencyRegistryIndex } from '@travetto/di';
-import { asConstructable, type Class, castKey, castTo, TypedObject, type UnknownRecord, isManagedClass, BinaryUtil } from '@travetto/runtime';
+import { asConstructable, type Class, castKey, castTo, TypedObject, type UnknownRecord, isManagedClass } from '@travetto/runtime';
 import { BindUtil, type SchemaParameterConfig, SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
 
 import { ControllerRegistryIndex } from '../registry/registry-index.ts';
