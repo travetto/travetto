@@ -18,6 +18,10 @@ const routes: Routes = [
       },
       {
         path: 'guide',
+        loadComponent: () => import('./app/guide/guide.component').then(item => item.QuickstartGuideComponent),
+      },
+      {
+        path: 'guide/todo-app',
         loadComponent: () => import('./app/documentation/gen/todo-app/todo-app.component').then(item => item.GuideComponent),
       },
       {

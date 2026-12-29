@@ -1,78 +1,114 @@
-<div class="header">
-  <div class="img"></div>
-  <h1>Travetto</h1>
-  <h2>An Interactive Development Framework</h2>
-</div>
-<aside [routerLink]="['/', 'blog']" style="cursor: pointer">
-  <p>
-    <strong>Note</strong>: 8.0.0 is out with major changes for development flows.&nbsp;
-    <a>Read more</a>
-  </p>
-</aside>
-<div class="content">
-  <h1>What is Travetto?</h1>
-  <p class="intro">
-    Travetto is a Typescript framework for building NodeJS applications. It has a unique architecture focused on an interactive development
-    process.
-  </p>
+<section class="hero">
+  <div class="container hero-inner">
+    <a class="release-pill" [routerLink]="['/blog']">
+      <span class="pill-dot"></span>
+      <span>v9.0 is out</span>
+      <span class="pill-sep">&middot;</span>
+      <span class="pill-detail">TypeScript 7.1 support &rarr;</span>
+    </a>
 
-  <section class="interactive-development">
-    <div>
-      <h2>Interactive Coding</h2>
-      <p>
-        The time between saving your code, and being able to use it is crucial. The longer the delay, the slower the development process.
-        Travetto solves this by tightly integrating into the underlying frameworks. This tight integration allows for live reloading of all
-        code at run time.
+    <h1>Interactive TypeScript<br>for the backend.</h1>
+    <p class="hero-lead">
+      A modular Node.js framework built around live reloading, AST-driven schemas, and zero-boilerplate dependency injection. Write plain TypeScript&mdash;let the compiler handle the wiring.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" [routerLink]="['/guide']">Get Started</a>
+      <a class="btn btn-secondary" [routerLink]="['/docs']">Explore Docs</a>
+    </div>
+
+    <button type="button" class="install-box" (click)="copyInstall()" [attr.aria-label]="'Copy install command'">
+      <span class="prompt">$</span>
+      <code>{{ installCommand }}</code>
+      <span class="copy-label">{{ copied ? 'Copied' : 'Copy' }}</span>
+    </button>
+  </div>
+</section>
+
+<section class="spotlight">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Ergonomics</p>
+      <h2>Pure TypeScript, zero duplicate metadata</h2>
+      <p class="section-copy">
+        Your types power runtime validation, dependency injection, OpenAPI specs, and test discovery automatically.
       </p>
     </div>
-    <img loading="lazy" src="/assets/landing/realtime-routes.gif" />
-  </section>
 
-  <section class="interactive-testing">
-    <div>
-      <h2>Interactive Testing</h2>
-      <p>
-        Testing occurs inline (with VS Code Plugin), on save, giving you instant feedback to your unit tests.
-        <!-- Screen Cap -->
+    <div class="code-window">
+      <div class="code-tabs" role="tablist" aria-label="Travetto code examples">
+        @for (example of codeExamples; track example.id) {
+          <button
+            type="button"
+            role="tab"
+            class="code-tab"
+            [class.active]="example.id === activeTabId"
+            [attr.aria-selected]="example.id === activeTabId"
+            (click)="selectTab(example.id)"
+          >
+            {{ example.label }}
+          </button>
+        }
+        <span class="code-filename">{{ activeExample.filename }}</span>
+      </div>
+      <pre class="code-body"><code>{{ activeExample.code }}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="pillars">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Interactive DX</p>
+      <h2>Built to keep you in flow</h2>
+    </div>
+
+    <div class="pillar-list">
+      @for (pillar of pillars; track pillar.title; let odd = $odd) {
+        <article class="pillar-card" [class.reverse]="odd">
+          <div class="pillar-text">
+            <p class="eyebrow">{{ pillar.eyebrow }}</p>
+            <h3>{{ pillar.title }}</h3>
+            <p>{{ pillar.description }}</p>
+          </div>
+          <div class="pillar-media">
+            <img loading="lazy" [src]="pillar.image" [alt]="pillar.alt">
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="ecosystem">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Modular Ecosystem</p>
+      <h2>Install only what your app needs</h2>
+      <p class="section-copy">
+        Every capability is a focused, composable package that plugs into the same schema, DI, and CLI foundation.
       </p>
     </div>
-    <img loading="lazy" src="/assets/landing/testing.png" />
-  </section>
 
-  <section class="interactive-modeling">
-    <div>
-      <h2>Interactive Modeling</h2>
-
-      <p>
-        Modifications to data model reflect immediately, and where necessary, underlying schemas are modified in realtime to support
-        changes.
-        <!-- Screen Cap -->
-      </p>
+    <div class="ecosystem-grid">
+      @for (card of ecosystem; track card.title) {
+        <a class="eco-card" [routerLink]="card.link.split('/')">
+          <span class="eco-tag">{{ card.tag }}</span>
+          <h3>{{ card.title }}</h3>
+          <p>{{ card.description }}</p>
+        </a>
+      }
     </div>
-    <img loading="lazy" src="/assets/landing/modeling.png" />
-  </section>
+  </div>
+</section>
 
-  <section class="typescript-focused">
-    <div>
-      <h2>Typescript Focused</h2>
-      <p>
-        Leverages the rich type information (as well as some fancy AST transformations) to choose smarter defaults, and provide more
-        functionality with less code.
-        <!-- Screen Cap -->
-      </p>
+<section class="cta-band">
+  <div class="container cta-inner">
+    <h2>Go from zero to a typed API in minutes.</h2>
+    <p>Follow the 2-minute quickstart manually or let your AI coding agent scaffold it using <code>&#64;travetto/llm-support</code>.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" [routerLink]="['/guide']">Start the Guide</a>
+      <a class="btn btn-secondary" href="https://github.com/travetto/travetto" target="_blank" rel="noopener noreferrer">View on GitHub</a>
     </div>
-    <img loading="lazy" src="/assets/landing/ast.png" />
-  </section>
-
-  <section class="etc">
-    <div>
-      <h2>Other Standard Application Features</h2>
-      <p>
-        Like many other frameworks, Travetto provides standard features that developers have come to expect: Dependency Injection, Code over
-        Configuration, and many other modules.
-        <!-- Screen Cap -->
-      </p>
-    </div>
-    <img loading="lazy" src="/assets/landing/other.png" />
-  </section>
-</div>
+  </div>
+</section>

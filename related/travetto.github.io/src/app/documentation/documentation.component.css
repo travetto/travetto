@@ -1,9 +1,8 @@
 :host {
   display: grid;
   grid-template-areas: "nav content";
-
-  grid-column-gap: 10px;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - var(--header-height));
 
   .documentation-links {
     grid-area: nav;
@@ -11,11 +10,13 @@
 
   .router-outlet {
     grid-area: content;
+    min-width: 0;
     overflow: hidden;
   }
 
   li ul {
     display: none;
+
     &.toggled {
       display: block;
     }
@@ -26,36 +27,40 @@
   }
 
   li.tools {
-    border-top: 1px dotted #ccc;
-    padding-top: 0.5em;
-    margin-top: 0.25em;
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.65rem;
+    margin-top: 0.65rem;
   }
 }
 
 .toc {
   h4 {
-    font-weight: bold;
-    margin: 0;
-    font-size: 0.8rem;
-    letter-spacing: 0px;
-    padding: 0;
-    margin-top: 0.25rem;
+    font-weight: 600;
+    margin: 0.35rem 0 0.1rem;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--color-text);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: var(--color-surface-muted);
+    }
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   :host {
     grid-template-columns: 1fr;
     grid-template-areas:
       "nav"
       "content";
-    max-width: 700px;
     overflow: auto;
   }
 
-  .documentation-links {
-    li {
-      border-top: none;
-    }
+  .documentation-links li {
+    border-top: none;
   }
 }
