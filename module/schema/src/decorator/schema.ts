@@ -16,10 +16,10 @@ type ValidStringField<T> = { [K in Extract<keyof T, string>]: T[K] extends strin
  * @augments `@travetto/schema:Schema`
  * @kind decorator
  */
-export function Schema(config?: Partial<Pick<SchemaClassConfig, 'validators' | 'methods' | 'source'>>) {
+export function Schema(config?: Partial<Pick<SchemaClassConfig, 'validators' | 'methods' | 'module' | 'relativePath'>>) {
   return <T, U extends Class<T>>(cls: U): void => {
-    if (config?.source) {
-      registerFunction(cls, config.source);
+    if (config?.module && config?.relativePath) {
+      registerFunction(cls, [config.module, config.relativePath]);
     }
     cls.from ??= function <V>(this: Class<V>, data: DeepPartial<V>): V {
       return BindUtil.bindSchema(this, data) as V;

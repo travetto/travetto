@@ -132,9 +132,13 @@ export interface SchemaClassConfig extends SchemaCoreConfig {
    */
   abstract?: boolean;
   /**
-   * Source location [module, relativePath]
+   * Module containing the class
    */
-  source?: [module: string, relativePath: string];
+  module?: string;
+  /**
+   * Source file path relative to the module root
+   */
+  relativePath?: string;
 }
 
 /**

@@ -108,8 +108,10 @@ export class SchemaTransformer {
       attrs.examples = comments.examples;
     }
 
+    const moduleIdentifier = state.getModuleIdentifier();
     attrs.lines = MetadataRegistrationUtil.tag(state, node).lines;
-    attrs.source = state.getModuleIdentifier();
+    attrs.module = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(0));
+    attrs.relativePath = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(1));
     if (CoreUtil.isAbstract(node)) {
       attrs.abstract = true;
     }
