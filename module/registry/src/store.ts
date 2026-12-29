@@ -10,6 +10,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
   #adapters = new Map<Class, A>();
   #adapterCls: new (cls: Class) => A;
   #finalized = new Map<Class, boolean>();
+  #pending = new Set<Class>();
 
   constructor(adapterCls: new (cls: Class) => A) {
     this.#adapterCls = adapterCls;
@@ -28,6 +29,12 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     this.#finalized.set(cls, true);
   }
 
+  flushPending(): Class[] {
+    const classes = [...this.#pending];
+    this.#pending.clear();
+    return classes;
+  }
+
   has(cls: Class): boolean {
     return this.#adapters.has(cls);
   }
@@ -36,6 +43,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
     if (!this.#adapters.has(cls)!) {
       const adapter = new this.#adapterCls(cls);
       this.#adapters.set(cls, adapter);
+      this.#pending.add(cls);
     }
 
     return castTo(this.#adapters.get(cls));
@@ -43,14 +51,14 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
 
   getForRegister(cls: Class, allowFinalized = false): A {
     if (this.#finalized.get(cls) && !allowFinalized) {
-      throw new RuntimeError(`Class ${cls.Ⲑid} is already finalized`);
+      throw new RuntimeError(`Class ${cls.name} is already finalized`);
     }
     return this.adapter(cls);
   }
 
   get(cls: Class): Omit<A, RegistrationMethods> {
     if (!this.has(cls)) {
-      throw new RuntimeError(`Class ${cls.Ⲑid} is not registered for ${this.#adapterCls.Ⲑid}`);
+      throw new RuntimeError(`Class ${cls.name} is not registered for ${this.#adapterCls.name}`);
     }
     return this.adapter(cls);
   }

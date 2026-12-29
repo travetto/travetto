@@ -1,5 +1,6 @@
 import { Injectable } from '@travetto/di';
 
+@Injectable()
 abstract class BaseService {
   abstract work(): Promise<void>;
 }

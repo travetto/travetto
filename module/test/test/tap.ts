@@ -19,7 +19,7 @@ class TapEmitterSuite {
       type: 'test',
       phase: 'after',
       test: {
-        classId: 'sample:test#Suite',
+        className: 'Suite',
         methodName: 'works',
         status: 'passed',
         description: 'works',

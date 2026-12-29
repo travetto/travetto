@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { isClass } from '@travetto/runtime';
+import { isManagedClass } from '@travetto/runtime';
 import { Method, Schema, SchemaRegistryIndex } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
@@ -56,7 +56,7 @@ class GenericInstantiationSuite {
   async testGenericInstantiation() {
     const fields = SchemaRegistryIndex.get(GenericContainer).getFields();
     assert(fields.value);
-    assert.ok(isClass(fields.value.type));
+    assert.ok(isManagedClass(fields.value.type));
 
     const valueConfig = SchemaRegistryIndex.get(fields.value.type).getFields();
     assert(valueConfig.items);
@@ -76,7 +76,7 @@ class GenericInstantiationSuite {
   async testGenericClass() {
     const method = SchemaRegistryIndex.get(GenericMethodContainer).getMethod('getArray');
     assert(method.returnType);
-    assert.ok(isClass(method.returnType.type));
+    assert.ok(isManagedClass(method.returnType.type));
     assert.notStrictEqual(method.returnType.type, GenericArray);
     assert.strictEqual(Object.getPrototypeOf(method.returnType.type), GenericArray);
     const children = SchemaRegistryIndex.get(method.returnType.type);

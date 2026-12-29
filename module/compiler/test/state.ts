@@ -523,7 +523,7 @@ class CompilerStateTests {
     const api = new tss.API({ cwd: transformerModule.sourcePath });
     try {
       const parsedDefaults = api.parseConfigFile(tsconfigTrvPath);
-      assert.strictEqual(parsedDefaults.options.noEmit, true);
+      assert.strictEqual(parsedDefaults.options.noEmit, undefined);
     } finally {
       api.close();
     }

@@ -1,76 +1,33 @@
-import { ManifestModuleUtil } from '@travetto/manifest';
+import type { Class } from './types.ts';
 
-export type FunctionMetadataTag = { lines: [start: number, end: number, bodyStart?: number] };
-export type FunctionMetadata = FunctionMetadataTag & {
-  id: string;
-  import: string;
-  module: string;
-  modulePath: string;
-  methods?: Record<string | symbol, FunctionMetadataTag>;
-  class?: boolean;
-  abstract?: boolean;
-};
-
-const MetadataSymbol = Symbol();
-
-const pending = new Set<Function>([]);
+const ManagedClassSymbol = Symbol();
 
 /**
- * Initialize the meta data for a function/class
- * @param input Class or function to register
- * @param [module, relativePath] File location
- * @param `tag` Line range metadata
- * @param `methods` Methods and their line metadata
- * @param `abstract` Is the class abstract
+ * Mark a constructor/handle as a framework-managed class
  * @private
  */
-export function registerFunction(
-  input: Function,
-  [module, relativePath]: [string, string],
-  tag: FunctionMetadataTag,
-  methods?: Record<string, FunctionMetadataTag>,
-  abstract?: boolean
-): void {
-  const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
-
-  const metadata: FunctionMetadata = {
-    id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
-    import: `${module}/${relativePath}`,
-    module,
-    modulePath,
-    ...tag,
-    methods,
-    abstract,
-    class: methods !== undefined
-  };
-  pending.add(input);
-  Object.defineProperties(input, { Ⲑid: { value: metadata.id }, [MetadataSymbol]: { value: metadata } });
+export function markManagedClass(input: Function): void {
+  Object.defineProperty(input, ManagedClassSymbol, { value: true });
 }
 
 /**
- * Flush all pending function registers
+ * Check if a value is a framework-managed class
  */
-export function flushPendingFunctions(): Function[] {
-  const functions = [...pending];
-  pending.clear();
-  return functions;
+export function isManagedClass(input: unknown): input is Class {
+  return typeof input === 'function' && ManagedClassSymbol in input;
 }
 
 /**
- * Read metadata
+ * Register a synthetic concrete type handle for an interface or type alias
+ * @private
  */
-export function describeFunction(input: Function): FunctionMetadata;
-export function describeFunction(input?: Function): FunctionMetadata | undefined {
-  const resolved: (Function & { [MetadataSymbol]?: FunctionMetadata }) | undefined = input;
-  return resolved?.[MetadataSymbol];
+export function defineConcrete(input: Function, name: string): Function {
+  Object.defineProperty(input, 'name', { value: name });
+  markManagedClass(input);
+  return input;
 }
 
 const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
-  return foreignTypeRegistry.getOrInsert(
-    id,
-    class {
-      static Ⲑid = id;
-    }
-  );
+  return foreignTypeRegistry.getOrInsertComputed(id, () => defineConcrete(class {}, id));
 }

@@ -1,7 +1,7 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, classConstruct, describeFunction } from '@travetto/runtime';
+import { type Class, classConstruct } from '@travetto/runtime';
 import { type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { CliParseUtil, ENV_PREFIX, isBoolFlag } from '../parse.ts';
@@ -31,6 +31,7 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
   }
 
   finalize(parent?: CliCommandConfig): void {
+    this.#config.name ||= getName(SchemaRegistryIndex.resolveImport(this.#cls));
     // Add help command
     const schema = SchemaRegistryIndex.getConfig(this.#cls);
     const used = new Set(
@@ -129,8 +130,7 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
    * Registers a cli command
    */
   register(...configs: Partial<CliCommandConfig>[]): CliCommandConfig {
-    const metadata = describeFunction(this.#cls);
-    this.#config ??= { cls: this.#cls, name: getName(metadata.import), preMain: [], runTarget: false };
+    this.#config ??= { cls: this.#cls, name: '', preMain: [], runTarget: false };
     return combineClasses(this.#config, ...configs);
   }
 

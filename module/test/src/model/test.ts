@@ -46,9 +46,9 @@ export interface TestConfig extends TestCore {
  */
 export interface Assertion {
   /**
-   * Class the assertion is in
+   * Class name the assertion is in
    */
-  classId: string;
+  className: string;
   /**
    * The method of the assertion is in
    */
@@ -134,9 +134,9 @@ export type TestRun = {
    */
   import: string;
   /**
-   * Suite class id
+   * Suite class name (or line number string)
    */
-  classId?: string;
+  className?: string;
   /**
    * Methods names we want to target
    */

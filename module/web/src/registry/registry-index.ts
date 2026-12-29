@@ -1,6 +1,6 @@
 import { DependencyRegistryIndex } from '@travetto/di';
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, type ClassInstance, getClass, getConstructor, isClass } from '@travetto/runtime';
+import { type Class, type ClassInstance, castTo, getClass, getConstructor } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 import { WebAsyncContext } from '../context.ts';
@@ -43,7 +43,7 @@ export class ControllerRegistryIndex implements RegistryIndex {
   ): EndpointDecorator {
     return (target: Class | ClassInstance, property?: string): void => {
       const adapter = ControllerRegistryIndex.getForRegister(getClass(target));
-      if (isClass(target)) {
+      if (typeof target === 'function') {
         adapter.registerInterceptorConfig(cls, config, extra);
       } else {
         adapter.registerEndpointInterceptorConfig(property!, cls, config, extra);
@@ -66,8 +66,8 @@ export class ControllerRegistryIndex implements RegistryIndex {
     const fieldMap = SchemaRegistryIndex.get(cls).getFields();
     for (const field of Object.keys(map)) {
       const { type } = fieldMap[field];
-      if (isClass(type)) {
-        Object.defineProperty(instance, field, { get: ctx.getSource(type) });
+      if (typeof type === 'function') {
+        Object.defineProperty(instance, field, { get: ctx.getSource(castTo(type)) });
       }
     }
   }

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { isClass } from '@travetto/runtime';
+import { isManagedClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
-import type { ConcreteInterface, PlainInterface, SpecialType } from './models/pointer.ts';
+import { type ConcreteInterface, type PlainInterface, type SpecialType, SpecialTypeTarget } from './models/pointer.ts';
 
 @Schema()
 class Custom {
@@ -24,9 +24,9 @@ class PointerSuite {
   @Test()
   testTypeKinds() {
     const fields = SchemaRegistryIndex.get(Custom).getFields();
-    assert.ok(isClass(fields.pointer.type));
-    assert.ok(isClass(fields.plain.type));
-    assert.ok(isClass(fields.concrete.type));
+    assert.strictEqual(fields.pointer.type, SpecialTypeTarget);
+    assert.ok(isManagedClass(fields.plain.type));
+    assert.ok(isManagedClass(fields.concrete.type));
   }
 
   @Test()

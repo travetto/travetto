@@ -5,7 +5,8 @@ import readline from 'node:readline/promises';
 
 import type { IndexedFile } from '@travetto/manifest';
 import { Registry } from '@travetto/registry';
-import { describeFunction, Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
+import { Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 import { WorkPool } from '@travetto/worker';
 
 import { TestConsumerRegistryIndex } from '../consumer/registry-index.ts';
@@ -125,8 +126,9 @@ export class RunUtil {
     const parsed: TestConfig[] = JSONUtil.fromUTF8(digestProcess.stdout);
 
     const events = parsed.filter(testFilter).reduce((runs, test) => {
+      const key = `${test.import}#${test.className}`;
       runs
-        .getOrInsert(test.classId, { import: test.import, classId: test.classId, methodNames: [], runId: Util.randomId(16), metadata })
+        .getOrInsert(key, { import: test.import, className: test.className, methodNames: [], runId: Util.randomId(16), metadata })
         .methodNames!.push(test.methodName);
       return runs;
     }, new Map<string, TestRun>());
@@ -140,35 +142,35 @@ export class RunUtil {
   static async resolveDiffInput({ import: importPath, diffSource: diff, metadata }: TestDiffInput): Promise<RunState> {
     // Runs, defaults to new classes
     const runs: TestRun[] = [];
-    const addRun = (clsId: string | undefined, methods?: string[]): void => {
-      runs.push({ import: importPath, classId: clsId, methodNames: methods?.length ? methods : undefined, metadata });
+    const addRun = (className: string | undefined, methods?: string[]): void => {
+      runs.push({ import: importPath, className, methodNames: methods?.length ? methods : undefined, metadata });
     };
     const removes: TestRemoveEvent[] = [];
-    const removeTest = (clsId: string, methodName?: string): void => {
-      removes.push({ type: 'removeTest', import: importPath, classId: clsId, methodName });
+    const removeTest = (className: string, methodName?: string): void => {
+      removes.push({ type: 'removeTest', import: importPath, className, methodName });
     };
 
     const imported = await Registry.manualInit([importPath]);
     const classes = Object.fromEntries(
       imported
-        .filter(cls => !describeFunction(cls).abstract)
         .filter(cls => SuiteRegistryIndex.hasConfig(cls))
-        .map(cls => [cls.Ⲑid, SuiteRegistryIndex.getConfig(cls)])
+        .filter(cls => !SchemaRegistryIndex.getConfig(cls).abstract)
+        .map(cls => [cls.name, SuiteRegistryIndex.getConfig(cls)])
     );
 
     // New classes
-    for (const clsId of Object.keys(classes)) {
-      if (!diff[clsId]) {
-        addRun(clsId);
+    for (const className of Object.keys(classes)) {
+      if (!diff[className]) {
+        addRun(className);
       }
     }
 
     // Looking at Diff
-    for (const [clsId, config] of Object.entries(diff)) {
-      const local = classes[clsId];
+    for (const [className, config] of Object.entries(diff)) {
+      const local = classes[className];
       if (!local) {
         // Removed classes
-        removeTest(clsId);
+        removeTest(className);
       } else if (local.sourceHash !== config.sourceHash) {
         // Class changed or added
         // Methods to run, defaults to newly added
@@ -178,7 +180,7 @@ export class RunUtil {
           const localMethod = local.tests?.[key];
           if (!localMethod) {
             // Test is removed
-            removeTest(clsId, key);
+            removeTest(className, key);
             didRemove = true;
           } else if (localMethod.sourceHash !== config.methods[key]) {
             // Method changed or added
@@ -186,7 +188,7 @@ export class RunUtil {
           }
         }
         if (!didRemove || methods.length > 0) {
-          addRun(clsId, methods);
+          addRun(className, methods);
         }
       }
     }

@@ -7,7 +7,7 @@ export class ModelInstallUtil {
       throw new Error(`${provider} does not support model installation`);
     }
     for (const cls of models) {
-      console.log('Installing', { name: cls.Ⲑid });
+      console.log('Installing', { name: cls.name });
       await provider.upsertModel(cls);
     }
   }

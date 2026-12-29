@@ -2,6 +2,7 @@ import * as ts from 'typescript/ast';
 
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
+import { CoreUtil } from '../../util/core.ts';
 import { DeclarationUtil } from '../../util/declaration.ts';
 import { DecoratorUtil } from '../../util/decorator.ts';
 import { DocUtil } from '../../util/doc.ts';
@@ -35,6 +36,21 @@ export class SchemaTransformer {
     TransformerHandler(this, this.processSchemaField, 'before', 'property');
     TransformerHandler(this, this.processSchemaGetter, 'before', 'getter');
     TransformerHandler(this, this.processSchemaSetter, 'before', 'setter');
+  }
+
+  static #tag(state: TransformerState, node: ts.Node): { lines: [start: number, end: number, bodyStart?: number] } {
+    try {
+      const range = state.getRange(node) ?? [0, 0];
+      if (ts.isMethodDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
+        const bodyStart = state.getRange(node?.body?.statements[0])?.[0];
+        if (bodyStart) {
+          range.push(bodyStart);
+        }
+      }
+      return { lines: range };
+    } catch {
+      return { lines: [0, 0] };
+    }
   }
 
   static isInvisible(state: AutoState & TransformerState, node: ts.Declaration, isStatic?: boolean): boolean {
@@ -104,6 +120,14 @@ export class SchemaTransformer {
     if (comments.description) {
       attrs.description = comments.description;
       attrs.examples = comments.examples;
+    }
+
+    const moduleIdentifier = state.getModuleIdentifier();
+    attrs.lines = this.#tag(state, node).lines;
+    attrs.module = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(0), ts.NodeFlags.None);
+    attrs.relativePath = state.factory.createElementAccessExpression(moduleIdentifier, undefined, state.fromLiteral(1), ts.NodeFlags.None);
+    if (CoreUtil.isAbstract(node)) {
+      attrs.abstract = true;
     }
 
     // Extract all interfaces
@@ -199,6 +223,7 @@ export class SchemaTransformer {
     if (DeclarationUtil.isStatic(node)) {
       params.push(state.fromLiteral({ isStatic: true }));
     }
+    params.push(state.fromLiteral(this.#tag(state, node)));
     params.push(...SchemaTransformUtil.computeReturnTypeDecoratorParams(state, node));
 
     return state.factory.updateMethodDeclaration(

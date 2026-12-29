@@ -23,6 +23,7 @@ export interface RegistrySimpleStore {
   finalize(cls: Class): void;
   finalized(cls: Class): boolean;
   getClasses(): Class[];
+  flushPending(): Class[];
 }
 
 /**

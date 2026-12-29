@@ -2,7 +2,7 @@
 
 import { Config } from '@travetto/config';
 import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d } from '@travetto/doc';
-import { castKey, Runtime, toConcrete } from '@travetto/runtime';
+import { castKey, toConcrete } from '@travetto/runtime';
 
 import type { ModelBasicSupport } from '../src/types/basic.ts';
 import type { ModelBlobSupport } from '../src/types/blob.ts';
@@ -10,15 +10,12 @@ import type { ModelBulkSupport } from '../src/types/bulk.ts';
 import type { ModelCrudSupport } from '../src/types/crud.ts';
 import type { ModelExpirySupport } from '../src/types/expiry.ts';
 
-const toLink = (title: string, target: Function): DocJSXElementByFn<'CodeLink'> =>
-  d.codeLink(title, Runtime.getSourceFile(target), new RegExp(`\\binterface\\s+${target.name}`));
-
 export const Links = {
-  Basic: toLink('Basic', toConcrete<ModelBasicSupport>()),
-  Crud: toLink('CRUD', toConcrete<ModelCrudSupport>()),
-  Expiry: toLink('Expiry', toConcrete<ModelExpirySupport>()),
-  Bulk: toLink('Bulk', toConcrete<ModelBulkSupport>()),
-  Blob: toLink('Blob', toConcrete<ModelBlobSupport>())
+  Basic: d.codeLink('Basic', toConcrete<ModelBasicSupport>()),
+  Crud: d.codeLink('CRUD', toConcrete<ModelCrudSupport>()),
+  Expiry: d.codeLink('Expiry', toConcrete<ModelExpirySupport>()),
+  Bulk: d.codeLink('Bulk', toConcrete<ModelBulkSupport>()),
+  Blob: d.codeLink('Blob', toConcrete<ModelBlobSupport>())
 };
 
 export const ModelTypes = (fn: Function): DocJSXElement[] => {

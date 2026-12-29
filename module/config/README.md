@@ -214,12 +214,12 @@ $ trv main doc/dbconfig-run.ts
 
 {
   '$trv': 'runtime',
-  message: 'Failed to construct @travetto/config:doc/dbconfig#DBConfig as validation errors have occurred',
+  message: 'Failed to construct DBConfig as validation errors have occurred',
   category: 'data',
   type: 'ValidationResultError',
   at: 2029-03-14T04:00:00.618Z,
   details: {
-    class: '@travetto/config:doc/dbconfig#DBConfig',
+    class: 'DBConfig',
     import: '@travetto/config/doc/dbconfig.ts',
     errors: [
       {

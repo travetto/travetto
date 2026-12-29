@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { isClass } from '@travetto/runtime';
+import { isManagedClass } from '@travetto/runtime';
 import { Max, Method, Min, Schema, SchemaRegistryIndex } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
@@ -51,7 +51,7 @@ class MappedTypeSuite {
     assert(config);
 
     const picked = config.getFields().picked;
-    assert.ok(isClass(picked.type));
+    assert.ok(isManagedClass(picked.type));
     // Verify structure of picked.type
     const pickedConfig = SchemaRegistryIndex.get(picked.type);
     assert(pickedConfig.getFields().name);
@@ -61,20 +61,20 @@ class MappedTypeSuite {
     assert.strictEqual(pickedConfig.getFields().age.max?.limit, 110);
 
     const omitted = config.getFields().omitted;
-    assert.ok(isClass(omitted.type));
+    assert.ok(isManagedClass(omitted.type));
     const omittedConfig = SchemaRegistryIndex.get(omitted.type);
     assert(omittedConfig.getFields().name);
     assert(omittedConfig.getFields().age);
     assert(!omittedConfig.getFields().id);
 
     const part = config.getFields().part;
-    assert.ok(isClass(part.type));
+    assert.ok(isManagedClass(part.type));
     const partConfig = SchemaRegistryIndex.get(part.type);
     assert(!partConfig.getFields().id.required?.active);
     assert(!partConfig.getFields().name.required?.active);
 
     const req = config.getFields().req;
-    assert.ok(isClass(req.type));
+    assert.ok(isManagedClass(req.type));
     const reqConfig = SchemaRegistryIndex.get(req.type);
     assert.ok(reqConfig.getFields().age.required?.active);
   }
@@ -85,13 +85,13 @@ class MappedTypeSuite {
     assert(method);
 
     const p = method.parameters[0];
-    assert.ok(isClass(p.type));
+    assert.ok(isManagedClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
     assert(pConfig.getFields().name);
     assert(!pConfig.getFields().id);
 
     const o = method.parameters[1];
-    assert.ok(isClass(o.type));
+    assert.ok(isManagedClass(o.type));
     const oConfig = SchemaRegistryIndex.get(o.type);
     assert(oConfig.getFields().name);
     assert(!oConfig.getFields().id);
@@ -103,14 +103,14 @@ class MappedTypeSuite {
     assert(method);
 
     const p = method.parameters[0];
-    assert.ok(isClass(p.type));
+    assert.ok(isManagedClass(p.type));
     const pConfig = SchemaRegistryIndex.get(p.type);
     assert(pConfig.getFields().name);
     assert(!pConfig.getFields().id);
     assert(!pConfig.getFields().age);
 
     const r = method.parameters[1];
-    assert.ok(isClass(r.type));
+    assert.ok(isManagedClass(r.type));
     const rConfig = SchemaRegistryIndex.get(r.type);
     assert.ok(rConfig.getFields().age.required?.active);
   }
@@ -118,7 +118,7 @@ class MappedTypeSuite {
   @Test()
   async testComplexMappedChainsAreFlattened() {
     const field = SchemaRegistryIndex.getNestedFieldConfig(Container, 'mixed');
-    assert.ok(isClass(field?.type));
+    assert.ok(isManagedClass(field?.type));
 
     const mixed = SchemaRegistryIndex.get(field.type);
     assert(mixed);

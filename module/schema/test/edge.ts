@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { isClass } from '@travetto/runtime';
+import { isManagedClass } from '@travetto/runtime';
 import { Schema, SchemaRegistryIndex, SchemaValidator } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 
@@ -71,7 +71,7 @@ class EdgeCases {
     const fields = SchemaRegistryIndex.get(SingleField).getFields();
     assert(fields);
     assert.ok(fields.single);
-    assert.ok(isClass(fields.single.type));
+    assert.ok(isManagedClass(fields.single.type));
     assert.notStrictEqual(fields.single.type, Object);
     assert.strictEqual(SchemaRegistryIndex.get(fields.single.type).getFields().field.type, Number);
   }

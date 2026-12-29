@@ -1,5 +1,5 @@
 import { Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, describeFunction, getParentClass, isClass, TypedObject } from '@travetto/runtime';
+import { type Class, castKey, castTo, getParentClass, isManagedClass, TypedObject } from '@travetto/runtime';
 import { type SchemaFieldConfig, type SchemaParameterConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';
@@ -62,7 +62,7 @@ export class DependencyRegistryIndex implements RegistryIndex {
 
   async #resolveDependencyValue(dependency: Dependency, input: SchemaFieldConfig | SchemaParameterConfig, cls: Class): Promise<unknown> {
     try {
-      if (!isClass(input.type)) {
+      if (!isManagedClass(input.type)) {
         throw new InjectionError(`Expected complex type for dependency injection`, input.type);
       }
       const target: Class = dependency.target ?? input.type;
@@ -72,7 +72,7 @@ export class DependencyRegistryIndex implements RegistryIndex {
         return undefined;
       } else {
         if (error && error instanceof Error) {
-          error.message = `${error.message} via=${cls.Ⲑid}[${input.name?.toString() ?? 'constructor'}]`;
+          error.message = `${error.message} via=${SchemaRegistryIndex.toClassId(cls)}[${input.name?.toString() ?? 'constructor'}]`;
         }
         throw error;
       }
@@ -95,7 +95,7 @@ export class DependencyRegistryIndex implements RegistryIndex {
     for (const config of adapter.getCandidateConfigs()) {
       const parentClass = getParentClass(config.candidateType);
       const parentConfig = parentClass ? this.store.getOptional(parentClass) : undefined;
-      const hasParentBase = parentConfig || (parentClass && !!describeFunction(parentClass)?.abstract);
+      const hasParentBase = parentConfig || (parentClass && !!SchemaRegistryIndex.getOptional(parentClass)?.get().abstract);
       const baseParent = hasParentBase ? parentClass : undefined;
       this.#resolver.registerClass(config, baseParent);
     }

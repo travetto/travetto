@@ -67,7 +67,7 @@ export class TestModelUtil {
       lineStart: suite.lineStart,
       lineEnd: suite.lineEnd,
       import: suite.import,
-      classId: suite.classId,
+      className: suite.className,
       sourceHash: suite.sourceHash,
       tests: {},
       duration: 0,
@@ -83,7 +83,7 @@ export class TestModelUtil {
     return {
       methodName: test.methodName,
       description: test.description,
-      classId: test.classId,
+      className: test.className,
       tags: test.tags,
       suiteLineStart: suite.lineStart,
       lineStart: test.lineStart,
@@ -102,9 +102,8 @@ export class TestModelUtil {
   }
 
   static createImportErrorSuiteResult(run: TestRun): SuiteResult {
-    const name = path.basename(run.import);
-    const classId = `${RuntimeIndex.getFromImport(run.import)?.id}#${name}`;
-    const common = { classId, duration: 0, lineStart: 1, lineEnd: 1, import: run.import } as const;
+    const className = path.basename(run.import);
+    const common = { className, duration: 0, lineStart: 1, lineEnd: 1, import: run.import } as const;
     return asFull<SuiteResult>({
       ...common,
       status: 'errored',

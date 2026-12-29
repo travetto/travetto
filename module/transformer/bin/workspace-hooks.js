@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * @param {string} modulesRoot
  */
 export function registerWorkspaceHooks(modulesRoot) {
-  const resolveWorkspaceSource = (specifier) => {
+  const resolveWorkspaceSource = specifier => {
     if (!specifier.startsWith('@travetto/')) {
       return undefined;
     }

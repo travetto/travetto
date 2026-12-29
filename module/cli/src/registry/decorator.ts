@@ -1,14 +1,4 @@
-import {
-  type Class,
-  type ClassInstance,
-  castTo,
-  ConsoleManager,
-  describeFunction,
-  Env,
-  getConstructor,
-  Runtime,
-  RuntimeIndex
-} from '@travetto/runtime';
+import { type Class, type ClassInstance, castTo, ConsoleManager, Env, getConstructor, Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex, type ValidationError } from '@travetto/schema';
 
 import { CliModuleUtil } from '../module.ts';
@@ -29,7 +19,8 @@ type CliFlagOptions = { full?: string; short?: string; envVars?: string[] };
  */
 export function CliCommand(config: CliCommandConfigOptions = {}) {
   return function <T extends CliCommandShape>(target: Class<T>): void {
-    if (target.Ⲑid && !describeFunction(target)?.abstract) {
+    const schema = SchemaRegistryIndex.getOptional(target)?.get();
+    if (schema && !schema.abstract) {
       CliCommandRegistryIndex.getForRegister(target).register(config);
       if (config.supportDebug !== false) {
         CliCommandRegistryIndex.registerPreMain(target, 10000, () => ConsoleManager.debug(Runtime.debug));
@@ -89,8 +80,6 @@ export function CliProfilesFlag(config: CliFlagOptions = {}) {
 export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'command' } = { scope: 'current' }) {
   return function (instance: ClassInstance, property: string): void {
     const cls = getConstructor(instance);
-    const description = describeFunction(cls) ?? {};
-    const commandModule = description.module;
 
     SchemaRegistryIndex.getForRegister(cls).registerField(property, {
       ...CliParseUtil.buildAliases(config, Env.TRV_MODULE.key),
@@ -102,6 +91,7 @@ export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'co
     SchemaRegistryIndex.getForRegister(cls).register({
       validators: [
         async (cmd: CliCommandShape): Promise<ValidationError | undefined> => {
+          const commandModule = SchemaRegistryIndex.getConfig(cls).module!;
           const typed: typeof cmd & { [property]?: string } = castTo(cmd);
           const providedModule = typed[property];
           const runModule = (config.scope === 'command' ? commandModule : providedModule) || Runtime.main.name;
@@ -124,6 +114,7 @@ export function CliModuleFlag(config: CliFlagOptions & { scope?: 'current' | 'co
     });
 
     CliCommandRegistryIndex.registerPreMain<typeof instance>(cls, 5, cmd => {
+      const commandModule = SchemaRegistryIndex.getConfig(cls).module!;
       const typed: typeof cmd & { [property]?: string } = cmd;
       const providedModule = typed[property];
       const runModule = (config.scope === 'command' ? commandModule : providedModule) || Runtime.main.name;

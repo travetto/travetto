@@ -1,4 +1,5 @@
 import type { Class } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
 export type ResolutionType = 'strict' | 'loose' | 'any';
 
@@ -87,8 +88,15 @@ export interface InjectableConfig<T = unknown> {
   postConstruct: PostConstructor<T>[];
 }
 
+const defaultQualifiers = new WeakMap<Class, symbol>();
+
 export function getDefaultQualifier(cls: Class): symbol {
-  return Symbol.for(cls.Ⲑid);
+  let qualifier = defaultQualifiers.get(cls);
+  if (!qualifier) {
+    qualifier = Symbol(SchemaRegistryIndex.toClassId(cls));
+    defaultQualifiers.set(cls, qualifier);
+  }
+  return qualifier;
 }
 
 export const PrimaryCandidateSymbol = Symbol();

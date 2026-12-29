@@ -3,7 +3,9 @@ import path from 'node:path';
 
 import { type ManifestModuleFileType, ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
+import { SchemaRegistryIndex } from '@travetto/schema';
 
+import { DocSymbolUtil } from './symbol.ts';
 import type { CodeSourceInput } from './types.ts';
 
 const ESLINT_PATTERN = /\s{0,10}\/\/ eslint.{0,300}$/g;
@@ -55,9 +57,12 @@ export class DocFileUtil {
         content = readFileSync(file, 'utf8');
       }
     } else {
-      file = Runtime.getSourceFile(input);
-      if (!existsSync(file)) {
-        throw new RuntimeError(`Unknown file: ${typeof input === 'string' ? input : input.name} => ${file}`);
+      file = SchemaRegistryIndex.has(input)
+        ? RuntimeIndex.getSourceFile(SchemaRegistryIndex.resolveImport(input))
+        : (DocSymbolUtil.resolveSymbolFromStack(input.name) ??
+          DocSymbolUtil.resolveSymbolFile(path.join(Runtime.mainSourcePath, 'DOC.tsx'), input.name));
+      if (!file || !existsSync(file)) {
+        throw new RuntimeError(`Unknown file: ${input.name} => ${file}`);
       }
       content = readFileSync(file, 'utf8');
     }

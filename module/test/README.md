@@ -26,6 +26,7 @@ A simple example would be:
 **Code: Example Test Suite**
 ```typescript
 import assert from 'node:assert/strict';
+
 import { Suite, Test } from '@travetto/test';
 
 @Suite()
@@ -59,6 +60,7 @@ Test execution can be customized using additional decorators on individual test 
 **Code: Configured Test Execution**
 ```typescript
 import assert from 'node:assert/strict';
+
 import { ShouldThrow, SkipIf, SkipUnless, Suite, Test, Timeout } from '@travetto/test';
 
 @Suite()

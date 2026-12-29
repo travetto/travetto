@@ -44,7 +44,7 @@ function makeSuiteAfterEvent(importName: string, duration: number, className = '
     phase: 'after',
     suite: {
       import: importName,
-      classId: `${importName}#${className}`,
+      className,
       lineStart: 1,
       lineEnd: 5,
       duration,

@@ -9,7 +9,7 @@ import type { TestConsumerShape } from '../types.ts';
 /**
  * Streams all test events a JSON payload, in an nd-json format
  */
-@TestConsumer()
+@TestConsumer('event')
 export class EventStreamer implements TestConsumerShape {
   #stream: Writable;
 

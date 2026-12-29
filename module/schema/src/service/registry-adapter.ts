@@ -1,5 +1,5 @@
 import type { RegistryAdapter } from '@travetto/registry';
-import { type Class, castKey, castTo, describeFunction, RuntimeError, safeAssign } from '@travetto/runtime';
+import { type Class, castKey, castTo, RuntimeError, safeAssign } from '@travetto/runtime';
 
 import {
   CONSTRUCTOR_PROPERTY,
@@ -252,7 +252,7 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
       combineClassWithParent(config, parent);
     }
 
-    if (config.discriminatedField && !config.discriminatedType && !describeFunction(this.#cls).abstract) {
+    if (config.discriminatedField && !config.discriminatedType && !config.abstract) {
       config.discriminatedType = classToDiscriminatedType(this.#cls);
     }
 
@@ -297,6 +297,14 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
     }
   }
 
+  getClassId(): string {
+    if (this.#config.module && this.#config.relativePath) {
+      const modulePath = this.#config.relativePath.replace(/[.][cm]?[jt]sx?$/, '');
+      return this.#cls.name ? `${this.#config.module}:${modulePath}#${this.#cls.name}` : `${this.#config.module}:${modulePath}`;
+    }
+    return this.#cls.name;
+  }
+
   get(): SchemaClassConfig {
     return this.#config;
   }
@@ -308,7 +316,7 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
   getMethod(method: string): SchemaMethodConfig {
     const methodConfig = this.#config.methods[method];
     if (!methodConfig) {
-      throw new RuntimeError(`Unknown method ${method} on class ${this.#cls.Ⲑid}`);
+      throw new RuntimeError(`Unknown method ${method} on class ${this.#cls.name}`);
     }
     return methodConfig;
   }

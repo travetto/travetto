@@ -22,12 +22,12 @@ export class WebRpcClientGeneratorService {
   async #getClasses(relativeTo: string): Promise<{ name: string; import: string }[]> {
     return ControllerRegistryIndex.getClasses()
       .filter(cls => {
-        const entry = RuntimeIndex.getEntry(Runtime.getSourceFile(cls));
+        const entry = RuntimeIndex.getFromImport(SchemaRegistryIndex.resolveImport(cls));
         return entry && entry.role === 'std';
       })
       .filter(cls => SchemaRegistryIndex.getConfig(cls).private !== true)
       .map(config => {
-        const entry = RuntimeIndex.getEntry(Runtime.getSourceFile(config))!;
+        const entry = RuntimeIndex.getFromImport(SchemaRegistryIndex.resolveImport(config))!;
         return {
           name: config.name,
           import: path.relative(relativeTo, entry.outputFilePath)

@@ -7,6 +7,7 @@ import { isJSXElement, type JSXElement, JSXFragmentType } from '../../support/js
 import { type c, EMPTY_ELEMENT, getComponentName, type JSXElementByFn } from '../jsx.ts';
 import type { DocumentShape, RenderProvider, RenderState } from '../types.ts';
 import { DocFileUtil } from '../util/file.ts';
+import { DocSymbolUtil } from '../util/symbol.ts';
 import { RenderContext } from './context.ts';
 import { Html } from './html.ts';
 import { Markdown } from './markdown.ts';
@@ -37,7 +38,8 @@ export class DocRenderer {
   }
 
   async #buildLink(renderer: RenderProvider<RenderContext>, cls: Class, title?: string) {
-    const source = DocFileUtil.readSource(cls);
+    const target = DocSymbolUtil.resolveSymbolFile(this.#support.file, cls.name) ?? cls;
+    const source = DocFileUtil.readSource(target);
     if (source) {
       title = DocFileUtil.isDecorator(cls.name, source.file) ? `@${title ?? cls.name}` : (title ?? cls.name);
       const node = this.#support.createElement('CodeLink', {

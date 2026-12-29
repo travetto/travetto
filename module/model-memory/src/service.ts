@@ -67,7 +67,7 @@ export class MemoryModelConfig {
 }
 
 function indexName<T extends ModelType>(cls: Class<T>, idx: AllIndexes<T>): string {
-  return `${cls.Ⲑid}:${idx.name}`;
+  return `${ModelRegistryIndex.getStoreName(cls)}:${idx.name}`;
 }
 
 function getFirstId(data: Map<string, unknown> | Set<string>, value?: string | number): string | undefined {
@@ -270,7 +270,11 @@ export class MemoryModelService
     for (const cls of ModelRegistryIndex.getClasses()) {
       for (const idx of Object.values(ModelRegistryIndex.getConfig(cls).indices ?? {})) {
         if (!isModelIndexedIndex(idx)) {
-          console.error(`Indices of type ${idx.type} are not supported for`, { cls: cls.Ⲑid, name: idx.name, type: idx.type });
+          console.error(`Indices of type ${idx.type} are not supported for`, {
+            cls: cls.name,
+            name: idx.name,
+            type: idx.type
+          });
         }
       }
     }

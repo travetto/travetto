@@ -1,4 +1,4 @@
-import { type Class, castTo, Env, flushPendingFunctions, isClass, Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
+import { type Class, castTo, Env, Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
 
 import type { RegistryIndex, RegistryIndexClass } from './types.ts';
 
@@ -6,6 +6,10 @@ class $Registry {
   #initialized?: Promise<unknown>;
   #indexByClass = new Map<RegistryIndexClass, RegistryIndex>();
   #indexes: RegistryIndex[] = [];
+
+  #flushPending(): Class[] {
+    return [...new Set(this.#indexes.flatMap(index => index.store.flushPending()))];
+  }
 
   #finalizeItems(classes: Class[]): void {
     for (const index of this.#indexes) {
@@ -85,7 +89,7 @@ class $Registry {
     }
 
     // Flush all load events
-    const added = flushPendingFunctions().filter(isClass);
+    const added = this.#flushPending();
     this.process(added);
   }
 
@@ -119,7 +123,7 @@ class $Registry {
     for (const file of files) {
       await Runtime.importFrom(file);
     }
-    const imported = flushPendingFunctions().filter(isClass);
+    const imported = this.#flushPending();
     this.process(imported);
     return imported;
   }

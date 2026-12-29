@@ -4,7 +4,7 @@ import {
   castKey,
   castTo,
   hasProperty,
-  isClass,
+  isManagedClass,
   isPlainRecord,
   isRecord,
   TypedObject
@@ -265,7 +265,7 @@ export class SchemaValidator {
    * @param item The object to validate
    */
   static async validate<T>(cls: Class<T>, item: T): Promise<T> {
-    if (isClassInstance(item) && !(item instanceof cls || cls.Ⲑid === item.constructor.Ⲑid)) {
+    if (isClassInstance(item) && !(item instanceof cls)) {
       throw new TypeMismatchError(cls.name, item.constructor.name);
     }
     cls = SchemaRegistryIndex.resolveInstanceType(cls, item);
@@ -328,7 +328,7 @@ export class SchemaValidator {
       errors.push(
         ...[
           ...this.#validateInputSchema(param, params[i]),
-          ...(isClass(param.type) ? await this.#validateClassLevel(param.type, params[i]) : [])
+          ...(isManagedClass(param.type) ? await this.#validateClassLevel(param.type, params[i]) : [])
         ].map(error => {
           if (param.name && typeof param.name === 'string') {
             error.path = !prefixes[i] ? error.path.replace(`${param.name}.`, '') : error.path.replace(param.name, prefixes[i]!);

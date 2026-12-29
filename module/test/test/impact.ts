@@ -83,18 +83,18 @@ async function writeFilePair(index: ManifestIndex, importName: string, source: s
 }
 
 function recordSuite(summary: CumulativeSummaryConsumer, importName: string, status: 'passed' | 'failed', duration: number): void {
-  const classId = `${importName}#Suite`;
+  const className = 'Suite';
   summary.onEvent({
     type: 'suite',
     phase: 'before',
-    suite: { import: importName, classId, class: class {}, tests: {}, phaseHandlers: [], lineStart: 1, lineEnd: 5, sourceHash: '42' }
+    suite: { import: importName, className, class: class {}, tests: {}, phaseHandlers: [], lineStart: 1, lineEnd: 5, sourceHash: '42' }
   });
   summary.onEvent({
     type: 'test',
     phase: 'before',
     test: {
       import: importName,
-      classId,
+      className,
       class: class {},
       methodName: 'verify',
       lineStart: 1,
@@ -108,7 +108,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
     phase: 'after',
     test: {
       import: importName,
-      classId,
+      className,
       methodName: 'verify',
       status,
       assertions: [],
@@ -127,7 +127,7 @@ function recordSuite(summary: CumulativeSummaryConsumer, importName: string, sta
     phase: 'after',
     suite: {
       import: importName,
-      classId,
+      className,
       lineStart: 1,
       lineEnd: 5,
       duration,

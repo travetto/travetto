@@ -230,8 +230,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
 
   const rootProjectTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.root.json');
   const rootEntries = await collectGlob(PACKAGE_SOURCE_PATTERNS, workspaceRoot);
-  const rootDependencies =
-    rootEntries.length > 0 ? await resolveDependencies(workspaceRoot, rootEntries, [], modulesByName, '') : [];
+  const rootDependencies = rootEntries.length > 0 ? await resolveDependencies(workspaceRoot, rootEntries, [], modulesByName, '') : [];
   for (const dependency of rootDependencies) {
     referencedNames.add(dependency.name);
   }
@@ -255,8 +254,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
     let wroteDevSplit = false;
 
     if (isComposite) {
-      const testEntries =
-        testEntriesByName.get(module.name) ?? (await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath));
+      const testEntries = testEntriesByName.get(module.name) ?? (await collectGlob(TEST_AND_DOCUMENT_PATTERNS, module.sourcePath));
       const currentReferences = activeReferences.get(module.name)!;
       const extraDevNames = devDependencies.map(dependency => dependency.name).filter(name => !currentReferences.has(name));
       wroteDevSplit = testEntries.length > 0 && wouldCreateCycle(activeReferences, module.name, extraDevNames);

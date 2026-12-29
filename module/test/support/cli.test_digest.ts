@@ -1,7 +1,7 @@
 import { CliCommand } from '@travetto/cli';
 import { Registry } from '@travetto/registry';
-import { describeFunction, Env, JSONUtil, Runtime } from '@travetto/runtime';
-import { IsPrivate } from '@travetto/schema';
+import { Env, JSONUtil, Runtime } from '@travetto/runtime';
+import { IsPrivate, SchemaRegistryIndex } from '@travetto/schema';
 
 import { RunUtil } from '../src/execute/run.ts';
 import { SuiteRegistryIndex } from '../src/registry/registry-index.ts';
@@ -35,10 +35,14 @@ export class TestDigestCommand {
     const suites = SuiteRegistryIndex.getClasses();
     const all = suites
       .map(cls => SuiteRegistryIndex.getConfig(cls))
-      .filter(config => !describeFunction(config.class).abstract)
+      .filter(config => !SchemaRegistryIndex.getOptional(config.class)?.get().abstract)
       .flatMap(config => Object.values(config.tests))
       .toSorted((a, b) => {
-        const classComp = a.classId.localeCompare(b.classId);
+        const importComp = a.import.localeCompare(b.import);
+        if (importComp !== 0) {
+          return importComp;
+        }
+        const classComp = a.className.localeCompare(b.className);
         return classComp !== 0 ? classComp : a.methodName.localeCompare(b.methodName);
       });
 
@@ -46,7 +50,7 @@ export class TestDigestCommand {
       console.log(JSONUtil.toUTF8(all));
     } else {
       for (const item of all) {
-        console.log(`${item.classId}#${item.methodName}`, item.tags?.join('|') ?? '');
+        console.log(`${item.import}#${item.className}#${item.methodName}`, item.tags?.join('|') ?? '');
       }
     }
   }

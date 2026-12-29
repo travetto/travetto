@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@travetto/di';
 
+@Injectable()
 export abstract class Contract {}
 
 @Injectable()

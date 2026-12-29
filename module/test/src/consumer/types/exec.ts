@@ -8,7 +8,7 @@ import type { TestConsumerShape } from '../types.ts';
 /**
  * Triggers each event as an IPC command to a parent process
  */
-@TestConsumer()
+@TestConsumer('exec')
 export class ExecutionEmitter extends IpcChannel<TestEvent> implements TestConsumerShape {
   sendPayload(payload: unknown & { type: string }): void {
     this.send(payload.type, JSONUtil.cloneForTransmit(payload));

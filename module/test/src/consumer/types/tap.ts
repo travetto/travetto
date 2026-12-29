@@ -16,7 +16,7 @@ const SPACE = ' ';
 /**
  * TAP Format consumer
  */
-@TestConsumer()
+@TestConsumer('tap')
 export class TapEmitter implements TestConsumerShape {
   #count = 0;
   #enhancer: TestResultsEnhancer;
@@ -64,7 +64,7 @@ export class TapEmitter implements TestConsumerShape {
   onEvent(event: TestEvent): void {
     if (event.type === 'test' && event.phase === 'after') {
       const { test } = event;
-      const suiteId = this.#enhancer.suiteName(test.classId);
+      const suiteId = this.#enhancer.suiteName(`${test.import}#${test.className}`);
       const suiteSourceFile = RuntimeIndex.getFromImport(test.import)!.sourceFilePath;
       const testSourceFile = test.declarationImport ? RuntimeIndex.getFromImport(test.declarationImport)!.sourceFilePath : suiteSourceFile;
 

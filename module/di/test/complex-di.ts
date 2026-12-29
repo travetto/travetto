@@ -5,6 +5,7 @@ import { Registry } from '@travetto/registry';
 import { asFull, toConcrete } from '@travetto/runtime';
 import { BeforeEach, Suite, Test } from '@travetto/test';
 
+@Injectable()
 abstract class Common {}
 @Injectable()
 class SubCommonA extends Common {}
@@ -12,10 +13,12 @@ class SubCommonA extends Common {}
 @Injectable()
 class SubCommonB extends Common {}
 
+@Injectable()
 abstract class CommonWithSingle {}
 @Injectable()
 class SubCommonSingle extends CommonWithSingle {}
 
+@Injectable()
 abstract class CommonWithPrimary {}
 @Injectable({ primary: true })
 class SubCommonWithPrimaryA extends CommonWithPrimary {}
@@ -23,6 +26,7 @@ class SubCommonWithPrimaryA extends CommonWithPrimary {}
 @Injectable()
 class SubCommonWithPrimaryB extends CommonWithPrimary {}
 
+@Injectable()
 abstract class CommonWithCustom {}
 @Injectable(Symbol.for('blah'))
 class SubCommonWithCustomA extends CommonWithCustom {}
@@ -30,6 +34,7 @@ class SubCommonWithCustomA extends CommonWithCustom {}
 @Injectable()
 class SubCommonWithCustomB extends CommonWithCustom {}
 
+@Injectable()
 abstract class CommonWithFactory {}
 @Injectable(Symbol.for('blah'))
 class SubCommonWithFactoryA extends CommonWithFactory {}
@@ -41,6 +46,7 @@ class CustomFactory {
   }
 }
 
+@Injectable()
 abstract class PrimaryWithFactory {}
 @Injectable()
 class SubPrimaryWithFactoryA extends PrimaryWithFactory {}

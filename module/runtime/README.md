@@ -62,10 +62,6 @@ class $Runtime {
   modulePath(modulePath: string, overrides?: Record<string, string>): string;
   /** Resolve resource paths */
   resourcePaths(paths: string[] = []): string[];
-  /** Get source for function */
-  getSourceFile(handle: Function): string;
-  /** Get import for function */
-  getImport(handle: Function): string;
   /** Import from a given path */
   async importFrom<T = unknown>(location?: string): Promise<T>;
   /** Get an install command for a given npm module */
@@ -73,11 +69,8 @@ class $Runtime {
 }
 ```
 
-### Class and Function Metadata
-For the framework to work properly, metadata needs to be collected about files, classes and functions to uniquely identify them, with support for detecting changes during live reloads. To achieve this, every `class` is decorated with metadata, including methods, line numbers, and ultimately a unique id stored at `Ⲑid`.
-
 ## Environment Support
-The functionality we support for testing and retrieving environment information for known environment variables. They can be accessed directly on the [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L135) object, and will return a scoped [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L9), that is compatible with the property definition. E.g. only showing boolean related fields when the underlying flag supports `true` or `false`
+The functionality we support for testing and retrieving environment information for known environment variables. They can be accessed directly on the [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L134) object, and will return a scoped [EnvProp](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L9), that is compatible with the property definition. E.g. only showing boolean related fields when the underlying flag supports `true` or `false`
 
 **Code: Base Known Environment Flags**
 ```typescript
@@ -226,7 +219,6 @@ export function work() {
 
 **Code: Sample After Transpilation**
 ```javascript
-import * as Δfunction from "../src/function.js";
 import * as Δconsole from "../src/console.js";
 const Δm_1 = ["@travetto/runtime", "doc/transpile.ts"];
 export function work() {
@@ -239,7 +231,6 @@ export function work() {
     }
     Δconsole.log({ level: "debug", import: Δm_1, line: 9, args: ['End Work'] });
 }
-Δfunction.registerFunction(work, Δm_1, { lines: [1, 10, 2] });
 ```
 
 #### Filtering Debug
@@ -269,7 +260,7 @@ The primary access patterns for resources, is to directly request a file, and to
 
 The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) allows for accessing information about the resources, and subsequently reading the file as text/binary or to access the resource as a `Readable` stream. If a file is not found, it will throw an [RuntimeError](https://github.com/travetto/travetto/tree/main/module/runtime/src/error.ts#L10) with a category of 'notfound'. 
 
-The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) also supports tying itself to [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L135)'s `TRV_RESOURCES` information on where to attempt to find a requested resource.
+The [FileLoader](https://github.com/travetto/travetto/tree/main/module/runtime/src/file-loader.ts#L11) also supports tying itself to [Env](https://github.com/travetto/travetto/tree/main/module/runtime/src/env.ts#L134)'s `TRV_RESOURCES` information on where to attempt to find a requested resource.
 
 ## Encoding and Decoding Utilities
 The [CodecUtil](https://github.com/travetto/travetto/tree/main/module/runtime/src/codec.ts#L18) class provides a variety of static methods for encoding and decoding data. When working with JSON data, it also provide security checks to prevent prototype pollution. The utility supports the following formats:

@@ -14,7 +14,7 @@ class AssertSuite {
   capturesPassingAssertions() {
     const collect = AssertCapture.collector({
       class: AssertSuite,
-      classId: 'test:assert#AssertSuite',
+      className: 'AssertSuite',
       methodName: 'capturesPassingAssertions',
       import: '@travetto/test/test/assert.ts',
       lineStart: 1,
@@ -40,7 +40,7 @@ class AssertSuite {
   capturesFailingAssertionAndDeduplicates() {
     const testConfig = {
       class: AssertSuite,
-      classId: 'test:assert#AssertSuite',
+      className: 'AssertSuite',
       methodName: 'capturesFailingAssertionAndDeduplicates',
       import: '@travetto/test/test/assert.ts',
       lineStart: 1,
@@ -76,7 +76,7 @@ class AssertSuite {
   async capturesAsyncAssertions() {
     const collect = AssertCapture.collector({
       class: AssertSuite,
-      classId: 'test:assert#AssertSuite',
+      className: 'AssertSuite',
       methodName: 'capturesAsyncAssertions',
       import: '@travetto/test/test/assert.ts',
       lineStart: 1,
@@ -99,7 +99,7 @@ class AssertSuite {
   supportsStandardStrictMethods() {
     const collect = AssertCapture.collector({
       class: AssertSuite,
-      classId: 'test:assert#AssertSuite',
+      className: 'AssertSuite',
       methodName: 'supportsStandardStrictMethods',
       import: '@travetto/test/test/assert.ts',
       lineStart: 1,
@@ -284,7 +284,7 @@ class AssertSuite {
   supportsBareAssertFunctionAndOkParsing() {
     const collect = AssertCapture.collector({
       class: AssertSuite,
-      classId: 'test:assert#AssertSuite',
+      className: 'AssertSuite',
       methodName: 'supportsBareAssertFunctionAndOkParsing',
       import: '@travetto/test/test/assert.ts',
       lineStart: 1,

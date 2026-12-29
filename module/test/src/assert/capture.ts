@@ -211,7 +211,7 @@ class $AssertCapture {
     const handler = (a: CapturedAssertion): void => {
       const assertion: Assertion = {
         ...a,
-        classId: test.classId,
+        className: test.className,
         methodName: test.methodName
       };
       assertions.push(assertion);

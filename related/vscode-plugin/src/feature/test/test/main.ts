@@ -79,10 +79,10 @@ class TestRunnerFeature extends BaseFeature {
           case 'log':
             return this.log.info('[Log  ]', event.message);
           case 'test':
-            this.log.info('[Event]', event.type, event.phase, event.test.classId, event.test.methodName);
+            this.log.info('[Event]', event.type, event.phase, event.test.className, event.test.methodName);
             break;
           case 'removeTest':
-            this.log.info('[Remove]', event.type, event.import, event.classId, event.methodName);
+            this.log.info('[Remove]', event.type, event.import, event.className, event.methodName);
             break;
         }
         this.#consumer.onEvent(event);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { Registry } from '@travetto/registry';
-import { Alias, Min, Required, SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
+import { Alias, Min, Required, Schema, SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
 import { BeforeAll, Suite, Test } from '@travetto/test';
 import {
   ContextParam,
@@ -20,6 +20,7 @@ import {
   type WebRequestContext
 } from '@travetto/web';
 
+@Schema()
 class User {
   name: string;
 }

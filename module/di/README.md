@@ -63,6 +63,7 @@ As you can see, the `target` field is also set, which indicates to the dependenc
 ```typescript
 import { Injectable } from '@travetto/di';
 
+@Injectable()
 abstract class BaseService {
   abstract work(): Promise<void>;
 }
@@ -190,6 +191,7 @@ If you are building modules for others to consume, often times it is possible to
 ```typescript
 import { Inject, Injectable } from '@travetto/di';
 
+@Injectable()
 export abstract class Contract {}
 
 @Injectable()

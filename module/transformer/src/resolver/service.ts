@@ -127,6 +127,9 @@ export class SimpleResolver implements TransformResolver {
    * Resolve an import for a file
    */
   getFileImport(file: string): IndexedFile | undefined {
+    if (file.startsWith('node:')) {
+      return undefined;
+    }
     let sourceFile = path.toPosix(file);
     const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 

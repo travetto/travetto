@@ -57,7 +57,7 @@ export class TestCommand implements CliCommandShape {
       importPath
         ? {
             import: importPath,
-            classId: globs[0],
+            className: globs[0],
             methodNames: globs.slice(1)
           }
         : {

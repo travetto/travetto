@@ -258,11 +258,11 @@ export class DocumentResultsManager {
    * @param suite
    */
   beforeSuite(suite: SuiteConfig): void {
-    this.#reset('suite', suite.classId);
+    this.#reset('suite', suite.className);
     for (const test of Object.values(suite.tests)) {
-      this.#reset('test', [test.classId, test.methodName]);
+      this.#reset('test', [test.className, test.methodName]);
     }
-    this.#store('suite', suite.classId, { status: 'unknown', decoration: Decorations.buildSuite(suite), source: suite });
+    this.#store('suite', suite.className, { status: 'unknown', decoration: Decorations.buildSuite(suite), source: suite });
   }
 
   /**
@@ -270,8 +270,8 @@ export class DocumentResultsManager {
    * @param suite
    */
   afterSuite(suite: SuiteResult): void {
-    this.#reset('suite', suite.classId);
-    this.#store('suite', suite.classId, { status: suite.status, decoration: Decorations.buildSuite(suite), source: suite });
+    this.#reset('suite', suite.className);
+    this.#store('suite', suite.className, { status: suite.status, decoration: Decorations.buildSuite(suite), source: suite });
   }
 
   /**
@@ -279,7 +279,7 @@ export class DocumentResultsManager {
    * @param test
    */
   beforeTest(test: TestConfig): void {
-    const key = [test.classId, test.methodName] as const;
+    const key = [test.className, test.methodName] as const;
     this.#reset('test', key);
     this.#store('test', key, { status: 'unknown', decoration: Decorations.buildTest(test), source: test });
   }
@@ -289,7 +289,7 @@ export class DocumentResultsManager {
    * @param test
    */
   afterTest(test: TestResult): void {
-    this.#store('test', `${test.classId}#${test.methodName}`, {
+    this.#store('test', `${test.className}#${test.methodName}`, {
       status: test.status,
       decoration: Decorations.buildTest(test),
       logDecorations: test.output
@@ -297,7 +297,7 @@ export class DocumentResultsManager {
         .map(log => Decorations.buildTestLog(log)),
       source: test
     });
-    this.#refreshTest(`${test.classId}#${test.methodName}`);
+    this.#refreshTest(`${test.className}#${test.methodName}`);
   }
 
   /**
@@ -306,7 +306,7 @@ export class DocumentResultsManager {
    */
   onAssertion(assertion: Assertion): void {
     const status = assertion.error ? 'failed' : 'passed';
-    const key = `${assertion.classId}#${assertion.methodName}`;
+    const key = `${assertion.className}#${assertion.methodName}`;
     if (status === 'failed') {
       this.#failedAssertions[Decorations.line(assertion.line).range.start.line] = assertion;
     }
@@ -317,10 +317,10 @@ export class DocumentResultsManager {
    * On test remove
    */
   onTestRemove(event: TestRemoveEvent): void {
-    if (event.classId && event.methodName) {
-      this.#remove('test', [event.classId, event.methodName]);
-    } else if (event.classId) {
-      this.#remove('suite', event.classId);
+    if (event.className && event.methodName) {
+      this.#remove('test', [event.className, event.methodName]);
+    } else if (event.className) {
+      this.#remove('suite', event.className);
     }
   }
 
