@@ -16,10 +16,10 @@ const ManagedClassSymbol = Symbol();
  * Mark a constructor/handle as a framework-managed class and optionally attach source metadata
  * @private
  */
-export function markManagedClass(input: Function, source?: [string, string]): void {
+export function markManagedClass(input: Function, source?: { module?: string; relativePath?: string }): void {
   Object.defineProperty(input, ManagedClassSymbol, { value: true });
-  if (source) {
-    const [module, relativePath] = source;
+  if (source?.module && source?.relativePath) {
+    const { module, relativePath } = source;
     const modulePath = ManifestModuleUtil.withoutSourceExtension(relativePath);
     const metadata: FunctionMetadata = {
       id: input.name ? `${module}:${modulePath}#${input.name}` : `${module}:${modulePath}`,
@@ -42,9 +42,9 @@ export function isManagedClass(input: unknown): input is Class {
  * Register a synthetic concrete type handle for an interface or type alias
  * @private
  */
-export function defineConcrete(input: Function, name: string, source: [string, string]): void {
+export function defineConcrete(input: Function, name: string, [module, relativePath]: [string, string]): void {
   Object.defineProperty(input, 'name', { value: name });
-  markManagedClass(input, source);
+  markManagedClass(input, { module, relativePath });
 }
 
 /**
@@ -52,8 +52,8 @@ export function defineConcrete(input: Function, name: string, source: [string, s
  * @deprecated
  * @private
  */
-export function registerFunction(input: Function, source: [string, string]): void {
-  markManagedClass(input, source);
+export function registerFunction(input: Function, [module, relativePath]: [string, string]): void {
+  markManagedClass(input, { module, relativePath });
 }
 
 /**
