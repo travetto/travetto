@@ -1,5 +1,5 @@
 import { type RegistrationMethods, Registry, type RegistryIndex, RegistryIndexStore } from '@travetto/registry';
-import { type Class, castKey, castTo, classConstruct, getParentClass, isClass, RuntimeError, toClassId } from '@travetto/runtime';
+import { type Class, castKey, castTo, classConstruct, getParentClass, RuntimeError, toClassId } from '@travetto/runtime';
 
 import { type SchemaDiscriminatedInfo, SchemaRegistryAdapter } from './registry-adapter.ts';
 import type { SchemaClassConfig, SchemaFieldConfig } from './types.ts';
@@ -27,10 +27,7 @@ export class SchemaRegistryIndex implements RegistryIndex {
   }
 
   static has(cls?: Class | Function): cls is Class {
-    if (!cls || !isClass(cls)) {
-      return false;
-    }
-    return this.#instance.store.has(cls);
+    return !!cls && this.#instance.store.has(castTo(cls));
   }
 
   static getDiscriminatedTypes(cls: Class): string[] | undefined {

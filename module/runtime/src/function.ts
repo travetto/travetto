@@ -1,5 +1,7 @@
 import { ManifestModuleUtil } from '@travetto/manifest';
 
+import type { Class } from './types.ts';
+
 export type FunctionMetadata = {
   id: string;
   import: string;
@@ -8,6 +10,23 @@ export type FunctionMetadata = {
 };
 
 const MetadataSymbol = Symbol();
+const ManagedClassSymbol = Symbol();
+
+/**
+ * Mark a constructor/handle as a framework-managed class
+ * @private
+ */
+export function markManagedClass(input: Function): void {
+  Object.defineProperty(input, ManagedClassSymbol, { value: true });
+}
+
+/**
+ * Check if a value is a framework-managed class
+ * @private
+ */
+export function isManagedClass(input: unknown): input is Class {
+  return typeof input === 'function' && ManagedClassSymbol in input;
+}
 
 /**
  * Initialize the meta data for a function/class
@@ -33,6 +52,7 @@ export function registerFunction(input: Function, [module, relativePath]: [strin
  */
 export function defineConcrete(input: Function, name: string, source: [string, string]): void {
   Object.defineProperty(input, 'name', { value: name });
+  markManagedClass(input);
   registerFunction(input, source);
 }
 
@@ -56,6 +76,7 @@ const foreignTypeRegistry = new Map<string, Function>();
 export function foreignType(id: string): Function {
   return foreignTypeRegistry.getOrInsertComputed(id, () => {
     const cls = class {};
+    markManagedClass(cls);
     Object.defineProperty(cls, MetadataSymbol, { value: { id, import: id, module: id, modulePath: '' } });
     return cls;
   });

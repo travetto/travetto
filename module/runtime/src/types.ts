@@ -1,6 +1,6 @@
 import type { Readable } from 'node:stream';
 
-import { describeFunction } from './function.ts';
+import { isManagedClass } from './function.ts';
 
 export type Any = any;
 
@@ -50,7 +50,7 @@ export function castTo<T>(input: unknown): T {
 export const isRecord = (value: unknown): value is UnknownRecord => typeof value === 'object' && !!value && !Array.isArray(value);
 export const isPlainRecord = (value: unknown): value is UnknownRecord => typeof value === 'object' && value?.constructor === Object;
 
-export const isClass = (input: unknown): input is Class => typeof input === 'function' && !!describeFunction(input);
+export const isClass = (input: unknown): input is Class => isManagedClass(input);
 export const castKey = <T>(input: string | number | symbol): keyof T => castTo(input);
 export const asFull = <T>(input: Partial<T>): T => castTo(input);
 export const asConstructable = <Z = unknown>(input: Class | unknown): { constructor: Class<Z> } => castTo(input);
