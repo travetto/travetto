@@ -25,7 +25,7 @@ While working on a test, if you want to debug it, you can press running `command
    *  `Travetto: Re-run Tests` to force a full re-run of all the tests in a given document
 
 ## CLI Running
-While using the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework"), a common pattern is to use [@CliCommand](https://github.com/travetto/travetto/tree/main/module/cli/src/registry/decorator.ts#L29) annotations to define entry points into the application. These entry points can take parameters, and if using the cli, you can invoke them with parameters, type checked and validated. 
+While using the [Command Line Interface](https://github.com/travetto/travetto/tree/main/module/cli#readme "CLI infrastructure for Travetto framework"), a common pattern is to use [@CliCommand](https://github.com/travetto/travetto/tree/main/module/cli/src/registry/decorator.ts#L20) annotations to define entry points into the application. These entry points can take parameters, and if using the cli, you can invoke them with parameters, type checked and validated. 
 
 The plugin exposes this functionality as a command, to allow you to debug these commands directly from the editor.
 
