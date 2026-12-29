@@ -18,9 +18,7 @@ export class QuickstartGuideComponent {
 
   readonly installSnippet = 'npm install @travetto/cli @travetto/web-http @travetto/model-memory @travetto/schema';
   readonly modelSnippet = `import { Model } from '@travetto/model';
-import { Schema } from '@travetto/schema';
 
-@Schema()
 @Model()
 export class Todo {
   id: string;

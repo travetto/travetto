@@ -68,9 +68,7 @@ export class TodoController {
       label: 'Schema',
       filename: 'src/model/todo.ts',
       code: `import { Model } from '@travetto/model';
-import { Schema } from '@travetto/schema';
 
-@Schema()
 @Model()
 export class Todo {
   id: string;
@@ -84,13 +82,13 @@ export class Todo {
       label: 'Service (DI)',
       filename: 'src/service/todo.ts',
       code: `import { Injectable, Inject } from '@travetto/di';
-import type { ModelCrudSupport } from '@travetto/model';
+import { SqliteModelService } from '@travetto/model-sqlite';
 import { Todo } from '../model/todo.ts';
 
 @Injectable()
 export class TodoService {
   @Inject()
-  store: ModelCrudSupport;
+  store: SqliteModelService;
 
   list(): Promise<Todo[]> {
     return this.store.list(Todo);
