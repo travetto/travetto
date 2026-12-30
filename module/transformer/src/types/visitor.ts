@@ -1,6 +1,8 @@
 import type * as ts from 'typescript/ast';
 import type * as AstFactory from 'typescript/ast/factory';
 
+import type { IndexedFile } from '@travetto/manifest';
+
 /**
  * Decorator metadata
  */
@@ -18,6 +20,7 @@ export type State = {
   source: ts.SourceFile;
   factory: typeof AstFactory;
   importName: string;
+  entry?: IndexedFile;
   added: Map<number, ts.Statement[]>;
   getDecoratorList(node: ts.Node): DecoratorMeta[];
   finalize(source: ts.SourceFile): ts.SourceFile;

@@ -85,7 +85,7 @@ export class SimpleResolver implements TransformResolver {
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
       outputFilePath: pkg ? path.resolve(pkg.root, 'dist', ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
-      role: 'std',
+      role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
   }

@@ -73,8 +73,8 @@ export class VisitorFactory<S extends State = State> {
       // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
       if (
         /^(?:#![^\n]*\n)?\/\/\s*@trv-no-transform/.test(file.text) ||
-        (/@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
-          COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, ''))))
+        (/@travetto[/](compiler|manifest|transformer)/.test(state.entry?.module ?? '') &&
+          COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.entry!.moduleFile)))
       ) {
         return state.finalize(file);
       }

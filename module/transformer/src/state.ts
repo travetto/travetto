@@ -4,7 +4,7 @@ import * as ts from 'typescript/ast';
 import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { path } from '@travetto/manifest';
+import { type IndexedFile, path } from '@travetto/manifest';
 
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
@@ -46,7 +46,7 @@ export class TransformerState implements State {
 
   added = new Map<number, ts.Statement[]>();
   importName: string;
-  moduleFile: string;
+  entry?: IndexedFile;
   file: string;
   source: ts.SourceFile;
   factory = AstFactory;
@@ -56,7 +56,7 @@ export class TransformerState implements State {
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
     this.importName = this.#resolver.getFileImportName(this.file);
-    this.moduleFile = this.#resolver.getFileImport(source.fileName)?.moduleFile ?? '';
+    this.entry = this.#resolver.getFileImport(source.fileName);
     this.source = source;
   }
 

@@ -1,7 +1,5 @@
 import * as ts from 'typescript/ast';
 
-import { ManifestModuleUtil } from '@travetto/manifest';
-
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
 
@@ -25,7 +23,7 @@ export class AssertImportTransformer {
       return node;
     }
 
-    if (ManifestModuleUtil.getFileRole(state.moduleFile) !== 'test') {
+    if (state.entry?.role !== 'test') {
       return node;
     }
 
