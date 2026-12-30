@@ -157,11 +157,11 @@ export class WebHttpConfig {
   async finalizeConfig(): Promise<void> {
     this.tls ??= this.httpVersion === '2' || !!this.tlsKeys;
 
-    const resolved = await NetUtil.resolveEndpoint(this.endpoint, this.tls ? 'https:' : 'http:');
+    const resolved = await NetUtil.resolveEndpoint(this.endpoint);
     this.host = resolved.host;
     this.port = resolved.port;
-    this.url = resolved.url;
     this.endpoint = resolved.endpoint;
+    this.url = `${this.tls ? 'https:' : 'http:'}//${resolved.localEndpoint}`;
 
     if (!this.tls) {
       // Clear out keys if tls is not set
