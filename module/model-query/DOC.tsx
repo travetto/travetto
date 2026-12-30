@@ -65,17 +65,17 @@ export const text = (
           </tr>
           <tr>
             <td>{d.module('@travetto/model-mongo')}</td>
-            <td>X'</td>
-            <td>X'</td>
-            <td>X'</td>
-            <td>X'</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
           </tr>
           <tr>
             <td>{d.module('@travetto/model-sql')}</td>
-            <td>X'</td>
-            <td>X'</td>
-            <td>X'</td>
-            <td>X'</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
           </tr>
         </tbody>
       </table>
