@@ -1,4 +1,3 @@
-// @trv-no-transform
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 

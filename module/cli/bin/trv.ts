@@ -1,4 +1,3 @@
-// @trv-no-transform
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';

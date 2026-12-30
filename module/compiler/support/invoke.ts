@@ -1,4 +1,3 @@
-// @trv-no-transform
 import { getManifestContext } from '@travetto/manifest';
 
 import { CommonUtil } from '../src/common.ts';
