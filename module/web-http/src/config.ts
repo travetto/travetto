@@ -48,11 +48,11 @@ export class WebHttpConfig {
 
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
-    const resolved = await NetUtil.resolveUrl(this.endpoint, this.tls ?? (this.httpVersion === '2' || !!this.tlsKeys));
+    this.tls ??= this.httpVersion === '2' || !!this.tlsKeys;
 
+    const resolved = await NetUtil.resolveEndpoint(this.endpoint, this.tls ? 'https:' : 'http:');
     this.host = resolved.host;
     this.port = resolved.port;
-    this.tls = resolved.tls;
     this.url = resolved.url;
 
     if (!this.tls) {
