@@ -52,10 +52,15 @@ export class NetUtil {
   }
 
   /**
-   * Resolve connection details from an optional `host:port` endpoint or explicit host, port, and TLS flag.
+   * Resolve connection details from an optional `host:port` endpoint or a fallback `host:port` string and TLS flag.
    * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `fetchUrl`.
+   * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
    */
-  static resolveUrl(endpoint?: string, host?: string, port?: number, tls?: boolean): { host: string; port: number; tls: boolean; fetchUrl: string } {
+  static async resolveUrl(
+    endpoint?: string,
+    fallback?: string,
+    tls?: boolean
+  ): Promise<{ host: string; port: number; tls: boolean; fetchUrl: string }> {
     const isTls = !!tls;
     const protocol = isTls ? 'https:' : 'http:';
     let resolvedHost: string;
@@ -74,8 +79,11 @@ export class NetUtil {
       resolvedHost = parsed.hostname.replace(/^\[|\]$/g, '');
       resolvedPort = +parsed.port;
     } else {
-      resolvedHost = host || this.getLocalAddress();
-      resolvedPort = port ?? 3000;
+      const separatorIndex = fallback?.lastIndexOf(':') ?? -1;
+      const rawHost = separatorIndex >= 0 ? fallback!.slice(0, separatorIndex) : (fallback ?? '');
+      const rawPort = separatorIndex >= 0 ? +fallback!.slice(separatorIndex + 1) : 3000;
+      resolvedHost = rawHost.replace(/^\[|\]$/g, '') || this.getLocalAddress();
+      resolvedPort = rawPort < 0 ? await this.getFreePort() : rawPort;
     }
 
     const fetchHost =
