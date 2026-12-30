@@ -169,6 +169,39 @@ export class ExecUtil {
     return spawn(process.argv0, [RuntimeIndex.resolvePackageCommand(packageName, cmd), ...args], config);
   }
 
+  static async #findWindowsProcesses(): Promise<{ processId: number; commandLine: string }[]> {
+    const command =
+      "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress";
+    const { valid, stdout } = await this.getResult(
+      spawn('powershell', ['-NoProfile', '-Command', command], { stdio: ['ignore', 'pipe', 'ignore'] }),
+      { catch: true }
+    );
+    if (!valid || !stdout.trim()) {
+      return [];
+    }
+    return [JSONUtil.fromUTF8<{ ProcessId?: number; CommandLine?: string } | { ProcessId?: number; CommandLine?: string }[]>(stdout)]
+      .flat()
+      .filter(
+        (item): item is { ProcessId: number; CommandLine: string } =>
+          typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string'
+      )
+      .map(item => ({ processId: item.ProcessId, commandLine: item.CommandLine }));
+  }
+
+  static async #findPosixProcesses(): Promise<{ processId: number; commandLine: string }[]> {
+    const { valid, stdout } = await this.getResult(spawn('ps', ['-ax', '-o', 'pid=,command='], { stdio: ['ignore', 'pipe', 'ignore'] }), {
+      catch: true
+    });
+    if (!valid || !stdout.trim()) {
+      return [];
+    }
+    return stdout
+      .split(/\r?\n/)
+      .map(line => line.trim().match(/^(\d+)\s+(.*)$/))
+      .filter((match): match is RegExpMatchArray => !!match)
+      .map(match => ({ processId: +match[1], commandLine: match[2] }));
+  }
+
   /**
    * Find running OS processes, optionally filtered by a matcher predicate
    */
@@ -176,37 +209,7 @@ export class ExecUtil {
     matcher?: (commandLine: string, processId: number) => boolean
   ): Promise<{ processId: number; commandLine: string }[]> {
     try {
-      const isWindows = process.platform === 'win32';
-      const [command, args] = isWindows
-        ? [
-            'powershell',
-            [
-              '-NoProfile',
-              '-Command',
-              "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
-            ]
-          ]
-        : ['ps', ['-ax', '-o', 'pid=,command=']];
-
-      const { valid, stdout } = await this.getResult(spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] }), { catch: true });
-      if (!valid || !stdout.trim()) {
-        return [];
-      }
-
-      const entries: { processId: number; commandLine: string }[] = isWindows
-        ? [JSONUtil.fromUTF8<{ ProcessId?: number; CommandLine?: string } | { ProcessId?: number; CommandLine?: string }[]>(stdout)]
-            .flat()
-            .filter(
-              (item): item is { ProcessId: number; CommandLine: string } =>
-                typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string'
-            )
-            .map(item => ({ processId: item.ProcessId, commandLine: item.CommandLine }))
-        : stdout
-            .split(/\r?\n/)
-            .map(line => line.trim().match(/^(\d+)\s+(.*)$/))
-            .filter((match): match is RegExpMatchArray => !!match)
-            .map(match => ({ processId: +match[1], commandLine: match[2] }));
-
+      const entries = await (process.platform === 'win32' ? this.#findWindowsProcesses() : this.#findPosixProcesses());
       return matcher ? entries.filter(entry => matcher(entry.commandLine, entry.processId)) : entries;
     } catch {
       return [];
