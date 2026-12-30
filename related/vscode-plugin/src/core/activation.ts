@@ -39,8 +39,6 @@ class $ActivationManager {
     for (const instance of byPriority) {
       if (instance.available) {
         this.#log.info('Activating', instance.module, instance.command);
-        await vscode.commands.executeCommand('setContext', instance.moduleBase, true);
-        await vscode.commands.executeCommand('setContext', instance.moduleCommand, true);
         await instance.activate?.(ctx);
         hasIpcActivated ||= instance.onEvent !== undefined;
       }
