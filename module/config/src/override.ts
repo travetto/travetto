@@ -3,7 +3,7 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 
 export const OverrideConfigSymbol = Symbol.for('@travetto/config:overrides');
 
-const ENV_VARIABLE_PATTERN = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g;
+const ENV_VARIABLE_PATTERN = /\$\{([a-z_][a-z0-9_]{0,127})\}|\$([a-z_][a-z0-9_]{0,127})/gi;
 
 /**
  * Options for environment variable overrides
