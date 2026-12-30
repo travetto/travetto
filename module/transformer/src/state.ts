@@ -50,11 +50,11 @@ export class TransformerState implements State {
   source: ts.SourceFile;
   factory = AstFactory;
 
-  constructor(source: ts.SourceFile, resolver: SimpleResolver) {
+  constructor(source: ts.SourceFile, resolver: SimpleResolver, entry: IndexedFile) {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
-    this.entry = this.#resolver.getFileImport(source.fileName)!;
+    this.entry = entry;
     this.source = source;
   }
 
@@ -62,8 +62,7 @@ export class TransformerState implements State {
    * Gets the module identifier target
    */
   #getModuleIdentifierTarget(): [string | undefined, string] {
-    const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, entry?.moduleFile ?? ''];
+    return [this.entry.module, this.entry.moduleFile];
   }
 
   /**
@@ -385,7 +384,7 @@ export class TransformerState implements State {
 
     if (unique.length) {
       // Make unique to file
-      unique.unshift(this.#resolver.getFileImportName(this.source.fileName));
+      unique.unshift(this.entry.import);
       return `${name}__${createHash('sha256').update(unique.join(':')).digest('hex').slice(0, 12)}${suffix || ''}`;
     } else {
       return name;

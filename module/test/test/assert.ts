@@ -282,6 +282,20 @@ class AssertSuite {
     assert.strictEqual(negatedPredicate.expected, false);
     assert.strictEqual(negatedPredicate.message, 'value should not be finite');
 
+    const nanPredicate = AssertExpression.parseFromLines(['assert(Number.isNaN(value));'], 1);
+    assert(nanPredicate);
+    assert.strictEqual(nanPredicate.operator, 'ok');
+    assert.strictEqual(nanPredicate.actual, 'value');
+    assert.strictEqual(nanPredicate.expected, true);
+    assert.strictEqual(nanPredicate.message, 'value should be NaN');
+
+    const negatedNanPredicate = AssertExpression.parseFromLines(['assert(!Number.isNaN(value));'], 1);
+    assert(negatedNanPredicate);
+    assert.strictEqual(negatedNanPredicate.operator, 'notOk');
+    assert.strictEqual(negatedNanPredicate.actual, 'value');
+    assert.strictEqual(negatedNanPredicate.expected, false);
+    assert.strictEqual(negatedNanPredicate.message, 'value should not be NaN');
+
     const instanceCheck = AssertExpression.parseFromLines(['assert(error instanceof TypeError);'], 1);
     assert(instanceCheck);
     assert.strictEqual(instanceCheck.operator, 'instanceof');

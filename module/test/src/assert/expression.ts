@@ -196,10 +196,14 @@ export class AssertExpression {
 
       const predicateMatch = STATIC_PREDICATE_PATTERN.exec(expression);
       if (predicateMatch) {
-        const words = predicateMatch[1]
-          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-          .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-          .toLowerCase();
+        const predicateName = predicateMatch[1];
+        const words =
+          predicateName === 'NaN'
+            ? 'NaN'
+            : predicateName
+                .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+                .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+                .toLowerCase();
         const subject = this.#parseOperand(predicateMatch[2]);
         return {
           operator: negated ? 'notOk' : 'ok',

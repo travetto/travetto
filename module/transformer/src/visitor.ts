@@ -30,9 +30,9 @@ export class VisitorFactory<S extends State = State> {
   }
 
   #transformers = new Map<TransformerType, TransformerSet<S>>();
-  #getState: (source: ts.SourceFile) => S;
+  #getState: (source: ts.SourceFile) => S | undefined;
 
-  constructor(getState: (source: ts.SourceFile) => S, transformers: NodeTransformer<S, TransformerType, ts.Node>[]) {
+  constructor(getState: (source: ts.SourceFile) => S | undefined, transformers: NodeTransformer<S, TransformerType, ts.Node>[]) {
     this.#getState = getState;
     this.#init(transformers);
   }
@@ -68,6 +68,9 @@ export class VisitorFactory<S extends State = State> {
 
     try {
       const state = this.#getState(file);
+      if (!state) {
+        return file;
+      }
       let node = this.visit(state, file);
 
       // Process added content
@@ -92,7 +95,7 @@ export class VisitorFactory<S extends State = State> {
       if (!(error instanceof Error)) {
         throw error;
       }
-      console!.error('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
+      console.error!('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
       const out = new Error(`Failed transforming: ${file.fileName}: ${error.message}`);
       out.stack = error.stack;
       throw out;

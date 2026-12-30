@@ -1,6 +1,8 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
+import { PackageUtil } from '@travetto/manifest';
+
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
@@ -18,6 +20,15 @@ const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/test', transformer: AssertImportTransformer }
 ];
 
+function isModuleInstalled(moduleName: string, root?: string): boolean {
+  try {
+    PackageUtil.resolvePackagePath(moduleName, root);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Manages the typescript transformers
  */
@@ -25,8 +36,11 @@ export class TransformerManager {
   /**
    * Create transformer manager
    */
-  static create(): TransformerManager {
-    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
+  static create(workspacePath?: string): TransformerManager {
+    const installed = new Map<string, boolean>();
+    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) =>
+      installed.getOrInsertComputed(module, () => isModuleInstalled(module, workspacePath))
+    ).flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
 
     for (const transformer of transformers) {
       process.send?.({
@@ -54,7 +68,10 @@ export class TransformerManager {
    */
   init(checker: tss.Checker, program: tss.Program): void {
     const resolver = new SimpleResolver(checker, program);
-    this.#visitor = new VisitorFactory(source => new TransformerState(source, resolver), this.#transformers);
+    this.#visitor = new VisitorFactory(source => {
+      const entry = resolver.getFileImport(source.fileName);
+      return entry ? new TransformerState(source, resolver, entry) : undefined;
+    }, this.#transformers);
   }
 
   /**
