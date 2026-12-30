@@ -56,7 +56,10 @@ export class NetUtil {
    * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
    * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `url`.
    */
-  static async resolveEndpoint(endpoint: string, protocol: 'http:' | 'https:' = 'http:'): Promise<{ host: string; port: number; url: string }> {
+  static async resolveEndpoint(
+    endpoint: string,
+    protocol: 'http:' | 'https:' = 'http:'
+  ): Promise<{ host: string; port: number; url: string; endpoint: string }> {
     const separatorIndex = endpoint.lastIndexOf(':');
     if (separatorIndex < 0) {
       throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
@@ -87,7 +90,12 @@ export class NetUtil {
       throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
     }
 
-    return { host: resolvedHost, port: resolvedPort, url };
+    return {
+      host: resolvedHost,
+      port: resolvedPort,
+      url,
+      endpoint: `${resolvedHost.includes(':') ? `[${resolvedHost}]` : resolvedHost}:${resolvedPort}`
+    };
   }
 
   /**

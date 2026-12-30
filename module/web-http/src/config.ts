@@ -53,7 +53,7 @@ export class WebHttpConfig {
     this.host = resolved.host;
     this.port = resolved.port;
     this.url = resolved.url;
-    this.endpoint = `${resolved.host.includes(':') ? `[${resolved.host}]` : resolved.host}:${resolved.port}`;
+    this.endpoint = resolved.endpoint;
 
     if (!this.tls) {
       // Clear out keys if tls is not set
