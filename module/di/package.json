@@ -1,6 +1,6 @@
 {
   "name": "@travetto/di",
-  "version": "9.0.0-alpha.7",
+  "version": "9.0.0-alpha.8",
   "description": "Dependency registration/management and injection support.",
   "keywords": [
     "ast-transformations",

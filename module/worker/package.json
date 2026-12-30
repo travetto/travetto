@@ -1,6 +1,6 @@
 {
   "name": "@travetto/worker",
-  "version": "9.0.0-alpha.7",
+  "version": "9.0.0-alpha.8",
   "description": "Process management utilities, with a focus on inter-process communication",
   "keywords": [
     "child-process",

@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email",
-  "version": "9.0.0-alpha.7",
+  "version": "9.0.0-alpha.8",
   "description": "Email transmission module.",
   "keywords": [
     "email",

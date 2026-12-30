@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-model",
-  "version": "9.0.0-alpha.7",
+  "version": "9.0.0-alpha.8",
   "private": false,
   "description": "Authentication model support for the Travetto framework",
   "keywords": [

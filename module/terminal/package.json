@@ -1,6 +1,6 @@
 {
   "name": "@travetto/terminal",
-  "version": "9.0.0-alpha.7",
+  "version": "9.0.0-alpha.8",
   "private": false,
   "description": "General terminal support",
   "keywords": [

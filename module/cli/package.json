@@ -1,6 +1,6 @@
 {
   "name": "@travetto/cli",
-  "version": "9.0.0-alpha.12",
+  "version": "9.0.0-alpha.13",
   "description": "CLI infrastructure for Travetto framework",
   "keywords": [
     "cli",
