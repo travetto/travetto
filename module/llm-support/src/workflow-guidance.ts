@@ -54,19 +54,6 @@ export const WORKFLOWS: WorkflowGuidance[] = [
     ]
   },
   {
-    id: 'enable-google-oauth-passport',
-    title: 'Enable Google OAuth with Passport',
-    intent: 'Configure auth-web-passport with Google OAuth strategy and map provider profile to application principal.',
-    recommendedModules: ['@travetto/web', '@travetto/auth', '@travetto/auth-web', '@travetto/auth-web-passport', '@travetto/config'],
-    optionalModules: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-firestore', '@travetto/auth-model'],
-    commandDiscoveryRule: 'Validate auth and web command signatures with npx trv cli:schema before recommending CLI invocations.',
-    verification: [
-      'Ensure google.auth config includes clientID, clientSecret, and callbackUrl.',
-      'Ensure a PassportAuthenticator is registered with Google OAuth strategy and stable principal mapping.',
-      'If user persistence is required, ensure external-id lookup/index and one model adapter are configured.'
-    ]
-  },
-  {
     id: 'project-bootstrap',
     title: 'Bootstrap a new project',
     intent: 'Create a project baseline using guided prompts for model backend, quality, and initial web stack.',

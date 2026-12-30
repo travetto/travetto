@@ -15,29 +15,10 @@ export const INSTALL_BUNDLES: InstallGuidance[] = [
     id: 'auth-enabled-web',
     title: 'Auth Enabled Web',
     required: ['@travetto/web', '@travetto/auth', '@travetto/auth-web'],
-    optional: ['@travetto/auth-session', '@travetto/auth-web-session', '@travetto/auth-web-passport'],
+    optional: ['@travetto/auth-session', '@travetto/auth-web-session', '@travetto/auth-web-oidc'],
     notes: [
       'Start with auth plus auth-web for core identity and permission checks in HTTP flows.',
-      'Session and passport adapters are optional and depend on runtime identity needs.'
-    ]
-  },
-  {
-    id: 'auth-google-passport-web',
-    title: 'Google OAuth with Passport (Web)',
-    required: [
-      '@travetto/web',
-      '@travetto/auth',
-      '@travetto/auth-web',
-      '@travetto/auth-web-passport',
-      '@travetto/config',
-      'passport',
-      'passport-google-oauth20'
-    ],
-    optional: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-firestore', '@travetto/auth-model'],
-    notes: [
-      'Define google.auth config fields (clientID, clientSecret, callbackUrl) and bind with @Config.',
-      'Register a PassportAuthenticator using OAuth2Strategy and map profile -> principal details.',
-      'If persisting principals by external id, add one model adapter (for example @travetto/model-firestore) and an indexed lookup.'
+      'Session and OIDC adapters are optional and depend on runtime identity needs.'
     ]
   },
   {

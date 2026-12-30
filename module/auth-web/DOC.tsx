@@ -84,9 +84,8 @@ export const text = (
     </c.Section>
     <c.Section title="Multi-Step Login">
       When authenticating, with a multi-step process, it is useful to share information between steps. The {d.field('authenticatorState')}{' '}
-      of {AuthContext} field is intended to be a location in which that information is persisted. Currently only {d.library('Passport')}{' '}
-      support is included, when dealing with multi-step logins. This information can also be injected into a web endpoint method, using the{' '}
-      {AuthenticatorStateContract} type;
+      of {AuthContext} field is intended to be a location in which that information is persisted. This information can also be injected into
+      a web endpoint method, using the {AuthenticatorStateContract} type.
     </c.Section>
   </>
 );

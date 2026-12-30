@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import type { parse } from 'node:path';
 import type { Writable } from 'node:stream';
 
 import type debug from 'debug';
-import type { HttpError } from 'http-errors';
 
 import { DependencyRegistryIndex, Inject, Injectable, InjectableFactory } from '@travetto/di';
 import { castTo, Registry } from '@travetto/runtime';
@@ -13,12 +13,12 @@ class Item {
   follow: number;
 }
 
-type HttpErrorType = ReturnType<typeof HttpError>;
+type ParsedPathType = ReturnType<typeof parse>;
 
 class Source {
   @InjectableFactory()
-  static opts(): HttpErrorType {
-    return { message: '', name: '', status: 5, statusCode: 5, expose: false };
+  static opts(): ParsedPathType {
+    return { root: '/', dir: '/a', base: 'b.ts', ext: '.ts', name: 'b' };
   }
 
   @InjectableFactory()
@@ -27,9 +27,9 @@ class Source {
   }
 
   @InjectableFactory()
-  static async factory0(opts: HttpErrorType): Promise<Item> {
+  static async factory0(opts: ParsedPathType): Promise<Item> {
     const item = new Item();
-    item.follow = opts.statusCode;
+    item.follow = opts.base.length;
     return item;
   }
 
@@ -77,7 +77,7 @@ class ForeignTest {
     assert(inst.stream);
     assert(inst.item);
     assert(inst.item.follow);
-    assert.strictEqual(inst.item.follow, 5);
+    assert.strictEqual(inst.item.follow, 4);
     assert(inst.ctx);
     assert.strictEqual(inst.stream.writable, false);
     assert.strictEqual(inst.stream2.writable, true);
