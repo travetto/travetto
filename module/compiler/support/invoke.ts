@@ -14,18 +14,18 @@ export async function invoke(...input: string[]): Promise<unknown> {
   const options = parseArgs(input);
 
   if (options.help) {
-    console.log(formatHelp());
+    console.log!(formatHelp());
     return;
   }
   if (options.version) {
-    console.log(formatVersion());
+    console.log!(formatVersion());
     return;
   }
 
   const context = getManifestContext();
 
   for (const warning of options.warnings) {
-    console.warn(warning);
+    console.warn!(warning);
   }
 
   switch (options.mode) {
@@ -37,7 +37,7 @@ export async function invoke(...input: string[]): Promise<unknown> {
         // Fallback to manifest build outputFolder when tsconfig.json is missing during clean
       }
       await CompilerUtil.clearCaches({ ...context, build: { ...context.build, outputFolder } }, true);
-      console.log(`Clean triggered ${context.workspace.path}`);
+      console.log!(`Clean triggered ${context.workspace.path}`);
       return;
     }
     case 'build': {
