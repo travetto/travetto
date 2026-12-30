@@ -2,10 +2,9 @@ import { DependencyRegistryIndex } from '@travetto/di';
 import { type Class, type ClassInstance, getConstructor } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
-import { ConfigOverrideUtil, type EnvVarOptions } from './override.ts';
+import { ConfigOverrideUtil } from './override.ts';
 import { ConfigBaseType, ConfigurationService } from './service.ts';
-
-export type { EnvVarOptions };
+import type { EnvVarOptions } from './types.ts';
 
 /**
  * Indicates that the given class should be populated with the configured fields, on instantiation

@@ -1,23 +1,11 @@
 import { type Any, asFull, type Class } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
+import type { EnvVarOptions } from './types.ts';
+
 export const OverrideConfigSymbol = Symbol.for('@travetto/config:overrides');
 
 const ENV_VARIABLE_PATTERN = /\$\{([a-z_][a-z0-9_]{0,127})\}|\$([a-z_][a-z0-9_]{0,127})/gi;
-
-/**
- * Options for environment variable overrides
- */
-export type EnvVarOptions = {
-  /**
-   * Fallback environment variable names to check if the primary name is unset
-   */
-  fallbackNames?: string[];
-  /**
-   * Expand `$NAME` and `${NAME}` tokens from `process.env`
-   */
-  expand?: boolean;
-};
 
 /**
  * Configuration Override
