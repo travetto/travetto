@@ -121,11 +121,6 @@
         "category": "Travetto"
       },
       {
-        "command": "travetto.compiler.watch:showOutput",
-        "title": "Show Compiler Output",
-        "category": "Travetto"
-      },
-      {
         "command": "travetto.compiler.watch:viewOutput",
         "title": "View Compiled Output",
         "category": "Travetto"
@@ -257,10 +252,6 @@
         },
         {
           "command": "travetto.compiler.watch:stop",
-          "when": "travetto.compiler"
-        },
-        {
-          "command": "travetto.compiler.watch:showOutput",
           "when": "travetto.compiler"
         },
         {

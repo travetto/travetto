@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 
 import * as vscode from 'vscode';
 
+import { path } from '@travetto/manifest';
 import { ExecUtil } from '@travetto/runtime';
 
 import { ActivateOn } from '../../../core/activation.ts';
@@ -12,6 +13,16 @@ import { BaseFeature } from '../../base.ts';
 const WATCH_BUILDING_PATTERN = /Starting compilation|File change detected/;
 const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
+
+function isWorkspaceWatchCommand(commandLine: string, workspacePath: string): boolean {
+  const command = path.toPosix(commandLine).toLowerCase();
+  const workspace = path.toPosix(workspacePath).replace(/\/+$/, '').toLowerCase();
+  return (
+    command.includes(`${workspace}/`) &&
+    /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) &&
+    /(?:^|\s)(?:-w|--watch)(?:\s|$)/.test(command)
+  );
+}
 
 /**
  * Keeps `trvc -w` running automatically in VS Code with a lightweight status bar and output channel
@@ -23,7 +34,6 @@ export class CompilerWatchFeature extends BaseFeature {
   #statusBar?: vscode.StatusBarItem;
   #stopping = false;
   #generation = 0;
-  #stopPromise?: Promise<unknown>;
 
   #handleOutputLine(line: string): void {
     if (!this.#statusBar) {
@@ -94,29 +104,16 @@ export class CompilerWatchFeature extends BaseFeature {
 
   async #stop(): Promise<void> {
     this.#generation += 1;
-    const child = this.#process;
-    if (!child) {
-      await this.#stopPromise;
-      return;
-    }
     this.#stopping = true;
     this.#process = undefined;
     if (this.#statusBar) {
       this.#statusBar.text = '$(circle-slash) stopped';
     }
-    if (child.exitCode !== null || child.signalCode !== null) {
-      return;
-    }
-    const waitForExit = ExecUtil.getResult(child, { catch: true });
-    child.kill('SIGTERM');
-    this.#stopPromise = waitForExit;
-    try {
-      await waitForExit;
-    } finally {
-      if (this.#stopPromise === waitForExit) {
-        this.#stopPromise = undefined;
-      }
-    }
+
+    const matches = await ExecUtil.findProcesses(
+      (commandLine, processId) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path)
+    );
+    await Promise.all(matches.map(match => ExecUtil.killProcess(match.processId)));
   }
 
   async #restart(): Promise<void> {
@@ -182,7 +179,7 @@ export class CompilerWatchFeature extends BaseFeature {
     }
   }
 
-  deactivate(): void {
-    void this.#stop();
+  deactivate(): Promise<void> {
+    return this.#stop();
   }
 }
