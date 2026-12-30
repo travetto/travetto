@@ -2,8 +2,6 @@
 import { c, d } from '@travetto/doc';
 import { Uuid } from '@travetto/schema';
 
-import { ModelIndexedTypes } from '@travetto/model-indexed/support/doc.support.ts';
-import { ModelQueryTypes } from '@travetto/model-query/support/doc.support.ts';
 import { ModelTypes } from '@travetto/model/support/doc.support.ts';
 
 import { Transactional } from './src/connection.ts';
@@ -53,9 +51,7 @@ export const text = (
     </c.Section>
     <c.Section title="Supported Features">
       All SQL model service implementations derive from {BaseSQLModelService} and support:
-      <ul>{...ModelTypes(BaseSQLModelService)}
-      {...ModelIndexedTypes(BaseSQLModelService)}
-      {...ModelQueryTypes(BaseSQLModelService)}</ul>
+      <ul>{...ModelTypes(BaseSQLModelService)}</ul>
     </c.Section>
   </>
 );

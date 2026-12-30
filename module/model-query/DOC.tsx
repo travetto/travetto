@@ -11,8 +11,6 @@ import { toConcrete } from '@travetto/runtime';
 
 import { ModelSupportTable } from '@travetto/model/support/doc.support.ts';
 
-import { Links } from './support/doc.support.tsx';
-
 export const text = (
   <>
     <c.StdHeader />
@@ -25,8 +23,8 @@ export const text = (
         <c.Code title="Query" src={toConcrete<ModelQuerySupport>()} />
       </c.SubSection>
       <c.SubSection title="Crud">
-        Reinforcing the complexity provided in these contracts, the {Links.QueryCrud} contract allows for bulk update/deletion by query.
-        This requires the underlying implementation to support these operations.
+        Reinforcing the complexity provided in these contracts, the {d.codeLink('Query Crud', toConcrete<ModelQueryCrudSupport>())} contract
+        allows for bulk update/deletion by query. This requires the underlying implementation to support these operations.
         <c.Code title="Query Crud" src={toConcrete<ModelQueryCrudSupport>()} />
       </c.SubSection>
 

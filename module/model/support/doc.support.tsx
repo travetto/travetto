@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Config } from '@travetto/config';
 import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d, type module as docModule } from '@travetto/doc';
-import { castKey, Runtime, toConcrete, TypedObject } from '@travetto/runtime';
+import { castKey, Runtime, toConcrete } from '@travetto/runtime';
 
 import type { ModelBasicSupport } from '../src/types/basic.ts';
 import type { ModelBlobSupport } from '../src/types/blob.ts';
@@ -75,11 +75,47 @@ export const getModelSupport = (): ModelSupportEntry[] => {
   return results;
 };
 
-export const ModelSupportItems = (fn: Function, links: Record<string, DocJSXElementByFn<'CodeLink'>>): DocJSXElement[] => {
+let cachedContractLinks: Map<string, DocJSXElementByFn<'CodeLink'>> | undefined;
+
+const formatContractLabel = (contract: string): string => contract.replace(/^Model|Support$/g, '');
+
+const getContractLinks = (): Map<string, DocJSXElementByFn<'CodeLink'>> => {
+  if (cachedContractLinks) {
+    return cachedContractLinks;
+  }
+  const moduleRoot = Runtime.workspaceRelative('module');
+  const links = new Map<string, DocJSXElementByFn<'CodeLink'>>();
+
+  for (const entry of fs.readdirSync(moduleRoot).toSorted()) {
+    if (entry !== 'model' && !entry.startsWith('model-')) {
+      continue;
+    }
+    const typesFolder = path.join(moduleRoot, entry, 'src', 'types');
+    if (!fs.existsSync(typesFolder)) {
+      continue;
+    }
+    for (const file of fs.readdirSync(typesFolder).toSorted()) {
+      if (!file.endsWith('.ts')) {
+        continue;
+      }
+      const filePath = path.join(typesFolder, file);
+      const content = fs.readFileSync(filePath, 'utf8');
+      for (const [, name] of content.matchAll(/export\s+interface\s+(Model[A-Za-z]*Support)\b/g)) {
+        if (name !== 'ModelStorageSupport') {
+          links.set(name, d.codeLink(formatContractLabel(name), filePath, new RegExp(`export\\s+interface\\s+${name}\\b`)));
+        }
+      }
+    }
+  }
+
+  cachedContractLinks = links;
+  return links;
+};
+
+export const ModelTypes = (fn: Function): DocJSXElement[] => {
   const interfaces = parseImplementedContracts(DocFileUtil.readSource(fn).content);
-  return TypedObject.entries(links)
-    .filter(([key]) => interfaces.has(`Model${key}Support`))
-    .map(([, link]) => <li>{link}</li>);
+  const links = getContractLinks();
+  return [...links.entries()].filter(([name]) => interfaces.has(name)).map(([, link]) => <li>{link}</li>);
 };
 
 export const ModelSupportList = (contract: string): DocJSXElement => (
@@ -105,7 +141,7 @@ export const ModelSupportTable = ({ columns, filterContract }: { columns: string
       <thead>
         <tr>
           <td>Service</td>
-          {...columns.map(contract => <td>{contract.replace(/^Model|Support$/g, '')}</td>)}
+          {...columns.map(contract => <td>{formatContractLabel(contract)}</td>)}
         </tr>
       </thead>
       <tbody>{...rows}</tbody>
@@ -120,8 +156,6 @@ export const Links = {
   Bulk: d.codeLink('Bulk', toConcrete<ModelBulkSupport>()),
   Blob: d.codeLink('Blob', toConcrete<ModelBlobSupport>())
 };
-
-export const ModelTypes = (fn: Function): DocJSXElement[] => ModelSupportItems(fn, Links);
 
 export const ModelCustomConfig = ({ config }: { config: Function }): DocJSXElement => (
   <>
