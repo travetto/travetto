@@ -14,13 +14,8 @@ const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
 
 function isWorkspaceWatchCommand(commandLine: string, workspacePath: string): boolean {
-  const isWindows = process.platform === 'win32';
-  const normalize = (value: string): string => {
-    const posix = value.replaceAll('\\', '/');
-    return isWindows ? posix.toLowerCase() : posix;
-  };
-  const command = normalize(commandLine);
-  const workspace = normalize(workspacePath).replace(/\/+$/, '');
+  const command = commandLine.replaceAll('\\', '/').toLowerCase();
+  const workspace = workspacePath.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
   return (
     command.includes(`${workspace}/`) &&
     /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) &&
