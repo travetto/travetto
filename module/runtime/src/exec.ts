@@ -219,14 +219,14 @@ export class ExecUtil {
   /**
    * Terminate a process by ID, escalating from SIGTERM to SIGKILL if it does not exit in time
    */
-  static async killProcess(processId: number, timeoutMilliseconds = 2000): Promise<void> {
+  static async killProcess(processId: number, timeoutMilliseconds = 100): Promise<void> {
     if (!this.isProcessAlive(processId)) {
       return;
     }
 
     try {
       process.kill(processId, 'SIGTERM');
-      const pollIntervalMilliseconds = 50;
+      const pollIntervalMilliseconds = 25;
       const deadline = Date.now() + timeoutMilliseconds;
       while (Date.now() < deadline && this.isProcessAlive(processId)) {
         await timers.setTimeout(pollIntervalMilliseconds);
