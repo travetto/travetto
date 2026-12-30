@@ -51,7 +51,7 @@ export class AssertImportTransformer {
 
     // Named imports: rewrite to default import + `const { ... } = <defaultName>`
     const valueElements = bindings.elements.filter(element => !element.isTypeOnly);
-    const defaultName = clause.name ?? (valueElements.length > 0 ? factory.createUniqueName('Δassert') : undefined);
+    const defaultName = clause.name ?? (valueElements.length > 0 ? state.createIdentifier('Δassert') : undefined);
     const defaultClause = defaultName ? factory.updateImportClause(clause, defaultName, undefined) : undefined;
 
     if (defaultName && valueElements.length > 0) {
