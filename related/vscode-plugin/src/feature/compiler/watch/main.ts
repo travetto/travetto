@@ -34,7 +34,6 @@ export class CompilerWatchFeature extends BaseFeature {
   #statusBar?: vscode.StatusBarItem;
   #stopping = false;
   #generation = 0;
-  #stopPromise?: Promise<unknown>;
 
   #handleOutputLine(line: string): void {
     if (!this.#statusBar) {
@@ -105,37 +104,16 @@ export class CompilerWatchFeature extends BaseFeature {
 
   async #stop(): Promise<void> {
     this.#generation += 1;
-    const child = this.#process;
-    const previousStop = this.#stopPromise;
     this.#stopping = true;
     this.#process = undefined;
     if (this.#statusBar) {
       this.#statusBar.text = '$(circle-slash) stopped';
     }
 
-    const stopOperation = (async () => {
-      await previousStop;
-      const processIds = new Set<number>();
-      if (child?.pid && child.exitCode === null && child.signalCode === null) {
-        processIds.add(child.pid);
-      }
-      const matches = await ExecUtil.findProcesses(
-        (commandLine, processId) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path)
-      );
-      for (const match of matches) {
-        processIds.add(match.processId);
-      }
-      await Promise.all([...processIds].map(processId => ExecUtil.killProcess(processId)));
-    })();
-
-    this.#stopPromise = stopOperation;
-    try {
-      await stopOperation;
-    } finally {
-      if (this.#stopPromise === stopOperation) {
-        this.#stopPromise = undefined;
-      }
-    }
+    const matches = await ExecUtil.findProcesses(
+      (commandLine, processId) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path)
+    );
+    await Promise.all(matches.map(match => ExecUtil.killProcess(match.processId)));
   }
 
   async #restart(): Promise<void> {
