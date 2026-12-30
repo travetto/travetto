@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { getManifestContext, PackageUtil } from '@travetto/manifest';
+import { getManifestContext, PackageUtil, path } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import { ActivationManager } from './core/activation.ts';
@@ -28,6 +28,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const isTravetto = isTravettoPackage(folder.uri.fsPath);
   await vscode.commands.executeCommand('setContext', 'travetto', isTravetto);
   if (!isTravetto) {
+    console.log('Skipping travetto plugin initialization; not a Travetto project', path.join(folder.uri.fsPath, 'package.json'));
     return;
   }
 
