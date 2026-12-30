@@ -73,11 +73,7 @@ export class VisitorFactory<S extends State = State> {
       const state = this.#getState(file);
       // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
       const folder = state.entry ? ManifestModuleUtil.getFolderKey(state.entry.moduleFile) : undefined;
-      if (
-        /^(?:#![^\n]*\n)?\/\/\s*@trv-no-transform/.test(file.text) ||
-        folder === 'bin' ||
-        (COMPILER_MODULES.has(state.entry?.module ?? '') && folder !== undefined && COMPILER_SOURCE.has(folder))
-      ) {
+      if (folder === 'bin' || (COMPILER_MODULES.has(state.entry?.module ?? '') && folder !== undefined && COMPILER_SOURCE.has(folder))) {
         return state.finalize(file);
       }
 
