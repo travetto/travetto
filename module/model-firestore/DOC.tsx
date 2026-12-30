@@ -12,7 +12,7 @@ export const text = (
     This module provides an {d.library('Firestore')}-based implementation of the {d.module('@travetto/model')}. This source allows the{' '}
     {d.module('@travetto/model')} module to read, write and query against {d.library('Firestore')}. <br />
     Supported features:
-    <ul>{...ModelTypes(FirestoreModelService)}</ul>
+    {ModelTypes(FirestoreModelService)}
     <ModelCustomConfig config={FirestoreModelConfig} />
   </>
 );

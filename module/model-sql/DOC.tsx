@@ -51,7 +51,7 @@ export const text = (
     </c.Section>
     <c.Section title="Supported Features">
       All SQL model service implementations derive from {BaseSQLModelService} and support:
-      <ul>{...ModelTypes(BaseSQLModelService)}</ul>
+      {ModelTypes(BaseSQLModelService)}
     </c.Section>
   </>
 );

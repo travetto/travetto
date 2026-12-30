@@ -14,7 +14,7 @@ export const text = (
     value, so nothing is needed to handle schema updates in real time. Indices on the other hand are more complicated, and will not be
     retroactively computed for new values. <br />
     Supported features:
-    <ul>{...ModelTypes(DynamoDBModelService)}</ul>
+    {ModelTypes(DynamoDBModelService)}
     <ModelCustomConfig config={DynamoDBModelConfig} />
   </>
 );

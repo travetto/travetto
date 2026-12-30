@@ -12,7 +12,7 @@ export const text = (
     This module provides an {d.library('S3')}-based implementation for the {d.module('@travetto/model')}. This source allows the{' '}
     {d.module('@travetto/model')} module to read, write and stream against {d.library('S3')}. <br />
     Supported features:
-    <ul>{...ModelTypes(S3ModelService)}</ul>
+    {ModelTypes(S3ModelService)}
     <ModelCustomConfig config={S3ModelConfig} />
     <c.Note>
       Do not commit your {d.input('accessKeyId')} or {d.input('secretAccessKey')} values to your source repository, especially if it is
