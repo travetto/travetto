@@ -12,9 +12,9 @@ export class WebHttpConfigTest {
     config.endpoint = '127.0.0.1:8080';
     await config.finalizeConfig();
 
-    assert.strictEqual(config.bindAddress, '127.0.0.1');
+    assert.strictEqual(config.host, '127.0.0.1');
     assert.strictEqual(config.port, 8080);
-    assert.strictEqual(config.fetchUrl, 'http://127.0.0.1:8080');
+    assert.strictEqual(config.url, 'http://127.0.0.1:8080');
   }
 
   @Test()
@@ -23,9 +23,9 @@ export class WebHttpConfigTest {
     config.endpoint = '[::1]:8443';
     await config.finalizeConfig();
 
-    assert.strictEqual(config.bindAddress, '::1');
+    assert.strictEqual(config.host, '::1');
     assert.strictEqual(config.port, 8443);
-    assert.strictEqual(config.fetchUrl, 'http://[::1]:8443');
+    assert.strictEqual(config.url, 'http://[::1]:8443');
   }
 
   @Test()
@@ -34,9 +34,9 @@ export class WebHttpConfigTest {
     config.endpoint = ':8080';
     await config.finalizeConfig();
 
-    assert.ok(config.bindAddress);
+    assert.ok(config.host);
     assert.strictEqual(config.port, 8080);
-    assert.match(config.fetchUrl, /^http:\/\/(127\.0\.0\.1|\[::1\]):8080$/);
+    assert.match(config.url, /^http:\/\/(127\.0\.0\.1|\[::1\]):8080$/);
   }
 
   @Test()

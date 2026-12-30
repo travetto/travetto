@@ -25,7 +25,7 @@ export class FetchWebDispatcher implements WebDispatcher {
       headers
     } = request;
 
-    const response = await fetch(`${this.config.fetchUrl}${finalPath}`, { method, headers, body });
+    const response = await fetch(`${this.config.url}${finalPath}`, { method, headers, body });
 
     return await WebTestDispatchUtil.finalizeResponseBody(
       new WebResponse({

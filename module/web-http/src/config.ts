@@ -19,22 +19,11 @@ export class WebHttpConfig {
   httpVersion: '1.1' | '2' = '1.1';
 
   /**
-   * The port to run on
-   */
-  @EnvVar('WEB_HTTP_PORT')
-  port: number = 3000;
-
-  /**
-   * The bind address, defaults to 0.0.0.0
-   */
-  bindAddress: string = '';
-
-  /**
-   * The host:port endpoint to bind to (e.g. 127.0.0.1:8080 or [::1]:8080).
-   * Overrides bindAddress and port when provided.
+   * The host:port endpoint to bind to (e.g. `:3000`, `127.0.0.1:8080`, or `[::1]:8080`).
+   * Empty host resolves via NetUtil.getLocalAddress() and negative port allocates a free port.
    */
   @EnvVar('WEB_HTTP_ENDPOINT', { expand: true })
-  endpoint?: string;
+  endpoint: string = ':3000';
 
   /**
    * Is TLS active
@@ -49,19 +38,22 @@ export class WebHttpConfig {
   tlsKeys?: WebSecureCert;
 
   @Ignore()
-  fetchUrl: string;
+  host: string;
+
+  @Ignore()
+  port: number;
+
+  @Ignore()
+  url: string;
 
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
-    const resolved = await NetUtil.resolveUrl(
-      this.endpoint || `${this.bindAddress}:${this.port}`,
-      this.tls ?? (this.httpVersion === '2' || !!this.tlsKeys)
-    );
+    const resolved = await NetUtil.resolveUrl(this.endpoint, this.tls ?? (this.httpVersion === '2' || !!this.tlsKeys));
 
-    this.bindAddress = resolved.host;
+    this.host = resolved.host;
     this.port = resolved.port;
     this.tls = resolved.tls;
-    this.fetchUrl = resolved.fetchUrl;
+    this.url = resolved.url;
 
     if (!this.tls) {
       // Clear out keys if tls is not set

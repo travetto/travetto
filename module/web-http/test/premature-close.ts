@@ -12,7 +12,7 @@ export class PrematureCloseTest {
   @Test()
   async testPrematureClose(): Promise<void> {
     const serverHandle = await WebHttpUtil.startHttpServer({
-      bindAddress: '127.0.0.1',
+      host: '127.0.0.1',
       port: 0,
       dispatcher: {
         dispatch: async () => {

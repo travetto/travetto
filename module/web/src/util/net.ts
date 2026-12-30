@@ -54,9 +54,9 @@ export class NetUtil {
   /**
    * Resolve connection details from a `host:port` endpoint string and TLS flag.
    * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
-   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `fetchUrl`.
+   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `url`.
    */
-  static async resolveUrl(endpoint: string, tls?: boolean): Promise<{ host: string; port: number; tls: boolean; fetchUrl: string }> {
+  static async resolveUrl(endpoint: string, tls?: boolean): Promise<{ host: string; port: number; tls: boolean; url: string }> {
     const isTls = !!tls;
     const protocol = isTls ? 'https:' : 'http:';
     const separatorIndex = endpoint.lastIndexOf(':');
@@ -73,7 +73,7 @@ export class NetUtil {
 
     const resolvedHost = rawHost || this.getLocalAddress();
     const resolvedPort = parsedPort < 0 ? await this.getFreePort() : parsedPort;
-    const fetchHost =
+    const urlHost =
       resolvedHost === '0.0.0.0'
         ? '127.0.0.1'
         : resolvedHost === '::'
@@ -82,14 +82,14 @@ export class NetUtil {
             ? `[${resolvedHost}]`
             : resolvedHost;
 
-    let fetchUrl: string;
+    let url: string;
     try {
-      fetchUrl = new URL(`${protocol}//${fetchHost}:${resolvedPort}`).origin;
+      url = new URL(`${protocol}//${urlHost}:${resolvedPort}`).origin;
     } catch {
       throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
     }
 
-    return { host: resolvedHost, port: resolvedPort, tls: isTls, fetchUrl };
+    return { host: resolvedHost, port: resolvedPort, tls: isTls, url };
   }
 
   /**
