@@ -52,40 +52,27 @@ export class NetUtil {
   }
 
   /**
-   * Resolve connection details from an optional `host:port` endpoint or a fallback `host:port` string and TLS flag.
-   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `fetchUrl`.
+   * Resolve connection details from a `host:port` endpoint string and TLS flag.
    * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
+   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `fetchUrl`.
    */
-  static async resolveUrl(
-    endpoint?: string,
-    fallback?: string,
-    tls?: boolean
-  ): Promise<{ host: string; port: number; tls: boolean; fetchUrl: string }> {
+  static async resolveUrl(endpoint: string, tls?: boolean): Promise<{ host: string; port: number; tls: boolean; fetchUrl: string }> {
     const isTls = !!tls;
     const protocol = isTls ? 'https:' : 'http:';
-    let resolvedHost: string;
-    let resolvedPort: number;
-
-    if (endpoint) {
-      let parsed: URL;
-      try {
-        parsed = new URL(`${protocol}//${endpoint}`);
-      } catch {
-        throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
-      }
-      if (!parsed.hostname || !parsed.port) {
-        throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
-      }
-      resolvedHost = parsed.hostname.replace(/^\[|\]$/g, '');
-      resolvedPort = +parsed.port;
-    } else {
-      const separatorIndex = fallback?.lastIndexOf(':') ?? -1;
-      const rawHost = separatorIndex >= 0 ? fallback!.slice(0, separatorIndex) : (fallback ?? '');
-      const rawPort = separatorIndex >= 0 ? +fallback!.slice(separatorIndex + 1) : 3000;
-      resolvedHost = rawHost.replace(/^\[|\]$/g, '') || this.getLocalAddress();
-      resolvedPort = rawPort < 0 ? await this.getFreePort() : rawPort;
+    const separatorIndex = endpoint.lastIndexOf(':');
+    if (separatorIndex < 0) {
+      throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
     }
 
+    const rawHost = endpoint.slice(0, separatorIndex).replace(/^\[|\]$/g, '');
+    const rawPort = endpoint.slice(separatorIndex + 1);
+    const parsedPort = +rawPort;
+    if (!rawPort || Number.isNaN(parsedPort)) {
+      throw new RuntimeError(`Invalid endpoint port: ${endpoint}`, { category: 'data' });
+    }
+
+    const resolvedHost = rawHost || this.getLocalAddress();
+    const resolvedPort = parsedPort < 0 ? await this.getFreePort() : parsedPort;
     const fetchHost =
       resolvedHost === '0.0.0.0'
         ? '127.0.0.1'
@@ -94,7 +81,13 @@ export class NetUtil {
           : resolvedHost.includes(':') && !resolvedHost.startsWith('[')
             ? `[${resolvedHost}]`
             : resolvedHost;
-    const fetchUrl = new URL(`${protocol}//${fetchHost}:${resolvedPort}`).origin;
+
+    let fetchUrl: string;
+    try {
+      fetchUrl = new URL(`${protocol}//${fetchHost}:${resolvedPort}`).origin;
+    } catch {
+      throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
+    }
 
     return { host: resolvedHost, port: resolvedPort, tls: isTls, fetchUrl };
   }

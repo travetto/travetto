@@ -54,8 +54,7 @@ export class WebHttpConfig {
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
     const resolved = await NetUtil.resolveUrl(
-      this.endpoint,
-      `${this.bindAddress}:${this.port}`,
+      this.endpoint || `${this.bindAddress}:${this.port}`,
       this.tls ?? (this.httpVersion === '2' || !!this.tlsKeys)
     );
 

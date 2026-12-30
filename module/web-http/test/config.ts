@@ -29,8 +29,19 @@ export class WebHttpConfigTest {
   }
 
   @Test()
+  async verifyEmptyHostEndpoint() {
+    const config = new WebHttpConfig();
+    config.endpoint = ':8080';
+    await config.finalizeConfig();
+
+    assert.ok(config.bindAddress);
+    assert.strictEqual(config.port, 8080);
+    assert.match(config.fetchUrl, /^http:\/\/(127\.0\.0\.1|\[::1\]):8080$/);
+  }
+
+  @Test()
   async verifyInvalidEndpoints() {
-    for (const invalid of ['127.0.0.1', ':8080', 'not a valid endpoint']) {
+    for (const invalid of ['127.0.0.1', '127.0.0.1:abc', 'not a valid endpoint']) {
       const config = new WebHttpConfig();
       config.endpoint = invalid;
       await assert.rejects(() => config.finalizeConfig(), RuntimeError);
