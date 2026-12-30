@@ -227,97 +227,100 @@
         {
           "command": "travetto.email-compiler.editor:send",
           "group": "navigation",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:preview-text",
           "group": "navigation",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:preview-html",
           "group": "navigation",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:preview-context",
           "group": "navigation",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         }
       ],
       "commandPalette": [
         {
           "command": "travetto.compiler.watch:restart",
-          "when": "travetto.compiler"
+          "when": "travetto"
         },
         {
           "command": "travetto.compiler.watch:stop",
-          "when": "travetto.compiler"
+          "when": "travetto"
         },
         {
           "command": "travetto.compiler.watch:viewOutput",
-          "when": "travetto.compiler && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
         },
         {
           "command": "travetto.compiler.watch:clean",
-          "when": "travetto.compiler"
+          "when": "travetto"
         },
         {
-          "command": "travetto.test.test:start"
+          "command": "travetto.test.test:start",
+          "when": "travetto"
         },
         {
-          "command": "travetto.test.test:restart"
+          "command": "travetto.test.test:restart",
+          "when": "travetto"
         },
         {
-          "command": "travetto.test.test:stop"
+          "command": "travetto.test.test:stop",
+          "when": "travetto"
         },
         {
           "command": "travetto.test.test:line",
-          "when": "travetto.test && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
         },
         {
           "command": "travetto.test.test:rerun",
-          "when": "travetto.test && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
         },
         {
           "command": "travetto.cli.run:new",
-          "when": "travetto.cli && !inDebugMode"
+          "when": "travetto && !inDebugMode"
         },
         {
           "command": "travetto.cli.run:recent",
-          "when": "travetto.cli && !inDebugMode"
+          "when": "travetto && !inDebugMode"
         },
         {
           "command": "travetto.cli.run:mostRecent",
-          "when": "travetto.cli && !inDebugMode"
+          "when": "travetto && !inDebugMode"
         },
         {
           "command": "travetto.cli.run:export",
-          "when": "travetto.cli"
+          "when": "travetto"
         },
         {
           "command": "travetto.email-compiler.editor:start",
-          "when": "travetto.email-compiler"
+          "when": "travetto"
         },
         {
           "command": "travetto.email-compiler.editor:stop",
-          "when": "travetto.email-compiler"
+          "when": "travetto"
         },
         {
           "command": "travetto.email-compiler.editor:preview-html",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:preview-text",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:preview-context",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         },
         {
           "command": "travetto.email-compiler.editor:send",
-          "when": "travetto.email-compiler && resourceFilename =~ /[.]email[.]tsx$/"
+          "when": "travetto && resourceFilename =~ /[.]email[.]tsx$/"
         }
       ]
     },
@@ -326,13 +329,13 @@
         "command": "travetto.test.test:line",
         "key": "ctrl+shift+t",
         "mac": "cmd+shift+t",
-        "when": "travetto.test && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorTextFocus"
+        "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorTextFocus"
       },
       {
         "command": "travetto.test.test:rerun",
         "key": "ctrl+shift+r",
         "mac": "cmd+shift+r",
-        "when": "travetto.test && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorFocus"
+        "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorFocus"
       }
     ]
   },

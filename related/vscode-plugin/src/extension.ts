@@ -1,14 +1,33 @@
 import * as vscode from 'vscode';
 
-import { getManifestContext } from '@travetto/manifest';
+import { getManifestContext, PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 
 import { ActivationManager } from './core/activation.ts';
 import { Workspace } from './core/workspace.ts';
 
+function isTravettoPackage(root: string): boolean {
+  try {
+    const packageJson = PackageUtil.readPackage(root);
+    return (
+      !!packageJson.travetto ||
+      Object.keys(packageJson.dependencies ?? {}).some(name => name.startsWith('@travetto/')) ||
+      Object.keys(packageJson.devDependencies ?? {}).some(name => name.startsWith('@travetto/'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const [folder] = vscode.workspace.workspaceFolders ?? [];
   if (!folder) {
+    return;
+  }
+
+  const isTravetto = isTravettoPackage(folder.uri.fsPath);
+  await vscode.commands.executeCommand('setContext', 'travetto', isTravetto);
+  if (!isTravetto) {
     return;
   }
 
