@@ -10,6 +10,10 @@ const ENV_VARIABLE_PATTERN = /\$\{([a-z_][a-z0-9_]{0,127})\}|\$([a-z_][a-z0-9_]{
  */
 export type EnvVarOptions = {
   /**
+   * Fallback environment variable names to check if the primary name is unset
+   */
+  fallbackNames?: string[];
+  /**
    * Expand `$NAME` and `${NAME}` tokens from `process.env`
    */
   expand?: boolean;

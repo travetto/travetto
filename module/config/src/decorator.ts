@@ -35,13 +35,8 @@ export function Config(namespace: string) {
  * Allows for binding specific fields to environment variables as a top-level override
  * @kind decorator
  */
-export function EnvVar(name: string, options?: EnvVarOptions): (instance: ClassInstance, property: string) => void;
-export function EnvVar(name: string, ...others: string[]): (instance: ClassInstance, property: string) => void;
-export function EnvVar(name: string, ...args: [EnvVarOptions?] | string[]) {
-  const [first] = args;
-  const isOptions = typeof first === 'object' && first !== null;
-  const names = isOptions ? [name] : [name, ...(args as string[])];
-  const options = isOptions ? first : undefined;
+export function EnvVar(name: string, options?: EnvVarOptions) {
+  const names = options?.fallbackNames ? [name, ...options.fallbackNames] : [name];
   return (instance: ClassInstance, property: string): void => {
     ConfigOverrideUtil.setOverrideConfigField(getConstructor(instance), property, names, options);
   };
