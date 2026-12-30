@@ -65,7 +65,7 @@ export class TransformerState implements State {
    */
   #getModuleIdentifierTarget(): [string | undefined, string] {
     const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, this.moduleFile];
+    return [entry?.module, entry?.moduleFile ?? ''];
   }
 
   /**
