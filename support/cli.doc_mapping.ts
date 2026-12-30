@@ -4,7 +4,7 @@ import { CliCommand } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 
-type DocModuleMapping = { name: string; displayName: string; folder: string; description?: string };
+type DocModuleMapping = { name: string; displayName: string; description?: string };
 
 /**
  * Generate module mapping for `@travetto/doc`
@@ -25,7 +25,6 @@ export class DocModuleMapping {
       out.push({
         name: module.name,
         displayName: pkg.travetto.displayName,
-        folder: module.sourceFolder,
         description: pkg.description
       });
     }
@@ -34,7 +33,7 @@ export class DocModuleMapping {
     for (const module of out.toSorted((a, b) => a.name.localeCompare(b.name))) {
       text.push(`
   '${module.name}': {
-    name: '${module.name}', folder: '${module.name}', displayName: '${module.displayName}',
+    displayName: '${module.displayName}',
     description: '${module.description?.replaceAll("'", "\\'")}'
   }`);
     }
