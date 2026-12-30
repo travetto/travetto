@@ -8,6 +8,6 @@ export const text = (
   <>
     <c.StdHeader />
     This module provides an file-based implementation for the {d.module('@travetto/model')}. Supported features:
-    <ul>{...ModelTypes(FileModelService)}</ul>
+    {ModelTypes(FileModelService)}
   </>
 );

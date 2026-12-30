@@ -14,7 +14,7 @@ export const text = (
     {ElasticsearchModelService} will also modify the {d.library('Elasticsearch')} schema in real time to minimize impact to development.{' '}
     <br />
     Supported features:
-    <ul>{...ModelTypes(ElasticsearchModelService)}</ul>
+    {ModelTypes(ElasticsearchModelService)}
     <ModelCustomConfig config={ElasticsearchModelConfig} />
   </>
 );

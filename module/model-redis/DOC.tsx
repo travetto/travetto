@@ -12,7 +12,7 @@ export const text = (
     This module provides an {d.library('Redis')}-based implementation for the {d.module('@travetto/model')}. This source allows the{' '}
     {d.module('@travetto/model')} module to read, write and query against {d.library('Redis')}. <br />
     Supported features:
-    <ul>{...ModelTypes(RedisModelService)}</ul>
+    {ModelTypes(RedisModelService)}
     <ModelCustomConfig config={RedisModelConfig} />
   </>
 );

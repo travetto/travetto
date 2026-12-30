@@ -112,10 +112,10 @@ const getContractLinks = (): Map<string, DocJSXElementByFn<'CodeLink'>> => {
   return links;
 };
 
-export const ModelTypes = (fn: Function): DocJSXElement[] => {
+export const ModelTypes = (fn: Function): DocJSXElement => {
   const interfaces = parseImplementedContracts(DocFileUtil.readSource(fn).content);
   const links = getContractLinks();
-  return [...links.entries()].filter(([name]) => interfaces.has(name)).map(([, link]) => <li>{link}</li>);
+  return <ul>{...[...links.entries()].filter(([name]) => interfaces.has(name)).map(([, link]) => <li>{link}</li>)}</ul>;
 };
 
 export const ModelSupportList = (contract: string): DocJSXElement => (

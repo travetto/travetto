@@ -8,6 +8,6 @@ export const text = (
   <>
     <c.StdHeader />
     This module provides a memory-based implementation for the {d.module('@travetto/model')}. Supported features:
-    <ul>{...ModelTypes(MemoryModelService)}</ul>
+    {ModelTypes(MemoryModelService)}
   </>
 );

@@ -27,7 +27,7 @@ export const text = (
       <li>Complex fields and arrays of sub-schema objects map to native {d.input('JSONB')} columns.</li>
     </ul>
     Supported features:
-    <ul>{...ModelTypes(BaseSQLModelService)}</ul>
+    {ModelTypes(BaseSQLModelService)}
     <ModelCustomConfig config={PostgresModelConfig} />
   </>
 );
