@@ -63,15 +63,20 @@ export class TestWatcher {
 
       const entry = RuntimeIndex.getEntry(event.outputFilePath);
       const entryImport = entry?.import ?? event.import;
-      queue.add(await impact.onOutputChange(event), true);
-
       if (event.action === 'delete') {
         durations.delete(entryImport);
         consumer.removeTest(entryImport);
+        queue.add(await impact.onOutputChange(event), true);
         RuntimeIndex.reinit();
-      } else if (await RunUtil.isTestEntry(entry)) {
-        const diffSource = consumer.produceDiffSource(entryImport);
-        queue.add({ import: entryImport, diffSource }, true);
+      } else {
+        const queued = await RunUtil.isTestEntry(entry);
+        if (queued) {
+          queue.add({ import: entryImport, diffSource: consumer.produceDiffSource(entryImport) }, true);
+        }
+        queue.add(await impact.onOutputChange(event), true);
+        if (!queued && (await RunUtil.isTestEntry(entry))) {
+          queue.add({ import: entryImport, diffSource: consumer.produceDiffSource(entryImport) }, true);
+        }
       }
     });
 

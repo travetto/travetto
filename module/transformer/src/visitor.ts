@@ -26,6 +26,8 @@ export class VisitorFactory<S extends State = State> {
       return 'getter';
     } else if (ts.isSetAccessorDeclaration(node)) {
       return 'setter';
+    } else if (ts.isImportDeclaration(node)) {
+      return 'import';
     }
   }
 

@@ -4,6 +4,7 @@ import type * as tss from 'typescript/sync';
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
+import { AssertImportTransformer } from './builtin/test/assert-import.ts';
 import { getTransformerHandlers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
@@ -13,7 +14,8 @@ import { VisitorFactory } from './visitor.ts';
 const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/runtime', transformer: ConcreteTransformer },
   { module: '@travetto/runtime', transformer: ConsoleLogTransformer },
-  { module: '@travetto/schema', transformer: SchemaTransformer }
+  { module: '@travetto/schema', transformer: SchemaTransformer },
+  { module: '@travetto/test', transformer: AssertImportTransformer }
 ];
 
 /**

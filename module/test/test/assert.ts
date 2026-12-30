@@ -271,6 +271,20 @@ class AssertSuite {
     assert.strictEqual(negatedBufferGuard.expectedIsLiteral, true);
     assert.strictEqual(negatedBufferGuard.message, 'payload should not be an instance of Buffer');
 
+    const staticPredicate = AssertExpression.parseFromLines(['assert(Number.isSafeInteger(count));'], 1);
+    assert(staticPredicate);
+    assert.strictEqual(staticPredicate.operator, 'ok');
+    assert.strictEqual(staticPredicate.actual, 'count');
+    assert.strictEqual(staticPredicate.expected, true);
+    assert.strictEqual(staticPredicate.message, 'count should be safe integer');
+
+    const negatedPredicate = AssertExpression.parseFromLines(['assert(!Number.isFinite(value));'], 1);
+    assert(negatedPredicate);
+    assert.strictEqual(negatedPredicate.operator, 'notOk');
+    assert.strictEqual(negatedPredicate.actual, 'value');
+    assert.strictEqual(negatedPredicate.expected, false);
+    assert.strictEqual(negatedPredicate.message, 'value should not be finite');
+
     const instanceCheck = AssertExpression.parseFromLines(['assert(error instanceof TypeError);'], 1);
     assert(instanceCheck);
     assert.strictEqual(instanceCheck.operator, 'instanceof');

@@ -25,7 +25,7 @@ export type State = {
 
 export type TransformPhase = 'before' | 'after';
 
-export type TransformerType = 'class' | 'method' | 'property' | 'getter' | 'setter' | 'static-method' | 'call';
+export type TransformerType = 'class' | 'method' | 'property' | 'getter' | 'setter' | 'static-method' | 'call' | 'import';
 
 export type Transformer = {
   name: string;
