@@ -58,7 +58,7 @@ export class NetUtil {
    */
   static async resolveEndpoint(
     endpoint: string,
-    protocol: 'http:' | 'https:' = 'http:'
+    protocol: string = 'http:'
   ): Promise<{ host: string; port: number; url: string; endpoint: string }> {
     const separatorIndex = endpoint.lastIndexOf(':');
     if (separatorIndex < 0) {
@@ -85,7 +85,8 @@ export class NetUtil {
 
     let url: string;
     try {
-      url = new URL(`${protocol}//${urlHost}:${resolvedPort}`).origin;
+      const parsed = new URL(`${protocol}//${urlHost}:${resolvedPort}`);
+      url = `${parsed.protocol}//${parsed.host}`;
     } catch {
       throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
     }
