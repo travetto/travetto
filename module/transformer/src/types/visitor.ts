@@ -19,7 +19,6 @@ export type DecoratorMeta = {
 export type State = {
   source: ts.SourceFile;
   factory: typeof AstFactory;
-  importName: string;
   entry?: IndexedFile;
   added: Map<number, ts.Statement[]>;
   getDecoratorList(node: ts.Node): DecoratorMeta[];
