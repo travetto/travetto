@@ -1,6 +1,8 @@
 /** @jsxImportSource @travetto/doc/support */
-import { DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d } from '@travetto/doc';
-import { castKey, toConcrete } from '@travetto/runtime';
+import { type DocJSXElement, d } from '@travetto/doc';
+import { toConcrete } from '@travetto/runtime';
+
+import { ModelSupportItems } from '@travetto/model/support/doc.support.ts';
 
 import type { ModelQueryAggregateSupport } from '../src/types/aggregate.ts';
 import type { ModelQueryCrudSupport } from '../src/types/crud.ts';
@@ -16,16 +18,4 @@ export const Links = {
   Query: d.codeLink('Query', toConcrete<ModelQuerySupport>())
 };
 
-export const ModelQueryTypes = (fn: Function): DocJSXElement[] => {
-  const { content } = DocFileUtil.readSource(fn);
-  const found: DocJSXElementByFn<'CodeLink'>[] = [];
-  const seen = new Set<string>();
-  for (const [, key] of content.matchAll(/Model(Query(Aggregate|Suggest|Facet|Crud)?)Support/g)) {
-    if (!seen.has(key) && key in Links) {
-      seen.add(key);
-      const link = Links[castKey(key)];
-      found.push(link);
-    }
-  }
-  return found.map(type => <li>{type}</li>);
-};
+export const ModelQueryTypes = (fn: Function): DocJSXElement[] => ModelSupportItems(fn, Links);

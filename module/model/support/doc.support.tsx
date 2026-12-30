@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Config } from '@travetto/config';
 import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d, type module as docModule } from '@travetto/doc';
-import { castKey, Runtime, toConcrete } from '@travetto/runtime';
+import { castKey, Runtime, toConcrete, TypedObject } from '@travetto/runtime';
 
 import type { ModelBasicSupport } from '../src/types/basic.ts';
 import type { ModelBlobSupport } from '../src/types/blob.ts';
@@ -21,6 +21,19 @@ export type ModelSupportEntry = {
 };
 
 let cachedModelSupport: ModelSupportEntry[] | undefined;
+
+const parseImplementedContracts = (content: string): Set<string> => {
+  const interfaces = new Set<string>();
+  for (const [clause] of content.matchAll(/\bimplements\b[^{]+/g)) {
+    for (const [, name] of clause.matchAll(/\b(Model[A-Za-z]*Support)\b/g)) {
+      interfaces.add(name);
+    }
+  }
+  if (interfaces.has('ModelCrudSupport')) {
+    interfaces.add('ModelBasicSupport');
+  }
+  return interfaces;
+};
 
 /**
  * Scan workspace model modules for implemented `Model*Support` interfaces.
@@ -46,14 +59,9 @@ export const getModelSupport = (): ModelSupportEntry[] => {
         continue;
       }
       const content = fs.readFileSync(path.join(sourceFolder, file), 'utf8');
-      for (const [clause] of content.matchAll(/\bimplements\b[^{]+/g)) {
-        for (const [, name] of clause.matchAll(/\b(Model[A-Za-z]*Support)\b/g)) {
-          interfaces.add(name);
-        }
+      for (const name of parseImplementedContracts(content)) {
+        interfaces.add(name);
       }
-    }
-    if (interfaces.has('ModelCrudSupport')) {
-      interfaces.add('ModelBasicSupport');
     }
     if (interfaces.size > 0) {
       results.push({
@@ -65,6 +73,13 @@ export const getModelSupport = (): ModelSupportEntry[] => {
 
   cachedModelSupport = results;
   return results;
+};
+
+export const ModelSupportItems = (fn: Function, links: Record<string, DocJSXElementByFn<'CodeLink'>>): DocJSXElement[] => {
+  const interfaces = parseImplementedContracts(DocFileUtil.readSource(fn).content);
+  return TypedObject.entries(links)
+    .filter(([key]) => interfaces.has(`Model${key}Support`))
+    .map(([, link]) => <li>{link}</li>);
 };
 
 export const ModelSupportList = (contract: string): DocJSXElement => (
@@ -106,19 +121,7 @@ export const Links = {
   Blob: d.codeLink('Blob', toConcrete<ModelBlobSupport>())
 };
 
-export const ModelTypes = (fn: Function): DocJSXElement[] => {
-  const { content } = DocFileUtil.readSource(fn);
-  const found: DocJSXElementByFn<'CodeLink'>[] = [];
-  const seen = new Set<string>();
-  for (const [, key] of content.matchAll(/Model([A-Za-z]+)Support/g)) {
-    if (!seen.has(key) && key in Links) {
-      seen.add(key);
-      const link = Links[castKey(key)];
-      found.push(link);
-    }
-  }
-  return found.map(type => <li>{type}</li>);
-};
+export const ModelTypes = (fn: Function): DocJSXElement[] => ModelSupportItems(fn, Links);
 
 export const ModelCustomConfig = ({ config }: { config: Function }): DocJSXElement => (
   <>
