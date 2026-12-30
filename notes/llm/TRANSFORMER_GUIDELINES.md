@@ -477,7 +477,7 @@ The transformer module itself has `"roles": ["compile"]` in its travetto config,
 
 1. **Transformer files are excluded from transformation**: Files in `@travetto/compiler`, `@travetto/manifest`, and `@travetto/transformer` (in `src`, `support`, or `$index` folders) are skipped by the visitor to avoid bootstrapping issues.
 
-2. **Files can opt out**: A source file starting with `// @trv-no-transform` will be skipped entirely.
+2. **Bypassing console transformation**: To call raw `console` instead of the framework-wrapped logger, use a non-null assertion after the method name (e.g. `console.log!(...)`).
 
 3. **Return the node**: Handler methods must always return a node (the original or modified). Returning `undefined` is treated as "keep the original node."
 
