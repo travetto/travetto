@@ -16,7 +16,7 @@ export const text = (
     The cache module requires an {Links.Expiry} to provide functionality for reading and writing streams. You can use any existing providers
     to serve as your {Links.Expiry}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
-    Currently, the following are packages that provide {Links.Expiry}:<ul>{...ModelSupportList('ModelExpirySupport')}</ul>
+    Currently, the following are packages that provide {Links.Expiry}:{ModelSupportList('ModelExpirySupport')}
     <c.Section title="Decorators">
       The caching framework provides method decorators that enables simple use cases. One of the requirements to use the caching decorators
       is that the method arguments, and return values need to be serializable into {d.library('JSON')}. Any other data types are not

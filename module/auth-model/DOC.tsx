@@ -15,7 +15,7 @@ export const text = (
     The asset module requires a {Links.Crud}-model to provide functionality for reading and storing user information. You can use any
     existing providers to serve as your {Links.Crud}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
-    Currently, the following are packages that provide {Links.Crud}:<ul>{...ModelSupportList('ModelCrudSupport')}</ul>
+    Currently, the following are packages that provide {Links.Crud}:{ModelSupportList('ModelCrudSupport')}
     The module itself is fairly straightforward, and truly the only integration point for this module to work is defined at the model level.
     The contract for authentication is established in code as providing translation to and from a {RegisteredPrincipalContract}. <br />A
     registered principal extends the base concept of an principal, by adding in additional fields needed for local registration,

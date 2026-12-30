@@ -25,7 +25,7 @@ export const text = (
     {d.module('@travetto/web')} module. <br />
     Within the framework the sessions are stored against any {d.module('@travetto/model')} implementation that provides{' '}
     {ModelExpirySupportContract}, as the data needs to be able to be expired appropriately. The list of supported model providers are:
-    <ul>{...ModelSupportList('ModelExpirySupport')}</ul>
+    {ModelSupportList('ModelExpirySupport')}
     While the expiry is not necessarily a hard requirement, the implementation without it can be quite messy. To that end, the ability to
     add {ModelExpirySupportContract} to the model provider would be the natural extension point if more expiry support is needed.
     <c.Code

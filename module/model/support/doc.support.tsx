@@ -67,10 +67,13 @@ export const getModelSupport = (): ModelSupportEntry[] => {
   return results;
 };
 
-export const ModelSupportList = (contract: string): DocJSXElement[] =>
-  getModelSupport()
-    .filter(entry => entry.interfaces.has(contract))
-    .map(entry => <li>{d.module(entry.module, true)}</li>);
+export const ModelSupportList = (contract: string): DocJSXElement => (
+  <ul>
+    {...getModelSupport()
+      .filter(entry => entry.interfaces.has(contract))
+      .map(entry => <li>{d.module(entry.module, true)}</li>)}
+  </ul>
+);
 
 export const ModelSupportTable = ({
   columns,
