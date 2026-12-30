@@ -28,7 +28,6 @@ export interface RegistrySimpleStore {
 
 /**
  * Registry index definition
- * @concrete
  */
 export interface RegistryIndex {
   store: RegistrySimpleStore;

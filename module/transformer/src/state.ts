@@ -29,7 +29,7 @@ function canRedeclare(node: ts.Node): node is ts.Declaration & { name: ts.Identi
   return (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) && !!node.name;
 }
 
-const FOREIGN_TYPE_REGISTRY_FILE = '@travetto/runtime/src/function';
+const FOREIGN_TYPE_REGISTRY_FILE = '@travetto/runtime/src/function.ts';
 
 type DocTagTarget = ts.Node | tss.Type | tss.Symbol | AnyType;
 
@@ -207,13 +207,6 @@ export class TransformerState implements State {
           ?.map(decorator => this.getDecoratorMeta(decorator))
           .filter(metadata => !!metadata) ?? []
     );
-  }
-
-  /**
-   * Get all declarations for a node
-   */
-  getDeclarations(node: ts.Node): ts.Declaration[] {
-    return DeclarationUtil.getDeclarations(this.#resolver.getType(node));
   }
 
   /**

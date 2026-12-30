@@ -40,7 +40,7 @@ export class RegistryIndexStore<A extends RegistryAdapter<{}> = RegistryAdapter<
   }
 
   adapter(cls: Class): A {
-    if (!this.#adapters.has(cls)!) {
+    if (!this.#adapters.has(cls)) {
       const adapter = new this.#adapterCls(cls);
       this.#adapters.set(cls, adapter);
       this.#pending.add(cls);

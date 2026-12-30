@@ -33,7 +33,6 @@
   "ignoreRegExpList": [
     "/(dockerImage|image)\\s*[:=]\\s*.*/",
     "Δ",
-    "Ⲑ",
     "jsx",
     "/^(import|export)\\s*.*/",
     "/import[(][^)]+[)]/",
