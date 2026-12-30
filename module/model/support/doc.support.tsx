@@ -5,13 +5,7 @@ import path from 'node:path';
 
 import { Config } from '@travetto/config';
 import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d, type module as docModule } from '@travetto/doc';
-import { castKey, Runtime, toConcrete } from '@travetto/runtime';
-
-import type { ModelBasicSupport } from '../src/types/basic.ts';
-import type { ModelBlobSupport } from '../src/types/blob.ts';
-import type { ModelBulkSupport } from '../src/types/bulk.ts';
-import type { ModelCrudSupport } from '../src/types/crud.ts';
-import type { ModelExpirySupport } from '../src/types/expiry.ts';
+import { castKey, Runtime } from '@travetto/runtime';
 
 type DocModuleName = keyof typeof docModule;
 
@@ -147,14 +141,6 @@ export const ModelSupportTable = ({ columns, filterContract }: { columns: string
       <tbody>{...rows}</tbody>
     </table>
   );
-};
-
-export const Links = {
-  Basic: d.codeLink('Basic', toConcrete<ModelBasicSupport>()),
-  Crud: d.codeLink('CRUD', toConcrete<ModelCrudSupport>()),
-  Expiry: d.codeLink('Expiry', toConcrete<ModelExpirySupport>()),
-  Bulk: d.codeLink('Bulk', toConcrete<ModelBulkSupport>()),
-  Blob: d.codeLink('Blob', toConcrete<ModelBlobSupport>())
 };
 
 export const ModelCustomConfig = ({ config }: { config: Function }): DocJSXElement => (

@@ -1,11 +1,15 @@
 /** @jsxImportSource @travetto/doc/support */
 import { c, d } from '@travetto/doc';
+import type { ModelExpirySupport } from '@travetto/model';
+import { toConcrete } from '@travetto/runtime';
 
-import { Links, ModelSupportList } from '@travetto/model/support/doc.support.ts';
+import { ModelSupportList } from '@travetto/model/support/doc.support.ts';
 
 import { Cache, EvictCache } from './src/decorator.ts';
 import { CacheService } from './src/service.ts';
 import { CacheModelSymbol } from './src/types.ts';
+
+const Expiry = d.codeLink('Expiry', toConcrete<ModelExpirySupport>());
 
 export const text = (
   <>
@@ -13,10 +17,10 @@ export const text = (
     Provides a foundational structure for integrating caching at the method level. This allows for easy extension with a variety of
     providers, and is usable with or without {d.module('@travetto/di')}. The code aims to handle use cases surrounding common/basic usage.
     <br />
-    The cache module requires an {Links.Expiry} to provide functionality for reading and writing streams. You can use any existing providers
-    to serve as your {Links.Expiry}, or you can roll your own.
+    The cache module requires an {Expiry} to provide functionality for reading and writing streams. You can use any existing providers to
+    serve as your {Expiry}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
-    Currently, the following are packages that provide {Links.Expiry}:{ModelSupportList('ModelExpirySupport')}
+    Currently, the following are packages that provide {Expiry}:{ModelSupportList('ModelExpirySupport')}
     <c.Section title="Decorators">
       The caching framework provides method decorators that enables simple use cases. One of the requirements to use the caching decorators
       is that the method arguments, and return values need to be serializable into {d.library('JSON')}. Any other data types are not
@@ -69,10 +73,10 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Extending the Cache Service">
-      By design, the {CacheService} relies solely on the {d.module('@travetto/model')} module. Specifically on the {Links.Expiry}. This
-      combines basic support for CRUD as well as knowledge of how to manage content that expires. Any model service that honors these
-      contracts is a valid candidate to power the {CacheService}. The {CacheService} is expecting the model service to be registered using
-      the {CacheModelSymbol.description!}:
+      By design, the {CacheService} relies solely on the {d.module('@travetto/model')} module. Specifically on the {Expiry}. This combines
+      basic support for CRUD as well as knowledge of how to manage content that expires. Any model service that honors these contracts is a
+      valid candidate to power the {CacheService}. The {CacheService} is expecting the model service to be registered using the{' '}
+      {CacheModelSymbol.description!}:
       <c.Code title="Registering a Custom Model Source" src="doc/custom.ts" />
     </c.Section>
   </>

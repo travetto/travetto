@@ -2,20 +2,23 @@
 
 import { AuthModelUtil, type RegisteredPrincipal } from '@travetto/auth-model';
 import { c, d } from '@travetto/doc';
+import type { ModelCrudSupport } from '@travetto/model';
 import { toConcrete } from '@travetto/runtime';
 
-import { Links, ModelSupportList } from '@travetto/model/support/doc.support.ts';
+import { ModelSupportList } from '@travetto/model/support/doc.support.ts';
 
 const RegisteredPrincipalContract = toConcrete<RegisteredPrincipal>();
+
+const Crud = d.codeLink('CRUD', toConcrete<ModelCrudSupport>());
 
 export const text = (
   <>
     <c.StdHeader />
     This module supports the integration between the {d.module('@travetto/auth')} module and the {d.module('@travetto/model')}. <br />
-    The asset module requires a {Links.Crud}-model to provide functionality for reading and storing user information. You can use any
-    existing providers to serve as your {Links.Crud}, or you can roll your own.
+    The asset module requires a {Crud}-model to provide functionality for reading and storing user information. You can use any existing
+    providers to serve as your {Crud}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
-    Currently, the following are packages that provide {Links.Crud}:{ModelSupportList('ModelCrudSupport')}
+    Currently, the following are packages that provide {Crud}:{ModelSupportList('ModelCrudSupport')}
     The module itself is fairly straightforward, and truly the only integration point for this module to work is defined at the model level.
     The contract for authentication is established in code as providing translation to and from a {RegisteredPrincipalContract}. <br />A
     registered principal extends the base concept of an principal, by adding in additional fields needed for local registration,

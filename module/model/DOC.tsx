@@ -14,7 +14,15 @@ import { Uuid } from '@travetto/schema';
 import { Model } from './src/registry/decorator.ts';
 import { ModelExportCommand } from './support/cli.model_export.ts';
 import { ModelInstallCommand } from './support/cli.model_install.ts';
-import { Links, ModelSupportTable } from './support/doc.support.tsx';
+import { ModelSupportTable } from './support/doc.support.tsx';
+
+const Links = {
+  Basic: d.codeLink('Basic', toConcrete<ModelBasicSupport>()),
+  Crud: d.codeLink('CRUD', toConcrete<ModelCrudSupport>()),
+  Expiry: d.codeLink('Expiry', toConcrete<ModelExpirySupport>()),
+  Bulk: d.codeLink('Bulk', toConcrete<ModelBulkSupport>()),
+  Blob: d.codeLink('Blob', toConcrete<ModelBlobSupport>())
+};
 
 export const text = (
   <>
