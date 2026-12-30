@@ -6,10 +6,10 @@ import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
 
 const ASSERT_SPECIFIERS = new Set(['node:assert/strict', 'assert/strict', 'node:assert', 'assert']);
-const ASSERT_PROXY_IMPORT = '@travetto/test/src/assert/proxy.js';
+const ASSERT_WRAPPER_IMPORT = '@travetto/test/src/assert/wrapper.js';
 
 /**
- * Rewrites `node:assert` / `node:assert/strict` imports in test files to `@travetto/test`'s capture proxy.
+ * Rewrites `node:assert` / `node:assert/strict` imports in test files to `@travetto/test`'s assert wrapper.
  */
 export class AssertImportTransformer {
   static {
@@ -25,8 +25,7 @@ export class AssertImportTransformer {
       return node;
     }
 
-    const moduleFile = state.importName.replace(/^(?:@[^/]+\/)?[^/]+\//, '');
-    if (ManifestModuleUtil.getFileRole(moduleFile) !== 'test') {
+    if (ManifestModuleUtil.getFileRole(state.moduleFile) !== 'test') {
       return node;
     }
 
@@ -34,7 +33,7 @@ export class AssertImportTransformer {
       node,
       node.modifiers,
       node.importClause,
-      state.factory.createStringLiteral(ASSERT_PROXY_IMPORT, ts.TokenFlags.None),
+      state.factory.createStringLiteral(ASSERT_WRAPPER_IMPORT, ts.TokenFlags.None),
       node.attributes
     );
   }

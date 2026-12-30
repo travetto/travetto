@@ -46,6 +46,7 @@ export class TransformerState implements State {
 
   added = new Map<number, ts.Statement[]>();
   importName: string;
+  moduleFile: string;
   file: string;
   source: ts.SourceFile;
   factory = AstFactory;
@@ -55,6 +56,7 @@ export class TransformerState implements State {
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
     this.importName = this.#resolver.getFileImportName(this.file);
+    this.moduleFile = this.#resolver.getFileImport(source.fileName)?.moduleFile ?? '';
     this.source = source;
   }
 
@@ -63,7 +65,7 @@ export class TransformerState implements State {
    */
   #getModuleIdentifierTarget(): [string | undefined, string] {
     const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, entry?.moduleFile ?? ''];
+    return [entry?.module, this.moduleFile];
   }
 
   /**
