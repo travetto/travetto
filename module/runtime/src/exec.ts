@@ -205,17 +205,21 @@ export class ExecUtil {
   }
 
   /**
+   * Check whether a process is currently running
+   */
+  static isProcessAlive(processId: number): boolean {
+    try {
+      process.kill(processId, 0);
+      return true;
+    } catch (error) {
+      return (error as NodeJS.ErrnoException)?.code === 'EPERM';
+    }
+  }
+
+  /**
    * Terminate a process by ID, escalating from SIGTERM to SIGKILL if it does not exit in time
    */
   static async killProcess(processId: number, timeoutMilliseconds = 2000): Promise<void> {
-    const alive = (): boolean => {
-      try {
-        process.kill(processId, 0);
-        return true;
-      } catch (error) {
-        return (error as NodeJS.ErrnoException)?.code === 'EPERM';
-      }
-    };
     const sendSignal = (signal: NodeJS.Signals): void => {
       try {
         process.kill(processId, signal);
@@ -225,10 +229,10 @@ export class ExecUtil {
     const pollIntervalMilliseconds = 50;
     const deadline = Date.now() + timeoutMilliseconds;
     sendSignal('SIGTERM');
-    while (Date.now() < deadline && alive()) {
+    while (Date.now() < deadline && this.isProcessAlive(processId)) {
       await timers.setTimeout(pollIntervalMilliseconds);
     }
-    if (alive()) {
+    if (this.isProcessAlive(processId)) {
       sendSignal('SIGKILL');
     }
   }
