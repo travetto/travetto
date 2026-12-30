@@ -23,7 +23,7 @@ export class AssertImportTransformer {
       return node;
     }
 
-    if (state.entry?.role !== 'test') {
+    if (state.entry.role !== 'test') {
       return node;
     }
 

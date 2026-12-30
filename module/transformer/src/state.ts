@@ -45,7 +45,7 @@ export class TransformerState implements State {
   #decoratorListCache = new WeakMap<ts.Node, DecoratorMeta[]>();
 
   added = new Map<number, ts.Statement[]>();
-  entry?: IndexedFile;
+  entry: IndexedFile;
   file: string;
   source: ts.SourceFile;
   factory = AstFactory;
@@ -54,7 +54,7 @@ export class TransformerState implements State {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
-    this.entry = this.#resolver.getFileImport(source.fileName);
+    this.entry = this.#resolver.getFileImport(source.fileName)!;
     this.source = source;
   }
 
@@ -84,7 +84,7 @@ export class TransformerState implements State {
    * Resolve an `AnyType` from a `tss.Type` or `ts.Node`
    */
   resolveType(node: tss.Type | ts.Node): AnyType {
-    const resolved = this.#resolver.resolveType(node, this.entry?.import ?? this.file);
+    const resolved = this.#resolver.resolveType(node, this.entry.import);
     this.#imports.importFromResolved(resolved);
     return resolved;
   }
