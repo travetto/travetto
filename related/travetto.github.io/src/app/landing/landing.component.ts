@@ -122,7 +122,8 @@ export class TodoSeedCommand {
       id: 'test',
       label: 'Test',
       filename: 'test/todo.ts',
-      code: `import { assert, Suite, Test } from '@travetto/test';
+      code: `import assert from 'node:assert/strict';
+import { Suite, Test } from '@travetto/test';
 import { DependencyRegistryIndex } from '@travetto/di';
 import { TodoService } from '../src/service/todo.ts';
 
