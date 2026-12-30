@@ -32,7 +32,7 @@ export class RunUtil {
   static buildDebugConfig(input: LaunchConfig): vscode.DebugConfiguration {
     if (input.useCli) {
       input.args = [input.main, ...(input.args ?? [])];
-      input.main = Workspace.workspaceIndex.resolvePackageCommand('trv');
+      input.main = Workspace.resolvePackageCommand('trv');
     }
 
     const debugOverrides = vscode.workspace.getConfiguration('travetto.debugOptions');
