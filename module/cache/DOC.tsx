@@ -18,16 +18,16 @@ export const text = (
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
     Currently, the following are packages that provide {Links.Expiry}:
     <ul>
-      <li>{d.module('@travetto/model-dynamodb')}</li>
-      <li>{d.module('@travetto/model-elasticsearch')}</li>
-      <li>{d.module('@travetto/model-mongo')}</li>
-      <li>{d.module('@travetto/model-redis')}</li>
-      <li>{d.module('@travetto/model-s3')}</li>
-      <li>{d.module('@travetto/model-postgres')}</li>
-      <li>{d.module('@travetto/model-mysql')}</li>
-      <li>{d.module('@travetto/model-sqlite')}</li>
-      <li>{d.module('@travetto/model-memory')}</li>
-      <li>{d.module('@travetto/model-file')}</li>
+      <li>{d.module('@travetto/model-dynamodb', true)}</li>
+      <li>{d.module('@travetto/model-elasticsearch', true)}</li>
+      <li>{d.module('@travetto/model-mongo', true)}</li>
+      <li>{d.module('@travetto/model-redis', true)}</li>
+      <li>{d.module('@travetto/model-s3', true)}</li>
+      <li>{d.module('@travetto/model-postgres', true)}</li>
+      <li>{d.module('@travetto/model-mysql', true)}</li>
+      <li>{d.module('@travetto/model-sqlite', true)}</li>
+      <li>{d.module('@travetto/model-memory', true)}</li>
+      <li>{d.module('@travetto/model-file', true)}</li>
     </ul>
     <c.Section title="Decorators">
       The caching framework provides method decorators that enables simple use cases. One of the requirements to use the caching decorators

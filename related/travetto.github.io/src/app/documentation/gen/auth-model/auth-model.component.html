@@ -26,17 +26,17 @@ The asset module requires a <a target="_blank" class="source-link" href="https:/
   </figure>
 
 Currently, the following are packages that provide <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/model/src/types/crud.ts#L10">CRUD</a>:
-<ul> <li><a class="module-link" routerLink="/docs/model-dynamodb" title="DynamoDB backing for the travetto model module.">DynamoDB Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-elasticsearch" title="Elasticsearch backing for the travetto model module, with real-time modeling support for Elasticsearch mappings.">Elasticsearch Model Source</a></li>
-<li><a class="module-link" routerLink="/docs/model-firestore" title="Firestore backing for the travetto model module.">Firestore Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-mongo" title="Mongo backing for the travetto model module.">MongoDB Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-redis" title="Redis backing for the travetto model module.">Redis Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-s3" title="S3 backing for the travetto model module.">S3 Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-mysql" title="MySQL backing for the travetto model module, with real-time modeling support for SQL schemas.">MySQL Model Service</a></li>
-<li><a class="module-link" routerLink="/docs/model-postgres" title="PostgreSQL backing for the travetto model module, with real-time modeling support for SQL schemas.">PostgreSQL Model Service</a></li>
-<li><a class="module-link" routerLink="/docs/model-sqlite" title="SQLite backing for the travetto model module, with real-time modeling support for SQL schemas.">SQLite Model Service</a></li>
-<li><a class="module-link" routerLink="/docs/model-memory" title="Memory backing for the travetto model module.">Memory Model Support</a></li>
-<li><a class="module-link" routerLink="/docs/model-file" title="File system backing for the travetto model module.">File Model Support</a></li>
+<ul> <li><a class="module-link" routerLink="/docs/model-dynamodb" title="DynamoDB backing for the travetto model module.">DynamoDB Model Support</a> - &#64;travetto/model-dynamodb</li>
+<li><a class="module-link" routerLink="/docs/model-elasticsearch" title="Elasticsearch backing for the travetto model module, with real-time modeling support for Elasticsearch mappings.">Elasticsearch Model Source</a> - &#64;travetto/model-elasticsearch</li>
+<li><a class="module-link" routerLink="/docs/model-firestore" title="Firestore backing for the travetto model module.">Firestore Model Support</a> - &#64;travetto/model-firestore</li>
+<li><a class="module-link" routerLink="/docs/model-mongo" title="Mongo backing for the travetto model module.">MongoDB Model Support</a> - &#64;travetto/model-mongo</li>
+<li><a class="module-link" routerLink="/docs/model-redis" title="Redis backing for the travetto model module.">Redis Model Support</a> - &#64;travetto/model-redis</li>
+<li><a class="module-link" routerLink="/docs/model-s3" title="S3 backing for the travetto model module.">S3 Model Support</a> - &#64;travetto/model-s3</li>
+<li><a class="module-link" routerLink="/docs/model-mysql" title="MySQL backing for the travetto model module, with real-time modeling support for SQL schemas.">MySQL Model Service</a> - &#64;travetto/model-mysql</li>
+<li><a class="module-link" routerLink="/docs/model-postgres" title="PostgreSQL backing for the travetto model module, with real-time modeling support for SQL schemas.">PostgreSQL Model Service</a> - &#64;travetto/model-postgres</li>
+<li><a class="module-link" routerLink="/docs/model-sqlite" title="SQLite backing for the travetto model module, with real-time modeling support for SQL schemas.">SQLite Model Service</a> - &#64;travetto/model-sqlite</li>
+<li><a class="module-link" routerLink="/docs/model-memory" title="Memory backing for the travetto model module.">Memory Model Support</a> - &#64;travetto/model-memory</li>
+<li><a class="module-link" routerLink="/docs/model-file" title="File system backing for the travetto model module.">File Model Support</a> - &#64;travetto/model-file</li>
 </ul>
 The module itself is fairly straightforward, and truly the only integration point for this module to work is defined at the model level. The contract for authentication is established in code as providing translation to and from a <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/auth-model/src/model.ts#L11">RegisteredPrincipal</a>. <br><br>
 A registered principal extends the base concept of an principal, by adding in additional fields needed for local registration, specifically password management information.

@@ -17,17 +17,17 @@ export const text = (
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
     Currently, the following are packages that provide {Links.Crud}:
     <ul>
-      <li>{d.module('@travetto/model-dynamodb')}</li>
-      <li>{d.module('@travetto/model-elasticsearch')}</li>
-      <li>{d.module('@travetto/model-firestore')}</li>
-      <li>{d.module('@travetto/model-mongo')}</li>
-      <li>{d.module('@travetto/model-redis')}</li>
-      <li>{d.module('@travetto/model-s3')}</li>
-      <li>{d.module('@travetto/model-mysql')}</li>
-      <li>{d.module('@travetto/model-postgres')}</li>
-      <li>{d.module('@travetto/model-sqlite')}</li>
-      <li>{d.module('@travetto/model-memory')}</li>
-      <li>{d.module('@travetto/model-file')}</li>
+      <li>{d.module('@travetto/model-dynamodb', true)}</li>
+      <li>{d.module('@travetto/model-elasticsearch', true)}</li>
+      <li>{d.module('@travetto/model-firestore', true)}</li>
+      <li>{d.module('@travetto/model-mongo', true)}</li>
+      <li>{d.module('@travetto/model-redis', true)}</li>
+      <li>{d.module('@travetto/model-s3', true)}</li>
+      <li>{d.module('@travetto/model-mysql', true)}</li>
+      <li>{d.module('@travetto/model-postgres', true)}</li>
+      <li>{d.module('@travetto/model-sqlite', true)}</li>
+      <li>{d.module('@travetto/model-memory', true)}</li>
+      <li>{d.module('@travetto/model-file', true)}</li>
     </ul>
     The module itself is fairly straightforward, and truly the only integration point for this module to work is defined at the model level.
     The contract for authentication is established in code as providing translation to and from a {RegisteredPrincipalContract}. <br />A
