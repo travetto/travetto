@@ -49,12 +49,7 @@ export const text = (
     <c.Section title="Implementations">
       {ModelSupportTable({
         filterContract: 'ModelQuerySupport',
-        columns: [
-          ['Query', 'ModelQuerySupport'],
-          ['QueryCrud', 'ModelQueryCrudSupport'],
-          ['QueryFacet', 'ModelQueryFacetSupport'],
-          ['QueryAggregate', 'ModelQueryAggregateSupport']
-        ]
+        columns: ['ModelQuerySupport', 'ModelQueryCrudSupport', 'ModelQueryFacetSupport', 'ModelQueryAggregateSupport']
       })}
     </c.Section>
     <c.Section title="Querying">

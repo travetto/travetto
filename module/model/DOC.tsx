@@ -18,14 +18,7 @@ import { Links, ModelSupportTable } from './support/doc.support.tsx';
 
 const ModelImplementations = () =>
   ModelSupportTable({
-    columns: [
-      ['Basic', 'ModelBasicSupport'],
-      ['CRUD', 'ModelCrudSupport'],
-      ['Indexed', 'ModelIndexedSupport'],
-      ['Expiry', 'ModelExpirySupport'],
-      ['Blob', 'ModelBlobSupport'],
-      ['Bulk', 'ModelBulkSupport']
-    ]
+    columns: ['ModelBasicSupport', 'ModelCrudSupport', 'ModelIndexedSupport', 'ModelExpirySupport', 'ModelBlobSupport', 'ModelBulkSupport']
   });
 
 export const text = (

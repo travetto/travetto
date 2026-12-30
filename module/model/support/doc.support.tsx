@@ -75,19 +75,13 @@ export const ModelSupportList = (contract: string): DocJSXElement => (
   </ul>
 );
 
-export const ModelSupportTable = ({
-  columns,
-  filterContract
-}: {
-  columns: [label: string, contract: string][];
-  filterContract?: string;
-}): DocJSXElement => {
+export const ModelSupportTable = ({ columns, filterContract }: { columns: string[]; filterContract?: string }): DocJSXElement => {
   const rows = getModelSupport()
     .filter(entry => !filterContract || entry.interfaces.has(filterContract))
     .map(entry => (
       <tr>
         <td>{d.module(entry.module)}</td>
-        {...columns.map(([, contract]) => <td>{entry.interfaces.has(contract) ? 'X' : ''}</td>)}
+        {...columns.map(contract => <td>{entry.interfaces.has(contract) ? 'X' : ''}</td>)}
       </tr>
     ));
 
@@ -96,7 +90,7 @@ export const ModelSupportTable = ({
       <thead>
         <tr>
           <td>Service</td>
-          {...columns.map(([label]) => <td>{label}</td>)}
+          {...columns.map(contract => <td>{contract.replace(/^Model|Support$/g, '')}</td>)}
         </tr>
       </thead>
       <tbody>{...rows}</tbody>
