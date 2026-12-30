@@ -1,6 +1,6 @@
 {
   "name": "@travetto/log",
-  "version": "9.0.0-alpha.6",
+  "version": "9.0.0-alpha.7",
   "description": "Logging framework that integrates at the console.log level.",
   "keywords": [
     "logging",

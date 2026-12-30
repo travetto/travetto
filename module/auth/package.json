@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth",
-  "version": "9.0.0-alpha.6",
+  "version": "9.0.0-alpha.7",
   "private": false,
   "description": "Authentication support for the Travetto framework",
   "keywords": [
