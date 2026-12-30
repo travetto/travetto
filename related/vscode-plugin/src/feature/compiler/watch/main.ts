@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 
 import * as vscode from 'vscode';
 
+import { path } from '@travetto/manifest';
 import { ExecUtil } from '@travetto/runtime';
 
 import { ActivateOn } from '../../../core/activation.ts';
@@ -14,8 +15,8 @@ const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
 
 function isWorkspaceWatchCommand(commandLine: string, workspacePath: string): boolean {
-  const command = commandLine.replaceAll('\\', '/').toLowerCase();
-  const workspace = workspacePath.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
+  const command = path.toPosix(commandLine).toLowerCase();
+  const workspace = path.toPosix(workspacePath).replace(/\/+$/, '').toLowerCase();
   return (
     command.includes(`${workspace}/`) &&
     /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) &&
