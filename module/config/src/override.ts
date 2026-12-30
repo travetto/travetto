@@ -3,6 +3,18 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 
 export const OverrideConfigSymbol = Symbol.for('@travetto/config:overrides');
 
+const ENV_VARIABLE_PATTERN = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g;
+
+/**
+ * Options for environment variable overrides
+ */
+export type EnvVarOptions = {
+  /**
+   * Expand `$NAME` and `${NAME}` tokens from `process.env`
+   */
+  expand?: boolean;
+};
+
 /**
  * Configuration Override
  */
@@ -30,10 +42,21 @@ export class ConfigOverrideUtil {
     return out;
   }
 
-  static setOverrideConfigField(cls: Class<Any>, field: string, names: string[]): void {
+  static setOverrideConfigField(cls: Class<Any>, field: string, names: string[], options?: EnvVarOptions): void {
     const env = SchemaRegistryIndex.getForRegister(cls).registerMetadata<OverrideConfig>(OverrideConfigSymbol, {});
 
-    (env.fields ??= {})[field] = (): string | undefined => process.env[names.find(name => !!process.env[name])!];
+    (env.fields ??= {})[field] = (): string | undefined => {
+      const key = names.find(name => !!process.env[name]);
+      const value = key ? process.env[key] : undefined;
+      if (!value || !options?.expand) {
+        return value;
+      }
+      const expanded = value.replace(ENV_VARIABLE_PATTERN, (_, braced?: string, bare?: string) => {
+        const target = braced ?? bare;
+        return target ? (process.env[target] ?? '') : '';
+      });
+      return expanded || undefined;
+    };
   }
 
   static setOverrideConfig(cls: Class<Any>, namespace: string): void {

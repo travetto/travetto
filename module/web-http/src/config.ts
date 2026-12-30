@@ -30,6 +30,13 @@ export class WebHttpConfig {
   bindAddress: string = '';
 
   /**
+   * The host:port endpoint to bind to (e.g. 127.0.0.1:8080 or [::1]:8080).
+   * Overrides bindAddress and port when provided.
+   */
+  @EnvVar('WEB_HTTP_ENDPOINT', { expand: true })
+  endpoint?: string;
+
+  /**
    * Is TLS active
    */
   @EnvVar('WEB_HTTP_TLS')
@@ -46,6 +53,20 @@ export class WebHttpConfig {
 
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
+    if (this.endpoint) {
+      let parsed: URL;
+      try {
+        parsed = new URL(`http://${this.endpoint}`);
+      } catch {
+        throw new RuntimeError(`Invalid web.http.endpoint value: ${this.endpoint}`, { category: 'data' });
+      }
+      if (!parsed.hostname || !parsed.port) {
+        throw new RuntimeError(`Invalid web.http.endpoint value (expected host:port): ${this.endpoint}`, { category: 'data' });
+      }
+      this.bindAddress = parsed.hostname.startsWith('[') && parsed.hostname.endsWith(']') ? parsed.hostname.slice(1, -1) : parsed.hostname;
+      this.port = +parsed.port;
+    }
+
     this.tls ??= this.httpVersion === '2' || !!this.tlsKeys;
     this.port = this.port < 0 ? await NetUtil.getFreePort() : this.port;
     this.bindAddress ||= NetUtil.getLocalAddress();
@@ -68,7 +89,14 @@ export class WebHttpConfig {
       );
     }
 
-    const host = !this.bindAddress || this.bindAddress === '0.0.0.0' ? '127.0.0.1' : this.bindAddress === '::' ? '[::1]' : this.bindAddress;
+    const host =
+      !this.bindAddress || this.bindAddress === '0.0.0.0'
+        ? '127.0.0.1'
+        : this.bindAddress === '::'
+          ? '[::1]'
+          : this.bindAddress.includes(':')
+            ? `[${this.bindAddress}]`
+            : this.bindAddress;
     this.fetchUrl = `${this.tls ? 'https' : 'http'}://${host}:${this.port}`;
   }
 }

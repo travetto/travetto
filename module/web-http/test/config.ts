@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+
+import { RuntimeError } from '@travetto/runtime';
+import { Suite, Test } from '@travetto/test';
+import { WebHttpConfig } from '@travetto/web-http';
+
+@Suite()
+export class WebHttpConfigTest {
+  @Test()
+  async verifyIpv4Endpoint() {
+    const config = new WebHttpConfig();
+    config.endpoint = '127.0.0.1:8080';
+    await config.finalizeConfig();
+
+    assert.strictEqual(config.bindAddress, '127.0.0.1');
+    assert.strictEqual(config.port, 8080);
+    assert.strictEqual(config.fetchUrl, 'http://127.0.0.1:8080');
+  }
+
+  @Test()
+  async verifyIpv6Endpoint() {
+    const config = new WebHttpConfig();
+    config.endpoint = '[::1]:8443';
+    await config.finalizeConfig();
+
+    assert.strictEqual(config.bindAddress, '::1');
+    assert.strictEqual(config.port, 8443);
+    assert.strictEqual(config.fetchUrl, 'http://[::1]:8443');
+  }
+
+  @Test()
+  async verifyInvalidEndpoints() {
+    for (const invalid of ['127.0.0.1', ':8080', 'not a valid endpoint']) {
+      const config = new WebHttpConfig();
+      config.endpoint = invalid;
+      await assert.rejects(() => config.finalizeConfig(), RuntimeError);
+    }
+  }
+}
