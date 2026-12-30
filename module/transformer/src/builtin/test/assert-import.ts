@@ -5,12 +5,8 @@ import { ManifestModuleUtil } from '@travetto/manifest';
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
 
-const ASSERT_IMPORT_MAP: Record<string, string> = {
-  'node:assert/strict': '@travetto/test/src/assert/strict.js',
-  'assert/strict': '@travetto/test/src/assert/strict.js',
-  'node:assert': '@travetto/test/src/assert/loose.js',
-  assert: '@travetto/test/src/assert/loose.js'
-};
+const ASSERT_SPECIFIERS = new Set(['node:assert/strict', 'assert/strict']);
+const ASSERT_PROXY_IMPORT = '@travetto/test/src/assert/proxy.js';
 
 /**
  * Rewrites `node:assert` and `node:assert/strict` imports in test files to `@travetto/test`'s capture proxies.
@@ -28,8 +24,7 @@ export class AssertImportTransformer {
       return node;
     }
 
-    const replacement = ASSERT_IMPORT_MAP[node.moduleSpecifier.text];
-    if (!replacement) {
+    if (!ASSERT_SPECIFIERS.has(node.moduleSpecifier.text)) {
       return node;
     }
 
@@ -42,7 +37,7 @@ export class AssertImportTransformer {
       node,
       node.modifiers,
       node.importClause,
-      state.factory.createStringLiteral(replacement, ts.TokenFlags.None),
+      state.factory.createStringLiteral(ASSERT_PROXY_IMPORT, ts.TokenFlags.None),
       node.attributes
     );
   }

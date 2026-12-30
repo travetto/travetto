@@ -1,5 +1,3 @@
-// oxlint-disable-next-line no-restricted-imports
-import looseAssert from 'node:assert';
 import assert, { AssertionError, strictEqual } from 'node:assert/strict';
 
 import { Suite, Test } from '@travetto/test';
@@ -119,7 +117,6 @@ class AssertSuite {
     assert.doesNotMatch('hello world', /xyz/);
     assert.ifError(undefined);
     strictEqual(2, 2);
-    looseAssert.equal(1, '1');
     assert.throws(() => assert.fail('boom'), AssertionError);
     assert.doesNotThrow(() => 'ok');
 
