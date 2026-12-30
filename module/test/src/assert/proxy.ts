@@ -31,29 +31,4 @@ const strictProxy: typeof nodeAssert = new Proxy(nodeAssert, {
   }
 });
 
-export const {
-  AssertionError,
-  deepEqual,
-  deepStrictEqual,
-  doesNotMatch,
-  doesNotReject,
-  doesNotThrow,
-  equal,
-  fail,
-  ifError,
-  match,
-  notDeepEqual,
-  notDeepStrictEqual,
-  notEqual,
-  notStrictEqual,
-  ok,
-  partialDeepStrictEqual,
-  rejects,
-  strict,
-  strictEqual,
-  throws
-} = strictProxy;
-
-export const Assert = Reflect.get(nodeAssert, 'Assert');
-
 export default strictProxy;
