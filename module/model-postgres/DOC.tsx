@@ -12,8 +12,8 @@ import { PostgresModelService } from './src/service.ts';
 export const text = (
   <>
     <c.StdHeader />
-    This module provides a {d.library('Postgres')}-based implementation for the {d.module('Model')} module. This source allows the{' '}
-    {d.module('Model')} module to read, write and query against {d.library('SQL')} databases. In development mode, the{' '}
+    This module provides a {d.library('Postgres')}-based implementation for the {d.module('@travetto/model')} module. This source allows the{' '}
+    {d.module('@travetto/model')} module to read, write and query against {d.library('SQL')} databases. In development mode, the{' '}
     {PostgresModelService} will also modify the database schema in real time to minimize impact to development. <br />
     The schema generated will not generally map to existing tables as it is attempting to produce a document store like experience on top of
     a {d.library('SQL')} database. Every table generated maps to a model:

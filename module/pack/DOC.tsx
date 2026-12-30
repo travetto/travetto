@@ -29,8 +29,8 @@ export const text = (
       compiled source.
       <c.SubSection title="Entry Point Configuration">
         Every application requires an entry point to determine execution flow (and in {d.library('Rolldown')}'s case, tree-shaking as
-        well.). By default the {d.module('Cli')} acts as the entry point. This bypasses the {d.module('Compiler')} intentionally, as the
-        compiler is not available at runtime. <br />
+        well.). By default the {d.module('@travetto/cli')} acts as the entry point. This bypasses the {d.module('@travetto/compiler')}{' '}
+        intentionally, as the compiler is not available at runtime. <br />
         Within the command line, the {d.input('args')} are positional arguments that will be passed to the entry point on application run.
         <c.Code
           title="Packing an application run"
@@ -50,8 +50,8 @@ node cli run myapp
         And this entry point would be what is executed by {d.library('Docker')}, or whatever deployment mechanism is being used.
       </c.SubSection>
       <c.SubSection title="General Packing Operations">
-        Every {d.module('Pack')} operation extends from the base command, and that provides some consistent operations that run on every
-        packing command.
+        Every {d.module('@travetto/pack')} operation extends from the base command, and that provides some consistent operations that run on
+        every packing command.
         <ul>
           <li>
             {d.method('clean')} - Empties workspace before beginning, controlled by the {d.input('--clean')} flag, defaults to on

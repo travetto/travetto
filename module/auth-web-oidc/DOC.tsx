@@ -7,8 +7,8 @@ import { OidcAuthenticator } from './src/authenticator.ts';
 export const text = (
   <>
     <c.StdHeader />
-    This module provides Web-standard OpenID Connect (OIDC) authentication for {d.module('AuthWeb')} using {d.library('OpenIdClient')} v6
-    and native {d.library('Fetch')}, without requiring legacy Connect adapters.
+    This module provides Web-standard OpenID Connect (OIDC) authentication for {d.module('@travetto/auth-web')} using{' '}
+    {d.library('OpenIdClient')} v6 and native {d.library('Fetch')}, without requiring legacy Connect adapters.
     <br />
     {OidcAuthenticator} supports:
     <ul>

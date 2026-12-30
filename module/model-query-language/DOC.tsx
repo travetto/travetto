@@ -4,8 +4,8 @@ import { c, d } from '@travetto/doc';
 export const text = (
   <>
     <c.StdHeader />
-    This module provides a textual query language for the {d.module('ModelQuery')} interface. The language itself is fairly simple, boolean
-    logic, with parenthetical support.The operators supported are:
+    This module provides a textual query language for the {d.module('@travetto/model-query')} interface. The language itself is fairly
+    simple, boolean logic, with parenthetical support.The operators supported are:
     <c.Section title="Query Language">
       <ul>
         <li>

@@ -1,7 +1,7 @@
 /** @jsxImportSource @travetto/doc/support */
 
 import { AuthModelUtil, type RegisteredPrincipal } from '@travetto/auth-model';
-import { c, d, module } from '@travetto/doc';
+import { c, d } from '@travetto/doc';
 import { toConcrete } from '@travetto/runtime';
 
 import { Links } from '@travetto/model/support/doc.support.ts';
@@ -11,45 +11,23 @@ const RegisteredPrincipalContract = toConcrete<RegisteredPrincipal>();
 export const text = (
   <>
     <c.StdHeader />
-    This module supports the integration between the {d.module('Auth')} module and the {d.module('Model')}. <br />
+    This module supports the integration between the {d.module('@travetto/auth')} module and the {d.module('@travetto/model')}. <br />
     The asset module requires a {Links.Crud}-model to provide functionality for reading and storing user information. You can use any
     existing providers to serve as your {Links.Crud}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
     Currently, the following are packages that provide {Links.Crud}:
     <ul>
-      <li>
-        {d.module('ModelDynamodb')} - {module.ModelDynamodb.name}
-      </li>
-      <li>
-        {d.module('ModelElasticsearch')} - {module.ModelElasticsearch.name}
-      </li>
-      <li>
-        {d.module('ModelFirestore')} - {module.ModelFirestore.name}
-      </li>
-      <li>
-        {d.module('ModelMongo')} - {module.ModelMongo.name}
-      </li>
-      <li>
-        {d.module('ModelRedis')} - {module.ModelRedis.name}
-      </li>
-      <li>
-        {d.module('ModelS3')} - {module.ModelS3.name}
-      </li>
-      <li>
-        {d.module('ModelMysql')} - {module.ModelMysql.name}
-      </li>
-      <li>
-        {d.module('ModelPostgres')} - {module.ModelPostgres.name}
-      </li>
-      <li>
-        {d.module('ModelSqlite')} - {module.ModelSqlite.name}
-      </li>
-      <li>
-        {d.module('ModelMemory')} - {module.ModelMemory.name}
-      </li>
-      <li>
-        {d.module('ModelFile')} - {module.ModelFile.name}
-      </li>
+      <li>{d.module('@travetto/model-dynamodb')} - @travetto/model-dynamodb</li>
+      <li>{d.module('@travetto/model-elasticsearch')} - @travetto/model-elasticsearch</li>
+      <li>{d.module('@travetto/model-firestore')} - @travetto/model-firestore</li>
+      <li>{d.module('@travetto/model-mongo')} - @travetto/model-mongo</li>
+      <li>{d.module('@travetto/model-redis')} - @travetto/model-redis</li>
+      <li>{d.module('@travetto/model-s3')} - @travetto/model-s3</li>
+      <li>{d.module('@travetto/model-mysql')} - @travetto/model-mysql</li>
+      <li>{d.module('@travetto/model-postgres')} - @travetto/model-postgres</li>
+      <li>{d.module('@travetto/model-sqlite')} - @travetto/model-sqlite</li>
+      <li>{d.module('@travetto/model-memory')} - @travetto/model-memory</li>
+      <li>{d.module('@travetto/model-file')} - @travetto/model-file</li>
     </ul>
     The module itself is fairly straightforward, and truly the only integration point for this module to work is defined at the model level.
     The contract for authentication is established in code as providing translation to and from a {RegisteredPrincipalContract}. <br />A

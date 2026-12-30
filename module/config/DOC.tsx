@@ -11,7 +11,7 @@ export const text = (
     <c.StdHeader />
     The config module provides support for loading application config on startup. Configuration values support the common{' '}
     {d.library('YAML')} constructs as defined in {d.library('NodeYaml')}. Additionally, the configuration is built upon the{' '}
-    {d.module('Schema')} module, to enforce type correctness, and allow for validation of configuration as an entrypoint into the
+    {d.module('@travetto/schema')} module, to enforce type correctness, and allow for validation of configuration as an entrypoint into the
     application. Given that all {ConfigDec} classes are {Schema}-based classes, all the standard {Schema} and {Field} functionality applies.
     <c.Section title="Resolution">
       The configuration information is comprised of:
@@ -95,9 +95,9 @@ export const text = (
     </c.Section>
     <c.Section title="Consuming">
       The {ConfigurationService} service provides injectable access to all of the loaded configuration. For simplicity, a decorator,{' '}
-      {ConfigDec} allows for classes to automatically be bound with config information on post construction via the {d.module('Di')} module.
-      The decorator will install a {d.method('postConstruct')} method if not already defined, that performs the binding of configuration.
-      This is due to the fact that we cannot rewrite the constructor, and order of operation matters.
+      {ConfigDec} allows for classes to automatically be bound with config information on post construction via the{' '}
+      {d.module('@travetto/di')} module. The decorator will install a {d.method('postConstruct')} method if not already defined, that
+      performs the binding of configuration. This is due to the fact that we cannot rewrite the constructor, and order of operation matters.
       <c.SubSection title="Environment Variables">
         Additionally there are times in which you may want to also support configuration via environment variables. {EnvVar} supports
         override configuration values when environment variables are present. <br />
@@ -130,9 +130,7 @@ export const text = (
         <br />
         {EnvVar} also accepts an optional second argument ({d.input('EnvVarOptions')}) with:
         <ul>
-          <li>
-            {d.field('names')} - Additional environment variable names to check in order if the primary name is unset.
-          </li>
+          <li>{d.field('names')} - Additional environment variable names to check in order if the primary name is unset.</li>
           <li>
             {d.field('expand')} - When {d.input('true')}, expands {d.input('$NAME')} and {d.input('${NAME}')} tokens against{' '}
             {d.field('process.env')} in a single pass (case-insensitive, variable names up to 128 characters). If the expanded result is

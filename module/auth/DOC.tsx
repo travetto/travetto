@@ -40,7 +40,8 @@ export const text = (
       The {AuthorizerContract} only requires one method to be defined, and that is {d.method('authorize')}. This method receives an
       authenticated principal as an input, and is responsible for converting that to an authorized principal.
       <c.SubSection title="Example">
-        The {d.module('Model')} extension is a good example of an authenticator. This is a common use case for simple internal auth. <br />
+        The {d.module('@travetto/model')} extension is a good example of an authenticator. This is a common use case for simple internal
+        auth. <br />
         Overall, the structure is simple, but drives home the primary use cases of the framework. The goals are:
         <ul>
           <li>Be able to identify a user uniquely</li>
@@ -55,8 +56,8 @@ export const text = (
       over a period of time, with the http request/response model being an easy point of reference. This could also tie to a CLI operation,
       or any other invocation that requires some concept of authentication and authorization. <br />
       The service allows for storing and retrieving the active {PrincipalContract}, and/or the actively persisted auth token. This is
-      extremely useful for other parts of the framework that may request authenticated information (if available). {d.module('AuthWeb')}{' '}
-      makes heavy use of this state for enforcing endpoints when authentication is required. <br />
+      extremely useful for other parts of the framework that may request authenticated information (if available).{' '}
+      {d.module('@travetto/auth-web')} makes heavy use of this state for enforcing endpoints when authentication is required. <br />
       <c.SubSection title="Login">
         "Logging in" can be thought of going through the action of finding a single source that can authenticate the identity for the
         request credentials. Some times there may be more than one valid source of authentication that you want to leverage, and the first
@@ -65,7 +66,7 @@ export const text = (
         Upon successful authentication, an optional {AuthorizerContract} may be invoked to authorize the authenticated user. The{' '}
         {AuthenticatorContract} is assumed to be only one within the system, and should be tied to the specific product you are building
         for. The {AuthorizerContract} should be assumed to have multiple sources, and are generally specific to external third parties. All
-        of these values are collected via the {d.module('Di')} module and will be auto-registered on startup. <br />
+        of these values are collected via the {d.module('@travetto/di')} module and will be auto-registered on startup. <br />
         If this process is too cumbersome or restrictive, manually authenticating and authorizing is still more than permissible, and
         setting the principal within the service is a logical equivalent to login.
       </c.SubSection>

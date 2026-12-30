@@ -28,8 +28,8 @@ export const text = (
       color support, a close approximation in enhanced color support, fall back to green in basic color support, and will be color less at
       level 0.
       <c.Code title="CLI Color Palette" src="@travetto/cli/src/color.ts" />
-      When the color palette is combined with {d.module('Runtime')}'s Util.makeTemplate, you produce a string template function that will
-      automatically colorize:
+      When the color palette is combined with {d.module('@travetto/runtime')}'s Util.makeTemplate, you produce a string template function
+      that will automatically colorize:
       <c.Code title="Sample Template Usage" src='cliTpl`Build finished: status=${{success: "complete"}}, output=${{path: "/build.zip"}}`' />
       This would then produce colorized output based on the palette, and the terminal capabilities. <br />
       This module follows the pattern {d.library('Node')} follows with respect to the environment variables: {d.field('NO_COLOR')},{' '}
@@ -53,7 +53,7 @@ export const text = (
         <li>Streaming Content</li>
       </ul>
       This is generally meant for use within the framework, and so is highly tailored to the specific needs and scenarios. You can see this
-      pattern play out in the {d.module('Compiler')} progress output, or in {d.module('Pack')}'s output. <br />
+      pattern play out in the {d.module('@travetto/compiler')} progress output, or in {d.module('@travetto/pack')}'s output. <br />
       In these scenarios, the dynamic behaviors are dependent on having an interactive TTY. When running without access to a proper stdin,
       the output will default to basic line printing. This dynamic behavior can also be disabled using the environment variable{' '}
       {d.field('TRV_LOG_LEVEL')}. When set to {d.input('warn')}, {d.input('error')}, or {d.input('none')}, output uses a minimal text-based

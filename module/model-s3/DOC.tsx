@@ -10,8 +10,8 @@ import { S3ModelService } from './src/service.ts';
 export const text = (
   <>
     <c.StdHeader />
-    This module provides an {d.library('S3')}-based implementation for the {d.module('Model')}. This source allows the {d.module('Model')}{' '}
-    module to read, write and stream against {d.library('S3')}. <br />
+    This module provides an {d.library('S3')}-based implementation for the {d.module('@travetto/model')}. This source allows the{' '}
+    {d.module('@travetto/model')} module to read, write and stream against {d.library('S3')}. <br />
     Supported features:
     <ul>{...ModelTypes(S3ModelService)}
     {...ModelIndexedTypes(S3ModelService)}</ul>

@@ -14,8 +14,8 @@ import { Links } from './support/doc.support.tsx';
 export const text = (
   <>
     <c.StdHeader />
-    This module provides an enhanced query contract for {d.module('Model')} implementations. This contract has been externalized due to it
-    being more complex than many implementations can natively support.
+    This module provides an enhanced query contract for {d.module('@travetto/model')} implementations. This contract has been externalized
+    due to it being more complex than many implementations can natively support.
     <c.Section title="Contracts">
       <c.SubSection title="Query">
         This contract provides the ability to apply the query support to return one or many items, as well as providing counts against a
@@ -57,21 +57,21 @@ export const text = (
         </thead>
         <tbody>
           <tr>
-            <td>{d.module('ModelElasticsearch')}</td>
+            <td>{d.module('@travetto/model-elasticsearch')}</td>
             <td>X</td>
             <td>X</td>
             <td>X</td>
             <td>X</td>
           </tr>
           <tr>
-            <td>{d.module('ModelMongo')}</td>
+            <td>{d.module('@travetto/model-mongo')}</td>
             <td>X'</td>
             <td>X'</td>
             <td>X'</td>
             <td>X'</td>
           </tr>
           <tr>
-            <td>{d.module('ModelSql')}</td>
+            <td>{d.module('@travetto/model-sql')}</td>
             <td>X'</td>
             <td>X'</td>
             <td>X'</td>
@@ -169,9 +169,10 @@ export const text = (
     <c.Section title="Custom Model Query Service">
       In addition to the provided contracts, the module also provides common utilities and shared test suites.The common utilities are
       useful for repetitive functionality, that is unable to be shared due to not relying upon inheritance(this was an intentional design
-      decision).This allows for all the {d.module('ModelQuery')} implementations to completely own the functionality and also to be able to
-      provide additional / unique functionality that goes beyond the interface. To enforce that these contracts are honored, the module
-      provides shared test suites to allow for custom implementations to ensure they are adhering to the contract's expected behavior.
+      decision).This allows for all the {d.module('@travetto/model-query')} implementations to completely own the functionality and also to
+      be able to provide additional / unique functionality that goes beyond the interface. To enforce that these contracts are honored, the
+      module provides shared test suites to allow for custom implementations to ensure they are adhering to the contract's expected
+      behavior.
       <c.Code title="MongoDB Service Test Configuration" src="doc/service.query.ts" />
     </c.Section>
   </>

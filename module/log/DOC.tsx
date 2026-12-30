@@ -19,9 +19,9 @@ const ConsoleEventContract = toConcrete<ConsoleEvent>();
 export const text = (
   <>
     <c.StdHeader />
-    This module provides logging functionality, building upon {ConsoleManager} in the {d.module('Runtime')} module. This is all ultimately
-    built upon {d.library('NodeConsole')} operations. The logging infrastructure is built upon the {d.module('Di')} system, and so new
-    loggers can be created that rely upon dependency injected services and sources.
+    This module provides logging functionality, building upon {ConsoleManager} in the {d.module('@travetto/runtime')} module. This is all
+    ultimately built upon {d.library('NodeConsole')} operations. The logging infrastructure is built upon the {d.module('@travetto/di')}{' '}
+    system, and so new loggers can be created that rely upon dependency injected services and sources.
     <c.Section title="Extending the Common Logger">
       By default, the system ships with the {CommonLogger}, and by default will leverage the {LineLogFormatter} and the {ConsoleLogAppender}
       . The configuration {CommonLoggerConfig} provides two configuration variables that allows for switching out {LineLogFormatter} for the{' '}
@@ -83,7 +83,7 @@ export const text = (
         <li>{d.input('TRV_LOG_OUTPUT')} - This determines whether or not the logging goes to the console or if it is written to a file</li>
         <li>
           {d.input('TRV_LOG_PLAIN')} - Allows for an override of whether or not to log colored output, this defaults to values provided by
-          the {d.module('Terminal')} in response to {d.input('FORCE_COLOR')} and {d.input('NO_COLOR')}
+          the {d.module('@travetto/terminal')} in response to {d.input('FORCE_COLOR')} and {d.input('NO_COLOR')}
         </li>
         <li>
           {d.input('TRV_LOG_TIME')} - This represents what level of time logging is desired, the default is {d.input('ms')} which is
