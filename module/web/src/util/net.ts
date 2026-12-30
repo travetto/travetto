@@ -52,11 +52,15 @@ export class NetUtil {
   }
 
   /**
-   * Resolve an HTTP URL from an optional `host:port` endpoint or explicit host, port, and TLS flag.
-   * Normalizes wildcard bind addresses (`0.0.0.0` / `::`) to loopback and brackets IPv6 hosts.
+   * Resolve connection details from an optional `host:port` endpoint or explicit host, port, and TLS flag.
+   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `fetchUrl`.
    */
-  static resolveUrl(endpoint?: string, host?: string, port?: number, tls?: boolean): URL {
-    const protocol = tls ? 'https:' : 'http:';
+  static resolveUrl(endpoint?: string, host?: string, port?: number, tls?: boolean): { host: string; port: number; tls: boolean; fetchUrl: string } {
+    const isTls = !!tls;
+    const protocol = isTls ? 'https:' : 'http:';
+    let resolvedHost: string;
+    let resolvedPort: number;
+
     if (endpoint) {
       let parsed: URL;
       try {
@@ -67,12 +71,24 @@ export class NetUtil {
       if (!parsed.hostname || !parsed.port) {
         throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
       }
-      return parsed;
+      resolvedHost = parsed.hostname.replace(/^\[|\]$/g, '');
+      resolvedPort = +parsed.port;
+    } else {
+      resolvedHost = host || this.getLocalAddress();
+      resolvedPort = port ?? 3000;
     }
 
-    const resolvedHost =
-      !host || host === '0.0.0.0' ? '127.0.0.1' : host === '::' ? '[::1]' : host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-    return new URL(`${protocol}//${resolvedHost}${port !== undefined ? `:${port}` : ''}`);
+    const fetchHost =
+      resolvedHost === '0.0.0.0'
+        ? '127.0.0.1'
+        : resolvedHost === '::'
+          ? '[::1]'
+          : resolvedHost.includes(':') && !resolvedHost.startsWith('[')
+            ? `[${resolvedHost}]`
+            : resolvedHost;
+    const fetchUrl = new URL(`${protocol}//${fetchHost}:${resolvedPort}`).origin;
+
+    return { host: resolvedHost, port: resolvedPort, tls: isTls, fetchUrl };
   }
 
   /**

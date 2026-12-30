@@ -54,14 +54,18 @@ export class WebHttpConfig {
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
     this.tls ??= this.httpVersion === '2' || !!this.tlsKeys;
-    if (this.endpoint) {
-      const parsed = NetUtil.resolveUrl(this.endpoint, undefined, undefined, this.tls);
-      this.bindAddress = parsed.hostname.replace(/^\[|\]$/g, '');
-      this.port = +parsed.port;
-    }
 
-    this.port = this.port < 0 ? await NetUtil.getFreePort() : this.port;
-    this.bindAddress ||= NetUtil.getLocalAddress();
+    const resolved = NetUtil.resolveUrl(
+      this.endpoint,
+      this.bindAddress || NetUtil.getLocalAddress(),
+      this.port < 0 && !this.endpoint ? await NetUtil.getFreePort() : this.port,
+      this.tls
+    );
+
+    this.bindAddress = resolved.host;
+    this.port = resolved.port;
+    this.tls = resolved.tls;
+    this.fetchUrl = resolved.fetchUrl;
 
     if (!this.tls) {
       // Clear out keys if tls is not set
@@ -80,7 +84,5 @@ export class WebHttpConfig {
         }
       );
     }
-
-    this.fetchUrl = NetUtil.resolveUrl(undefined, this.bindAddress, this.port, this.tls).origin;
   }
 }
