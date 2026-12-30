@@ -1,11 +1,8 @@
 import * as ts from 'typescript/ast';
 
-import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/manifest';
+import { ManifestModuleUtil } from '@travetto/manifest';
 
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
-
-const COMPILER_MODULES = new Set(['@travetto/compiler', '@travetto/manifest', '@travetto/transformer']);
-const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index']);
 
 /**
  * AST Visitor Factory, combines all active transformers into a single pass transformer for the ts compiler
@@ -71,12 +68,6 @@ export class VisitorFactory<S extends State = State> {
 
     try {
       const state = this.#getState(file);
-      // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
-      const folder = state.entry ? ManifestModuleUtil.getFolderKey(state.entry.moduleFile) : undefined;
-      if (folder === 'bin' || (COMPILER_MODULES.has(state.entry?.module ?? '') && folder !== undefined && COMPILER_SOURCE.has(folder))) {
-        return state.finalize(file);
-      }
-
       let node = this.visit(state, file);
 
       // Process added content
