@@ -16,11 +16,6 @@ import { ModelExportCommand } from './support/cli.model_export.ts';
 import { ModelInstallCommand } from './support/cli.model_install.ts';
 import { Links, ModelSupportTable } from './support/doc.support.tsx';
 
-const ModelImplementations = () =>
-  ModelSupportTable({
-    columns: ['ModelBasicSupport', 'ModelCrudSupport', 'ModelIndexedSupport', 'ModelExpirySupport', 'ModelBlobSupport', 'ModelBulkSupport']
-  });
-
 export const text = (
   <>
     <c.StdHeader />
@@ -80,7 +75,16 @@ export const text = (
       {d.module('@travetto/model')}, but also in {d.module('@travetto/schema')}.
     </c.Section>
     <c.Section title="Implementations">
-      <ModelImplementations />
+      {ModelSupportTable({
+        columns: [
+          'ModelBasicSupport',
+          'ModelCrudSupport',
+          'ModelIndexedSupport',
+          'ModelExpirySupport',
+          'ModelBlobSupport',
+          'ModelBulkSupport'
+        ]
+      })}
     </c.Section>
     <c.Section title="Custom Model Service">
       In addition to the provided contracts, the module also provides common utilities and shared test suites. The common utilities are
