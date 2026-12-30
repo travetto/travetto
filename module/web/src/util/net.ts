@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import net from 'node:net';
 import os from 'node:os';
 
-import { ExecUtil } from '@travetto/runtime';
+import { ExecUtil, RuntimeError } from '@travetto/runtime';
 
 /** Net utilities */
 export class NetUtil {
@@ -49,6 +49,30 @@ export class NetUtil {
     const useIPv4 = !![...Object.values(os.networkInterfaces())].find(interfaces => interfaces?.find(item => item.family === 'IPv4'));
 
     return useIPv4 ? '0.0.0.0' : '::';
+  }
+
+  /**
+   * Resolve an HTTP URL from an optional `host:port` endpoint or explicit host, port, and TLS flag.
+   * Normalizes wildcard bind addresses (`0.0.0.0` / `::`) to loopback and brackets IPv6 hosts.
+   */
+  static resolveUrl(endpoint?: string, host?: string, port?: number, tls?: boolean): URL {
+    const protocol = tls ? 'https:' : 'http:';
+    if (endpoint) {
+      let parsed: URL;
+      try {
+        parsed = new URL(`${protocol}//${endpoint}`);
+      } catch {
+        throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
+      }
+      if (!parsed.hostname || !parsed.port) {
+        throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
+      }
+      return parsed;
+    }
+
+    const resolvedHost =
+      !host || host === '0.0.0.0' ? '127.0.0.1' : host === '::' ? '[::1]' : host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+    return new URL(`${protocol}//${resolvedHost}${port !== undefined ? `:${port}` : ''}`);
   }
 
   /**
