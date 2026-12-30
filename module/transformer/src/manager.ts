@@ -37,10 +37,9 @@ export class TransformerManager {
    * Create transformer manager
    */
   static create(workspacePath?: string): TransformerManager {
-    const installed = new Map<string, boolean>();
-    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) =>
-      installed.getOrInsertComputed(module, () => isModuleInstalled(module, workspacePath))
-    ).flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
+    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) => isModuleInstalled(module, workspacePath)).flatMap(
+      ({ module, transformer }) => getTransformerHandlers(transformer, module)
+    );
 
     for (const transformer of transformers) {
       process.send?.({
