@@ -3,9 +3,9 @@
  */
 export type EnvVarOptions = {
   /**
-   * Fallback environment variable names to check if the primary name is unset
+   * Environment variable names to check (in order) for overrides
    */
-  fallbackNames?: string[];
+  names?: string[];
   /**
    * Expand `$NAME` and `${NAME}` tokens from `process.env`
    */

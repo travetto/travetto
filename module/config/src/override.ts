@@ -34,11 +34,11 @@ export class ConfigOverrideUtil {
     return out;
   }
 
-  static setOverrideConfigField(cls: Class<Any>, field: string, options: EnvVarOptions & { names: string[] }): void {
+  static setOverrideConfigField(cls: Class<Any>, field: string, options: EnvVarOptions): void {
     const env = SchemaRegistryIndex.getForRegister(cls).registerMetadata<OverrideConfig>(OverrideConfigSymbol, {});
 
     (env.fields ??= {})[field] = (): string | undefined => {
-      const key = options.names.find(name => !!process.env[name]);
+      const key = options.names?.find(name => !!process.env[name]);
       const value = key ? process.env[key] : undefined;
       if (!value || !options.expand) {
         return value;

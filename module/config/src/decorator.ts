@@ -35,7 +35,7 @@ export function Config(namespace: string) {
  * @kind decorator
  */
 export function EnvVar(name: string, options?: EnvVarOptions) {
-  const names = options?.fallbackNames ? [name, ...options.fallbackNames] : [name];
+  const names = options?.names ? [name, ...options.names] : [name];
   return (instance: ClassInstance, property: string): void => {
     ConfigOverrideUtil.setOverrideConfigField(getConstructor(instance), property, { ...options, names });
   };
