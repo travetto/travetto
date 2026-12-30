@@ -54,6 +54,19 @@ export const WORKFLOWS: WorkflowGuidance[] = [
     ]
   },
   {
+    id: 'enable-google-oauth-oidc',
+    title: 'Enable Google OAuth with OIDC',
+    intent: 'Configure @travetto/auth-web-oidc with Google OpenID Connect discovery and map provider claims to application principal.',
+    recommendedModules: ['@travetto/web', '@travetto/auth', '@travetto/auth-web', '@travetto/auth-web-oidc', '@travetto/config'],
+    optionalModules: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-postgres', '@travetto/auth-model'],
+    commandDiscoveryRule: 'Validate auth and web command signatures with npx trv cli:schema before recommending CLI invocations.',
+    verification: [
+      'Ensure google.auth config includes clientID, clientSecret, and stateSecret.',
+      'Ensure an OidcAuthenticator is registered with issuerUrl https://accounts.google.com, redirectUri, stateSecret, and stable toPrincipal mapping.',
+      'If user persistence is required, ensure external-id lookup/index and one model adapter are configured.'
+    ]
+  },
+  {
     id: 'project-bootstrap',
     title: 'Bootstrap a new project',
     intent: 'Create a project baseline using guided prompts for model backend, quality, and initial web stack.',

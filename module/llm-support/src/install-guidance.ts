@@ -22,6 +22,17 @@ export const INSTALL_BUNDLES: InstallGuidance[] = [
     ]
   },
   {
+    id: 'auth-google-oidc-web',
+    title: 'Google OIDC (Web)',
+    required: ['@travetto/web', '@travetto/auth', '@travetto/auth-web', '@travetto/auth-web-oidc', '@travetto/config'],
+    optional: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-postgres', '@travetto/auth-model'],
+    notes: [
+      'Define google.auth config fields (clientID, clientSecret, stateSecret) and bind with @Config.',
+      'Register an OidcAuthenticator with issuerUrl https://accounts.google.com, redirectUri, stateSecret, and toPrincipal mapping.',
+      'If persisting principals by external id, add one model adapter (for example @travetto/model-postgres) and an indexed lookup.'
+    ]
+  },
+  {
     id: 'model-persistence-stack',
     title: 'Model Persistence Stack',
     required: ['@travetto/model'],
