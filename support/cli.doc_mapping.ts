@@ -7,7 +7,7 @@ import { Runtime, RuntimeIndex } from '@travetto/runtime';
 type DocModMapping = { simpleName: string; name: string; displayName: string; folder: string; description?: string };
 
 /**
- * Generate module mapping for @travetto/doc
+ * Generate module mapping for `@travetto/doc`
  */
 @CliCommand()
 export class DocModuleMapping {

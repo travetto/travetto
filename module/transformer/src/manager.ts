@@ -23,7 +23,7 @@ export class TransformerManager {
   /**
    * Create transformer manager
    */
-  static async create(): Promise<TransformerManager> {
+  static create(): TransformerManager {
     const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
 
     for (const transformer of transformers) {

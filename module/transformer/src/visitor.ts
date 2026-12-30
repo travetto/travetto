@@ -22,16 +22,10 @@ export class VisitorFactory<S extends State = State> {
       return 'call';
     } else if (ts.isClassDeclaration(node)) {
       return 'class';
-    } else if ((ts.isFunctionDeclaration(node) && node.body) || (ts.isFunctionExpression(node) && !ts.isArrowFunction(node))) {
-      return 'function';
     } else if (ts.isGetAccessorDeclaration(node)) {
       return 'getter';
     } else if (ts.isSetAccessorDeclaration(node)) {
       return 'setter';
-    } else if (ts.isInterfaceDeclaration(node)) {
-      return 'interface';
-    } else if (ts.isTypeAliasDeclaration(node)) {
-      return 'type';
     }
   }
 

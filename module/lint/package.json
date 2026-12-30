@@ -35,6 +35,7 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
+    "./resources/*": "./resources/*",
     "./*.ts": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

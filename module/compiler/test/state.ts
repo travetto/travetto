@@ -396,7 +396,7 @@ class CompilerStateTests {
         false
       );
       const program = await state.getProgram();
-      const transformerManager = await TransformerManager.create();
+      const transformerManager = TransformerManager.create();
       transformerManager.init(program.getProject().checker, program);
 
       const plainSourceFile = program.getSourceFile(plainFile)!;

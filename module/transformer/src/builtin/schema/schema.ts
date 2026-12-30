@@ -41,7 +41,7 @@ export class SchemaTransformer {
   static #tag(state: TransformerState, node: ts.Node): { lines: [start: number, end: number, bodyStart?: number] } {
     try {
       const range = state.getRange(node) ?? [0, 0];
-      if (ts.isMethodDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
+      if (ts.isMethodDeclaration(node)) {
         const bodyStart = state.getRange(node?.body?.statements[0])?.[0];
         if (bodyStart) {
           range.push(bodyStart);
