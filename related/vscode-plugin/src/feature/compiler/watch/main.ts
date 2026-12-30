@@ -1,6 +1,5 @@
-import { type ChildProcess, spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import timers from 'node:timers/promises';
 
 import * as vscode from 'vscode';
 
@@ -108,68 +107,6 @@ export class CompilerWatchFeature extends BaseFeature {
     });
   }
 
-  async #terminateProcessId(processId: number): Promise<void> {
-    const alive = (): boolean => {
-      try {
-        process.kill(processId, 0);
-        return true;
-      } catch (error) {
-        return (error as NodeJS.ErrnoException)?.code === 'EPERM';
-      }
-    };
-    const sendSignal = (signal: NodeJS.Signals): void => {
-      try {
-        process.kill(processId, signal);
-      } catch {}
-    };
-
-    sendSignal('SIGTERM');
-    for (let attempt = 0; attempt < 40 && alive(); attempt += 1) {
-      await timers.setTimeout(50);
-    }
-    if (alive()) {
-      sendSignal('SIGKILL');
-    }
-  }
-
-  async #findWorkspaceWatchProcessIds(): Promise<number[]> {
-    try {
-      const isWindows = process.platform === 'win32';
-      const [command, args] = isWindows
-        ? [
-            'powershell',
-            [
-              '-NoProfile',
-              '-Command',
-              "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
-            ]
-          ]
-        : ['ps', ['-ax', '-o', 'pid=,command=']];
-
-      const { valid, stdout } = await ExecUtil.getResult(spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] }), { catch: true });
-      if (!valid || !stdout.trim()) {
-        return [];
-      }
-
-      const entries: [number, string][] = isWindows
-        ? [JSON.parse(stdout.trim())]
-            .flat()
-            .filter(item => typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string')
-            .map(item => [item.ProcessId, item.CommandLine])
-        : stdout
-            .split(/\r?\n/)
-            .map(line => line.trim().match(/^(\d+)\s+(.*)$/))
-            .filter((match): match is RegExpMatchArray => !!match)
-            .map(match => [+match[1], match[2]]);
-
-      return entries
-        .filter(([processId, commandLine]) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path))
-        .map(([processId]) => processId);
-    } catch {
-      return [];
-    }
-  }
-
   async #stop(): Promise<void> {
     this.#generation += 1;
     const child = this.#process;
@@ -186,10 +123,13 @@ export class CompilerWatchFeature extends BaseFeature {
       if (child?.pid && child.exitCode === null && child.signalCode === null) {
         processIds.add(child.pid);
       }
-      for (const processId of await this.#findWorkspaceWatchProcessIds()) {
-        processIds.add(processId);
+      const matches = await ExecUtil.findProcesses(
+        (commandLine, processId) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path)
+      );
+      for (const match of matches) {
+        processIds.add(match.processId);
       }
-      await Promise.all([...processIds].map(processId => this.#terminateProcessId(processId)));
+      await Promise.all([...processIds].map(processId => ExecUtil.killProcess(processId)));
     })();
 
     this.#stopPromise = stopOperation;

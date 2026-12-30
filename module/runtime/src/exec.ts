@@ -1,4 +1,5 @@
 import { type ChildProcess, type SpawnOptions, spawn } from 'node:child_process';
+import timers from 'node:timers/promises';
 
 import { type BinaryArray, BinaryUtil } from './binary.ts';
 import { CodecUtil } from './codec.ts';
@@ -165,5 +166,75 @@ export class ExecUtil {
   static spawnPackageCommand(cmd: string, args: string[], config: SpawnOptions = {}): ChildProcess {
     const packageName = PACKAGE_COMMAND_MAP[cmd] ?? cmd;
     return spawn(process.argv0, [RuntimeIndex.resolvePackageCommand(packageName, cmd), ...args], config);
+  }
+
+  /**
+   * Find running OS processes, optionally filtered by a matcher predicate
+   */
+  static async findProcesses(
+    matcher?: (commandLine: string, processId: number) => boolean
+  ): Promise<{ processId: number; commandLine: string }[]> {
+    try {
+      const isWindows = process.platform === 'win32';
+      const [command, args] = isWindows
+        ? [
+            'powershell',
+            [
+              '-NoProfile',
+              '-Command',
+              "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
+            ]
+          ]
+        : ['ps', ['-ax', '-o', 'pid=,command=']];
+
+      const { valid, stdout } = await this.getResult(spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] }), { catch: true });
+      if (!valid || !stdout.trim()) {
+        return [];
+      }
+
+      const entries: { processId: number; commandLine: string }[] = isWindows
+        ? [JSON.parse(stdout.trim())]
+            .flat()
+            .filter(item => typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string')
+            .map(item => ({ processId: item.ProcessId, commandLine: item.CommandLine }))
+        : stdout
+            .split(/\r?\n/)
+            .map(line => line.trim().match(/^(\d+)\s+(.*)$/))
+            .filter((match): match is RegExpMatchArray => !!match)
+            .map(match => ({ processId: +match[1], commandLine: match[2] }));
+
+      return matcher ? entries.filter(entry => matcher(entry.commandLine, entry.processId)) : entries;
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Terminate a process by ID, escalating from SIGTERM to SIGKILL if it does not exit in time
+   */
+  static async killProcess(processId: number, timeoutMilliseconds = 2000): Promise<void> {
+    const alive = (): boolean => {
+      try {
+        process.kill(processId, 0);
+        return true;
+      } catch (error) {
+        return (error as NodeJS.ErrnoException)?.code === 'EPERM';
+      }
+    };
+    const sendSignal = (signal: NodeJS.Signals): void => {
+      try {
+        process.kill(processId, signal);
+      } catch {}
+    };
+
+    const pollIntervalMilliseconds = 50;
+    const deadline = Date.now() + timeoutMilliseconds;
+    sendSignal('SIGTERM');
+    while (Date.now() < deadline && alive()) {
+      await timers.setTimeout(pollIntervalMilliseconds);
+    }
+    if (alive()) {
+      sendSignal('SIGKILL');
+    }
   }
 }
