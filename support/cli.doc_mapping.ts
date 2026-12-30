@@ -4,7 +4,7 @@ import { CliCommand } from '@travetto/cli';
 import { PackageUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 
-type DocModuleMapping = { name: string; displayName: string; description?: string };
+type DocModuleMappingEntry = { name: string; displayName: string; description?: string };
 
 /**
  * Generate module mapping for `@travetto/doc`
@@ -15,7 +15,7 @@ export class DocModuleMapping {
   output = 'module/doc/src/mapping/module.ts';
 
   async main(): Promise<void> {
-    const out: DocModuleMapping[] = [];
+    const out: DocModuleMappingEntry[] = [];
     for (const module of RuntimeIndex.getManifestModules()) {
       const pkg = PackageUtil.readPackage(Runtime.workspaceRelative(module.sourceFolder));
       if (pkg?.travetto?.displayName === undefined) {
