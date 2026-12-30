@@ -5,6 +5,8 @@ import { c, d } from '@travetto/doc';
 import type { ModelExpirySupport } from '@travetto/model';
 import { Runtime, toConcrete } from '@travetto/runtime';
 
+import { ModelSupportList } from '@travetto/model/support/doc.support.ts';
+
 import { SessionService } from './src/service.ts';
 
 const PrincipalContract = toConcrete<Principal>();
@@ -23,15 +25,7 @@ export const text = (
     {d.module('@travetto/web')} module. <br />
     Within the framework the sessions are stored against any {d.module('@travetto/model')} implementation that provides{' '}
     {ModelExpirySupportContract}, as the data needs to be able to be expired appropriately. The list of supported model providers are:
-    <ul>
-      <li>{d.module('@travetto/model-redis', true)}</li>
-      <li>{d.module('@travetto/model-mongo', true)}</li>
-      <li>{d.module('@travetto/model-s3', true)}</li>
-      <li>{d.module('@travetto/model-dynamodb', true)}</li>
-      <li>{d.module('@travetto/model-elasticsearch', true)}</li>
-      <li>{d.module('@travetto/model-file', true)}</li>
-      <li>{d.module('@travetto/model-memory', true)}</li>
-    </ul>
+    <ul>{...ModelSupportList('ModelExpirySupport')}</ul>
     While the expiry is not necessarily a hard requirement, the implementation without it can be quite messy. To that end, the ability to
     add {ModelExpirySupportContract} to the model provider would be the natural extension point if more expiry support is needed.
     <c.Code

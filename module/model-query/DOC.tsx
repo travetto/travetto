@@ -9,6 +9,8 @@ import type {
 } from '@travetto/model-query';
 import { toConcrete } from '@travetto/runtime';
 
+import { ModelSupportTable } from '@travetto/model/support/doc.support.ts';
+
 import { Links } from './support/doc.support.tsx';
 
 export const text = (
@@ -45,40 +47,15 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Implementations">
-      <table>
-        <thead>
-          <tr>
-            <td>Service</td>
-            <td>Query</td>
-            <td>QueryCrud</td>
-            <td>QueryFacet</td>
-            <td>QueryAggregate</td>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>{d.module('@travetto/model-elasticsearch')}</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-          </tr>
-          <tr>
-            <td>{d.module('@travetto/model-mongo')}</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-          </tr>
-          <tr>
-            <td>{d.module('@travetto/model-sql')}</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-            <td>X</td>
-          </tr>
-        </tbody>
-      </table>
+      {ModelSupportTable({
+        filterContract: 'ModelQuerySupport',
+        columns: [
+          ['Query', 'ModelQuerySupport'],
+          ['QueryCrud', 'ModelQueryCrudSupport'],
+          ['QueryFacet', 'ModelQueryFacetSupport'],
+          ['QueryAggregate', 'ModelQueryAggregateSupport']
+        ]
+      })}
     </c.Section>
     <c.Section title="Querying">
       One of the complexities of abstracting multiple storage mechanisms, is providing a consistent query language. The query language the

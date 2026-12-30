@@ -1,14 +1,105 @@
 /** @jsxImportSource @travetto/doc/support */
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { Config } from '@travetto/config';
-import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d } from '@travetto/doc';
-import { castKey, toConcrete } from '@travetto/runtime';
+import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d, type module as docModule } from '@travetto/doc';
+import { castKey, Runtime, toConcrete } from '@travetto/runtime';
 
 import type { ModelBasicSupport } from '../src/types/basic.ts';
 import type { ModelBlobSupport } from '../src/types/blob.ts';
 import type { ModelBulkSupport } from '../src/types/bulk.ts';
 import type { ModelCrudSupport } from '../src/types/crud.ts';
 import type { ModelExpirySupport } from '../src/types/expiry.ts';
+
+type DocModuleName = keyof typeof docModule;
+
+export type ModelSupportEntry = {
+  module: DocModuleName;
+  interfaces: Set<string>;
+};
+
+let cachedModelSupport: ModelSupportEntry[] | undefined;
+
+/**
+ * Scan workspace model modules for implemented `Model*Support` interfaces.
+ */
+export const getModelSupport = (): ModelSupportEntry[] => {
+  if (cachedModelSupport) {
+    return cachedModelSupport;
+  }
+  const moduleRoot = Runtime.workspaceRelative('module');
+  const results: ModelSupportEntry[] = [];
+
+  for (const entry of fs.readdirSync(moduleRoot).toSorted()) {
+    if (!entry.startsWith('model-')) {
+      continue;
+    }
+    const sourceFolder = path.join(moduleRoot, entry, 'src');
+    if (!fs.existsSync(sourceFolder)) {
+      continue;
+    }
+    const interfaces = new Set<string>();
+    for (const file of fs.readdirSync(sourceFolder)) {
+      if (!file.endsWith('.ts')) {
+        continue;
+      }
+      const content = fs.readFileSync(path.join(sourceFolder, file), 'utf8');
+      for (const [clause] of content.matchAll(/\bimplements\b[^{]+/g)) {
+        for (const [, name] of clause.matchAll(/\b(Model[A-Za-z]*Support)\b/g)) {
+          interfaces.add(name);
+        }
+      }
+    }
+    if (interfaces.has('ModelCrudSupport')) {
+      interfaces.add('ModelBasicSupport');
+    }
+    if (interfaces.size > 0) {
+      results.push({
+        module: castKey(`@travetto/${entry}`),
+        interfaces
+      });
+    }
+  }
+
+  cachedModelSupport = results;
+  return results;
+};
+
+export const ModelSupportList = (contract: string): DocJSXElement[] =>
+  getModelSupport()
+    .filter(entry => entry.interfaces.has(contract))
+    .map(entry => <li>{d.module(entry.module, true)}</li>);
+
+export const ModelSupportTable = ({
+  columns,
+  filterContract
+}: {
+  columns: [label: string, contract: string][];
+  filterContract?: string;
+}): DocJSXElement => {
+  const rows = getModelSupport()
+    .filter(entry => !filterContract || entry.interfaces.has(filterContract))
+    .map(entry => (
+      <tr>
+        <td>{d.module(entry.module)}</td>
+        {...columns.map(([, contract]) => <td>{entry.interfaces.has(contract) ? 'X' : ''}</td>)}
+      </tr>
+    ));
+
+  return (
+    <table>
+      <thead>
+        <tr>
+          <td>Service</td>
+          {...columns.map(([label]) => <td>{label}</td>)}
+        </tr>
+      </thead>
+      <tbody>{...rows}</tbody>
+    </table>
+  );
+};
 
 export const Links = {
   Basic: d.codeLink('Basic', toConcrete<ModelBasicSupport>()),

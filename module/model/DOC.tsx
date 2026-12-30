@@ -14,34 +14,19 @@ import { Uuid } from '@travetto/schema';
 import { Model } from './src/registry/decorator.ts';
 import { ModelExportCommand } from './support/cli.model_export.ts';
 import { ModelInstallCommand } from './support/cli.model_install.ts';
-import { Links } from './support/doc.support.tsx';
+import { Links, ModelSupportTable } from './support/doc.support.tsx';
 
-const ModelImplementations = () => {
-  const modelImplHeader = ['Service', 'Basic', 'CRUD', 'Indexed', 'Expiry', 'Blob', 'Bulk'].map(name => <td>{name}</td>);
-
-  const modelImplRows = (
-    [
-      [d.module('@travetto/model-dynamodb'), 'X', 'X', 'X', 'X', ' ', ' '],
-      [d.module('@travetto/model-elasticsearch'), 'X', 'X', 'X', 'X', ' ', 'X'],
-      [d.module('@travetto/model-firestore'), 'X', 'X', 'X', ' ', ' ', ' '],
-      [d.module('@travetto/model-mongo'), 'X', 'X', 'X', 'X', 'X', 'X'],
-      [d.module('@travetto/model-redis'), 'X', 'X', 'X', 'X', ' ', ''],
-      [d.module('@travetto/model-s3'), 'X', 'X', ' ', 'X', 'X', ' '],
-      [d.module('@travetto/model-sql'), 'X', 'X', 'X', 'X', ' ', 'X'],
-      [d.module('@travetto/model-memory'), 'X', 'X', 'X', 'X', 'X', 'X'],
-      [d.module('@travetto/model-file'), 'X', 'X', ' ', 'X', 'X', 'X']
-    ] as const
-  ).map(node => <tr>{...node.map(cell => <td>{cell}</td>)}</tr>);
-
-  return (
-    <table>
-      <thead>
-        <tr>{...modelImplHeader}</tr>
-      </thead>
-      <tbody>{...modelImplRows}</tbody>
-    </table>
-  );
-};
+const ModelImplementations = () =>
+  ModelSupportTable({
+    columns: [
+      ['Basic', 'ModelBasicSupport'],
+      ['CRUD', 'ModelCrudSupport'],
+      ['Indexed', 'ModelIndexedSupport'],
+      ['Expiry', 'ModelExpirySupport'],
+      ['Blob', 'ModelBlobSupport'],
+      ['Bulk', 'ModelBulkSupport']
+    ]
+  });
 
 export const text = (
   <>

@@ -1,7 +1,7 @@
 /** @jsxImportSource @travetto/doc/support */
 import { c, d } from '@travetto/doc';
 
-import { Links } from '@travetto/model/support/doc.support.ts';
+import { Links, ModelSupportList } from '@travetto/model/support/doc.support.ts';
 
 import { Cache, EvictCache } from './src/decorator.ts';
 import { CacheService } from './src/service.ts';
@@ -16,19 +16,7 @@ export const text = (
     The cache module requires an {Links.Expiry} to provide functionality for reading and writing streams. You can use any existing providers
     to serve as your {Links.Expiry}, or you can roll your own.
     <c.Install title="provider" pkg="@travetto/model-{provider}" />
-    Currently, the following are packages that provide {Links.Expiry}:
-    <ul>
-      <li>{d.module('@travetto/model-dynamodb', true)}</li>
-      <li>{d.module('@travetto/model-elasticsearch', true)}</li>
-      <li>{d.module('@travetto/model-mongo', true)}</li>
-      <li>{d.module('@travetto/model-redis', true)}</li>
-      <li>{d.module('@travetto/model-s3', true)}</li>
-      <li>{d.module('@travetto/model-postgres', true)}</li>
-      <li>{d.module('@travetto/model-mysql', true)}</li>
-      <li>{d.module('@travetto/model-sqlite', true)}</li>
-      <li>{d.module('@travetto/model-memory', true)}</li>
-      <li>{d.module('@travetto/model-file', true)}</li>
-    </ul>
+    Currently, the following are packages that provide {Links.Expiry}:<ul>{...ModelSupportList('ModelExpirySupport')}</ul>
     <c.Section title="Decorators">
       The caching framework provides method decorators that enables simple use cases. One of the requirements to use the caching decorators
       is that the method arguments, and return values need to be serializable into {d.library('JSON')}. Any other data types are not
