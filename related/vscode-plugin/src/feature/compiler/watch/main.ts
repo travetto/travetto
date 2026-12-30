@@ -13,20 +13,19 @@ import { BaseFeature } from '../../base.ts';
 const WATCH_BUILDING_PATTERN = /Starting compilation|File change detected/;
 const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
-const WATCH_FLAG_PATTERN = /(?:^|\s)(?:-w|--watch)(?:\s|$)/;
-const COMPILER_ENTRY_PATTERN = /\/trvc\.(?:js|ts)(?:\s|$)/;
-const STOP_TIMEOUT_MILLISECONDS = 2000;
-const FORCE_KILL_TIMEOUT_MILLISECONDS = 1000;
-const EXIT_POLL_INTERVAL_MILLISECONDS = 50;
 
-function matchesWorkspaceCompilerWatch(commandLine: string, workspacePath: string, caseInsensitive: boolean): boolean {
-  const normalizedCommand = caseInsensitive ? commandLine.replaceAll('\\', '/').toLowerCase() : commandLine.replaceAll('\\', '/');
-  const rawWorkspace = workspacePath.replaceAll('\\', '/').replace(/\/+$/, '');
-  const normalizedWorkspace = caseInsensitive ? rawWorkspace.toLowerCase() : rawWorkspace;
+function isWorkspaceWatchCommand(commandLine: string, workspacePath: string): boolean {
+  const isWindows = process.platform === 'win32';
+  const normalize = (value: string): string => {
+    const posix = value.replaceAll('\\', '/');
+    return isWindows ? posix.toLowerCase() : posix;
+  };
+  const command = normalize(commandLine);
+  const workspace = normalize(workspacePath).replace(/\/+$/, '');
   return (
-    COMPILER_ENTRY_PATTERN.test(normalizedCommand) &&
-    WATCH_FLAG_PATTERN.test(normalizedCommand) &&
-    normalizedCommand.includes(`${normalizedWorkspace}/`)
+    command.includes(`${workspace}/`) &&
+    /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) &&
+    /(?:^|\s)(?:-w|--watch)(?:\s|$)/.test(command)
   );
 }
 
@@ -109,89 +108,63 @@ export class CompilerWatchFeature extends BaseFeature {
     });
   }
 
-  #isProcessAlive(processId: number): boolean {
-    try {
-      process.kill(processId, 0);
-      return true;
-    } catch (error) {
-      return (error as NodeJS.ErrnoException)?.code === 'EPERM';
-    }
-  }
-
-  async #waitForProcessExit(processId: number, timeoutMilliseconds: number): Promise<boolean> {
-    const deadline = Date.now() + timeoutMilliseconds;
-    while (Date.now() < deadline) {
-      if (!this.#isProcessAlive(processId)) {
-        return true;
-      }
-      await timers.setTimeout(EXIT_POLL_INTERVAL_MILLISECONDS);
-    }
-    return !this.#isProcessAlive(processId);
-  }
-
   async #terminateProcessId(processId: number): Promise<void> {
-    if (!this.#isProcessAlive(processId)) {
-      return;
+    const alive = (): boolean => {
+      try {
+        process.kill(processId, 0);
+        return true;
+      } catch (error) {
+        return (error as NodeJS.ErrnoException)?.code === 'EPERM';
+      }
+    };
+    const sendSignal = (signal: NodeJS.Signals): void => {
+      try {
+        process.kill(processId, signal);
+      } catch {}
+    };
+
+    sendSignal('SIGTERM');
+    for (let attempt = 0; attempt < 40 && alive(); attempt += 1) {
+      await timers.setTimeout(50);
     }
-    try {
-      process.kill(processId, 'SIGTERM');
-    } catch {
-      return;
+    if (alive()) {
+      sendSignal('SIGKILL');
     }
-    if (await this.#waitForProcessExit(processId, STOP_TIMEOUT_MILLISECONDS)) {
-      return;
-    }
-    try {
-      process.kill(processId, 'SIGKILL');
-    } catch {
-      return;
-    }
-    await this.#waitForProcessExit(processId, FORCE_KILL_TIMEOUT_MILLISECONDS);
   }
 
   async #findWorkspaceWatchProcessIds(): Promise<number[]> {
     try {
-      const workspacePath = Workspace.path;
       const isWindows = process.platform === 'win32';
-      const command = isWindows ? 'powershell' : 'ps';
-      const args = isWindows
+      const [command, args] = isWindows
         ? [
-            '-NoProfile',
-            '-Command',
-            "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
+            'powershell',
+            [
+              '-NoProfile',
+              '-Command',
+              "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
+            ]
           ]
-        : ['-ax', '-o', 'pid=,command='];
+        : ['ps', ['-ax', '-o', 'pid=,command=']];
 
-      const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] });
-      const result = await ExecUtil.getResult(child, { catch: true });
-      if (!result.valid || !result.stdout.trim()) {
+      const { valid, stdout } = await ExecUtil.getResult(spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] }), { catch: true });
+      if (!valid || !stdout.trim()) {
         return [];
       }
 
-      const entries: { processId: number; commandLine: string }[] = [];
-      if (isWindows) {
-        const parsed = JSON.parse(result.stdout.trim()) as
-          | { ProcessId?: number; CommandLine?: string }
-          | { ProcessId?: number; CommandLine?: string }[];
-        for (const item of Array.isArray(parsed) ? parsed : [parsed]) {
-          if (typeof item.ProcessId === 'number' && typeof item.CommandLine === 'string') {
-            entries.push({ processId: item.ProcessId, commandLine: item.CommandLine });
-          }
-        }
-      } else {
-        for (const line of result.stdout.split(/\r?\n/)) {
-          const match = line.trim().match(/^(\d+)\s+(.*)$/);
-          if (match) {
-            entries.push({ processId: +match[1], commandLine: match[2] });
-          }
-        }
-      }
+      const entries: [number, string][] = isWindows
+        ? [JSON.parse(stdout.trim())]
+            .flat()
+            .filter(item => typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string')
+            .map(item => [item.ProcessId, item.CommandLine])
+        : stdout
+            .split(/\r?\n/)
+            .map(line => line.trim().match(/^(\d+)\s+(.*)$/))
+            .filter((match): match is RegExpMatchArray => !!match)
+            .map(match => [+match[1], match[2]]);
 
       return entries
-        .filter(
-          entry => entry.processId !== process.pid && matchesWorkspaceCompilerWatch(entry.commandLine, workspacePath, isWindows)
-        )
-        .map(entry => entry.processId);
+        .filter(([processId, commandLine]) => processId !== process.pid && isWorkspaceWatchCommand(commandLine, Workspace.path))
+        .map(([processId]) => processId);
     } catch {
       return [];
     }
