@@ -1,9 +1,12 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
+import { PackageUtil } from '@travetto/manifest';
+
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
+import { AssertImportTransformer } from './builtin/test/assert-import.ts';
 import { getTransformerHandlers } from './register.ts';
 import { SimpleResolver } from './resolver/service.ts';
 import { TransformerState } from './state.ts';
@@ -13,8 +16,18 @@ import { VisitorFactory } from './visitor.ts';
 const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/runtime', transformer: ConcreteTransformer },
   { module: '@travetto/runtime', transformer: ConsoleLogTransformer },
-  { module: '@travetto/schema', transformer: SchemaTransformer }
+  { module: '@travetto/schema', transformer: SchemaTransformer },
+  { module: '@travetto/test', transformer: AssertImportTransformer }
 ];
+
+function isModuleInstalled(moduleName: string, root?: string): boolean {
+  try {
+    PackageUtil.resolvePackagePath(moduleName, root);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Manages the typescript transformers
@@ -23,8 +36,10 @@ export class TransformerManager {
   /**
    * Create transformer manager
    */
-  static create(): TransformerManager {
-    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
+  static create(workspacePath?: string): TransformerManager {
+    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) => isModuleInstalled(module, workspacePath)).flatMap(
+      ({ module, transformer }) => getTransformerHandlers(transformer, module)
+    );
 
     for (const transformer of transformers) {
       process.send?.({

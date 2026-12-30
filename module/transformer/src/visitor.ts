@@ -1,10 +1,8 @@
 import * as ts from 'typescript/ast';
 
-import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/manifest';
+import { ManifestModuleUtil } from '@travetto/manifest';
 
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
-
-const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index']);
 
 /**
  * AST Visitor Factory, combines all active transformers into a single pass transformer for the ts compiler
@@ -26,6 +24,8 @@ export class VisitorFactory<S extends State = State> {
       return 'getter';
     } else if (ts.isSetAccessorDeclaration(node)) {
       return 'setter';
+    } else if (ts.isImportDeclaration(node)) {
+      return 'import';
     }
   }
 
@@ -68,15 +68,6 @@ export class VisitorFactory<S extends State = State> {
 
     try {
       const state = this.#getState(file);
-      // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
-      if (
-        /^(?:#![^\n]*\n)?\/\/\s*@trv-no-transform/.test(file.text) ||
-        (/@travetto[/](compiler|manifest|transformer)/.test(state.importName) &&
-          COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.importName.replace(/@travetto[/][^/]+[/]/, ''))))
-      ) {
-        return state.finalize(file);
-      }
-
       let node = this.visit(state, file);
 
       // Process added content
@@ -101,7 +92,7 @@ export class VisitorFactory<S extends State = State> {
       if (!(error instanceof Error)) {
         throw error;
       }
-      console!.error('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
+      console.error!('Failed transforming', { error: `${error.message}\n${error.stack}`, file: file.fileName });
       const out = new Error(`Failed transforming: ${file.fileName}: ${error.message}`);
       out.stack = error.stack;
       throw out;

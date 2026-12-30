@@ -475,14 +475,12 @@ The transformer module itself has `"roles": ["compile"]` in its travetto config,
 
 ## Important Constraints
 
-1. **Transformer files are excluded from transformation**: Files in `@travetto/compiler`, `@travetto/manifest`, and `@travetto/transformer` (in `src`, `support`, or `$index` folders) are skipped by the visitor to avoid bootstrapping issues.
+1. **Bypassing console transformation**: To call raw `console` instead of the framework-wrapped logger, use a non-null assertion after the method name (e.g. `console.log!(...)`).
 
-2. **Files can opt out**: A source file starting with `// @trv-no-transform` will be skipped entirely.
+2. **Return the node**: Handler methods must always return a node (the original or modified). Returning `undefined` is treated as "keep the original node."
 
-3. **Return the node**: Handler methods must always return a node (the original or modified). Returning `undefined` is treated as "keep the original node."
+3. **Single pass**: All transformers run in a single AST walk. Order within a phase is determined by registration order. Design handlers to be independent or use state symbols to coordinate.
 
-4. **Single pass**: All transformers run in a single AST walk. Order within a phase is determined by registration order. Design handlers to be independent or use state symbols to coordinate.
+4. **Type imports**: Use `import type * as ts from 'typescript/ast'` when the transformer only needs TypeScript AST types, or `import * as ts from 'typescript/ast'` when runtime access to `ts.SyntaxKind`, guards (`ts.isIdentifier`), or `ts.TokenFlags` is needed. When checker or remote-node APIs (such as `tss.isRemoteNode`) are needed, import `* as tss from 'typescript/sync'` to avoid colliding with built-in JS `Symbol` or local `Type` names.
 
-5. **Type imports**: Use `import type * as ts from 'typescript/ast'` when the transformer only needs TypeScript AST types, or `import * as ts from 'typescript/ast'` when runtime access to `ts.SyntaxKind`, guards (`ts.isIdentifier`), or `ts.TokenFlags` is needed. When checker or remote-node APIs (such as `tss.isRemoteNode`) are needed, import `* as tss from 'typescript/sync'` to avoid colliding with built-in JS `Symbol` or local `Type` names.
-
-6. **Synthetic nodes**: When creating new AST nodes (classes, functions, etc.) that should be treated as if they exist in source, use `state.addStatements()` so they get properly visited and finalized.
+5. **Synthetic nodes**: When creating new AST nodes (classes, functions, etc.) that should be treated as if they exist in source, use `state.addStatements()` so they get properly visited and finalized.

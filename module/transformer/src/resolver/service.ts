@@ -85,7 +85,7 @@ export class SimpleResolver implements TransformResolver {
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
       outputFilePath: pkg ? path.resolve(pkg.root, 'dist', ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
-      role: 'std',
+      role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
   }
@@ -321,7 +321,7 @@ export class SimpleResolver implements TransformResolver {
       if (!(error instanceof Error)) {
         throw error;
       }
-      console.error(`Unable to resolve type in ${importName}`, error.stack);
+      console.error!(`Unable to resolve type in ${importName}`, error.stack);
       return { key: 'literal', ctor: Object, name: 'object' };
     }
   }

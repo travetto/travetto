@@ -87,7 +87,7 @@ export class Compiler {
       cachedConfig = CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
     } catch (error) {
       const message = error instanceof Error ? error.message : `${error}`;
-      console.error(message);
+      console.error!(message);
       process.exitCode = 1;
       return false;
     }
@@ -115,18 +115,18 @@ export class Compiler {
       } catch (error) {
         if (error instanceof CompilerReset && watch) {
           if (Compiler.isDroppedEventsError(error.cause) && !Compiler.recordWatcherReset(watcherResetTimestamps)) {
-            console.error('Too many file watcher resets in a short window; shutting down', error.message);
+            console.error!('Too many file watcher resets in a short window; shutting down', error.message);
             process.exitCode = 1;
             return false;
           }
-          console.warn(`Restarting compiler: ${error.message}`);
+          console.warn!(`Restarting compiler: ${error.message}`);
           continue;
         }
         const message = error instanceof Error ? error.message : `${error}`;
         if (message.startsWith('error TS5057:')) {
-          console.error(message);
+          console.error!(message);
         } else {
-          console.error('Fatal initialization error in compiler', error);
+          console.error!('Fatal initialization error in compiler', error);
         }
         process.exitCode = 1;
         return false;
@@ -189,7 +189,7 @@ export class Compiler {
   }
 
   #logWatchSummary(): void {
-    console.log(`[${formatWatchTime()}] ${formatErrorSummary(this.#state.getTotalErrorCount())} Watching for file changes.`);
+    console.log!(`[${formatWatchTime()}] ${formatErrorSummary(this.#state.getTotalErrorCount())} Watching for file changes.`);
   }
 
   #shutdown(mode: 'error' | 'manual' | 'complete', errorMessage?: string, exitCode?: number): void {
@@ -206,7 +206,7 @@ export class Compiler {
       case 'error': {
         process.exitCode = exitCode ?? 1;
         if (errorMessage) {
-          console.error('Shutting down due to failure', errorMessage);
+          console.error!('Shutting down due to failure', errorMessage);
         }
         break;
       }
@@ -298,7 +298,7 @@ export class Compiler {
       return;
     }
 
-    console.log(`[${formatWatchTime()}] File change detected. Starting incremental compilation...`);
+    console.log!(`[${formatWatchTime()}] File change detected. Starting incremental compilation...`);
 
     if (this.#noEmit) {
       for (const event of events) {
@@ -350,7 +350,7 @@ export class Compiler {
     debug(`Compiler loaded: ${this.#deltaEvents.length} files changed`);
 
     if (this.#watch) {
-      console.log(`[${formatWatchTime()}] Starting compilation in watch mode...`);
+      console.log!(`[${formatWatchTime()}] Starting compilation in watch mode...`);
     }
 
     if (this.#watcher && !this.#shutdownSignal.aborted) {

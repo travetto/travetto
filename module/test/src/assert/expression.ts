@@ -26,6 +26,7 @@ const COMPARISON_PATTERN = /^(.{1,100}?)\s{0,10}(===|!==|==|!=|<=|>=|<|>|\binsta
 const METHOD_CALL_PATTERN = /^(.{1,100}?)\.(includes|startsWith|endsWith|has)\(([^,]{1,100})\)$/;
 const REGEX_TEST_PATTERN = /^(.{1,100}?)\.test\(([^,]{1,100})\)$/;
 const TYPE_GUARD_PATTERN = /^([A-Z]\w{0,50})\.is\1\(([^,]{1,100})\)$/;
+const STATIC_PREDICATE_PATTERN = /^[A-Z]\w{0,50}\.is([A-Z]\w{0,50})\(([^,]{1,100})\)$/;
 const NUMERIC_LITERAL_PATTERN = /^-?(?:0[xbo][\da-f_]{1,64}|[\d._]{1,64}(?:e[+-]?\d{1,6})?)n?$/i;
 const SIMPLE_STRING_PATTERN = /^(['"`])(.{0,100})\1$/;
 const REGEX_LITERAL_PATTERN = /^\/.{1,100}\/[dgimsuvy]{0,8}$/;
@@ -190,6 +191,27 @@ export class AssertExpression {
           actualIsLiteral: subject.isLiteral,
           expectedIsLiteral: true,
           message: `${subject.display} should ${negated ? info.negative : info.positive} ${typeName}`
+        };
+      }
+
+      const predicateMatch = STATIC_PREDICATE_PATTERN.exec(expression);
+      if (predicateMatch) {
+        const predicateName = predicateMatch[1];
+        const words =
+          predicateName === 'NaN'
+            ? 'NaN'
+            : predicateName
+                .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+                .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+                .toLowerCase();
+        const subject = this.#parseOperand(predicateMatch[2]);
+        return {
+          operator: negated ? 'notOk' : 'ok',
+          actual: subject.value,
+          expected: !negated,
+          actualIsLiteral: subject.isLiteral,
+          expectedIsLiteral: true,
+          message: `${subject.display} should ${negated ? 'not be' : 'be'} ${words}`
         };
       }
 

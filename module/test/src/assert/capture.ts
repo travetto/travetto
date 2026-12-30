@@ -1,10 +1,6 @@
 import { AssertionError } from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import module from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { isPromise } from 'node:util/types';
-
-import { RuntimeIndex } from '@travetto/runtime';
 
 import type { Assertion, TestConfig } from '../model/test.ts';
 import { AssertExpression } from './expression.ts';
@@ -23,39 +19,6 @@ export interface CapturedAssertion extends Partial<Assertion> {
 class $AssertCapture {
   #emitter = new EventEmitter();
   #capturedErrors = new WeakSet<Error>();
-  #hookRegistered = false;
-
-  /**
-   * Register an ESM resolve hook that redirects `node:assert` and `node:assert/strict` imports to the assert proxies
-   */
-  registerHook(): void {
-    if (this.#hookRegistered) {
-      return;
-    }
-    this.#hookRegistered = true;
-    const assertDirectoryUrl = new URL('./', import.meta.url).href;
-    const strictProxyUrl = new URL('./strict.js', import.meta.url).href;
-    const looseProxyUrl = new URL('./loose.js', import.meta.url).href;
-
-    module.registerHooks({
-      resolve(specifier, context, nextResolve) {
-        const parentUrl = context.parentURL ?? '';
-        if (
-          parentUrl.startsWith('file://') &&
-          !parentUrl.startsWith(assertDirectoryUrl) &&
-          RuntimeIndex.getEntry(fileURLToPath(parentUrl))
-        ) {
-          if (specifier === 'node:assert/strict' || specifier === 'assert/strict') {
-            return { url: strictProxyUrl, shortCircuit: true };
-          }
-          if (specifier === 'node:assert' || specifier === 'assert') {
-            return { url: looseProxyUrl, shortCircuit: true };
-          }
-        }
-        return nextResolve(specifier, context);
-      }
-    });
-  }
 
   /**
    * Whether any collector is currently listening for assertions

@@ -4,7 +4,7 @@ import * as ts from 'typescript/ast';
 import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { path } from '@travetto/manifest';
+import { type IndexedFile, path } from '@travetto/manifest';
 
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
@@ -45,7 +45,7 @@ export class TransformerState implements State {
   #decoratorListCache = new WeakMap<ts.Node, DecoratorMeta[]>();
 
   added = new Map<number, ts.Statement[]>();
-  importName: string;
+  entry: IndexedFile;
   file: string;
   source: ts.SourceFile;
   factory = AstFactory;
@@ -54,7 +54,11 @@ export class TransformerState implements State {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
-    this.importName = this.#resolver.getFileImportName(this.file);
+    const entry = this.#resolver.getFileImport(source.fileName);
+    if (!entry) {
+      throw new Error(`Unable to resolve manifest entry for ${source.fileName}`);
+    }
+    this.entry = entry;
     this.source = source;
   }
 
@@ -62,8 +66,7 @@ export class TransformerState implements State {
    * Gets the module identifier target
    */
   #getModuleIdentifierTarget(): [string | undefined, string] {
-    const entry = this.#resolver.getFileImport(this.source.fileName);
-    return [entry?.module, entry?.moduleFile ?? ''];
+    return [this.entry.module, this.entry.moduleFile];
   }
 
   /**
@@ -84,7 +87,7 @@ export class TransformerState implements State {
    * Resolve an `AnyType` from a `tss.Type` or `ts.Node`
    */
   resolveType(node: tss.Type | ts.Node): AnyType {
-    const resolved = this.#resolver.resolveType(node, this.importName);
+    const resolved = this.#resolver.resolveType(node, this.entry.import);
     this.#imports.importFromResolved(resolved);
     return resolved;
   }
@@ -385,7 +388,7 @@ export class TransformerState implements State {
 
     if (unique.length) {
       // Make unique to file
-      unique.unshift(this.#resolver.getFileImportName(this.source.fileName));
+      unique.unshift(this.entry.import);
       return `${name}__${createHash('sha256').update(unique.join(':')).digest('hex').slice(0, 12)}${suffix || ''}`;
     } else {
       return name;
