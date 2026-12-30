@@ -4,6 +4,7 @@ import { type ManifestModuleFolderType, ManifestModuleUtil } from '@travetto/man
 
 import type { DecoratorMeta, NodeTransformer, State, TransformerSet, TransformerType, TransformPhase } from './types/visitor.ts';
 
+const COMPILER_MODULES = new Set(['@travetto/compiler', '@travetto/manifest', '@travetto/transformer']);
 const COMPILER_SOURCE = new Set<ManifestModuleFolderType>(['support', 'src', '$index']);
 
 /**
@@ -73,7 +74,7 @@ export class VisitorFactory<S extends State = State> {
       // Skip transforming explicit no-transform files and compiler-related content, while finalizing imports
       if (
         /^(?:#![^\n]*\n)?\/\/\s*@trv-no-transform/.test(file.text) ||
-        (/@travetto[/](compiler|manifest|transformer)/.test(state.entry?.module ?? '') &&
+        (COMPILER_MODULES.has(state.entry?.module ?? '') &&
           COMPILER_SOURCE.has(ManifestModuleUtil.getFolderKey(state.entry!.moduleFile)))
       ) {
         return state.finalize(file);
