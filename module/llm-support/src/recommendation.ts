@@ -200,9 +200,10 @@ const OPERATIONS: LlmOperation[] = [
     id: 'aws-lambda-package-and-deploy',
     category: 'workflow',
     title: 'Add AWS Lambda package/deploy',
-    summary: 'Generate packaging and deployment workflow for web AWS Lambda targets.',
+    summary:
+      'Generate packaging and deployment workflow for event-driven web AWS Lambda targets (use @travetto/web-http for HTTP Lambdas).',
     requiredModules: ['@travetto/web-aws-lambda', '@travetto/pack'],
-    optionalModules: ['@travetto/web', '@travetto/config']
+    optionalModules: ['@travetto/web', '@travetto/web-http', '@travetto/config']
   },
   {
     id: 'pack-docker-release',

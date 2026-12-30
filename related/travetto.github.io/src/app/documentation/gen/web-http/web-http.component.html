@@ -193,6 +193,8 @@ Listening on port <span class="token punctuation">{{'{'}}</span> port: <span cla
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
 
+<p class="note"><strong>Note</strong> <code class="item input">WEB_HTTP_ENDPOINT</code> supports <code class="item input">$VAR</code> and <code class="item input">${{'{'}}VAR{{'}'}}</code> environment variable expansion (e.g., <code class="item input">WEB_HTTP_ENDPOINT="$AWS_LAMBDA_HTTP_ENDPOINT"</code> for HTTP AWS Lambdas, or <code class="item input">WEB_HTTP_ENDPOINT=':${{'{'}}PORT{{'}'}}'</code> for platforms that inject <code class="item input">PORT</code> such as Cloud Run and container/PaaS hosts).</p>
+
 <h3 id="creating-a-custom-cli-entry-point">Creating a Custom CLI Entry Point</h3>
 
 To customize a Web server, you may need to construct an entry point using the <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/cli/src/registry/decorator.ts#L20">&#64;CliCommand</a> decorator. This could look like:

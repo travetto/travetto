@@ -14,6 +14,17 @@
   </figure>
 
 This module provides an adapter between <a class="module-link" routerLink="/docs/web" title="Declarative support for creating Web Applications">Web API</a> and <a target="_blank" class="external-link" href="https://aws.amazon.com/lambda/">AWS Lambda</a>. The event-driven invocation model for <a class="module-link" routerLink="/docs/web" title="Declarative support for creating Web Applications">Web API</a> aligns cleanly with <a target="_blank" class="external-link" href="https://aws.amazon.com/lambda/">AWS Lambda</a>'s model for event-driven operation. <br><br>
+
+<p class="note"><strong>Note</strong> If you are building HTTP Lambdas (e.g., with Lambda Web Adapter or Function URL streaming), use <a class="module-link" routerLink="/docs/web-http" title="Web HTTP Server Support">Web HTTP Server Support</a> instead. Set <code class="item input">WEB_HTTP_ENDPOINT</code> using environment variable expansion (supported for <code class="item input">$VAR</code> and <code class="item input">${{'{'}}VAR{{'}'}}</code> syntax via <code class="item input">&#64;EnvVar(..., {{'{'}} expand: true {{'}'}})</code>):
+
+  <figure class="code">
+    <figcaption class="code">HTTP Lambda environment configuration
+
+</figcaption>
+    <pre><code class="language-bash"><span class="token assign-left variable">WEB_HTTP_ENDPOINT</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$AWS_LAMBDA_HTTP_ENDPOINT</span>"</span></code></pre>
+  </figure>
+
+</p>
 <strong>NOTE:</strong> The only caveat to consider, is that while the framework supports streams for responses, <a target="_blank" class="external-link" href="https://aws.amazon.com/lambda/">AWS Lambda</a> does not. Any streaming result will be read and converted into a <a target="_blank" class="external-link" href="https://nodejs.org/api/buffer.html">Buffer</a> before being sent back.
 <h2 id="cli-pack-lambda">CLI - pack:lambda</h2>
 

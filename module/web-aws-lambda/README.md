@@ -13,6 +13,12 @@ pnpm add @travetto/web-aws-lambda
 
 This module provides an adapter between [Web API](https://github.com/travetto/travetto/tree/main/module/web#readme "Declarative support for creating Web Applications") and [AWS Lambda](https://aws.amazon.com/lambda/). The event-driven invocation model for [Web API](https://github.com/travetto/travetto/tree/main/module/web#readme "Declarative support for creating Web Applications") aligns cleanly with [AWS Lambda](https://aws.amazon.com/lambda/)'s model for event-driven operation. 
 
+**Note**: If you are building HTTP Lambdas (e.g., with Lambda Web Adapter or Function URL streaming), use [Web HTTP Server Support](https://github.com/travetto/travetto/tree/main/module/web-http#readme "Web HTTP Server Support") instead. Set `WEB_HTTP_ENDPOINT` using environment variable expansion (supported for `$VAR` and `${VAR}` syntax via `@EnvVar(..., { expand: true })`):
+
+**Code: HTTP Lambda environment configuration**
+```bash
+WEB_HTTP_ENDPOINT="$AWS_LAMBDA_HTTP_ENDPOINT"
+```
 **NOTE:** The only caveat to consider, is that while the framework supports streams for responses, [AWS Lambda](https://aws.amazon.com/lambda/) does not. Any streaming result will be read and converted into a [Buffer](https://nodejs.org/api/buffer.html) before being sent back.
 
 ## CLI - pack:lambda

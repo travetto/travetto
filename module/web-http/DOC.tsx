@@ -32,6 +32,11 @@ export const text = (
 
       <c.SubSection title="Configuration">
         <c.Code title="Standard Web Http Config" src={WebHttpConfig} />
+        <c.Note>
+          {d.input('WEB_HTTP_ENDPOINT')} supports {d.input('$VAR')} and {d.input('${VAR}')} environment variable expansion (e.g.,{' '}
+          {d.input('WEB_HTTP_ENDPOINT="$AWS_LAMBDA_HTTP_ENDPOINT"')} for HTTP AWS Lambdas, or {d.input("WEB_HTTP_ENDPOINT=':${PORT}'")} for
+          platforms that inject {d.input('PORT')} such as Cloud Run and container/PaaS hosts).
+        </c.Note>
       </c.SubSection>
 
       <c.SubSection title="Creating a Custom CLI Entry Point">

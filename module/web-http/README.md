@@ -184,6 +184,8 @@ export class WebHttpConfig {
 }
 ```
 
+**Note**: `WEB_HTTP_ENDPOINT` supports `$VAR` and `${VAR}` environment variable expansion (e.g., `WEB_HTTP_ENDPOINT="$AWS_LAMBDA_HTTP_ENDPOINT"` for HTTP AWS Lambdas, or `WEB_HTTP_ENDPOINT=':${PORT}'` for platforms that inject `PORT` such as Cloud Run and container/PaaS hosts).
+
 ### Creating a Custom CLI Entry Point
 To customize a Web server, you may need to construct an entry point using the [@CliCommand](https://github.com/travetto/travetto/tree/main/module/cli/src/registry/decorator.ts#L20) decorator. This could look like:
 

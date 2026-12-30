@@ -193,13 +193,15 @@ export const WORKFLOWS: WorkflowGuidance[] = [
   {
     id: 'aws-lambda-package-and-deploy',
     title: 'Add AWS Lambda package and deploy workflow',
-    intent: 'Package web entrypoint for AWS Lambda and deploy artifacts through CI.',
+    intent:
+      'Package an event-driven web entrypoint for AWS Lambda and deploy artifacts through CI (use @travetto/web-http instead for HTTP Lambdas).',
     recommendedModules: ['@travetto/web-aws-lambda', '@travetto/pack'],
-    optionalModules: ['@travetto/web', '@travetto/config'],
+    optionalModules: ['@travetto/web', '@travetto/web-http', '@travetto/config'],
     commandDiscoveryRule: 'Validate pack:lambda command signatures with npx trv cli:schema before recommending packaging flags.',
     verification: [
       'Ensure lambda package artifact is produced and published by CI.',
-      'Ensure workflow includes environment-specific deploy step stubs.'
+      'Ensure workflow includes environment-specific deploy step stubs.',
+      'Prefer @travetto/web-http over @travetto/web-aws-lambda when targeting HTTP Lambdas, setting WEB_HTTP_ENDPOINT="$AWS_LAMBDA_HTTP_ENDPOINT".'
     ]
   },
   {

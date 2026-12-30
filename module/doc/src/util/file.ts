@@ -42,7 +42,7 @@ export class DocFileUtil {
     let content: string | undefined;
 
     if (typeof input === 'string') {
-      if (input.includes('\n') || input.includes(' ')) {
+      if (/[\n ;=()+]/.test(input)) {
         content = input;
       } else {
         const resolved = path.resolve(input);
