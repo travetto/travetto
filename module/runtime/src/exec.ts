@@ -220,20 +220,20 @@ export class ExecUtil {
    * Terminate a process by ID, escalating from SIGTERM to SIGKILL if it does not exit in time
    */
   static async killProcess(processId: number, timeoutMilliseconds = 2000): Promise<void> {
-    const sendSignal = (signal: NodeJS.Signals): void => {
-      try {
-        process.kill(processId, signal);
-      } catch {}
-    };
+    if (!this.isProcessAlive(processId)) {
+      return;
+    }
 
-    const pollIntervalMilliseconds = 50;
-    const deadline = Date.now() + timeoutMilliseconds;
-    sendSignal('SIGTERM');
-    while (Date.now() < deadline && this.isProcessAlive(processId)) {
-      await timers.setTimeout(pollIntervalMilliseconds);
-    }
-    if (this.isProcessAlive(processId)) {
-      sendSignal('SIGKILL');
-    }
+    try {
+      process.kill(processId, 'SIGTERM');
+      const pollIntervalMilliseconds = 50;
+      const deadline = Date.now() + timeoutMilliseconds;
+      while (Date.now() < deadline && this.isProcessAlive(processId)) {
+        await timers.setTimeout(pollIntervalMilliseconds);
+      }
+      if (this.isProcessAlive(processId)) {
+        process.kill(processId, 'SIGKILL');
+      }
+    } catch {}
   }
 }
