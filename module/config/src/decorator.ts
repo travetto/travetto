@@ -37,6 +37,6 @@ export function Config(namespace: string) {
 export function EnvVar(name: string, options?: EnvVarOptions) {
   const names = options?.fallbackNames ? [name, ...options.fallbackNames] : [name];
   return (instance: ClassInstance, property: string): void => {
-    ConfigOverrideUtil.setOverrideConfigField(getConstructor(instance), property, names, options);
+    ConfigOverrideUtil.setOverrideConfigField(getConstructor(instance), property, { ...options, names });
   };
 }
