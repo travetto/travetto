@@ -25,7 +25,7 @@ if (!process.env.NODE_OPTIONS?.includes('--enable-source-maps')) {
 Error.stackTraceLimit = Number.POSITIVE_INFINITY;
 
 function failNotBuilt(): never {
-  console.error('Workspace is not built, run `trvc -b` (or set `TRV_AUTO_BUILD=true`)');
+  console.error!('Workspace is not built, run `trvc -b` (or set `TRV_AUTO_BUILD=true`)');
   process.exit(1);
 }
 
