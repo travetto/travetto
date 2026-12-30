@@ -3,8 +3,8 @@ import { RouterLink, RouterModule } from '@angular/router';
 
 @Component({
   imports: [RouterLink, RouterModule],
-  selector: 'app-auth-web-passport',
-  templateUrl: './auth-web-passport.component.html',
+  selector: 'app-auth-web-oidc',
+  templateUrl: './auth-web-oidc.component.html',
   styleUrls: []
 })
-export class AuthWebPassportComponent { }
+export class AuthWebOidcComponent { }

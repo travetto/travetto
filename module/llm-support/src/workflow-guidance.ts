@@ -54,15 +54,15 @@ export const WORKFLOWS: WorkflowGuidance[] = [
     ]
   },
   {
-    id: 'enable-google-oauth-passport',
-    title: 'Enable Google OAuth with Passport',
-    intent: 'Configure auth-web-passport with Google OAuth strategy and map provider profile to application principal.',
-    recommendedModules: ['@travetto/web', '@travetto/auth', '@travetto/auth-web', '@travetto/auth-web-passport', '@travetto/config'],
-    optionalModules: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-firestore', '@travetto/auth-model'],
+    id: 'enable-google-oauth-oidc',
+    title: 'Enable Google OAuth with OIDC',
+    intent: 'Configure @travetto/auth-web-oidc with Google OpenID Connect discovery and map provider claims to application principal.',
+    recommendedModules: ['@travetto/web', '@travetto/auth', '@travetto/auth-web', '@travetto/auth-web-oidc', '@travetto/config'],
+    optionalModules: ['@travetto/model', '@travetto/model-indexed', '@travetto/model-postgres', '@travetto/auth-model'],
     commandDiscoveryRule: 'Validate auth and web command signatures with npx trv cli:schema before recommending CLI invocations.',
     verification: [
-      'Ensure google.auth config includes clientID, clientSecret, and callbackUrl.',
-      'Ensure a PassportAuthenticator is registered with Google OAuth strategy and stable principal mapping.',
+      'Ensure google.auth config includes clientID, clientSecret, and stateSecret.',
+      'Ensure an OidcAuthenticator is registered with issuerUrl https://accounts.google.com, redirectUri, stateSecret, and stable toPrincipal mapping.',
       'If user persistence is required, ensure external-id lookup/index and one model adapter are configured.'
     ]
   },

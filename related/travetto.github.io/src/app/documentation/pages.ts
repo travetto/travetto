@@ -195,10 +195,10 @@ export const PAGES = [
         loadComponent: (): Promise<Type<unknown>> => import('./gen/auth-web/auth-web.component').then(item => item.AuthWebComponent)
       },
       {
-        path: 'auth-web-passport',
-        title: 'Web Passport',
+        path: 'auth-web-oidc',
+        title: 'Web OIDC',
         loadComponent: (): Promise<Type<unknown>> =>
-          import('./gen/auth-web-passport/auth-web-passport.component').then(item => item.AuthWebPassportComponent)
+          import('./gen/auth-web-oidc/auth-web-oidc.component').then(item => item.AuthWebOidcComponent)
       },
       {
         path: 'auth-web-session',

@@ -57,7 +57,7 @@ Author: Travetto Framework <travetto.framework@gmail.com>
 Date:   Thu Feb 23 17:51:37 2023 -0500
 Date:   Thu Feb 23 17:51:37 2023 -0500
 
-    Publish @travetto/asset,@travetto/asset-web,@travetto/auth,@travetto/auth-model,@travetto/auth-web,@travetto/auth-web-jwt,@travetto/auth-web-passport,@travetto/auth-web-session,...
+    Publish @travetto/asset,@travetto/asset-web,@travetto/auth,@travetto/auth-model,@travetto/auth-web,@travetto/auth-web-oidc,@travetto/auth-web-session,...
 ```
 
 ## CLI - repo:publish
@@ -136,7 +136,6 @@ module/auth-model
 module/auth-session
 module/auth-web
 module/auth-web-oidc
-module/auth-web-passport
 module/auth-web-session
 module/cache
 module/cli
@@ -182,7 +181,6 @@ module/transformer
 module/watch
 module/web
 module/web-aws-lambda
-module/web-connect
 module/web-http
 module/web-rpc
 module/web-upload
@@ -236,7 +234,6 @@ global-test/model_auth-session <workspace-root>/global-test/model_auth-session
            module/auth-session <workspace-root>/module/auth-session
                module/auth-web <workspace-root>/module/auth-web
           module/auth-web-oidc <workspace-root>/module/auth-web-oidc
-      module/auth-web-passport <workspace-root>/module/auth-web-passport
        module/auth-web-session <workspace-root>/module/auth-web-session
                   module/cache <workspace-root>/module/cache
                     module/cli <workspace-root>/module/cli
@@ -283,7 +280,6 @@ global-test/model_auth-session <workspace-root>/global-test/model_auth-session
                   module/watch <workspace-root>/module/watch
                     module/web <workspace-root>/module/web
          module/web-aws-lambda <workspace-root>/module/web-aws-lambda
-            module/web-connect <workspace-root>/module/web-connect
                module/web-http <workspace-root>/module/web-http
                 module/web-rpc <workspace-root>/module/web-rpc
              module/web-upload <workspace-root>/module/web-upload

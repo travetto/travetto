@@ -29,12 +29,6 @@ export const MODULES = {
     displayName: 'Web Auth OIDC',
     description: 'Web-standard OpenID Connect authentication integration for the Travetto framework'
   },
-  AuthWebPassport: {
-    name: '@travetto/auth-web-passport',
-    folder: '@travetto/auth-web-passport',
-    displayName: 'Web Auth Passport',
-    description: 'Web authentication integration support for the Travetto framework'
-  },
   AuthWebSession: {
     name: '@travetto/auth-web-session',
     folder: '@travetto/auth-web-session',
@@ -304,12 +298,6 @@ export const MODULES = {
     folder: '@travetto/web-aws-lambda',
     displayName: 'Web AWS Lambda',
     description: 'Web APIs entry point support for AWS Lambdas.'
-  },
-  WebConnect: {
-    name: '@travetto/web-connect',
-    folder: '@travetto/web-connect',
-    displayName: 'Web Connect Support',
-    description: 'Web integration for Connect-Like Resources'
   },
   WebHttp: {
     name: '@travetto/web-http',

@@ -11,7 +11,7 @@ yarn add @travetto/auth-web-oidc
 pnpm add @travetto/auth-web-oidc
 ```
 
-This module provides Web-standard OpenID Connect (OIDC) authentication for [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") using [openid-client](https://github.com/panva/openid-client) v6 and native [fetch](https://nodejs.org/api/globals.html#fetch), without requiring [Web Connect Support](https://github.com/travetto/travetto/tree/main/module/web-connect#readme "Web integration for Connect-Like Resources").
+This module provides Web-standard OpenID Connect (OIDC) authentication for [Web Auth](https://github.com/travetto/travetto/tree/main/module/auth-web#readme "Web authentication integration support for the Travetto framework") using [openid-client](https://github.com/panva/openid-client) v6 and native [fetch](https://nodejs.org/api/globals.html#fetch), without requiring legacy Connect adapters.
 
 [OidcAuthenticator](https://github.com/travetto/travetto/tree/main/module/auth-web-oidc/src/authenticator.ts#L31) supports:
    *  Automatic OpenID Provider discovery (with optional static configuration).

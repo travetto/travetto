@@ -67,7 +67,7 @@ Author: Travetto Framework <span class="token operator">&lt;</span>travetto.fram
 Date:   Thu Feb <span class="token number">23</span> <span class="token number">17</span>:51:37 <span class="token number">2023</span> <span class="token parameter variable">-0500</span>
 Date:   Thu Feb <span class="token number">23</span> <span class="token number">17</span>:51:37 <span class="token number">2023</span> <span class="token parameter variable">-0500</span>
 
-    Publish @travetto/asset,@travetto/asset-web,@travetto/auth,@travetto/auth-model,@travetto/auth-web,@travetto/auth-web-jwt,@travetto/auth-web-passport,@travetto/auth-web-session,<span class="token punctuation">..</span>.</code></pre>
+    Publish @travetto/asset,@travetto/asset-web,@travetto/auth,@travetto/auth-model,@travetto/auth-web,@travetto/auth-web-oidc,@travetto/auth-web-session,<span class="token punctuation">..</span>.</code></pre>
   </figure>
 
 <h2 id="cli-repo-publish">CLI - repo:publish</h2>
@@ -156,7 +156,6 @@ module/auth-model
 module/auth-session
 module/auth-web
 module/auth-web-oidc
-module/auth-web-passport
 module/auth-web-session
 module/cache
 module/cli
@@ -202,7 +201,6 @@ module/transformer
 module/watch
 module/web
 module/web-aws-lambda
-module/web-connect
 module/web-http
 module/web-rpc
 module/web-upload
@@ -260,7 +258,6 @@ global-test/model_auth-session <span class="token operator">&lt;</span>workspace
            module/auth-session <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/auth-session
                module/auth-web <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/auth-web
           module/auth-web-oidc <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/auth-web-oidc
-      module/auth-web-passport <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/auth-web-passport
        module/auth-web-session <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/auth-web-session
                   module/cache <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/cache
                     module/cli <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/cli
@@ -307,7 +304,6 @@ global-test/model_auth-session <span class="token operator">&lt;</span>workspace
                   module/watch <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/watch
                     module/web <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web
          module/web-aws-lambda <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web-aws-lambda
-            module/web-connect <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web-connect
                module/web-http <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web-http
                 module/web-rpc <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web-rpc
              module/web-upload <span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/web-upload
