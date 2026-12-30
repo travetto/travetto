@@ -52,9 +52,7 @@ class $ActivationManager {
 
   async deactivate(): Promise<void> {
     this.#ipcSupport.deactivate();
-    for (const instance of this.#registry.values()) {
-      instance.deactivate?.();
-    }
+    await Promise.all([...this.#registry.values()].map(instance => instance.deactivate?.()));
   }
 
   async onTargetEvent(event: TargetEvent): Promise<void> {

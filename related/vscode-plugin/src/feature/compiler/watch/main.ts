@@ -1,5 +1,6 @@
-import type { ChildProcess } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import timers from 'node:timers/promises';
 
 import * as vscode from 'vscode';
 
@@ -12,6 +13,22 @@ import { BaseFeature } from '../../base.ts';
 const WATCH_BUILDING_PATTERN = /Starting compilation|File change detected/;
 const WATCH_READY_PATTERN = /Found 0 errors\./;
 const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
+const WATCH_FLAG_PATTERN = /(?:^|\s)(?:-w|--watch)(?:\s|$)/;
+const COMPILER_ENTRY_PATTERN = /\/trvc\.(?:js|ts)(?:\s|$)/;
+const STOP_TIMEOUT_MILLISECONDS = 2000;
+const FORCE_KILL_TIMEOUT_MILLISECONDS = 1000;
+const EXIT_POLL_INTERVAL_MILLISECONDS = 50;
+
+function matchesWorkspaceCompilerWatch(commandLine: string, workspacePath: string, caseInsensitive: boolean): boolean {
+  const normalizedCommand = caseInsensitive ? commandLine.replaceAll('\\', '/').toLowerCase() : commandLine.replaceAll('\\', '/');
+  const rawWorkspace = workspacePath.replaceAll('\\', '/').replace(/\/+$/, '');
+  const normalizedWorkspace = caseInsensitive ? rawWorkspace.toLowerCase() : rawWorkspace;
+  return (
+    COMPILER_ENTRY_PATTERN.test(normalizedCommand) &&
+    WATCH_FLAG_PATTERN.test(normalizedCommand) &&
+    normalizedCommand.includes(`${normalizedWorkspace}/`)
+  );
+}
 
 /**
  * Keeps `trvc -w` running automatically in VS Code with a lightweight status bar and output channel
@@ -92,28 +109,121 @@ export class CompilerWatchFeature extends BaseFeature {
     });
   }
 
+  #isProcessAlive(processId: number): boolean {
+    try {
+      process.kill(processId, 0);
+      return true;
+    } catch (error) {
+      return (error as NodeJS.ErrnoException)?.code === 'EPERM';
+    }
+  }
+
+  async #waitForProcessExit(processId: number, timeoutMilliseconds: number): Promise<boolean> {
+    const deadline = Date.now() + timeoutMilliseconds;
+    while (Date.now() < deadline) {
+      if (!this.#isProcessAlive(processId)) {
+        return true;
+      }
+      await timers.setTimeout(EXIT_POLL_INTERVAL_MILLISECONDS);
+    }
+    return !this.#isProcessAlive(processId);
+  }
+
+  async #terminateProcessId(processId: number): Promise<void> {
+    if (!this.#isProcessAlive(processId)) {
+      return;
+    }
+    try {
+      process.kill(processId, 'SIGTERM');
+    } catch {
+      return;
+    }
+    if (await this.#waitForProcessExit(processId, STOP_TIMEOUT_MILLISECONDS)) {
+      return;
+    }
+    try {
+      process.kill(processId, 'SIGKILL');
+    } catch {
+      return;
+    }
+    await this.#waitForProcessExit(processId, FORCE_KILL_TIMEOUT_MILLISECONDS);
+  }
+
+  async #findWorkspaceWatchProcessIds(): Promise<number[]> {
+    try {
+      const workspacePath = Workspace.path;
+      const isWindows = process.platform === 'win32';
+      const command = isWindows ? 'powershell' : 'ps';
+      const args = isWindows
+        ? [
+            '-NoProfile',
+            '-Command',
+            "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"
+          ]
+        : ['-ax', '-o', 'pid=,command='];
+
+      const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] });
+      const result = await ExecUtil.getResult(child, { catch: true });
+      if (!result.valid || !result.stdout.trim()) {
+        return [];
+      }
+
+      const entries: { processId: number; commandLine: string }[] = [];
+      if (isWindows) {
+        const parsed = JSON.parse(result.stdout.trim()) as
+          | { ProcessId?: number; CommandLine?: string }
+          | { ProcessId?: number; CommandLine?: string }[];
+        for (const item of Array.isArray(parsed) ? parsed : [parsed]) {
+          if (typeof item.ProcessId === 'number' && typeof item.CommandLine === 'string') {
+            entries.push({ processId: item.ProcessId, commandLine: item.CommandLine });
+          }
+        }
+      } else {
+        for (const line of result.stdout.split(/\r?\n/)) {
+          const match = line.trim().match(/^(\d+)\s+(.*)$/);
+          if (match) {
+            entries.push({ processId: +match[1], commandLine: match[2] });
+          }
+        }
+      }
+
+      return entries
+        .filter(
+          entry => entry.processId !== process.pid && matchesWorkspaceCompilerWatch(entry.commandLine, workspacePath, isWindows)
+        )
+        .map(entry => entry.processId);
+    } catch {
+      return [];
+    }
+  }
+
   async #stop(): Promise<void> {
     this.#generation += 1;
     const child = this.#process;
-    if (!child) {
-      await this.#stopPromise;
-      return;
-    }
+    const previousStop = this.#stopPromise;
     this.#stopping = true;
     this.#process = undefined;
     if (this.#statusBar) {
       this.#statusBar.text = '$(circle-slash) stopped';
     }
-    if (child.exitCode !== null || child.signalCode !== null) {
-      return;
-    }
-    const waitForExit = ExecUtil.getResult(child, { catch: true });
-    child.kill('SIGTERM');
-    this.#stopPromise = waitForExit;
+
+    const stopOperation = (async () => {
+      await previousStop;
+      const processIds = new Set<number>();
+      if (child?.pid && child.exitCode === null && child.signalCode === null) {
+        processIds.add(child.pid);
+      }
+      for (const processId of await this.#findWorkspaceWatchProcessIds()) {
+        processIds.add(processId);
+      }
+      await Promise.all([...processIds].map(processId => this.#terminateProcessId(processId)));
+    })();
+
+    this.#stopPromise = stopOperation;
     try {
-      await waitForExit;
+      await stopOperation;
     } finally {
-      if (this.#stopPromise === waitForExit) {
+      if (this.#stopPromise === stopOperation) {
         this.#stopPromise = undefined;
       }
     }
@@ -182,7 +292,7 @@ export class CompilerWatchFeature extends BaseFeature {
     }
   }
 
-  deactivate(): void {
-    void this.#stop();
+  deactivate(): Promise<void> {
+    return this.#stop();
   }
 }
