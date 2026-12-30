@@ -52,14 +52,11 @@ export class NetUtil {
   }
 
   /**
-   * Resolve connection details from a `host:port` endpoint string and which protocol to use
+   * Resolve connection details from a `host:port` endpoint string.
    * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
-   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host` while normalizing them to loopback in `url`.
+   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host`/`endpoint` while normalizing them to loopback in `localEndpoint`.
    */
-  static async resolveEndpoint(
-    endpoint: string,
-    protocol: string = 'http:'
-  ): Promise<{ host: string; port: number; url: string; endpoint: string }> {
+  static async resolveEndpoint(endpoint: string): Promise<{ host: string; port: number; endpoint: string; localEndpoint: string }> {
     const separatorIndex = endpoint.lastIndexOf(':');
     if (separatorIndex < 0) {
       throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
@@ -74,19 +71,11 @@ export class NetUtil {
 
     const resolvedHost = rawHost || this.getLocalAddress();
     const resolvedPort = parsedPort < 0 ? await this.getFreePort() : parsedPort;
-    const urlHost =
-      resolvedHost === '0.0.0.0'
-        ? '127.0.0.1'
-        : resolvedHost === '::'
-          ? '[::1]'
-          : resolvedHost.includes(':') && !resolvedHost.startsWith('[')
-            ? `[${resolvedHost}]`
-            : resolvedHost;
+    const bracketedHost = resolvedHost.includes(':') && !resolvedHost.startsWith('[') ? `[${resolvedHost}]` : resolvedHost;
+    const localHost = resolvedHost === '0.0.0.0' ? '127.0.0.1' : resolvedHost === '::' ? '[::1]' : bracketedHost;
 
-    let url: string;
     try {
-      const parsed = new URL(`${protocol}//${urlHost}:${resolvedPort}`);
-      url = `${parsed.protocol}//${parsed.host}`;
+      new URL(`http://${localHost}:${resolvedPort}`);
     } catch {
       throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
     }
@@ -94,8 +83,8 @@ export class NetUtil {
     return {
       host: resolvedHost,
       port: resolvedPort,
-      url,
-      endpoint: `${resolvedHost.includes(':') ? `[${resolvedHost}]` : resolvedHost}:${resolvedPort}`
+      endpoint: `${bracketedHost}:${resolvedPort}`,
+      localEndpoint: `${localHost}:${resolvedPort}`
     };
   }
 
