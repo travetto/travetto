@@ -19,8 +19,7 @@ export class WebHttpConfig {
   httpVersion: '1.1' | '2' = '1.1';
 
   /**
-   * The host:port endpoint to bind to (e.g. `:3000`, `127.0.0.1:8080`, or `[::1]:8080`).
-   * Empty host resolves via NetUtil.getLocalAddress() and negative port allocates a free port.
+   * The host:port endpoint to bind to (e.g. `:3000`, `127.0.0.1:8080`, '0.0.0.0:-1' or `[::1]:8080`).
    */
   @EnvVar('WEB_HTTP_ENDPOINT', { expand: true })
   endpoint: string = ':3000';
@@ -54,6 +53,7 @@ export class WebHttpConfig {
     this.host = resolved.host;
     this.port = resolved.port;
     this.url = resolved.url;
+    this.endpoint = `${resolved.host.includes(':') ? `[${resolved.host}]` : resolved.host}:${resolved.port}`;
 
     if (!this.tls) {
       // Clear out keys if tls is not set

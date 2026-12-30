@@ -36,6 +36,7 @@ export class WebHttpConfigTest {
 
     assert.ok(config.host);
     assert.strictEqual(config.port, 8080);
+    assert.strictEqual(config.endpoint, `${config.host.includes(':') ? `[${config.host}]` : config.host}:8080`);
     assert.match(config.url, /^http:\/\/(127\.0\.0\.1|\[::1\]):8080$/);
   }
 
