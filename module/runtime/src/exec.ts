@@ -3,6 +3,7 @@ import timers from 'node:timers/promises';
 
 import { type BinaryArray, BinaryUtil } from './binary.ts';
 import { CodecUtil } from './codec.ts';
+import { JSONUtil } from './json.ts';
 import { RuntimeIndex } from './manifest-index.ts';
 import { castTo } from './types.ts';
 
@@ -193,9 +194,12 @@ export class ExecUtil {
       }
 
       const entries: { processId: number; commandLine: string }[] = isWindows
-        ? [JSON.parse(stdout.trim())]
+        ? [JSONUtil.fromUTF8<{ ProcessId?: number; CommandLine?: string } | { ProcessId?: number; CommandLine?: string }[]>(stdout)]
             .flat()
-            .filter(item => typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string')
+            .filter(
+              (item): item is { ProcessId: number; CommandLine: string } =>
+                typeof item?.ProcessId === 'number' && typeof item?.CommandLine === 'string'
+            )
             .map(item => ({ processId: item.ProcessId, commandLine: item.CommandLine }))
         : stdout
             .split(/\r?\n/)
