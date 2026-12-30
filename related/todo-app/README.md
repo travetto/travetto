@@ -438,12 +438,7 @@ npx trv web:http
         }
       },
       WebConfig: { defaultMessage: true, baseUrl: 'http://localhost:12555' },
-      WebHttpConfig: {
-        httpVersion: '1.1',
-        port: 12555,
-        bindAddress: '0.0.0.0',
-        tls: false
-      },
+      WebHttpConfig: { httpVersion: '1.1', endpoint: '0.0.0.0:12555', tls: false },
       WebLogConfig: { applies: true, showStackTrace: true },
       WebRpcConfig: { clients: [] }
     }
