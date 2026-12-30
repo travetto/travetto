@@ -121,8 +121,9 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Integration">
-      Index registration happens automatically when models are decorated with {Model}. Model services like {d.module('ModelMemory')},{' '}
-      {d.module('ModelMongo')}, and {d.module('ModelSql')} implement the {ModelIndexedSupportContract} interface to provide indexed access.
+      Index registration happens automatically when models are decorated with {Model}. Model services like{' '}
+      {d.module('@travetto/model-memory')}, {d.module('@travetto/model-mongo')}, and {d.module('@travetto/model-sql')} implement the{' '}
+      {ModelIndexedSupportContract} interface to provide indexed access.
       <c.SubSection title="Reading Registry Information">
         You can access registered indexes via {ModelRegistryIndex} at runtime:
         <c.Code title="Accessing Model Indexes" src="doc/registryAccess.ts" startRe={/export function registryAccessExample/} />

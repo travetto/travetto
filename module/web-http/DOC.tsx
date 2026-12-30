@@ -37,7 +37,7 @@ export const text = (
       <c.SubSection title="Creating a Custom CLI Entry Point">
         To customize a Web server, you may need to construct an entry point using the {CliCommand} decorator. This could look like:
         <c.Code title="Application entry point for Web Applications" src="@travetto-doc/web-http/support/cli.web_custom.ts" />
-        And using the pattern established in the {d.module('Cli')} module, you would run your program using{' '}
+        And using the pattern established in the {d.module('@travetto/cli')} module, you would run your program using{' '}
         {d.command(`${d.trv} web:custom`)}.
         <c.Execution title="Custom application" cmd="trv" args={['web:custom']} config={{ module: '@travetto-doc/web-http' }} />
       </c.SubSection>
@@ -52,7 +52,7 @@ export const text = (
       <c.Code title="Web Http Utilities" src="src/http.ts" outline startRe={/^export class /} />
       Specifically, looking at {d.method('buildHandler')},
       <c.Code title="Web Http Utilities" src="src/http.ts" startRe={/^\s+static buildHandler/} endRe={/^\s{2}[}]/} />
-      we can see the structure for integrating the server behavior with the {d.module('Web')} module dispatcher:
+      we can see the structure for integrating the server behavior with the {d.module('@travetto/web')} module dispatcher:
       <ul>
         <li>Converting the node primitive request to a {WebRequest}</li>
         <li>Dispatching the request through the framework</li>

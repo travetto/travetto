@@ -44,7 +44,7 @@ export const text = async () => {
       <c.StdHeader />
       This module expands upon the {d.library('Typescript')} compiler, with the additional features:
       <ul>
-        <li>Integration with the {d.module('Transformer')} module, allowing for rich, type-aware transformations</li>
+        <li>Integration with the {d.module('@travetto/transformer')} module, allowing for rich, type-aware transformations</li>
         <li>
           Automatic conversion to either {d.library('EcmascriptModule')} or {d.library('CommonJS')} based on the {d.library('PackageJson')}{' '}
           {d.field('type')} value

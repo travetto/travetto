@@ -7,11 +7,11 @@ import { OpenApiSpecCommand } from './support/cli.openapi_spec.ts';
 export const text = (
   <>
     <c.StdHeader />
-    In the {d.module('Web')} module, the controllers and endpoints can be described via decorators, comments, or typings. This only provides
-    the general metadata internally. This is not sufficient to generate a usable API doc, and so this module exists to bridge that gap.{' '}
-    <br />
-    The module is provides an {d.library('OpenAPI')} v3.x representation of the API metadata provided via the {d.module('Web')} and{' '}
-    {d.module('Schema')} modules.
+    In the {d.module('@travetto/web')} module, the controllers and endpoints can be described via decorators, comments, or typings. This
+    only provides the general metadata internally. This is not sufficient to generate a usable API doc, and so this module exists to bridge
+    that gap. <br />
+    The module is provides an {d.library('OpenAPI')} v3.x representation of the API metadata provided via the {d.module('@travetto/web')}{' '}
+    and {d.module('@travetto/schema')} modules.
     <c.Section title="Configuration">
       By installing the dependency, the {d.library('OpenAPI')} endpoint is automatically generated and exposed at the root of the
       application as {d.path('/openapi.yml')} or {d.path('/openapi.json')} (by default). <br />

@@ -173,7 +173,8 @@ ${PackageDocUtil.getInstallInstructions(node.props.pkg, true)}
 
   Module: async ({ context, props }) => {
     const config = MODULES[props.name];
-    return `<a class="module-link" href="${context.link(config.folder, config)}" title="${config.description}">${config.displayName}</a>`;
+    const link = `<a class="module-link" href="${context.link(props.name, config)}" title="${config.description}">${config.displayName}</a>`;
+    return props.showPackageName ? `${link} - ${props.name}` : link;
   },
   Library: async ({ context, props }) => {
     const config = LIBRARIES[props.name];

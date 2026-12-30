@@ -4,13 +4,13 @@ import { c, d } from '@travetto/doc';
 export const text = (
   <>
     <c.StdHeader install={false} />
-    The {d.module('LlmSupport')} module provides guided LLM assistance for Travetto projects. It helps you move from a target outcome to a
-    concrete plan by combining bundle recommendations, workflow guidance, operation planning, and snippet selection.
+    The {d.module('@travetto/llm-support')} module provides guided LLM assistance for Travetto projects. It helps you move from a target
+    outcome to a concrete plan by combining bundle recommendations, workflow guidance, operation planning, and snippet selection.
     <c.Section title="Install">
       In a Travetto workspace, install the module and use the standard CLI entrypoint:
       <c.Code language="bash" title="Install the module" src="npm install @travetto/llm-support" />
-      The module is designed to be used through {d.module('Cli')} commands, so once the package is available you can invoke the LLM support
-      workflow with {d.input('trv')}.
+      The module is designed to be used through {d.module('@travetto/cli')} commands, so once the package is available you can invoke the
+      LLM support workflow with {d.input('trv')}.
     </c.Section>
     <c.Section title="Usage">
       The recommended flow is intentionally plan-first:

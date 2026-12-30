@@ -5,15 +5,17 @@ export const text = () => (
   <>
     <c.StdHeader />
     This module provides internal AST transformation support, declarative transformer registration, and shared utilities used by the
-    framework's built-in transformers. Many modules build upon the foundational transformers defined in {d.module('Manifest')},{' '}
-    {d.module('Runtime')}, {d.module('Schema')}, and {d.module('Di')}, which center around defining a registry of classes and associated
-    type information. <br />
+    framework's built-in transformers. Many modules build upon the foundational transformers defined in {d.module(
+      '@travetto/manifest'
+    )},{' '}
+    {d.module('@travetto/runtime')}, {d.module('@travetto/schema')}, and {d.module('@travetto/di')}, which center around defining a registry
+    of classes and associated type information. <br />
     Because working with the {d.library('Typescript')} API is delicate and subject to breaking changes, writing custom transformers is not
     recommended.
     <c.Section title="TypeScript Configuration">
-      {d.module('Transformer')} exports a single shared configuration preset, {d.path('tsconfig.trv.json')}, configured with per-module{' '}
-      {d.path('dist/')} output ({d.input('outDir: "${configDir}/dist"')}), {d.input('strict')}, and {d.input('verbatimModuleSyntax')}.
-      Downstream applications and workspace packages extend it directly:
+      {d.module('@travetto/transformer')} exports a single shared configuration preset, {d.path('tsconfig.trv.json')}, configured with
+      per-module {d.path('dist/')} output ({d.input('outDir: "${configDir}/dist"')}), {d.input('strict')}, and{' '}
+      {d.input('verbatimModuleSyntax')}. Downstream applications and workspace packages extend it directly:
       <c.Code title="Sample tsconfig.json" src={JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, undefined, 2)} />
       <c.Note>
         In monorepos where a package&apos;s dev, test, or doc dependencies would introduce a circular TypeScript project reference (

@@ -20,7 +20,7 @@ export const text = <>
 ### Key Rules
 
 1. **JSX pragma** — The first line must always be `/** @jsxImportSource @travetto/doc/support */`.
-2. **Core imports** — Always import `d` and `c` from `@travetto/doc`. Import `module` from `@travetto/doc` only if you need `module.ModuleName.name` references.
+2. **Core imports** — Always import `d` and `c` from `@travetto/doc`.
 3. **Named export** — The file must export a `const text` which is either:
    - A JSX fragment: `export const text = <>...</>;`
    - An async function returning JSX: `export const text = async () => { return <>...</>; };`
@@ -77,7 +77,7 @@ These produce styled inline references for use within prose:
 
 | Helper | Purpose | Example |
 |---|---|---|
-| `d.module('Name')` | Link to another Travetto module | `{d.module('Schema')}`, `{d.module('ModelMongo')}` |
+| `d.module('@travetto/name')` | Link to another Travetto module | `{d.module('@travetto/schema')}`, `{d.module('@travetto/model-mongo')}` |
 | `d.library('Name')` | Link to an external library | `{d.library('Typescript')}`, `{d.library('MongoDB')}` |
 | `d.codeLink(title, src, startRe)` | Create a code reference link | `d.codeLink('trvc', 'bin/trvc.js', /#/)` |
 
@@ -161,7 +161,7 @@ export const text = <>
 | Interfaces with no concrete default | `toConcrete<T>()` | `const MyContract = toConcrete<MyInterface>();` |
 | Display interface source in code block | `toConcrete<T>()` as `src` | `<c.Code src={toConcrete<MyInterface>()} />` |
 | Inline method/property reference in prose | Use `d.*` helpers | `{d.method('getName')}` |
-| Link to external library | Use `d.library()` + `d.module()` | `{d.library('MongoDB')}`, `{d.module('ModelMongo')}` |
+| Link to external library | Use `d.library()` + `d.module()` | `{d.library('MongoDB')}`, `{d.module('@travetto/model-mongo')}` |
 
 ## Common Patterns
 
@@ -178,7 +178,7 @@ import { MyModelConfig } from './src/config.ts';
 
 export const text = <>
   <c.StdHeader />
-  This module provides a {d.library('SomeDB')}-based implementation for the {d.module('Model')}.
+  This module provides a {d.library('SomeDB')}-based implementation for the {d.module('@travetto/model')}.
 
   Supported features:
   <ul>
@@ -415,7 +415,7 @@ Standard HTML elements are supported inside the JSX fragments:
 
 1. **Technical and precise** — Describe what the module does, not marketing copy. Lead with purpose.
 2. **Present tense** — "This module provides..." not "This module will provide..."
-3. **Reference other modules** — Use `{d.module('Name')}` to cross-link related functionality.
+3. **Reference other modules** — Use `{d.module('@travetto/name')}` to cross-link related functionality.
 4. **Reference external tech** — Use `{d.library('Name')}` for consistent external links.
 5. **Show, don't just tell** — Pair explanations with `<c.Code>` blocks pointing to real source files or external examples.
 6. **Use inline references** — Use `d.*` helpers and direct JSX references for field names, methods, inputs, paths, and decorators rather than plain text or backticks.

@@ -149,7 +149,8 @@ ${context.cleanText(content.text)}
   },
   Module: async ({ props, context }) => {
     const config = MODULES[props.name];
-    return `[${config.displayName}](${context.link(config.folder, config)}#readme "${config.description}")`;
+    const link = `[${config.displayName}](${context.link(props.name, config)}#readme "${config.description}")`;
+    return props.showPackageName ? `${link} - ${props.name}` : link;
   },
   Library: async ({ props }) => {
     const config = LIBRARIES[props.name];

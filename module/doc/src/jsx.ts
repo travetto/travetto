@@ -18,7 +18,7 @@ type CliHelpProps = { commandClass: ClassType };
 type CliHelpExecutionProps = CliHelpProps & { config?: RunConfig };
 type StdHeaderProps = { module?: string; install?: boolean };
 type HeaderProps = { title: string; description?: string };
-type ModuleProps = { name: keyof typeof MODULES };
+type ModuleProps = { name: keyof typeof MODULES; showPackageName?: boolean };
 type LibraryProps = { name: keyof typeof LIBRARIES };
 type LinkProps = { title: string; href: string; line?: number };
 type CodeLinkProps = { title: string; src: CodeSourceInput; startRe: RegExp };
@@ -146,7 +146,7 @@ export const d = {
   command: (name: string) => createElement(c.Command, { name }),
   field: (name: string) => createElement(c.Field, { name }),
   library: (name: keyof typeof LIBRARIES) => createElement(c.Library, { name }),
-  module: (name: keyof typeof MODULES) => createElement(c.Module, { name }),
+  module: (name: keyof typeof MODULES, showPackageName?: boolean) => createElement(c.Module, { name, showPackageName }),
   get trv() {
     return PackageDocUtil.getPackageCommand('trv');
   }

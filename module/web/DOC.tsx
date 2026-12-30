@@ -67,8 +67,8 @@ export const text = (
         <li>{d.input('title')} - The definition of the controller</li>
         <li>{d.input('description')} - High level description fo the controller</li>
       </ul>
-      Additionally, the module is predicated upon {d.module('Di')}, and so all standard injection techniques (constructor, fields) work for
-      registering dependencies. <br />
+      Additionally, the module is predicated upon {d.module('@travetto/di')}, and so all standard injection techniques (constructor, fields)
+      work for registering dependencies. <br />
       {d.library('JSDoc')} comments can also be used to define the {d.input('title')} attribute.
       <c.Code title="Basic Controller Registration" src="doc/simple-controller.ts" />
     </c.Section>
@@ -130,8 +130,8 @@ export const text = (
         </c.Note>
       </c.SubSection>
       <c.SubSection title="Validating Inputs">
-        The module provides high level access for {d.module('Schema')} support, via decorators, for validating and typing request inputs.{' '}
-        <br />
+        The module provides high level access for {d.module('@travetto/schema')} support, via decorators, for validating and typing request
+        inputs. <br />
         By default, all endpoint parameters are validated for type, and any additional constraints added (required, vs optional, minlength,
         etc). Each parameter location ({PathParam}, {Body}, {QueryParam}, {HeaderParam}) primarily provides a source to bind the endpoint
         arguments from. Once bound, the module will validate that the provided arguments are in fact valid. All validation will occur before
@@ -184,8 +184,8 @@ export const text = (
             {CacheControlInterceptor}{' '}
           </li>
           <li>
-            application - Lives outside of the general request/response behavior, {d.module('AuthWeb')} uses this for login and logout
-            flows.
+            application - Lives outside of the general request/response behavior, {d.module('@travetto/auth-web')} uses this for login and
+            logout flows.
           </li>
         </ol>
       </c.SubSection>
@@ -257,7 +257,7 @@ export const text = (
           deemed private it affects the caching header accordingly. If the endpoint directly returns a {d.input('Cache-Control')} header,
           that takes precedence and all other logic is ignored. <br />
           This can be managed by setting {d.input('web.cache.applies: <boolean>')} in your config. <br />
-          <strong>Note</strong>: The {d.module('AuthWeb')} module will mark endpoints as private if they require authentication.
+          <strong>Note</strong>: The {d.module('@travetto/auth-web')} module will mark endpoints as private if they require authentication.
         </c.SubSubSection>
       </c.SubSection>
       <c.SubSection title="Configuring Interceptors">
@@ -280,7 +280,7 @@ export const text = (
       </c.SubSection>
     </c.Section>
     <c.Section title="Creating a Custom WebInterceptor">
-      Additionally it may be desirable to create a custom interceptor. Interceptors can be registered with the {d.module('Di')} by
+      Additionally it may be desirable to create a custom interceptor. Interceptors can be registered with the {d.module('@travetto/di')} by
       implementing the {WebInterceptorContract} interface and adding an {Injectable} decorator. A simple logging interceptor:
       <c.Code title="Defining a new Interceptor" src="doc/interceptor-logging.ts" />
       When running an interceptor, if you chose to skip calling {d.method('ctx.next()')}, you will bypass all the downstream interceptors
