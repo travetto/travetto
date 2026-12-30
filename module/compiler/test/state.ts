@@ -101,6 +101,7 @@ class CompilerStateTests {
       const testFile = path.join(tempDirectory, 'test/alpha.ts');
       const binFile = path.join(tempDirectory, 'bin/cli.js');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
@@ -152,6 +153,7 @@ class CompilerStateTests {
       const externalHelperFile = path.join(librarySourceDirectory, 'helper.ts');
       const externalInternalFile = path.join(librarySourceDirectory, 'internal.ts');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
@@ -233,6 +235,7 @@ class CompilerStateTests {
       await fs.promises.mkdir(srcDir, { recursive: true });
       const alphaFile = path.join(srcDir, 'alpha.ts');
       await fs.promises.writeFile(alphaFile, 'export const a = 1;', 'utf8');
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({ compilerOptions: { target: 'ES2022' } }),
@@ -284,6 +287,7 @@ class CompilerStateTests {
       const barrelFile = path.join(sourceDirectory, 'barrel.ts');
       const consumerFile = path.join(sourceDirectory, 'consumer.ts');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
@@ -366,6 +370,7 @@ class CompilerStateTests {
       const helperFile = path.join(sourceDirectory, 'helper.ts');
       const consumerFile = path.join(sourceDirectory, 'consumer.ts');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
@@ -433,6 +438,7 @@ class CompilerStateTests {
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
       const alphaFile = path.join(sourceDirectory, 'alpha.ts');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({
@@ -477,6 +483,7 @@ class CompilerStateTests {
       await fs.promises.mkdir(sourceDirectory, { recursive: true });
       const alphaFile = path.join(sourceDirectory, 'alpha.ts');
 
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'identity-test' }), 'utf8');
       await fs.promises.writeFile(
         path.join(tempDirectory, 'tsconfig.json'),
         JSON.stringify({

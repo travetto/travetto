@@ -30,9 +30,9 @@ export class VisitorFactory<S extends State = State> {
   }
 
   #transformers = new Map<TransformerType, TransformerSet<S>>();
-  #getState: (source: ts.SourceFile) => S | undefined;
+  #getState: (source: ts.SourceFile) => S;
 
-  constructor(getState: (source: ts.SourceFile) => S | undefined, transformers: NodeTransformer<S, TransformerType, ts.Node>[]) {
+  constructor(getState: (source: ts.SourceFile) => S, transformers: NodeTransformer<S, TransformerType, ts.Node>[]) {
     this.#getState = getState;
     this.#init(transformers);
   }
@@ -68,9 +68,6 @@ export class VisitorFactory<S extends State = State> {
 
     try {
       const state = this.#getState(file);
-      if (!state) {
-        return file;
-      }
       let node = this.visit(state, file);
 
       // Process added content

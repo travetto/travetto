@@ -68,10 +68,7 @@ export class TransformerManager {
    */
   init(checker: tss.Checker, program: tss.Program): void {
     const resolver = new SimpleResolver(checker, program);
-    this.#visitor = new VisitorFactory(source => {
-      const entry = resolver.getFileImport(source.fileName);
-      return entry ? new TransformerState(source, resolver, entry) : undefined;
-    }, this.#transformers);
+    this.#visitor = new VisitorFactory(source => new TransformerState(source, resolver), this.#transformers);
   }
 
   /**

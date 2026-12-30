@@ -50,10 +50,14 @@ export class TransformerState implements State {
   source: ts.SourceFile;
   factory = AstFactory;
 
-  constructor(source: ts.SourceFile, resolver: SimpleResolver, entry: IndexedFile) {
+  constructor(source: ts.SourceFile, resolver: SimpleResolver) {
     this.#resolver = resolver;
     this.#imports = new ImportManager(source, this.#resolver);
     this.file = path.toPosix(source.fileName);
+    const entry = this.#resolver.getFileImport(source.fileName);
+    if (!entry) {
+      throw new Error(`Unable to resolve manifest entry for ${source.fileName}`);
+    }
     this.entry = entry;
     this.source = source;
   }
