@@ -5,7 +5,7 @@ import { ManifestModuleUtil } from '@travetto/manifest';
 import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
 
-const ASSERT_SPECIFIERS = new Set(['node:assert/strict', 'assert/strict']);
+const ASSERT_SPECIFIERS = new Set(['node:assert/strict', 'assert/strict', 'node:assert', 'assert']);
 const ASSERT_PROXY_IMPORT = '@travetto/test/src/assert/proxy.js';
 
 /**
