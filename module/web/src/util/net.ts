@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import net from 'node:net';
 import os from 'node:os';
 
-import { ExecUtil } from '@travetto/runtime';
+import { ExecUtil, RuntimeError } from '@travetto/runtime';
 
 /** Net utilities */
 export class NetUtil {
@@ -49,6 +49,43 @@ export class NetUtil {
     const useIPv4 = !![...Object.values(os.networkInterfaces())].find(interfaces => interfaces?.find(item => item.family === 'IPv4'));
 
     return useIPv4 ? '0.0.0.0' : '::';
+  }
+
+  /**
+   * Resolve connection details from a `host:port` endpoint string.
+   * Resolves an empty host via {@link getLocalAddress} and a negative port via {@link getFreePort}.
+   * Preserves wildcard bind addresses (`0.0.0.0` / `::`) in `host`/`endpoint` while normalizing them to loopback in `localEndpoint`.
+   */
+  static async resolveEndpoint(endpoint: string): Promise<{ host: string; port: number; endpoint: string; localEndpoint: string }> {
+    const separatorIndex = endpoint.lastIndexOf(':');
+    if (separatorIndex < 0) {
+      throw new RuntimeError(`Invalid endpoint value (expected host:port): ${endpoint}`, { category: 'data' });
+    }
+
+    const rawHost = endpoint.slice(0, separatorIndex).replace(/^\[|\]$/g, '');
+    const rawPort = endpoint.slice(separatorIndex + 1);
+    const parsedPort = +rawPort;
+    if (!rawPort || Number.isNaN(parsedPort)) {
+      throw new RuntimeError(`Invalid endpoint port: ${endpoint}`, { category: 'data' });
+    }
+
+    const resolvedHost = rawHost || this.getLocalAddress();
+    const resolvedPort = parsedPort < 0 ? await this.getFreePort() : parsedPort;
+    const bracketedHost = resolvedHost.includes(':') && !resolvedHost.startsWith('[') ? `[${resolvedHost}]` : resolvedHost;
+    const localHost = resolvedHost === '0.0.0.0' ? '127.0.0.1' : resolvedHost === '::' ? '[::1]' : bracketedHost;
+
+    try {
+      new URL(`http://${localHost}:${resolvedPort}`);
+    } catch {
+      throw new RuntimeError(`Invalid endpoint value: ${endpoint}`, { category: 'data' });
+    }
+
+    return {
+      host: resolvedHost,
+      port: resolvedPort,
+      endpoint: `${bracketedHost}:${resolvedPort}`,
+      localEndpoint: `${localHost}:${resolvedPort}`
+    };
   }
 
   /**

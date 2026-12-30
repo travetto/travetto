@@ -9,3 +9,4 @@ export * from './src/source/file.ts';
 export * from './src/source/memory.ts';
 export * from './src/source/override.ts';
 export * from './src/source/types.ts';
+export * from './src/types.ts';

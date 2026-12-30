@@ -37,7 +37,7 @@ export class WebHttpCommand implements CliCommandShape {
 
   finalize(): void {
     if (this.port) {
-      process.env.WEB_HTTP_PORT = `${this.port}`;
+      process.env.WEB_HTTP_ENDPOINT = `:${this.port}`;
     }
   }
 

@@ -21,7 +21,7 @@ Usage:  [options] [command]
 
 Commands:
   doc                   Generate documentation outputs from a module `DOC.tsx` entry file.
-  doc:mapping           Generate module mapping for
+  doc:mapping           Generate module mapping for `@travetto/doc`
   email:compile         Compile all email templates into generated runtime artifacts.
   email:editor          Start the email template editor service for interactive preview and testing.
   email:test            Render and send a template file to a target recipient for quick validation.
@@ -478,7 +478,7 @@ export class WebHttpCommand implements CliCommandShape {
 
   finalize(): void {
     if (this.port) {
-      process.env.WEB_HTTP_PORT = `${this.port}`;
+      process.env.WEB_HTTP_ENDPOINT = `:${this.port}`;
     }
   }
 

@@ -24,7 +24,7 @@ async function init() {
   DocRunUtil.run('trv', ['web:http', '--no-restartOnChange'], {
     env: {
       ...process.env,
-      WEB_HTTP_PORT: `${port}`,
+      WEB_HTTP_ENDPOINT: `:${port}`,
       WEB_HTTP_TLS: '0',
       WEB_BASE_URL: `http://localhost:${port}`,
       ...Env.TRV_ROLE.export('std'),

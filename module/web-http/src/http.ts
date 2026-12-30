@@ -17,7 +17,7 @@ type HttpSocket = net.Socket | http2.Http2Stream;
 type WebHttpServerConfig = {
   httpVersion?: '1.1' | '2';
   port: number;
-  bindAddress: string;
+  host: string;
   tlsKeys?: WebSecureCert;
   dispatcher: WebDispatcher;
   signal?: AbortSignal;
@@ -68,7 +68,7 @@ export class WebHttpUtil {
       socket.on('close', () => activeConnections.delete(socket));
     });
 
-    target.listen(config.port, config.bindAddress).on('error', reject).on('listening', resolve);
+    target.listen(config.port, config.host).on('error', reject).on('listening', resolve);
 
     await promise;
 

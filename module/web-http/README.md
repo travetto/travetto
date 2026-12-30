@@ -106,12 +106,7 @@ Initialized {
         }
       },
       WebConfig: { defaultMessage: true },
-      WebHttpConfig: {
-        httpVersion: '1.1',
-        port: 3000,
-        bindAddress: '0.0.0.0',
-        tls: false
-      },
+      WebHttpConfig: { httpVersion: '1.1', endpoint: '0.0.0.0:3000', tls: false },
       WebLogConfig: { applies: true, showStackTrace: true }
     }
   }
@@ -132,15 +127,10 @@ export class WebHttpConfig {
   httpVersion: '1.1' | '2' = '1.1';
 
   /**
-   * The port to run on
+   * The host:port endpoint to bind to (e.g. `:3000`, `127.0.0.1:8080`, '0.0.0.0:-1' or `[::1]:8080`).
    */
-  @EnvVar('WEB_HTTP_PORT')
-  port: number = 3000;
-
-  /**
-   * The bind address, defaults to 0.0.0.0
-   */
-  bindAddress: string = '';
+  @EnvVar('WEB_HTTP_ENDPOINT', { expand: true })
+  endpoint: string = ':3000';
 
   /**
    * Is TLS active
@@ -155,13 +145,23 @@ export class WebHttpConfig {
   tlsKeys?: WebSecureCert;
 
   @Ignore()
-  fetchUrl: string;
+  host: string;
+
+  @Ignore()
+  port: number;
+
+  @Ignore()
+  url: string;
 
   @PostConstruct()
   async finalizeConfig(): Promise<void> {
     this.tls ??= this.httpVersion === '2' || !!this.tlsKeys;
-    this.port = this.port < 0 ? await NetUtil.getFreePort() : this.port;
-    this.bindAddress ||= NetUtil.getLocalAddress();
+
+    const resolved = await NetUtil.resolveEndpoint(this.endpoint);
+    this.host = resolved.host;
+    this.port = resolved.port;
+    this.endpoint = resolved.endpoint;
+    this.url = `${this.tls ? 'https:' : 'http:'}//${resolved.localEndpoint}`;
 
     if (!this.tls) {
       // Clear out keys if tls is not set
@@ -180,9 +180,6 @@ export class WebHttpConfig {
         }
       );
     }
-
-    const host = !this.bindAddress || this.bindAddress === '0.0.0.0' ? '127.0.0.1' : this.bindAddress === '::' ? '[::1]' : this.bindAddress;
-    this.fetchUrl = `${this.tls ? 'https' : 'http'}://${host}:${this.port}`;
   }
 }
 ```
@@ -283,12 +280,7 @@ Initialized {
         }
       },
       WebConfig: { defaultMessage: true },
-      WebHttpConfig: {
-        httpVersion: '1.1',
-        port: 3000,
-        bindAddress: '0.0.0.0',
-        tls: true
-      },
+      WebHttpConfig: { httpVersion: '1.1', endpoint: '0.0.0.0:3000', tls: true },
       WebLogConfig: { applies: true, showStackTrace: true }
     }
   }

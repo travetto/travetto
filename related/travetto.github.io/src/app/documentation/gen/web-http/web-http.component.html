@@ -112,12 +112,7 @@ Initialized <span class="token punctuation">{{'{'}}</span>
         <span class="token punctuation">{{'}'}}</span>
       <span class="token punctuation">{{'}'}}</span>,
       WebConfig: <span class="token punctuation">{{'{'}}</span> defaultMessage: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>,
-      WebHttpConfig: <span class="token punctuation">{{'{'}}</span>
-        httpVersion: <span class="token string">'1.1'</span>,
-        port: <span class="token number">3000</span>,
-        bindAddress: <span class="token string">'0.0.0.0'</span>,
-        tls: <span class="token boolean">false</span>
-      <span class="token punctuation">{{'}'}}</span>,
+      WebHttpConfig: <span class="token punctuation">{{'{'}}</span> httpVersion: <span class="token string">'1.1'</span>, endpoint: <span class="token string">'0.0.0.0:3000'</span>, tls: <span class="token boolean">false</span> <span class="token punctuation">{{'}'}}</span>,
       WebLogConfig: <span class="token punctuation">{{'{'}}</span> applies: true, showStackTrace: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>
     <span class="token punctuation">{{'}'}}</span>
   <span class="token punctuation">{{'}'}}</span>
@@ -141,15 +136,10 @@ Listening on port <span class="token punctuation">{{'{'}}</span> port: <span cla
   httpVersion<span class="token operator">:</span> <span class="token string">'1.1'</span> <span class="token operator">|</span> <span class="token string">'2'</span> <span class="token operator">=</span> <span class="token string">'1.1'</span><span class="token punctuation">;</span>
 
   <span class="token comment">/**
-   * The port to run on
+   * The host:port endpoint to bind to (e.g. `:3000`, `127.0.0.1:8080`, '0.0.0.0:-1' or `[::1]:8080`).
    */</span>
-  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">EnvVar</span></span><span class="token punctuation">(</span><span class="token string">'WEB_HTTP_PORT'</span><span class="token punctuation">)</span>
-  port<span class="token operator">:</span> <span class="token builtin">number</span> <span class="token operator">=</span> <span class="token number">3000</span><span class="token punctuation">;</span>
-
-  <span class="token comment">/**
-   * The bind address, defaults to 0.0.0.0
-   */</span>
-  bindAddress<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">;</span>
+  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">EnvVar</span></span><span class="token punctuation">(</span><span class="token string">'WEB_HTTP_ENDPOINT'</span><span class="token punctuation">,</span> <span class="token punctuation">{{'{'}}</span> expand<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span>
+  endpoint<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token operator">=</span> <span class="token string">':3000'</span><span class="token punctuation">;</span>
 
   <span class="token comment">/**
    * Is TLS active
@@ -164,13 +154,23 @@ Listening on port <span class="token punctuation">{{'{'}}</span> port: <span cla
   tlsKeys<span class="token operator">?</span><span class="token operator">:</span> WebSecureCert<span class="token punctuation">;</span>
 
   <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Ignore</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-  fetchUrl<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+  host<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+
+  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Ignore</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  port<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span>
+
+  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Ignore</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  url<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
 
   <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">PostConstruct</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
   <span class="token keyword">async</span> <span class="token function">finalizeConfig</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span> <span class="token punctuation">{{'{'}}</span>
     <span class="token keyword">this</span><span class="token punctuation">.</span>tls <span class="token operator">??=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>httpVersion <span class="token operator">===</span> <span class="token string">'2'</span> <span class="token operator">||</span> <span class="token operator">!</span><span class="token operator">!</span><span class="token keyword">this</span><span class="token punctuation">.</span>tlsKeys<span class="token punctuation">;</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>port <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>port <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token operator">?</span> <span class="token keyword">await</span> NetUtil<span class="token punctuation">.</span><span class="token function">getFreePort</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>port<span class="token punctuation">;</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>bindAddress <span class="token operator">||=</span> NetUtil<span class="token punctuation">.</span><span class="token function">getLocalAddress</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> resolved <span class="token operator">=</span> <span class="token keyword">await</span> NetUtil<span class="token punctuation">.</span><span class="token function">resolveEndpoint</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>endpoint<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>host <span class="token operator">=</span> resolved<span class="token punctuation">.</span>host<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>port <span class="token operator">=</span> resolved<span class="token punctuation">.</span>port<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>endpoint <span class="token operator">=</span> resolved<span class="token punctuation">.</span>endpoint<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>url <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span><span class="token keyword">this</span><span class="token punctuation">.</span>tls <span class="token operator">?</span> <span class="token string">'https:'</span> <span class="token operator">:</span> <span class="token string">'http:'</span><span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token string">//</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span>resolved<span class="token punctuation">.</span>localEndpoint<span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
 
     <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token keyword">this</span><span class="token punctuation">.</span>tls<span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
       <span class="token comment">// Clear out keys if tls is not set</span>
@@ -189,9 +189,6 @@ Listening on port <span class="token punctuation">{{'{'}}</span> port: <span cla
         <span class="token punctuation">{{'}'}}</span>
       <span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token punctuation">{{'}'}}</span>
-
-    <span class="token keyword">const</span> host <span class="token operator">=</span> <span class="token operator">!</span><span class="token keyword">this</span><span class="token punctuation">.</span>bindAddress <span class="token operator">||</span> <span class="token keyword">this</span><span class="token punctuation">.</span>bindAddress <span class="token operator">===</span> <span class="token string">'0.0.0.0'</span> <span class="token operator">?</span> <span class="token string">'127.0.0.1'</span> <span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>bindAddress <span class="token operator">===</span> <span class="token string">'::'</span> <span class="token operator">?</span> <span class="token string">'[::1]'</span> <span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>bindAddress<span class="token punctuation">;</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>fetchUrl <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span><span class="token keyword">this</span><span class="token punctuation">.</span>tls <span class="token operator">?</span> <span class="token string">'https'</span> <span class="token operator">:</span> <span class="token string">'http'</span><span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token string">://</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span>host<span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token string">:</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span><span class="token keyword">this</span><span class="token punctuation">.</span>port<span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
   <span class="token punctuation">{{'}'}}</span>
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
@@ -298,12 +295,7 @@ Initialized <span class="token punctuation">{{'{'}}</span>
         <span class="token punctuation">{{'}'}}</span>
       <span class="token punctuation">{{'}'}}</span>,
       WebConfig: <span class="token punctuation">{{'{'}}</span> defaultMessage: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>,
-      WebHttpConfig: <span class="token punctuation">{{'{'}}</span>
-        httpVersion: <span class="token string">'1.1'</span>,
-        port: <span class="token number">3000</span>,
-        bindAddress: <span class="token string">'0.0.0.0'</span>,
-        tls: <span class="token boolean">true</span>
-      <span class="token punctuation">{{'}'}}</span>,
+      WebHttpConfig: <span class="token punctuation">{{'{'}}</span> httpVersion: <span class="token string">'1.1'</span>, endpoint: <span class="token string">'0.0.0.0:3000'</span>, tls: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>,
       WebLogConfig: <span class="token punctuation">{{'{'}}</span> applies: true, showStackTrace: <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span>
     <span class="token punctuation">{{'}'}}</span>
   <span class="token punctuation">{{'}'}}</span>

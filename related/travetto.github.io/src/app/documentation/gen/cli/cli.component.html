@@ -25,7 +25,7 @@ Usage:  <span class="token punctuation">[</span>options<span class="token punctu
 
 Commands:
   doc                   Generate documentation outputs from a module <span class="token variable"><span class="token variable">`</span>DOC.tsx<span class="token variable">`</span></span> entry file.
-  doc:mapping           Generate module mapping <span class="token keyword">for</span>
+  doc:mapping           Generate module mapping <span class="token keyword">for</span> <span class="token variable"><span class="token variable">`</span>&#64;travetto/doc<span class="token variable">`</span></span>
   email:compile         Compile all email templates into generated runtime artifacts.
   email:editor          Start the email template editor <span class="token function">service</span> <span class="token keyword">for</span> interactive preview and testing.
   email:test            Render and send a template <span class="token function">file</span> to a target recipient <span class="token keyword">for</span> quick validation.
@@ -559,7 +559,7 @@ If the goal is to run a more complex application, which may include depending on
 
   <span class="token function">finalize</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token keyword">void</span> <span class="token punctuation">{{'{'}}</span>
     <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>port<span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
-      process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">WEB_HTTP_PORT</span> <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span><span class="token keyword">this</span><span class="token punctuation">.</span>port<span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+      process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">WEB_HTTP_ENDPOINT</span> <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">:</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${{'{'}}</span><span class="token keyword">this</span><span class="token punctuation">.</span>port<span class="token interpolation-punctuation punctuation">{{'}'}}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
     <span class="token punctuation">{{'}'}}</span>
   <span class="token punctuation">{{'}'}}</span>
 
