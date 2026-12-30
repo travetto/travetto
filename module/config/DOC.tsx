@@ -127,6 +127,19 @@ export const text = (
           }}
         />
         Additionally you may notice that the {d.input('password')} field is missing, as it is redacted by default.
+        <br />
+        {EnvVar} also accepts an optional second argument ({d.input('EnvVarOptions')}) with:
+        <ul>
+          <li>
+            {d.field('names')} - Additional environment variable names to check in order if the primary name is unset.
+          </li>
+          <li>
+            {d.field('expand')} - When {d.input('true')}, expands {d.input('$NAME')} and {d.input('${NAME}')} tokens against{' '}
+            {d.field('process.env')} in a single pass (case-insensitive, variable names up to 128 characters). If the expanded result is
+            empty, the override resolves to {d.input('undefined')} so defaults still apply. Defaults to {d.input('false')} so secrets and
+            arbitrary strings containing {d.input('$')} are left untouched.
+          </li>
+        </ul>
       </c.SubSection>
     </c.Section>
   </>
