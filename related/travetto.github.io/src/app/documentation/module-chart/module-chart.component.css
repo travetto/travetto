@@ -1,67 +1,68 @@
-.modules {
-  max-width: 1200px;
-  grid-gap: .5em;
-  margin: 1em 0;
+:host {
+  display: block;
+  margin: 1.5rem 0 2rem;
+}
 
-  >div {
-    display: block;
-    text-align: center;
-    min-width: 80px;
-    hyphens: auto;
-    position: relative;
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
 
-    &:before {
-      position:absolute; 
-      left:-1px; 
-      top:-1px; 
-      content:'';
-      border-top: 15px solid white;
-      border-right: 15px solid transparent;
-    }
-    
-    &:after {
-      position:absolute; 
-      right:-1px; 
-      bottom:-1px;
-      content:'';
-      border-bottom: 15px solid white;
-      border-left: 15px solid transparent;
-    }
+.module-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
 
-    a {
-      color: #333;
-    }
+.module-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-text);
+}
 
-    .title, >a {
-      color: #000;
-      font-family: 'Julius Sans One', sans-serif;
-    }
+.module-card h3 a {
+  color: var(--color-text);
+  text-decoration: none;
+}
 
-    a, .title {
-      font-size: 20pt;
-      line-height: 2em;
-      text-decoration: none;
-      display: block;
-    }
-    
-    ul {
-      margin: 0;
-      padding: 0;
-    }
+.module-card h3 a:hover {
+  color: var(--color-accent);
+}
 
-    .sub {
-      display: inline-block;
-      padding-right: .5em;
-      padding-left: .5em;
+.module-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
 
-      & a {
-        font-size: .9em;
-      }
-    }
+.module-pill {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.24rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
 
-    a:hover {
-      text-decoration: underline;
-      cursor: pointer;
-    }
+.module-pill:hover {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+@media (max-width: 680px) {
+  .module-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,22 +1,20 @@
-<div class="documentation">
-  <div class="modules">
-    @for (page of pages; track $index) {
-      <div [class]="page.cls">
+<div class="module-grid">
+  @for (page of pages; track page.path) {
+    <article class="module-card">
+      <h3>
         @if (page.loadComponent) {
-          <a [routerLink]="['/', 'docs', page.path]" [innerHtml]="page.title"></a>
+          <a [routerLink]="['/', 'docs', page.path]">{{ page.title }}</a>
         } @else {
-          <div class="title" [innerHtml]="page.title"></div>
+          {{ page.title }}
         }
-        @if (page.subs && page.subs.length) {
-          <ul>
-            @for (sub of page.subs; track $index) {
-              <li class="sub">
-                <a [routerLink]="['/', 'docs', sub.path]" [innerHtml]="sub.title"></a>
-              </li>
-            }
-          </ul>
-        }
-      </div>
-    }
-  </div>
+      </h3>
+      @if (page.subs && page.subs.length) {
+        <div class="module-links">
+          @for (sub of page.subs; track sub.path) {
+            <a class="module-pill" [routerLink]="['/', 'docs', sub.path]">{{ sub.title }}</a>
+          }
+        </div>
+      }
+    </article>
+  }
 </div>
