@@ -1,13 +1,16 @@
 <div class="module-grid">
   @for (group of groups; track group.title) {
-    <article class="module-card">
-      <h3>
-        @if (group.titlePath) {
-          <a [routerLink]="['/', 'docs', group.titlePath]">{{ group.title }}</a>
-        } @else {
-          {{ group.title }}
-        }
-      </h3>
+    <article class="module-card" [attr.data-tone]="group.tone">
+      <div class="card-head">
+        <span class="tone-dot" aria-hidden="true"></span>
+        <h3>
+          @if (group.titlePath) {
+            <a [routerLink]="['/', 'docs', group.titlePath]">{{ group.title }}</a>
+          } @else {
+            {{ group.title }}
+          }
+        </h3>
+      </div>
       <p>{{ group.description }}</p>
       <div class="module-links">
         @for (item of group.links; track item.path) {

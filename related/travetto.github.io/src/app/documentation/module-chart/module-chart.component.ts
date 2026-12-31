@@ -6,8 +6,11 @@ interface ModuleLink {
   path: string;
 }
 
+type ModuleTone = 'web' | 'model' | 'query' | 'auth' | 'core' | 'foundation' | 'email' | 'app' | 'tools';
+
 interface ModuleGroupCard {
   title: string;
+  tone: ModuleTone;
   titlePath?: string;
   description: string;
   links: ModuleLink[];
@@ -23,6 +26,7 @@ export class ModuleChartComponent {
   readonly groups: ModuleGroupCard[] = [
     {
       title: 'Web & APIs',
+      tone: 'web',
       titlePath: 'web',
       description: 'Declarative controllers, typed request binding, middleware, file uploads, RPC clients, Lambda adapters, and OpenAPI generation.',
       links: [
@@ -35,6 +39,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Models & Storage',
+      tone: 'model',
       titlePath: 'model',
       description: 'Unified CRUD, blob, and indexing contracts backed by swappable adapters for local development and cloud production.',
       links: [
@@ -49,6 +54,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Query & Databases',
+      tone: 'query',
       titlePath: 'model-query',
       description: 'Type-safe query filters, sorting, facets, and full-text search across relational and document databases.',
       links: [
@@ -63,6 +69,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Auth & Security',
+      tone: 'auth',
       titlePath: 'auth',
       description: 'Composable identity verification, OIDC integration, and session-backed auth wired cleanly into your web layer.',
       links: [
@@ -75,6 +82,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Core Runtime',
+      tone: 'core',
       description: 'Dependency injection, schema-validated config, async context, typed CLI apps, testing, terminal UI, and background workers.',
       links: [
         { label: 'DI', path: 'di' },
@@ -88,6 +96,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Foundation',
+      tone: 'foundation',
       description: 'The shared building blocks underneath every module: runtime utilities, type-driven schema registry, compiler, and manifest.',
       links: [
         { label: 'Runtime', path: 'runtime' },
@@ -98,6 +107,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Email',
+      tone: 'email',
       titlePath: 'email',
       description: 'Compile responsive HTML email templates with Inky markup and deliver them through pluggable transports like Nodemailer.',
       links: [
@@ -108,6 +118,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Application Utilities',
+      tone: 'app',
       description: 'Drop-in building blocks for caching, image processing, structured logging, and generating realistic test fixtures.',
       links: [
         { label: 'Cache', path: 'cache' },
@@ -118,6 +129,7 @@ export class ModuleChartComponent {
     },
     {
       title: 'Tools & Editor',
+      tone: 'tools',
       description: 'Build deployable artifacts, enforce code quality, scaffold apps with @travetto/llm-support and MCP, and develop in VS Code.',
       links: [
         { label: 'Pack', path: 'pack' },
