@@ -65,10 +65,21 @@
   color-scheme: dark;
 }
 
+html:not(.transitions-ready) *,
+html:not(.transitions-ready) *::before,
+html:not(.transitions-ready) *::after {
+  transition: none !important;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 html,

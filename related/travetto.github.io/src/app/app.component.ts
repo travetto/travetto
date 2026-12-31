@@ -20,6 +20,11 @@ export class AppComponent {
   constructor(router: Router) {
     this.preference = this.#readInitialPreference();
     this.#applyTheme(this.preference);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add('transitions-ready');
+      });
+    });
 
     this.#mediaQuery.addEventListener('change', () => {
       if (this.preference === 'system') {
