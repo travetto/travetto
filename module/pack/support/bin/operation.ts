@@ -164,7 +164,8 @@ export class PackOperation {
     const nodeFlags = new Set([
       ...config.nodeFlags,
       `--env-file-if-exists=${config.envFile}`,
-      ...(config.disablePrototype ? ['--disable-proto=delete'] : [])
+      ...(config.disablePrototype ? ['--disable-proto=delete'] : []),
+      ...(config.sourcemap ? ['--enable-source-maps'] : [])
     ]);
 
     for (const sh of [ShellCommands.posix, ShellCommands.win32]) {
