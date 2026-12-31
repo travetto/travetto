@@ -84,8 +84,8 @@ export class PackConfigUtil {
   /**
    * Setup Env Vars for NODE_OPTIONS and other standard environment variables
    */
-  static dockerEnvVars(config: DockerPackConfig): string {
-    return [`ENV NODE_OPTIONS="${[...(config.sourcemap ? ['--enable-source-maps'] : [])].join(' ')}"`].join('\n');
+  static dockerEnvVars(_config: DockerPackConfig): string {
+    return 'ENV NODE_OPTIONS=""';
   }
 
   /**
