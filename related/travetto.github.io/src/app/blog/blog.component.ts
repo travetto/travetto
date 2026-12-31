@@ -49,9 +49,6 @@ interface BlogYearGroup {
                 (click)="selectPost(entry.index)"
               >
                 <span class="post-nav-title">{{ entry.post.title }}</span>
-                @if (entry.post.published) {
-                  <span class="post-nav-date">{{ entry.post.published | date: 'MMM d' }}</span>
-                }
               </button>
             }
           </div>

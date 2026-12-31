@@ -7,21 +7,14 @@
 }
 
 .post-nav-item {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 .post-nav-title {
   display: block;
   font-weight: 500;
   line-height: 1.35;
-}
-
-.post-nav-date {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--color-text-muted);
-  margin-top: 0.15rem;
 }
 
 .blog-article {
