@@ -21,6 +21,11 @@ interface RenderedPost extends Omit<BlogPost, 'html'> {
   html: SafeHtml;
 }
 
+interface BlogYearGroup {
+  year: string;
+  entries: { post: BlogPost; index: number }[];
+}
+
 @Component({
   selector: 'app-blog',
   imports: [DatePipe],
@@ -28,24 +33,28 @@ interface RenderedPost extends Omit<BlogPost, 'html'> {
 <div class="side-layout">
   <aside class="side-nav" aria-label="Blog posts">
     <div class="side-nav-inner">
-      <div class="side-nav-label first">Posts</div>
       @if (posts.isLoading()) {
         <p class="status-text">Loading posts&hellip;</p>
       } @else if (posts.error()) {
         <p class="status-text">Unable to load posts.</p>
       } @else {
-        @for (post of posts.value() ?? []; track post.slug; let index = $index) {
-          <button
-            type="button"
-            class="side-nav-item post-nav-item"
-            [class.active]="index === selectedIndex()"
-            (click)="selectPost(index)"
-          >
-            <span class="post-nav-title">{{ post.title }}</span>
-            @if (post.published) {
-              <span class="post-nav-date">{{ post.published | date }}</span>
+        @for (group of yearGroups(); track group.year; let first = $first) {
+          <div class="year-group">
+            <div class="side-nav-label" [class.first]="first">{{ group.year }}</div>
+            @for (entry of group.entries; track entry.post.slug) {
+              <button
+                type="button"
+                class="side-nav-item post-nav-item"
+                [class.active]="entry.index === selectedIndex()"
+                (click)="selectPost(entry.index)"
+              >
+                <span class="post-nav-title">{{ entry.post.title }}</span>
+                @if (entry.post.published) {
+                  <span class="post-nav-date">{{ entry.post.published | date: 'MMM d' }}</span>
+                }
+              </button>
             }
-          </button>
+          </div>
         }
       }
     </div>
@@ -108,6 +117,21 @@ export class BlogComponent {
         return response.json() as Promise<BlogPost[]>;
       })
   }).asReadonly();
+
+  readonly yearGroups = computed<BlogYearGroup[]>(() => {
+    const items = this.posts.value() ?? [];
+    const groups = new Map<string, { post: BlogPost; index: number }[]>();
+
+    items.forEach((post, index) => {
+      const yearMatch = post.published?.match(/^(\d{4})/);
+      const year = yearMatch ? yearMatch[1] : 'Earlier';
+      const list = groups.get(year) ?? [];
+      list.push({ post, index });
+      groups.set(year, list);
+    });
+
+    return Array.from(groups.entries()).map(([year, entries]) => ({ year, entries }));
+  });
 
   readonly activePost = computed<RenderedPost | undefined>(() => {
     const items = this.posts.value();
