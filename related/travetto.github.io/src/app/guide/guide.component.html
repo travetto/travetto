@@ -34,7 +34,7 @@
         <div class="step-index">1</div>
         <div class="step-body">
           <h2>Install the core packages</h2>
-          <p>Start with the CLI, HTTP server, schema registry, and an in-memory model store for rapid iteration.</p>
+          <p>Start with the CLI, HTTP server, schema registry, and SQLite for local persistence out of the box.</p>
           <div class="snippet">
             <div class="snippet-bar">
               <span>Terminal</span>
@@ -68,7 +68,7 @@
         <div class="step-index">3</div>
         <div class="step-body">
           <h2>Expose a controller</h2>
-          <p>Inject <code>ModelCrudSupport</code> and map HTTP routes directly to typed methods.</p>
+          <p>Inject <code>SqliteModelService</code> and map HTTP routes directly to typed methods.</p>
           <div class="snippet">
             <div class="snippet-bar">
               <span>src/controller/todo.ts</span>

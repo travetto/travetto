@@ -16,7 +16,7 @@ export class QuickstartGuideComponent {
   mode: GuideMode = 'manual';
   copiedKey = '';
 
-  readonly installSnippet = 'npm install @travetto/cli @travetto/web-http @travetto/model-memory @travetto/schema';
+  readonly installSnippet = 'npm install @travetto/cli @travetto/web-http @travetto/model-sqlite @travetto/schema';
   readonly modelSnippet = `import { Model } from '@travetto/model';
 
 @Model()
@@ -27,13 +27,13 @@ export class Todo {
 }`;
   readonly controllerSnippet = `import { Controller, Get, Post } from '@travetto/web';
 import { Inject } from '@travetto/di';
-import type { ModelCrudSupport } from '@travetto/model';
+import { SqliteModelService } from '@travetto/model-sqlite';
 import { Todo } from '../model/todo.ts';
 
 @Controller('/todo')
 export class TodoController {
   @Inject()
-  store: ModelCrudSupport;
+  store: SqliteModelService;
 
   @Get('/')
   list(): Promise<Todo[]> {
@@ -52,7 +52,7 @@ export class TodoController {
 npx trv llm:support:plan --operations project-bootstrap
 npx trv llm:support:execute --operations project-bootstrap --apply
 npx trv lint --fix`;
-  readonly llmPromptSnippet = `Using @travetto/llm-support (or the MCP server via \`npx trv llm:support:mcp\`), bootstrap a new Travetto web API with a Todo model, CRUD controller backed by @travetto/model-memory, and a passing unit test suite.`;
+  readonly llmPromptSnippet = `Using @travetto/llm-support (or the MCP server via \`npx trv llm:support:mcp\`), bootstrap a new Travetto web API with a Todo model, CRUD controller backed by @travetto/model-sqlite, and a passing unit test suite.`;
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 
