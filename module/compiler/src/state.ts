@@ -227,7 +227,6 @@ export class CompilerState {
                 transformed,
                 compilerOptions: this.#tsProgram.compilerOptions,
                 outputFile: output,
-                workspacePath: this.#workspacePath,
                 checkOnly: this.#noEmit
               });
               return { emitted, program: activeProgram };
