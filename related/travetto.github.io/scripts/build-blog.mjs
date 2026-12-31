@@ -64,6 +64,15 @@ function parseVersionKey(slug) {
   return Number.parseInt(match[1], 10) * 1000 + Number.parseInt(match[2], 10);
 }
 
+function decodeEntities(text) {
+  return text
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
 function slugify(text) {
   return text
     .toLowerCase()
@@ -86,14 +95,16 @@ async function buildBlog() {
     let title = metadata.title;
     let content = body;
 
+    const leadingHeadingMatch = content.match(/^#\s+(.+)\r?\n+/);
     if (!title) {
-      const headingMatch = content.match(/^#\s+(.+)\r?\n+/);
-      if (headingMatch) {
-        title = headingMatch[1].trim();
-        content = content.slice(headingMatch[0].length);
+      if (leadingHeadingMatch) {
+        title = leadingHeadingMatch[1].trim();
+        content = content.slice(leadingHeadingMatch[0].length);
       } else {
         title = slug;
       }
+    } else if (leadingHeadingMatch && leadingHeadingMatch[1].trim().toLowerCase() === title.trim().toLowerCase()) {
+      content = content.slice(leadingHeadingMatch[0].length);
     }
 
     const headings = [];
@@ -103,7 +114,7 @@ async function buildBlog() {
       renderer: {
         heading({ tokens, depth }) {
           const innerHtml = this.parser.parseInline(tokens);
-          const plainText = innerHtml.replace(/<[^>]+>/g, '').trim();
+          const plainText = decodeEntities(innerHtml.replace(/<[^>]+>/g, '').trim());
           const baseSlug = slugify(plainText) || `section-${headings.length + 1}`;
           let id = baseSlug;
           let suffix = 2;
@@ -111,6 +122,9 @@ async function buildBlog() {
             id = `${baseSlug}-${suffix++}`;
           }
           usedIds.add(id);
+          if (depth === 1 && plainText.toLowerCase() === title.trim().toLowerCase()) {
+            return '';
+          }
           if (depth === 2 || depth === 3) {
             headings.push({ id, text: plainText, level: depth });
           }
