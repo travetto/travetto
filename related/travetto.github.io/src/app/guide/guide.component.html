@@ -35,14 +35,14 @@
         <div class="step-body">
           <h2>Install the core packages</h2>
           <p>Start with the CLI, HTTP server, schema registry, and SQLite for local persistence out of the box.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>Terminal</span>
               <button type="button" (click)="copy('install', installSnippet)">
                 {{ copiedKey === 'install' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-bash" [innerHTML]="highlight(installSnippet, 'bash')"></code></pre>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(installSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -52,14 +52,14 @@
         <div class="step-body">
           <h2>Define a typed model</h2>
           <p>Decorate a plain TypeScript class with <code>&#64;Schema()</code> and <code>&#64;Model()</code>. Validation and storage schemas are derived directly from your types.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>src/model/todo.ts</span>
               <button type="button" (click)="copy('model', modelSnippet)">
                 {{ copiedKey === 'model' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-typescript" [innerHTML]="highlight(modelSnippet, 'typescript')"></code></pre>
+            <pre class="code-frame-body"><code class="language-typescript" [innerHTML]="highlight(modelSnippet, 'typescript')"></code></pre>
           </div>
         </div>
       </li>
@@ -69,14 +69,14 @@
         <div class="step-body">
           <h2>Expose a controller</h2>
           <p>Inject <code>SqliteModelService</code> and map HTTP routes directly to typed methods.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>src/controller/todo.ts</span>
               <button type="button" (click)="copy('controller', controllerSnippet)">
                 {{ copiedKey === 'controller' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-typescript" [innerHTML]="highlight(controllerSnippet, 'typescript')"></code></pre>
+            <pre class="code-frame-body"><code class="language-typescript" [innerHTML]="highlight(controllerSnippet, 'typescript')"></code></pre>
           </div>
         </div>
       </li>
@@ -86,14 +86,14 @@
         <div class="step-body">
           <h2>Start the server in watch mode</h2>
           <p>Incremental compilation watches your files and restarts the server automatically on save.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>Terminal</span>
               <button type="button" (click)="copy('run', runSnippet)">
                 {{ copiedKey === 'run' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-bash" [innerHTML]="highlight(runSnippet, 'bash')"></code></pre>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(runSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -105,14 +105,14 @@
         <div class="step-body">
           <h2>Install the CLI and LLM support</h2>
           <p>Travetto ships first-class, plan-first scaffolding and an MCP server inside <code>&#64;travetto/llm-support</code>.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>Terminal</span>
               <button type="button" (click)="copy('llm-install', llmInstallSnippet)">
                 {{ copiedKey === 'llm-install' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-bash" [innerHTML]="highlight(llmInstallSnippet, 'bash')"></code></pre>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(llmInstallSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>
@@ -122,14 +122,14 @@
         <div class="step-body">
           <h2>Give your agent a starter prompt</h2>
           <p>Paste this into your AI coding assistant. It can connect directly to <code>trv llm:support:mcp</code> to discover bundles, operations, and conventions.</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>Prompt</span>
               <button type="button" (click)="copy('llm-prompt', llmPromptSnippet)">
                 {{ copiedKey === 'llm-prompt' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre class="wrap"><code>{{ llmPromptSnippet }}</code></pre>
+            <pre class="code-frame-body wrap"><code>{{ llmPromptSnippet }}</code></pre>
           </div>
         </div>
       </li>
@@ -139,14 +139,14 @@
         <div class="step-body">
           <h2>Or drive the plan-first workflow directly</h2>
           <p>Inspect recommended bundles and preview file-level changes before applying them (dry-run is the default).</p>
-          <div class="snippet">
-            <div class="snippet-bar">
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
               <span>Terminal</span>
               <button type="button" (click)="copy('llm-flow', llmFlowSnippet)">
                 {{ copiedKey === 'llm-flow' ? 'Copied' : 'Copy' }}
               </button>
             </div>
-            <pre><code class="language-bash" [innerHTML]="highlight(llmFlowSnippet, 'bash')"></code></pre>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(llmFlowSnippet, 'bash')"></code></pre>
           </div>
         </div>
       </li>

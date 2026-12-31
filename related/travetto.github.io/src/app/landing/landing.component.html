@@ -27,8 +27,8 @@
       </p>
     </div>
 
-    <div class="code-window">
-      <div class="code-tabs" role="tablist" aria-label="Travetto code examples">
+    <div class="code-frame code-window">
+      <div class="code-frame-bar code-tabs" role="tablist" aria-label="Travetto code examples">
         @for (example of codeExamples; track example.id) {
           <button
             type="button"
@@ -43,7 +43,7 @@
         }
         <span class="code-filename">{{ activeExample.filename }}</span>
       </div>
-      <pre class="code-body"><code class="language-typescript" [innerHTML]="activeHighlightedCode"></code></pre>
+      <pre class="code-frame-body"><code class="language-typescript" [innerHTML]="activeHighlightedCode"></code></pre>
     </div>
   </div>
 </section>
@@ -110,7 +110,7 @@
 
     <div class="ecosystem-grid">
       @for (card of ecosystem; track card.title) {
-        <article class="eco-card">
+        <article class="card">
           <h3>
             @if (card.titleLink) {
               <a [routerLink]="card.titleLink">{{ card.title }}</a>
@@ -119,9 +119,9 @@
             }
           </h3>
           <p>{{ card.description }}</p>
-          <div class="eco-links">
+          <div class="pill-links">
             @for (item of card.links; track item.label) {
-              <a class="eco-link" [routerLink]="item.link">{{ item.label }}</a>
+              <a class="pill-link" [routerLink]="item.link">{{ item.label }}</a>
             }
           </div>
         </article>

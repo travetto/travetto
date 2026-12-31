@@ -11,16 +11,9 @@
 
 .module-card {
   --card-accent: var(--color-accent);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
   padding: 1.15rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
   border-top: 3px solid var(--card-accent);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .module-card[data-tone="web"] { --card-accent: #e11d48; }
@@ -53,52 +46,11 @@
 
 .module-card h3 {
   font-size: 1rem;
-  font-weight: 600;
-  margin: 0;
-  color: var(--color-text);
-}
-
-.module-card h3 a {
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.module-card h3 a:hover {
-  color: var(--card-accent);
 }
 
 .module-card p {
   font-size: 0.84rem;
   line-height: 1.5;
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.module-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: auto;
-  padding-top: 0.65rem;
-}
-
-.module-pill {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 0.22rem 0.55rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.module-pill:hover {
-  border-color: var(--card-accent);
-  background: color-mix(in srgb, var(--card-accent) 12%, transparent);
-  color: var(--card-accent);
 }
 
 @media (max-width: 960px) {

@@ -13,15 +13,6 @@
   margin-bottom: 3rem;
 }
 
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-  margin: 0 0 0.5rem;
-}
-
 .guide-hero h1 {
   font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 700;
@@ -33,16 +24,6 @@
   color: var(--color-text-muted);
   margin: 0 auto 1.75rem;
   max-width: 580px;
-}
-
-.lead code,
-.step-body p code {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-  padding: 0.12em 0.38em;
-  border-radius: 5px;
-  background: var(--color-inline-code-bg);
-  color: var(--color-inline-code-text);
 }
 
 .mode-toggle {
@@ -62,7 +43,6 @@
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .mode-toggle button.active {
@@ -111,26 +91,6 @@
   color: var(--color-text-muted);
 }
 
-.snippet {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-code-border);
-  background: var(--color-code-bg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-}
-
-.snippet-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.45rem 0.9rem;
-  background: var(--color-code-header);
-  border-bottom: 1px solid var(--color-code-border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: #a1a1aa;
-}
-
 .snippet-bar button {
   padding: 0.2rem 0.55rem;
   border: 1px solid #3f3f46;
@@ -143,20 +103,11 @@
 }
 
 .snippet-bar button:hover {
-  border-color: #60a5fa;
+  border-color: var(--color-accent);
   color: #ffffff;
 }
 
-.snippet pre {
-  margin: 0;
-  padding: 1rem 1.15rem;
-  overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--color-code-text);
-}
-
-.snippet pre.wrap {
+.wrap {
   white-space: pre-wrap;
 }
 
@@ -186,7 +137,6 @@
   background: var(--color-surface);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease;
 }
 
 .next-card:hover {
