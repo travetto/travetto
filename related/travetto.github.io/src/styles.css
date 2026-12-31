@@ -292,7 +292,8 @@ figcaption::before {
 /* Generated documentation styles */
 .documentation {
   min-width: 0;
-  max-width: 860px;
+  max-width: 1080px;
+  margin: 0 auto;
   padding: 2rem 2rem 4rem;
   word-break: break-word;
 
