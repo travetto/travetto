@@ -433,47 +433,39 @@ figcaption::before {
   }
 
   a[class$="-link"] {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
+    display: inline;
     font-family: var(--font-sans);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
     font-weight: 500;
-    padding: 0 0.15em;
-    border-radius: 4px;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    padding: 0;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
 
     &:hover {
-      text-decoration: underline;
+      text-decoration-thickness: 2px;
     }
 
     &.module-link {
       color: var(--color-accent);
-
-      &::after {
-        content: "view_module";
-        font-size: 15px;
-        opacity: 0.75;
-      }
+      text-decoration-color: var(--color-accent-border);
     }
 
     &.source-link {
       color: var(--color-danger);
-
-      &::after {
-        content: "code";
-        font-size: 15px;
-        opacity: 0.75;
-      }
+      text-decoration-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
     }
 
     &.external-link {
       color: var(--color-accent);
+      text-decoration-color: var(--color-accent-border);
 
       &::after {
         content: "open_in_new";
-        font-size: 14px;
-        opacity: 0.75;
+        font-size: 11px;
+        vertical-align: super;
+        margin-left: 0.1em;
+        opacity: 0.7;
       }
     }
   }
