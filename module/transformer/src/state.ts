@@ -56,7 +56,7 @@ export class TransformerState implements State {
     this.file = path.toPosix(source.fileName);
     const entry = this.#resolver.getFileImport(source.fileName);
     if (!entry) {
-      throw new Error(`Unable to resolve manifest entry for ${source.fileName}`);
+      throw new Error(`Unable to resolve file entry for ${source.fileName}`);
     }
     this.entry = entry;
     this.source = source;
