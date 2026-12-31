@@ -38,7 +38,7 @@ function invokeLoad(plugin: ReturnType<typeof inputSourceMapPlugin>, id: string)
   const hook = plugin.load;
   const loadFunction = typeof hook === 'function' ? hook : hook?.handler;
   assert.ok(loadFunction);
-  return loadFunction.call({} as PluginContext, id) as LoadResult;
+  return loadFunction.call({} as PluginContext, id, undefined!) as LoadResult;
 }
 
 @Suite()
