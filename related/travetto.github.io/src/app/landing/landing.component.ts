@@ -139,6 +139,12 @@ class TodoSuite {
 
   readonly pillars: FeaturePillar[] = [
     {
+      id: 'ast',
+      title: 'Type-driven contracts',
+      description:
+        'Your TypeScript types act as the single source of truth for runtime validation, OpenAPI specs, DI wiring, and CLI flag parsing with zero duplicate metadata.'
+    },
+    {
       id: 'watch',
       title: 'Fast watch & restart',
       description:
@@ -155,12 +161,6 @@ class TodoSuite {
       title: 'Swappable storage backends',
       description:
         'Declare models once with @Model() and move cleanly between SQLite, Postgres, MongoDB, Redis, DynamoDB, or Firestore.'
-    },
-    {
-      id: 'ast',
-      title: 'Type-driven contracts',
-      description:
-        'Your TypeScript types act as the single source of truth for runtime validation, OpenAPI specs, DI wiring, and CLI flag parsing with zero duplicate metadata.'
     }
   ];
 
