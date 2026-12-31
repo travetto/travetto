@@ -129,19 +129,17 @@
   padding-left: 0.9rem;
 }
 
-.post-toc button {
-  background: none;
-  border: none;
+.post-toc a {
+  display: inline-block;
   padding: 0.15rem 0;
   font-family: var(--font-sans);
   font-size: 0.85rem;
   color: var(--color-text-secondary);
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
   transition: color 0.12s ease;
 }
 
-.post-toc button:hover {
+.post-toc a:hover {
   color: var(--color-accent);
   text-decoration: underline;
 }

@@ -1,5 +1,6 @@
 import { Component, computed, resource, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 interface Post {
   author: {
@@ -26,7 +27,7 @@ interface TocEntry {
 
 interface ParsedPost {
   post: Post;
-  html: string;
+  html: SafeHtml;
   headings: TocEntry[];
 }
 
@@ -72,7 +73,7 @@ interface ParsedPost {
             <ul>
               @for (entry of parsed.headings; track entry.id) {
                 <li [class.nested]="entry.level === 3">
-                  <button type="button" (click)="scrollToHeading(entry.id)">{{ entry.text }}</button>
+                  <a [href]="'#' + entry.id" (click)="scrollToHeading($event, entry.id)">{{ entry.text }}</a>
                 </li>
               }
             </ul>
@@ -120,12 +121,15 @@ export class BlogComponent {
     return this.parsePostContent(post);
   });
 
+  constructor(private readonly sanitizer: DomSanitizer) {}
+
   selectPost(index: number): void {
     this.selectedIndex.set(index);
     document.body.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  scrollToHeading(id: string): void {
+  scrollToHeading(event: Event, id: string): void {
+    event.preventDefault();
     const target = document.getElementById(id);
     if (target) {
       const top = target.getBoundingClientRect().top + document.body.scrollTop - 84;
@@ -164,7 +168,7 @@ export class BlogComponent {
 
     return {
       post,
-      html: doc.body.innerHTML,
+      html: this.sanitizer.bypassSecurityTrustHtml(doc.body.innerHTML),
       headings
     };
   }
