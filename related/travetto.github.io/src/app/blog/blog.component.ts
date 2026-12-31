@@ -1,4 +1,4 @@
-import { Component, computed, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
@@ -103,6 +103,7 @@ interface BlogYearGroup {
   styleUrls: ['./blog.component.css']
 })
 export class BlogComponent {
+  readonly #sanitizer = inject(DomSanitizer);
   readonly selectedIndex = signal(0);
 
   readonly posts = resource({
@@ -138,11 +139,9 @@ export class BlogComponent {
     const post = items[this.selectedIndex()] ?? items[0];
     return {
       ...post,
-      html: this.sanitizer.bypassSecurityTrustHtml(post.html)
+      html: this.#sanitizer.bypassSecurityTrustHtml(post.html)
     };
   });
-
-  constructor(private readonly sanitizer: DomSanitizer) {}
 
   selectPost(index: number): void {
     this.selectedIndex.set(index);

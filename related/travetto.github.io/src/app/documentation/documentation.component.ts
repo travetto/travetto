@@ -20,7 +20,7 @@ interface SidebarGroup {
   imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
 export class DocumentationComponent {
-  readonly groups: SidebarGroup[] = this.buildGroups(PAGES);
+  readonly groups: SidebarGroup[] = this.#buildGroups(PAGES);
   filterQuery = '';
 
   get filteredGroups(): SidebarGroup[] {
@@ -51,7 +51,7 @@ export class DocumentationComponent {
     this.filterQuery = target.value;
   }
 
-  private buildGroups(pages: typeof PAGES): SidebarGroup[] {
+  #buildGroups(pages: typeof PAGES): SidebarGroup[] {
     return pages.map((page: PageEntry) => ({
       path: page.path,
       title: page.title,

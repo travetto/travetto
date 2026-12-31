@@ -1,4 +1,4 @@
-import { Component, resource } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -43,6 +43,7 @@ interface EcosystemCard {
   imports: [RouterLink]
 })
 export class LandingComponent {
+  readonly #sanitizer = inject(DomSanitizer);
   activeTabId = 'controller';
 
   readonly codeExamples: CodeExample[] = [
@@ -246,14 +247,12 @@ class TodoSuite {
         .catch(() => undefined)
   }).asReadonly();
 
-  constructor(private readonly sanitizer: DomSanitizer) {}
-
   get activeExample(): CodeExample {
     return this.codeExamples.find(item => item.id === this.activeTabId) ?? this.codeExamples[0];
   }
 
   get activeHighlightedCode(): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(highlightCode(this.activeExample.code, 'typescript'));
+    return this.#sanitizer.bypassSecurityTrustHtml(highlightCode(this.activeExample.code, 'typescript'));
   }
 
   selectTab(id: string): void {

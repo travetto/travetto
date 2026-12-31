@@ -55,8 +55,8 @@ export class SiteBlogCommand {
     const markdownFiles = entries.filter(entry => entry.endsWith('.md'));
 
     const posts: (BlogPost & { versionKey: number })[] = [];
-    const decode = this.decodeEntities.bind(this);
-    const toSlug = this.slugify.bind(this);
+    const decode = this.#decodeEntities.bind(this);
+    const toSlug = this.#slugify.bind(this);
 
     let activeState = {
       headings: [] as TocEntry[],
@@ -101,7 +101,7 @@ export class SiteBlogCommand {
       const fullPath = path.join(postsDirectory, fileName);
       const slug = fileName.replace(/\.md$/, '');
       const raw = await fs.readFile(fullPath, 'utf8');
-      const { metadata, body } = this.parseFrontmatter(raw);
+      const { metadata, body } = this.#parseFrontmatter(raw);
 
       let title = metadata.title;
       let content = body;
@@ -125,7 +125,7 @@ export class SiteBlogCommand {
       };
 
       const html = await marked.parse(content);
-      const published = metadata.date || this.readGitDate(fullPath, workspaceRoot) || '';
+      const published = metadata.date || this.#readGitDate(fullPath, workspaceRoot) || '';
       const author = metadata.author || 'ArcSine';
       const tagline = metadata.tagline || '';
 
@@ -137,7 +137,7 @@ export class SiteBlogCommand {
         author,
         headings: activeState.headings,
         html,
-        versionKey: this.parseVersionKey(slug)
+        versionKey: this.#parseVersionKey(slug)
       });
     }
 
@@ -159,7 +159,7 @@ export class SiteBlogCommand {
     console.log(`Built ${payload.length} blog posts -> ${path.relative(workspaceRoot, outputFile)}`);
   }
 
-  private parseFrontmatter(raw: string): FrontmatterResult {
+  #parseFrontmatter(raw: string): FrontmatterResult {
     if (!raw.startsWith('---\n')) {
       return { metadata: {}, body: raw };
     }
@@ -181,7 +181,7 @@ export class SiteBlogCommand {
     return { metadata, body };
   }
 
-  private readGitDate(filePath: string, workspaceRoot: string): string | undefined {
+  #readGitDate(filePath: string, workspaceRoot: string): string | undefined {
     try {
       const result = execFileSync('git', ['log', '--follow', '--diff-filter=A', '--format=%cI', '--', filePath], {
         cwd: workspaceRoot,
@@ -200,7 +200,7 @@ export class SiteBlogCommand {
     }
   }
 
-  private parseVersionKey(slug: string): number {
+  #parseVersionKey(slug: string): number {
     const match = slug.match(/^(\d+)\.(\d+)/);
     if (!match) {
       return -1;
@@ -208,7 +208,7 @@ export class SiteBlogCommand {
     return Number.parseInt(match[1], 10) * 1000 + Number.parseInt(match[2], 10);
   }
 
-  private decodeEntities(text: string): string {
+  #decodeEntities(text: string): string {
     return text
       .replace(/&#39;|&#x27;/gi, "'")
       .replace(/&quot;/gi, '"')
@@ -217,7 +217,7 @@ export class SiteBlogCommand {
       .replace(/&amp;/gi, '&');
   }
 
-  private slugify(text: string): string {
+  #slugify(text: string): string {
     return text
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')

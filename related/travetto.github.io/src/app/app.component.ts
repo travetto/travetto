@@ -15,15 +15,15 @@ export class AppComponent {
   year = new Date().getFullYear();
   preference: ThemePreference = 'system';
 
-  private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  #mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   constructor(router: Router) {
-    this.preference = this.readInitialPreference();
-    this.applyTheme(this.preference);
+    this.preference = this.#readInitialPreference();
+    this.#applyTheme(this.preference);
 
-    this.mediaQuery.addEventListener('change', () => {
+    this.#mediaQuery.addEventListener('change', () => {
       if (this.preference === 'system') {
-        this.applyTheme('system');
+        this.#applyTheme('system');
       }
     });
 
@@ -57,10 +57,10 @@ export class AppComponent {
     const order: ThemePreference[] = ['system', 'light', 'dark'];
     const nextIndex = (order.indexOf(this.preference) + 1) % order.length;
     this.preference = order[nextIndex];
-    this.applyTheme(this.preference);
+    this.#applyTheme(this.preference);
   }
 
-  private readInitialPreference(): ThemePreference {
+  #readInitialPreference(): ThemePreference {
     try {
       const stored = localStorage.getItem('travetto-theme');
       if (stored === 'dark' || stored === 'light') {
@@ -72,9 +72,9 @@ export class AppComponent {
     return 'system';
   }
 
-  private applyTheme(preference: ThemePreference): void {
+  #applyTheme(preference: ThemePreference): void {
     const resolved = preference === 'system'
-      ? (this.mediaQuery.matches ? 'dark' : 'light')
+      ? (this.#mediaQuery.matches ? 'dark' : 'light')
       : preference;
     document.documentElement.setAttribute('data-theme', resolved);
     try {

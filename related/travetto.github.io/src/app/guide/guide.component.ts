@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -13,6 +13,7 @@ type GuideMode = 'manual' | 'ai';
   imports: [RouterLink]
 })
 export class QuickstartGuideComponent {
+  readonly #sanitizer = inject(DomSanitizer);
   mode: GuideMode = 'manual';
   copiedKey = '';
 
@@ -54,10 +55,8 @@ npx trv llm:support:execute --operations project-bootstrap --apply
 npx trv lint --fix`;
   readonly llmPromptSnippet = `Using @travetto/llm-support (or the MCP server via \`npx trv llm:support:mcp\`), bootstrap a new Travetto web API with a Todo model, CRUD controller backed by @travetto/model-sqlite, and a passing unit test suite.`;
 
-  constructor(private readonly sanitizer: DomSanitizer) {}
-
   highlight(code: string, language: SupportedLanguage): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(highlightCode(code, language));
+    return this.#sanitizer.bypassSecurityTrustHtml(highlightCode(code, language));
   }
 
   setMode(mode: GuideMode): void {
