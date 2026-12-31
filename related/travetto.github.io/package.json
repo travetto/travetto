@@ -17,7 +17,10 @@
   },
   "scripts": {
     "ng": "ng",
+    "build:blog": "node scripts/build-blog.mjs",
+    "prestart": "node scripts/build-blog.mjs",
     "start": "ng serve",
+    "prebuild": "node scripts/build-blog.mjs",
     "build": "ng build --configuration=production",
     "test": "ng test",
     "lint": "ng lint",
@@ -41,6 +44,7 @@
     "@angular/compiler-cli": "^22.2.6",
     "@types/node": "^26.6.6",
     "@types/prismjs": "^1.26.6",
+    "marked": "^18.4.5",
     "source-map-explorer": "^2.5.3",
     "ts-node": "~10.9.2",
     "typescript": "~6.0.3"
