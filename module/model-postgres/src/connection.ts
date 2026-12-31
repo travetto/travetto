@@ -52,7 +52,7 @@ export class PostgresConnection extends SQLConnection<PoolClient> {
       }
     }
 
-    ShutdownManager.signal.addEventListener('abort', () => this.pool.end());
+    ShutdownManager.onShutdown(() => this.pool.end());
   }
 
   /**

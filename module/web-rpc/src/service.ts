@@ -61,7 +61,7 @@ export class WebRpcClientGeneratorService {
 
     const factoryOutputFile = path.resolve(config.output, 'factory.ts');
     const factorySourceContents = [
-      `import { ${clientFactory.name} } from './rpc';`,
+      `import { ${clientFactory.name} } from './rpc.js';`,
       ...classes.map(cls => `import type { ${cls.name} } from '${cls.import}';`),
       '',
       `export const factory = ${clientFactory.name}<{`,

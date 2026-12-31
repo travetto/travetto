@@ -239,7 +239,7 @@ export class ElasticsearchModelService
     this.manager = new IndexManager(this.config, this.client);
 
     await ModelStorageUtil.storageInitialization(this.manager);
-    ShutdownManager.signal.addEventListener('abort', () => this.client.close());
+    ShutdownManager.onShutdown(() => this.client.close());
     ModelExpiryUtil.registerCull(this);
   }
 

@@ -249,7 +249,7 @@ export class MongoModelService
       writeConcern: { w: 1 }
     });
     await ModelStorageUtil.storageInitialization(this);
-    ShutdownManager.signal.addEventListener('abort', () => this.client.close());
+    ShutdownManager.onShutdown(() => this.client.close());
     ModelExpiryUtil.registerCull(this);
   }
 

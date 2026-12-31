@@ -2,7 +2,7 @@ import { addMapping, GenMapping, setSourceContent, toEncodedMap } from '@jridgew
 import { eachMapping, originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import MagicString from 'magic-string';
 import * as ts from 'typescript/ast';
-import type * as tss from 'typescript/sync';
+import * as tss from 'typescript/sync';
 
 export interface SourceMapMetadata {
   outputFileName: string;
@@ -47,6 +47,12 @@ const isFunctionLike = (node: ts.Node): node is FunctionLikeNode =>
   ts.isArrowFunction(node);
 
 const LEADING_JSX_PRAGMA_PATTERN = /^\s*(?:\/\*(?:[^*]|\*(?!\/)){0,500}?@jsx[^\n*]{0,200}?\*\/\s*){1,16}/;
+const NODE_MODULE_KINDS = new Set<tss.ModuleKind | undefined>([
+  tss.ModuleKind.Node16,
+  tss.ModuleKind.Node18,
+  tss.ModuleKind.Node20,
+  tss.ModuleKind.NodeNext
+]);
 
 /**
  * Patches transformed AST subtrees onto original source text via MagicString
@@ -85,9 +91,18 @@ export class AstPatcher {
         leadingJsxPragmas && !printedRaw.trimStart().startsWith(leadingJsxPragmas) ? `${leadingJsxPragmas}\n${printedRaw}` : printedRaw;
     }
 
+    // transpileModule does not inspect package.json "type": "module", so Node* module kinds
+    // default to CommonJS emit unless explicitly overridden to ESNext for non-.cts/.cjs files.
+    const transpileOptions: tss.RawCompilerOptions =
+      NODE_MODULE_KINDS.has(compilerOptions.module) &&
+      !originalSourceFile.fileName.endsWith('.cts') &&
+      !originalSourceFile.fileName.endsWith('.cjs')
+        ? { ...compilerOptions, module: tss.ModuleKind.ESNext }
+        : compilerOptions;
+
     const transpiled = api.transpileModule(patchedCode, {
       fileName: originalSourceFile.fileName,
-      compilerOptions
+      compilerOptions: transpileOptions
     });
 
     if (!transpiled.sourceMapText) {

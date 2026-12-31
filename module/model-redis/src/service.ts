@@ -300,7 +300,7 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
     this.client = createClient(this.config.client);
     await this.client.connect();
     await ModelStorageUtil.storageInitialization(this);
-    ShutdownManager.signal.addEventListener('abort', () => this.client.close());
+    ShutdownManager.onShutdown(() => this.client.close());
     for (const cls of ModelRegistryIndex.getClasses()) {
       warnIfIndexedUniqueIndex(this, cls, ModelRegistryIndex.getIndices(cls));
       warnIfNonIndexedIndex(this, cls, ModelRegistryIndex.getIndices(cls));
