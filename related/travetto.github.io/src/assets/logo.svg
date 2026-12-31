@@ -1,16 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <defs>
-    <mask id="travetto-solid-hex">
-      <rect width="512" height="512" fill="#ffffff" />
-      <path
-        fill="#000000"
-        d="M 228.5,193 H 146 v -52 h 220 v 52 H 283.5 V 412 h -55 z"
-      />
-    </mask>
-  </defs>
   <path
-    mask="url(#travetto-solid-hex)"
     fill="#16a34a"
-    d="M 472,384 256,510 40,384 40,128 256,2 472,128 Z"
+    fill-rule="evenodd"
+    d="M 472,384 256,510 40,384 40,128 256,2 472,128 Z M 228.5,193 H 146 v -52 h 220 v 52 H 283.5 V 412 h -55 z"
   />
 </svg>
