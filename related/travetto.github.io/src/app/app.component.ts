@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, NavigationEnd, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-type ThemeMode = 'light' | 'dark';
+type ThemePreference = 'system' | 'light' | 'dark';
 
 @Component({
   selector: 'app-root',
@@ -13,11 +13,19 @@ export class AppComponent {
   title = 'travetto';
   section = '';
   year = new Date().getFullYear();
-  theme: ThemeMode = 'light';
+  preference: ThemePreference = 'system';
+
+  private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   constructor(router: Router) {
-    this.theme = this.readInitialTheme();
-    this.applyTheme(this.theme);
+    this.preference = this.readInitialPreference();
+    this.applyTheme(this.preference);
+
+    this.mediaQuery.addEventListener('change', () => {
+      if (this.preference === 'system') {
+        this.applyTheme('system');
+      }
+    });
 
     router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -35,31 +43,46 @@ export class AppComponent {
     });
   }
 
-  toggleTheme(): void {
-    this.theme = this.theme === 'dark' ? 'light' : 'dark';
-    this.applyTheme(this.theme);
+  get themeLabel(): string {
+    if (this.preference === 'system') {
+      return 'Theme: System (click for Light)';
+    }
+    if (this.preference === 'light') {
+      return 'Theme: Light (click for Dark)';
+    }
+    return 'Theme: Dark (click for System)';
   }
 
-  private readInitialTheme(): ThemeMode {
+  toggleTheme(): void {
+    const order: ThemePreference[] = ['system', 'light', 'dark'];
+    const nextIndex = (order.indexOf(this.preference) + 1) % order.length;
+    this.preference = order[nextIndex];
+    this.applyTheme(this.preference);
+  }
+
+  private readInitialPreference(): ThemePreference {
     try {
-      const attribute = document.documentElement.getAttribute('data-theme');
-      if (attribute === 'dark' || attribute === 'light') {
-        return attribute;
-      }
       const stored = localStorage.getItem('travetto-theme');
       if (stored === 'dark' || stored === 'light') {
         return stored;
       }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     } catch {
-      return 'light';
+      // Ignore storage errors in restricted contexts
     }
+    return 'system';
   }
 
-  private applyTheme(mode: ThemeMode): void {
-    document.documentElement.setAttribute('data-theme', mode);
+  private applyTheme(preference: ThemePreference): void {
+    const resolved = preference === 'system'
+      ? (this.mediaQuery.matches ? 'dark' : 'light')
+      : preference;
+    document.documentElement.setAttribute('data-theme', resolved);
     try {
-      localStorage.setItem('travetto-theme', mode);
+      if (preference === 'system') {
+        localStorage.removeItem('travetto-theme');
+      } else {
+        localStorage.setItem('travetto-theme', preference);
+      }
     } catch {
       // Ignore storage errors in restricted contexts
     }
