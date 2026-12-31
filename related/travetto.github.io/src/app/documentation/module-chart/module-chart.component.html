@@ -1,20 +1,19 @@
 <div class="module-grid">
-  @for (page of pages; track page.path) {
+  @for (group of groups; track group.title) {
     <article class="module-card">
       <h3>
-        @if (page.loadComponent) {
-          <a [routerLink]="['/', 'docs', page.path]">{{ page.title }}</a>
+        @if (group.titlePath) {
+          <a [routerLink]="['/', 'docs', group.titlePath]">{{ group.title }}</a>
         } @else {
-          {{ page.title }}
+          {{ group.title }}
         }
       </h3>
-      @if (page.subs && page.subs.length) {
-        <div class="module-links">
-          @for (sub of page.subs; track sub.path) {
-            <a class="module-pill" [routerLink]="['/', 'docs', sub.path]">{{ sub.title }}</a>
-          }
-        </div>
-      }
+      <p>{{ group.description }}</p>
+      <div class="module-links">
+        @for (item of group.links; track item.path) {
+          <a class="module-pill" [routerLink]="['/', 'docs', item.path]">{{ item.label }}</a>
+        }
+      </div>
     </article>
   }
 </div>

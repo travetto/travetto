@@ -1,19 +1,19 @@
 :host {
   display: block;
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0 2.5rem;
 }
 
 .module-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.15rem;
 }
 
 .module-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem 1.35rem;
+  gap: 0.5rem;
+  padding: 1.4rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -21,7 +21,7 @@
 }
 
 .module-card h3 {
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 600;
   margin: 0;
   color: var(--color-text);
@@ -36,17 +36,26 @@
   color: var(--color-accent);
 }
 
+.module-card p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .module-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
 }
 
 .module-pill {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  padding: 0.24rem 0.6rem;
+  padding: 0.22rem 0.55rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface-muted);
