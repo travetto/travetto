@@ -33,6 +33,71 @@ interface FrontmatterResult {
   body: string;
 }
 
+function parseFrontmatter(raw: string): FrontmatterResult {
+  if (!raw.startsWith('---\n')) {
+    return { metadata: {}, body: raw };
+  }
+  const endIndex = raw.indexOf('\n---', 4);
+  if (endIndex === -1) {
+    return { metadata: {}, body: raw };
+  }
+  const headerBlock = raw.slice(4, endIndex);
+  const body = raw.slice(endIndex + 4).replace(/^\r?\n/, '');
+  const metadata: Record<string, string> = {};
+  for (const line of headerBlock.split(/\r?\n/)) {
+    const colonIndex = line.indexOf(':');
+    if (colonIndex > 0) {
+      const key = line.slice(0, colonIndex).trim();
+      const value = line.slice(colonIndex + 1).trim().replace(/^['"]|['"]$/g, '');
+      metadata[key] = value;
+    }
+  }
+  return { metadata, body };
+}
+
+function readGitDate(filePath: string, workspaceRoot: string): string | undefined {
+  try {
+    const result = execFileSync('git', ['log', '--follow', '--diff-filter=A', '--format=%cI', '--', filePath], {
+      cwd: workspaceRoot,
+      encoding: 'utf8'
+    }).trim();
+    if (result) {
+      return result.split('\n').pop();
+    }
+    const fallback = execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
+      cwd: workspaceRoot,
+      encoding: 'utf8'
+    }).trim();
+    return fallback || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseVersionKey(slug: string): number {
+  const match = slug.match(/^(\d+)\.(\d+)/);
+  if (!match) {
+    return -1;
+  }
+  return Number.parseInt(match[1], 10) * 1000 + Number.parseInt(match[2], 10);
+}
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 /**
  * Compile release blog markdown posts into JSON assets for the Travetto website
  */
@@ -55,8 +120,6 @@ export class SiteBlogCommand {
     const markdownFiles = entries.filter(entry => entry.endsWith('.md'));
 
     const posts: (BlogPost & { versionKey: number })[] = [];
-    const decode = this.#decodeEntities.bind(this);
-    const toSlug = this.#slugify.bind(this);
 
     let activeState = {
       headings: [] as TocEntry[],
@@ -68,8 +131,8 @@ export class SiteBlogCommand {
       renderer: {
         heading({ tokens, depth }) {
           const innerHtml = this.parser.parseInline(tokens);
-          const plainText = decode(innerHtml.replace(/<[^>]+>/g, '').trim());
-          const baseSlug = toSlug(plainText) || `section-${activeState.headings.length + 1}`;
+          const plainText = decodeEntities(innerHtml.replace(/<[^>]+>/g, '').trim());
+          const baseSlug = slugify(plainText) || `section-${activeState.headings.length + 1}`;
           let id = baseSlug;
           let suffix = 2;
           while (activeState.usedIds.has(id)) {
@@ -101,7 +164,7 @@ export class SiteBlogCommand {
       const fullPath = path.join(postsDirectory, fileName);
       const slug = fileName.replace(/\.md$/, '');
       const raw = await fs.readFile(fullPath, 'utf8');
-      const { metadata, body } = this.#parseFrontmatter(raw);
+      const { metadata, body } = parseFrontmatter(raw);
 
       let title = metadata.title;
       let content = body;
@@ -125,7 +188,7 @@ export class SiteBlogCommand {
       };
 
       const html = await marked.parse(content);
-      const published = metadata.date || this.#readGitDate(fullPath, workspaceRoot) || '';
+      const published = metadata.date || readGitDate(fullPath, workspaceRoot) || '';
       const author = metadata.author || 'ArcSine';
       const tagline = metadata.tagline || '';
 
@@ -137,7 +200,7 @@ export class SiteBlogCommand {
         author,
         headings: activeState.headings,
         html,
-        versionKey: this.#parseVersionKey(slug)
+        versionKey: parseVersionKey(slug)
       });
     }
 
@@ -157,70 +220,5 @@ export class SiteBlogCommand {
     }
 
     console.log(`Built ${payload.length} blog posts -> ${path.relative(workspaceRoot, outputFile)}`);
-  }
-
-  #parseFrontmatter(raw: string): FrontmatterResult {
-    if (!raw.startsWith('---\n')) {
-      return { metadata: {}, body: raw };
-    }
-    const endIndex = raw.indexOf('\n---', 4);
-    if (endIndex === -1) {
-      return { metadata: {}, body: raw };
-    }
-    const headerBlock = raw.slice(4, endIndex);
-    const body = raw.slice(endIndex + 4).replace(/^\r?\n/, '');
-    const metadata: Record<string, string> = {};
-    for (const line of headerBlock.split(/\r?\n/)) {
-      const colonIndex = line.indexOf(':');
-      if (colonIndex > 0) {
-        const key = line.slice(0, colonIndex).trim();
-        const value = line.slice(colonIndex + 1).trim().replace(/^['"]|['"]$/g, '');
-        metadata[key] = value;
-      }
-    }
-    return { metadata, body };
-  }
-
-  #readGitDate(filePath: string, workspaceRoot: string): string | undefined {
-    try {
-      const result = execFileSync('git', ['log', '--follow', '--diff-filter=A', '--format=%cI', '--', filePath], {
-        cwd: workspaceRoot,
-        encoding: 'utf8'
-      }).trim();
-      if (result) {
-        return result.split('\n').pop();
-      }
-      const fallback = execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
-        cwd: workspaceRoot,
-        encoding: 'utf8'
-      }).trim();
-      return fallback || undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  #parseVersionKey(slug: string): number {
-    const match = slug.match(/^(\d+)\.(\d+)/);
-    if (!match) {
-      return -1;
-    }
-    return Number.parseInt(match[1], 10) * 1000 + Number.parseInt(match[2], 10);
-  }
-
-  #decodeEntities(text: string): string {
-    return text
-      .replace(/&#39;|&#x27;/gi, "'")
-      .replace(/&quot;/gi, '"')
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/&amp;/gi, '&');
-  }
-
-  #slugify(text: string): string {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
   }
 }

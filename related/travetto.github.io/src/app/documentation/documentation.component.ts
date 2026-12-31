@@ -12,6 +12,18 @@ interface SidebarGroup {
   items: { path: string; title: string }[];
 }
 
+function buildGroups(pages: typeof PAGES): SidebarGroup[] {
+  return pages.map((page: PageEntry) => ({
+    path: page.path,
+    title: page.title,
+    overviewPath: page.loadComponent ? page.path : undefined,
+    items: (page.subs ?? []).map(sub => ({
+      path: sub.path,
+      title: sub.title
+    }))
+  }));
+}
+
 @Component({
   selector: 'app-documentation',
   styleUrls: ['./documentation.component.css'],
@@ -20,7 +32,7 @@ interface SidebarGroup {
   imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
 export class DocumentationComponent {
-  readonly groups: SidebarGroup[] = this.#buildGroups(PAGES);
+  readonly groups: SidebarGroup[] = buildGroups(PAGES);
   filterQuery = '';
 
   get filteredGroups(): SidebarGroup[] {
@@ -49,17 +61,5 @@ export class DocumentationComponent {
   onFilterInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.filterQuery = target.value;
-  }
-
-  #buildGroups(pages: typeof PAGES): SidebarGroup[] {
-    return pages.map((page: PageEntry) => ({
-      path: page.path,
-      title: page.title,
-      overviewPath: page.loadComponent ? page.path : undefined,
-      items: (page.subs ?? []).map(sub => ({
-        path: sub.path,
-        title: sub.title
-      }))
-    }));
   }
 }
