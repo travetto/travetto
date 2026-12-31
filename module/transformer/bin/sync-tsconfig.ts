@@ -23,6 +23,7 @@ type TsconfigOptions = {
 
 const WORKSPACE_IMPORT_PATTERN = /(?:from|import\s*\(|import)\s*['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/g;
 const PACKAGE_SOURCE_PATTERNS = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
+const ROOT_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, 'DOC.tsx'];
 const TEST_AND_DOCUMENT_PATTERNS = ['test/**/*.ts', 'test/**/*.tsx', 'doc/**/*.ts', 'doc/**/*.tsx', 'DOC.tsx'];
 const ALL_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PATTERNS];
 const SCAN_EXCLUDE_PATTERNS = ['**/fixtures/**', '**/resources/**'];
@@ -228,7 +229,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   }
 
   const rootProjectTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.root.json');
-  const rootEntries = await collectGlob(PACKAGE_SOURCE_PATTERNS, workspaceRoot);
+  const rootEntries = await collectGlob(ROOT_SOURCE_PATTERNS, workspaceRoot);
   const rootDependencies = rootEntries.length > 0 ? await resolveDependencies(workspaceRoot, rootEntries, [], modulesByName, '') : [];
   for (const dependency of rootDependencies) {
     referencedNames.add(dependency.name);
@@ -313,7 +314,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
         fromDirectory: workspaceRoot,
         baseTsconfigPath,
         compilerOptions: { composite: true },
-        include: PACKAGE_SOURCE_PATTERNS,
+        include: ROOT_SOURCE_PATTERNS,
         references: toReferences(workspaceRoot, rootDependencies)
       })
     );

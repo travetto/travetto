@@ -20,4 +20,57 @@ The framework relies up five key principles:
 Every module within the framework follows the overarching philosophy. For the most part each module is as isolated as possible. The modules are stacked vertically to generally indicate dependencies. The only exception is for common libraries, which are unrelated.
 
 
-![Module Layout](./doc/images/modules.png)
+- [**Authentication** (`@travetto/auth`)](./module/auth) — Authentication support for the Travetto framework
+- [**Authentication Model** (`@travetto/auth-model`)](./module/auth-model) — Authentication model support for the Travetto framework
+- [**Auth Session** (`@travetto/auth-session`)](./module/auth-session) — Session provider for the travetto auth module.
+- [**Web Auth** (`@travetto/auth-web`)](./module/auth-web) — Web authentication integration support for the Travetto framework
+- [**Web Auth OIDC** (`@travetto/auth-web-oidc`)](./module/auth-web-oidc) — OpenID Connect web authentication integration for the Travetto framework using openid-client v6
+- [**Web Auth Session** (`@travetto/auth-web-session`)](./module/auth-web-session) — Web authentication session integration support for the Travetto framework
+- [**Caching** (`@travetto/cache`)](./module/cache) — Caching functionality with decorators for declarative use.
+- [**Command Line Interface** (`@travetto/cli`)](./module/cli) — CLI infrastructure for Travetto framework
+- [**Compiler** (`@travetto/compiler`)](./module/compiler) — The compiler infrastructure for the Travetto framework
+- [**Configuration** (`@travetto/config`)](./module/config) — Configuration support
+- [**Async Context** (`@travetto/context`)](./module/context) — Async-aware state management, maintaining context across asynchronous calls.
+- [**Dependency Injection** (`@travetto/di`)](./module/di) — Dependency registration/management and injection support.
+- [**Documentation** (`@travetto/doc`)](./module/doc) — Documentation support for the Travetto framework
+- [**Email** (`@travetto/email`)](./module/email) — Email transmission module.
+- [**Email Compilation Support** (`@travetto/email-compiler`)](./module/email-compiler) — Email compiling module
+- [**Email Inky Templates** (`@travetto/email-inky`)](./module/email-inky) — Email Inky templating module
+- [**Email Nodemailer Support** (`@travetto/email-nodemailer`)](./module/email-nodemailer) — Email transmission module.
+- [**Image** (`@travetto/image`)](./module/image) — Image support, resizing, and optimization
+- [**Lint Support** (`@travetto/lint`)](./module/lint) — Linting and Formatting integration for Travetto
+- [**LLM Support** (`@travetto/llm-support`)](./module/llm-support) — Task-oriented synthesized LLM guidance for Travetto modules.
+- [**Logging** (`@travetto/log`)](./module/log) — Logging framework that integrates at the console.log level.
+- [**Manifest** (`@travetto/manifest`)](./module/manifest) — Support for project indexing, manifesting, along with file watching
+- [**Data Modeling Support** (`@travetto/model`)](./module/model) — Datastore abstraction for core operations.
+- [**DynamoDB Model Support** (`@travetto/model-dynamodb`)](./module/model-dynamodb) — DynamoDB backing for the travetto model module.
+- [**Elasticsearch Model Source** (`@travetto/model-elasticsearch`)](./module/model-elasticsearch) — Elasticsearch backing for the travetto model module, with real-time modeling support for Elasticsearch mappings.
+- [**File Model Support** (`@travetto/model-file`)](./module/model-file) — File system backing for the travetto model module.
+- [**Firestore Model Support** (`@travetto/model-firestore`)](./module/model-firestore) — Firestore backing for the travetto model module.
+- [**Data Model Indexing Support** (`@travetto/model-indexed`)](./module/model-indexed) — Basic indexing support for model sources that support it.
+- [**Memory Model Support** (`@travetto/model-memory`)](./module/model-memory) — Memory backing for the travetto model module.
+- [**MongoDB Model Support** (`@travetto/model-mongo`)](./module/model-mongo) — Mongo backing for the travetto model module.
+- [**MySQL Model Service** (`@travetto/model-mysql`)](./module/model-mysql) — MySQL backing for the travetto model module, with real-time modeling support for SQL schemas.
+- [**PostgreSQL Model Service** (`@travetto/model-postgres`)](./module/model-postgres) — PostgreSQL backing for the travetto model module, with real-time modeling support for SQL schemas.
+- [**Data Model Querying** (`@travetto/model-query`)](./module/model-query) — Datastore abstraction for advanced query support.
+- [**Data Model Query Language** (`@travetto/model-query-language`)](./module/model-query-language) — Datastore query language.
+- [**Redis Model Support** (`@travetto/model-redis`)](./module/model-redis) — Redis backing for the travetto model module.
+- [**S3 Model Support** (`@travetto/model-s3`)](./module/model-s3) — S3 backing for the travetto model module.
+- [**SQL Model Service** (`@travetto/model-sql`)](./module/model-sql) — SQL backing for the travetto model module, with real-time modeling support for SQL schemas.
+- [**SQLite Model Service** (`@travetto/model-sqlite`)](./module/model-sqlite) — SQLite backing for the travetto model module, with real-time modeling support for SQL schemas.
+- [**OpenAPI Specification** (`@travetto/openapi`)](./module/openapi) — OpenAPI integration support for the Travetto framework
+- [**Pack** (`@travetto/pack`)](./module/pack) — Code packing utilities
+- [**Repo** (`@travetto/repo`)](./module/repo) — Monorepo utilities
+- [**Runtime** (`@travetto/runtime`)](./module/runtime) — Runtime for travetto applications.
+- [**Schema** (`@travetto/schema`)](./module/schema) — Data type registry for runtime validation, reflection and binding.
+- [**Schema Faker** (`@travetto/schema-faker`)](./module/schema-faker) — Data generation for schema-registered objects.
+- [**Terminal** (`@travetto/terminal`)](./module/terminal) — General terminal support
+- [**Testing** (`@travetto/test`)](./module/test) — Declarative test framework
+- [**Transformation** (`@travetto/transformer`)](./module/transformer) — Functionality for AST transformations, with transformer registration, and general utils
+- [**Watch** (`@travetto/watch`)](./module/watch) — File system watching for Travetto workspaces and compiled outputs
+- [**Web API** (`@travetto/web`)](./module/web) — Declarative support for creating Web Applications
+- [**Web AWS Lambda** (`@travetto/web-aws-lambda`)](./module/web-aws-lambda) — Web APIs entry point support for AWS Lambdas.
+- [**Web HTTP Server Support** (`@travetto/web-http`)](./module/web-http) — Web HTTP Server Support
+- [**Web RPC Support** (`@travetto/web-rpc`)](./module/web-rpc) — RPC support for a Web Application
+- [**Web Upload Support** (`@travetto/web-upload`)](./module/web-upload) — Provides integration between the travetto asset and web module.
+- [**Worker** (`@travetto/worker`)](./module/worker) — Process management utilities, with a focus on inter-process communication

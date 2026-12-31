@@ -1,5 +1,16 @@
 /** @jsxImportSource @travetto/doc/support */
-import { c, d } from '@travetto/doc';
+import { c, d, module as modules } from '@travetto/doc';
+
+function buildModuleList(): string {
+  return Object.entries(modules)
+    .filter(([name]) => name !== '@travetto/todo-app')
+    .map(([name, info]) => {
+      const folder = name.split('/')[1];
+      const suffix = info.description ? ` — ${info.description}` : '';
+      return `- [**${info.displayName}** (\`${name}\`)](./module/${folder})${suffix}`;
+    })
+    .join('\n');
+}
 
 export const text = (
   <>
@@ -52,5 +63,5 @@ export const wrap = {
 
 ${content}
 
-![Module Layout](./doc/images/modules.png)`
+${buildModuleList()}`
 };
