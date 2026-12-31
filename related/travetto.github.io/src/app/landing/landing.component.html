@@ -112,11 +112,21 @@
 
     <div class="ecosystem-grid">
       @for (card of ecosystem; track card.title) {
-        <a class="eco-card" [routerLink]="card.link.split('/')">
-          <span class="eco-tag">{{ card.tag }}</span>
-          <h3>{{ card.title }}</h3>
+        <article class="eco-card">
+          <h3>
+            @if (card.titleLink) {
+              <a [routerLink]="card.titleLink">{{ card.title }}</a>
+            } @else {
+              {{ card.title }}
+            }
+          </h3>
           <p>{{ card.description }}</p>
-        </a>
+          <div class="eco-links">
+            @for (item of card.links; track item.label) {
+              <a class="eco-link" [routerLink]="item.link">{{ item.label }}</a>
+            }
+          </div>
+        </article>
       }
     </div>
   </div>

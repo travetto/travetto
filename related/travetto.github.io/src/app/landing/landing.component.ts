@@ -17,11 +17,16 @@ interface FeaturePillar {
   description: string;
 }
 
+interface EcosystemLink {
+  label: string;
+  link: string[];
+}
+
 interface EcosystemCard {
   title: string;
   description: string;
-  link: string;
-  tag: string;
+  titleLink?: string[];
+  links: EcosystemLink[];
 }
 
 @Component({
@@ -166,40 +171,64 @@ class TodoSuite {
 
   readonly ecosystem: EcosystemCard[] = [
     {
-      tag: 'HTTP / RPC / OpenAPI',
       title: 'Web & APIs',
+      titleLink: ['/docs', 'web'],
       description: 'Declarative controllers, typed request binding, middleware, RPC clients, and automatic OpenAPI generation.',
-      link: '/docs/web'
+      links: [
+        { label: 'HTTP', link: ['/docs', 'web-http'] },
+        { label: 'RPC', link: ['/docs', 'web-rpc'] },
+        { label: 'OpenAPI', link: ['/docs', 'openapi'] }
+      ]
     },
     {
-      tag: 'SQL · Redis · DynamoDB · Firestore',
       title: 'Models & Storage',
+      titleLink: ['/docs', 'model'],
       description: 'Unified CRUD, query, and indexing contracts backed by pluggable adapters for local dev and production.',
-      link: '/docs/model'
+      links: [
+        { label: 'SQL', link: ['/docs', 'model-sql'] },
+        { label: 'Mongo', link: ['/docs', 'model-mongo'] },
+        { label: 'Redis', link: ['/docs', 'model-redis'] },
+        { label: 'DynamoDB', link: ['/docs', 'model-dynamodb'] }
+      ]
     },
     {
-      tag: 'OIDC · Sessions · Passport',
       title: 'Auth & Security',
+      titleLink: ['/docs', 'auth'],
       description: 'Composable identity verification and session-backed auth wired cleanly into your web layer.',
-      link: '/docs/auth'
+      links: [
+        { label: 'Web Auth', link: ['/docs', 'auth-web'] },
+        { label: 'OIDC', link: ['/docs', 'auth-web-oidc'] },
+        { label: 'Sessions', link: ['/docs', 'auth-web-session'] }
+      ]
     },
     {
-      tag: 'Core Architecture',
       title: 'DI & Configuration',
+      titleLink: ['/docs', 'di'],
       description: 'Lightweight dependency injection and schema-validated configuration classes resolved from env or YAML.',
-      link: '/docs/di'
+      links: [
+        { label: 'DI', link: ['/docs', 'di'] },
+        { label: 'Config', link: ['/docs', 'config'] },
+        { label: 'Schema', link: ['/docs', 'schema'] }
+      ]
     },
     {
-      tag: 'Typed CLI Apps · Test · Pack',
       title: 'CLI & Tooling',
+      titleLink: ['/docs', 'cli'],
       description: 'Build schema-validated CLI applications with @CliCommand(), plus dev servers, watch tests, linting, Docker, and Lambda packaging.',
-      link: '/docs/cli'
+      links: [
+        { label: 'CLI', link: ['/docs', 'cli'] },
+        { label: 'Test', link: ['/docs', 'test'] },
+        { label: 'Pack', link: ['/docs', 'pack'] }
+      ]
     },
     {
-      tag: 'MCP · Guided Workflows',
       title: 'LLM & VS Code Support',
+      titleLink: ['/docs', 'llm-support'],
       description: 'Plan-first scaffolding via @travetto/llm-support and an MCP server, paired with first-class VS Code integration.',
-      link: '/docs/tools/llm-support'
+      links: [
+        { label: 'LLM Support', link: ['/docs', 'llm-support'] },
+        { label: 'VS Code Plugin', link: ['/docs', 'vscode-plugin'] }
+      ]
     }
   ];
 
