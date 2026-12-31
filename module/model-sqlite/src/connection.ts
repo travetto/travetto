@@ -150,7 +150,7 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
       { max: 1 }
     );
 
-    ShutdownManager.signal.addEventListener('abort', () => this.#pool.clear());
+    ShutdownManager.onShutdown(() => this.#pool.clear());
   }
 
   /**

@@ -294,7 +294,7 @@ export class DynamoDBModelService
   async initializeClient(): Promise<void> {
     this.client = new DynamoDB({ ...this.config.client });
     await ModelStorageUtil.storageInitialization(this);
-    ShutdownManager.signal.addEventListener('abort', async () => this.client.destroy());
+    ShutdownManager.onShutdown(async () => this.client.destroy());
   }
 
   // Storage

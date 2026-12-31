@@ -148,7 +148,7 @@ export class FirestoreModelService implements ModelCrudSupport, ModelBulkSupport
   @PostConstruct()
   async initializeClient(): Promise<void> {
     this.client = new Firestore({ ...this.config, useBigInt: true });
-    ShutdownManager.signal.addEventListener('abort', () => this.client.terminate());
+    ShutdownManager.onShutdown(() => this.client.terminate());
   }
 
   // Storage

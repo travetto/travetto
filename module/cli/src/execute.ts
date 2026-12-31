@@ -19,7 +19,7 @@ export class ExecutionManager {
     }
 
     // Wait 50ms to allow stdout to flush on shutdown
-    ShutdownManager.signal.addEventListener('abort', () => Util.blockingTimeout(50));
+    ShutdownManager.onShutdown(() => Util.blockingTimeout(50));
     await instance.main(...args);
   }
 

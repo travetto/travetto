@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
-import busboy from '@fastify/busboy';
+import { Busboy } from '@fastify/busboy';
 
 import {
   AsyncQueue,
@@ -71,7 +71,7 @@ export class WebUploadUtil {
       const largestMax = fileMaxes.length ? Math.max(...fileMaxes) : config.maxSize;
       const queue = new AsyncQueue<UploadItem>();
 
-      const uploadHandler = busboy({
+      const uploadHandler = Busboy({
         headers: {
           'content-type': request.headers.get('Content-Type')!,
           'content-disposition': request.headers.get('Content-Disposition')!,

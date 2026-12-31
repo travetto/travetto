@@ -15,14 +15,14 @@ export type ShutdownReason = (typeof MAPPING)[number][0];
 const REASON_TO_CODE = new Map<ShutdownReason, readonly number[]>(MAPPING);
 const CODE_TO_REASON = new Map<number, ShutdownReason>(MAPPING.flatMap(([k, codes]) => codes.map(code => [code, k])));
 
-type Handler = (event: Event) => unknown;
+type Handler = () => unknown;
 type ShutdownEvent = { reason?: ShutdownReason; mode?: 'exit' | 'interrupt' };
 
 const isShutdownEvent = hasProperty<ShutdownEvent>('type', 'shutdown');
 
 const wrapped = async (handler: Handler): Promise<void> => {
   try {
-    await handler(new Event('abort'));
+    await handler();
   } catch (err) {
     console.error('Error during shutdown handler', err);
   }
@@ -37,12 +37,6 @@ export class ShutdownManager {
   static #controller = new AbortController();
 
   static {
-    this.#controller.signal.addEventListener = (_: 'abort', listener: Handler): void => {
-      this.#registered.add(listener);
-    };
-    this.#controller.signal.removeEventListener = (_: 'abort', listener: Handler): void => {
-      this.#registered.delete(listener);
-    };
     try {
       process
         .on('message', event => {
@@ -55,6 +49,14 @@ export class ShutdownManager {
 
   static get signal(): AbortSignal {
     return this.#controller.signal;
+  }
+
+  /** Register a handler to be awaited during graceful shutdown */
+  static onShutdown(handler: Handler): () => void {
+    this.#registered.add(handler);
+    return () => {
+      this.#registered.delete(handler);
+    };
   }
 
   /** Disable SIGINT interrupt handling */

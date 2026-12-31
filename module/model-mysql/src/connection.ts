@@ -48,7 +48,7 @@ export class MysqlConnection extends SQLConnection<PoolConnection> {
       ...this.config.options
     }).promise();
 
-    ShutdownManager.signal.addEventListener('abort', () => this.pool.end());
+    ShutdownManager.onShutdown(() => this.pool.end());
   }
 
   getContext<T extends ModelType>(modelClass: Class<T>): TableContext<T> {

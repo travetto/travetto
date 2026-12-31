@@ -68,10 +68,10 @@ export class TerminalWriter {
     if (output.isTTY) {
       if (on && !this.#cleanup) {
         const exit = (): Promise<void> => this.reset().commit(false);
-        ShutdownManager.signal.addEventListener('abort', exit);
+        const unregister = ShutdownManager.onShutdown(exit);
         process.on('exit', exit);
         this.#cleanup = (): undefined => {
-          ShutdownManager.signal.removeEventListener('abort', exit);
+          unregister();
           process.off('exit', exit);
         };
       } else if (!on) {

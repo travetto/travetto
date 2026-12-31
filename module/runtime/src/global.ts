@@ -36,18 +36,6 @@ declare global {
   }
 }
 
-declare module 'buffer' {
-  /**
-   * @concrete node:buffer#Blob
-   */
-  interface Blob {}
-
-  /**
-   * @concrete node:buffer#File
-   */
-  interface File {}
-}
-
 declare module 'node:buffer' {
   /**
    * @concrete node:buffer#Blob
@@ -60,14 +48,14 @@ declare module 'node:buffer' {
   interface File {}
 }
 
-declare module 'stream' {
+declare module 'node:stream' {
   /**
    * @concrete node:stream#Readable
    */
   interface Readable {}
 }
 
-declare module 'stream/web' {
+declare module 'node:stream/web' {
   /**
    * @concrete node:stream/web#ReadableStream
    */
