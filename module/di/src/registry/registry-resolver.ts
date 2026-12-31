@@ -136,11 +136,20 @@ export class DependencyRegistryResolver {
 
     let config: InjectableCandidate;
 
+    const primary = this.#primaryByCandidateType.get(candidateType);
+    if (primary) {
+      const primaryQualifier = primary.qualifier ?? getDefaultQualifier(primary.candidateType);
+      if (!qualifier || qualifier === primaryQualifier) {
+        return {
+          candidate: castTo(primary),
+          qualifier: primaryQualifier,
+          target: primary.target ?? primary.candidateType
+        };
+      }
+    }
+
     if (qualifier && qualifiers.has(qualifier)) {
       config = qualifiers.get(qualifier)!;
-    } else if (!qualifier && this.#primaryByCandidateType.has(candidateType)) {
-      config = this.#primaryByCandidateType.get(candidateType)!;
-      qualifier = config.qualifier ?? getDefaultQualifier(config.candidateType);
     } else {
       qualifier ??= this.#resolveQualifier(candidateType, resolution);
 
