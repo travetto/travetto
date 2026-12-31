@@ -43,9 +43,17 @@ function findPackage(base: string, pred: (_p?: Pkg) => boolean): Pkg {
 const WORKSPACE_FILES = PACKAGE_MANAGERS.map(x => x.workspaceFile!).filter(Boolean);
 const LOCK_FILES = PACKAGE_MANAGERS.map(item => item.lock);
 
+/** Check if a pnpm workspace file defines a packages key */
+function hasWorkspaceFilePackages(workspaceFile: string): boolean {
+  return existsSync(workspaceFile) && /^packages:/m.test(readFileSync(workspaceFile, 'utf8'));
+}
+
 /** Check if a package root represents a monorepo workspace */
 function isWorkspaceRoot(pkg?: Pkg): boolean {
-  return !!pkg?.workspaces || (!!pkg && WORKSPACE_FILES.some(file => existsSync(path.resolve(pkg.path, file))));
+  return (
+    !!pkg?.workspaces?.length ||
+    (!!pkg && WORKSPACE_FILES.some(file => hasWorkspaceFilePackages(path.resolve(pkg.path, file))))
+  );
 }
 
 /** Resolve package manager for a workspace root */

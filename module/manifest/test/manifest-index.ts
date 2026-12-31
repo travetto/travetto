@@ -857,4 +857,40 @@ class ManifestIndexCommandTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyPnpmWorkspacePackagesDetection() {
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'pnpm-ctx-test-'));
+    try {
+      const standaloneDirectory = path.resolve(tempDirectory, 'standalone');
+      const monoDirectory = path.resolve(tempDirectory, 'mono');
+
+      await fs.promises.mkdir(standaloneDirectory, { recursive: true });
+      await fs.promises.mkdir(monoDirectory, { recursive: true });
+
+      await fs.promises.writeFile(
+        path.join(standaloneDirectory, 'package.json'),
+        JSON.stringify({ name: 'standalone-pnpm', type: 'module' })
+      );
+      await fs.promises.writeFile(path.join(standaloneDirectory, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+      await fs.promises.writeFile(
+        path.join(standaloneDirectory, 'pnpm-workspace.yaml'),
+        'onlyBuiltDependencies:\n  - esbuild\n'
+      );
+
+      await fs.promises.writeFile(path.join(monoDirectory, 'package.json'), JSON.stringify({ name: 'mono-pnpm', type: 'module' }));
+      await fs.promises.writeFile(path.join(monoDirectory, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+      await fs.promises.writeFile(path.join(monoDirectory, 'pnpm-workspace.yaml'), 'packages:\n  - "module/*"\n');
+
+      const standaloneContext = getManifestContext(standaloneDirectory);
+      assert.strictEqual(standaloneContext.workspace.mono, false);
+      assert.strictEqual(standaloneContext.workspace.manager, 'pnpm');
+
+      const monoContext = getManifestContext(monoDirectory);
+      assert.strictEqual(monoContext.workspace.mono, true);
+      assert.strictEqual(monoContext.workspace.manager, 'pnpm');
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }
