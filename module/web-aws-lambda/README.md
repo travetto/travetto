@@ -47,7 +47,7 @@ Options:
   -s, --sourcemap                            Bundle source maps (default: false)
   -i, --includeSources                       Include source with source maps (default: false)
   -x, --ejectFile <string>                   Eject commands to file
-  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  -r, --rolldownConfiguration <string>       Rolldown configuration file (default: "@travetto/pack/support/rolldown/build.ts")
   --envFile <string>                         Env Flag File Name (default: ".env")
   --manifestFile <string>                    Manifest File Name (default: "manifest.json")
   -w, --includeWorkspaceResources            Include workspace resources (default: false)

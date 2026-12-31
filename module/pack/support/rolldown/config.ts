@@ -5,7 +5,7 @@ import type { OutputOptions } from 'rolldown';
 import { type ManifestModule } from '@travetto/manifest';
 import { EnvProp, Runtime, RuntimeIndex } from '@travetto/runtime';
 
-import type { CoreRollupConfig } from '../../src/types.ts';
+import type { CoreRolldownConfig } from '../../src/types.ts';
 
 function getFilesFromModule(module: ManifestModule): string[] {
   return [
@@ -64,7 +64,7 @@ export function getMinifyConfig(): OutputOptions['minify'] {
   };
 }
 
-export function getCoreConfig(): CoreRollupConfig {
+export function getCoreConfig(): CoreRolldownConfig {
   const output = getOutput();
   const entry = getEntry();
   const files = getFiles(entry);

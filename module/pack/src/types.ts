@@ -16,7 +16,7 @@ export type CommonPackConfig = {
   disablePrototype?: boolean;
 
   // Bundle
-  rollupConfiguration: string;
+  rolldownConfiguration: string;
   entryPoint: string;
   nodeFlags: string[];
   entryArguments: string[];
@@ -66,7 +66,7 @@ export type ShellCommandProvider = {
 export type DockerPackFactory = (config: DockerPackConfig) => string | Promise<string>;
 export type DockerPackFactoryModule = { factory: DockerPackFactory };
 
-export type CoreRollupConfig = {
+export type CoreRolldownConfig = {
   output: OutputOptions;
   entry: string;
   files: string[];

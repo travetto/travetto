@@ -48,7 +48,7 @@ export class PackOperation {
   }
 
   /**
-   * Invoke bundler (rollup) to produce output in workspace folder
+   * Invoke bundler (rolldown) to produce output in workspace folder
    */
   static async *bundle(config: CommonPackConfig): AsyncIterable<string[]> {
     const manifest = await ManifestUtil.ensureManifest();
@@ -62,7 +62,7 @@ export class PackOperation {
       process.argv0,
       RuntimeIndex.resolvePackageCommand('rolldown', 'rolldown', '@travetto/pack'),
       '-c',
-      RuntimeIndex.resolveFileImport(config.rollupConfiguration)
+      RuntimeIndex.resolveFileImport(config.rolldownConfiguration)
     ];
 
     const entryPointFile = path.relative(cwd, RuntimeIndex.getFromImport(config.entryPoint)!.outputFilePath);

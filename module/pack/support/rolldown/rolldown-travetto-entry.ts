@@ -5,11 +5,11 @@ import type { Plugin } from 'rolldown';
 import { ManifestModuleUtil } from '@travetto/manifest';
 import { RuntimeIndex } from '@travetto/runtime';
 
-import type { CoreRollupConfig } from '../../src/types.ts';
+import type { CoreRolldownConfig } from '../../src/types.ts';
 
 export const GLOBAL_IMPORT = '__trv_imp';
 
-export function travettoEntryPlugin(config: CoreRollupConfig): Plugin {
+export function travettoEntryPlugin(config: CoreRolldownConfig): Plugin {
   const imports = config.files.flatMap(file => {
     const entry = RuntimeIndex.getEntry(file);
     const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file;
