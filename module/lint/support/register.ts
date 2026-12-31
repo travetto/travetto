@@ -11,12 +11,14 @@ const VSCODE_SETTINGS_DEFAULTS: Record<string, unknown> = {
 };
 const OXLINT_CONFIG_CONTENT = `
 import { oxlintConfig } from '@travetto/lint/support/oxlint.js';
+
 export default oxlintConfig({
   // Override here
 });
 `.trimStart();
 const OXFMT_CONFIG_CONTENT = `
 import { oxfmtConfig } from '@travetto/lint/support/oxfmt.js';
+
 export default oxfmtConfig({
   // Override here
 });
