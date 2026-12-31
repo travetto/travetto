@@ -171,8 +171,8 @@ export class DependencyRegistryIndex implements RegistryIndex {
   /**
    * Actually construct an instance while resolving the dependencies
    */
-  async construct<T>(candidateType: Class<T>, qualifier: symbol): Promise<T> {
-    const { candidate } = this.#resolver.resolveCandidate(candidateType, qualifier);
+  async construct<T>(candidateType: Class<T>, qualifier: symbol, resolvedCandidate?: InjectableCandidate<T>): Promise<T> {
+    const candidate = resolvedCandidate ?? this.#resolver.resolveCandidate(candidateType, qualifier).candidate;
     const { candidateType: targetType } = candidate;
     const params = await this.fetchDependencyParameters(candidate);
     const instance = await candidate.factory(...params);
@@ -199,10 +199,12 @@ export class DependencyRegistryIndex implements RegistryIndex {
    * Get or create the instance
    */
   async getInstance<T>(candidateType: Class<T>, requestedQualifier?: symbol, resolution?: ResolutionType): Promise<T> {
-    const { target, qualifier } = this.#resolver.resolveCandidate(candidateType, requestedQualifier, resolution);
+    const { candidate, target, qualifier } = this.#resolver.resolveCandidate(candidateType, requestedQualifier, resolution);
 
     return castTo(
-      this.#instancePromises.getOrInsert(target, new Map()).getOrInsertComputed(qualifier, () => this.construct(target, qualifier))
+      this.#instancePromises
+        .getOrInsert(target, new Map())
+        .getOrInsertComputed(qualifier, () => this.construct(target, qualifier, candidate))
     );
   }
 }

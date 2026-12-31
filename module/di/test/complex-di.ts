@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 
-import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
+import { DependencyRegistryIndex, getDefaultQualifier, Injectable, InjectableFactory } from '@travetto/di';
 import { asFull, toConcrete, Registry } from '@travetto/runtime';
 import { BeforeEach, Suite, Test } from '@travetto/test';
+
+import { DependencyRegistryResolver } from '../src/registry/registry-resolver.ts';
 
 @Injectable()
 abstract class Common {}
@@ -95,7 +97,11 @@ class ComplexDiTest {
 
   @Test()
   async commonWithPrimary() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithPrimary)) instanceof SubCommonWithPrimaryA);
+    const primary = await DependencyRegistryIndex.getInstance(CommonWithPrimary);
+    assert(primary instanceof SubCommonWithPrimaryA);
+    const qualified = await DependencyRegistryIndex.getInstance(CommonWithPrimary, getDefaultQualifier(SubCommonWithPrimaryA));
+    assert.strictEqual(primary, qualified);
+    assert.strictEqual(DependencyRegistryIndex.getCandidates(CommonWithPrimary).length, 2);
   }
 
   @Test()
@@ -115,6 +121,41 @@ class ComplexDiTest {
 
   @Test()
   async primaryTargetFactory() {
-    assert.ok(!!(await DependencyRegistryIndex.getInstance(toConcrete<PrimaryTargetInterface>())));
+    const instance = await DependencyRegistryIndex.getInstance(toConcrete<PrimaryTargetInterface>());
+    assert.strictEqual(instance.name, 'primary');
+    assert.strictEqual(DependencyRegistryIndex.getCandidates(toConcrete<PrimaryTargetInterface>()).length, 1);
+  }
+
+  @Test()
+  async duplicatePrimaryThrows() {
+    class DuplicateBase {}
+    class DuplicateA extends DuplicateBase {}
+    class DuplicateB extends DuplicateBase {}
+
+    const resolver = new DependencyRegistryResolver();
+    resolver.registerClass(
+      {
+        class: DuplicateA,
+        method: 'constructor',
+        factory: () => new DuplicateA(),
+        candidateType: DuplicateA,
+        primary: true
+      },
+      DuplicateBase
+    );
+    assert.throws(
+      () =>
+        resolver.registerClass(
+          {
+            class: DuplicateB,
+            method: 'constructor',
+            factory: () => new DuplicateB(),
+            candidateType: DuplicateB,
+            primary: true
+          },
+          DuplicateBase
+        ),
+      /multiple primary/i
+    );
   }
 }
