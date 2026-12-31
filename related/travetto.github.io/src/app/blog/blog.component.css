@@ -94,9 +94,56 @@
   gap: 0.5rem;
   font-size: 0.875rem;
   color: var(--color-text-muted);
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.15rem;
   border-bottom: 1px solid var(--color-border);
+}
+
+.post-toc {
+  margin: 0 0 1.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.toc-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.post-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.post-toc li.nested {
+  padding-left: 0.9rem;
+}
+
+.post-toc button {
+  background: none;
+  border: none;
+  padding: 0.15rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+
+.post-toc button:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
 }
 
 .reader ::ng-deep .content {

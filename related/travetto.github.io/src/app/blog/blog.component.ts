@@ -18,6 +18,18 @@ interface Post {
   url: string;
 }
 
+interface TocEntry {
+  id: string;
+  text: string;
+  level: number;
+}
+
+interface ParsedPost {
+  post: Post;
+  html: string;
+  headings: TocEntry[];
+}
+
 @Component({
   selector: 'app-blog',
   imports: [DatePipe],
@@ -45,15 +57,29 @@ interface Post {
   </aside>
 
   <main class="reader">
-    @if (activePost(); as post) {
+    @if (activePost(); as parsed) {
       <article class="documentation">
-        <h1>{{ post.title }}</h1>
+        <h1>{{ parsed.post.title }}</h1>
         <div class="meta">
-          <span>{{ post.published | date }}</span>
+          <span>{{ parsed.post.published | date }}</span>
           <span aria-hidden="true">&middot;</span>
-          <span>{{ post.author.displayName }}</span>
+          <span>{{ parsed.post.author.displayName }}</span>
         </div>
-        <div class="content" [innerHTML]="post.content"></div>
+
+        @if (parsed.headings.length >= 2) {
+          <nav class="post-toc" aria-label="On this page">
+            <div class="toc-label">On this page</div>
+            <ul>
+              @for (entry of parsed.headings; track entry.id) {
+                <li [class.nested]="entry.level === 3">
+                  <button type="button" (click)="scrollToHeading(entry.id)">{{ entry.text }}</button>
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+
+        <div class="content" [innerHTML]="parsed.html"></div>
       </article>
     } @else if (posts.isLoading()) {
       <div class="loading-skeleton">
@@ -85,16 +111,61 @@ export class BlogComponent {
         .then<Post[]>(data => data.items ?? [])
   }).asReadonly();
 
-  readonly activePost = computed(() => {
+  readonly activePost = computed<ParsedPost | undefined>(() => {
     const items = this.posts.value();
     if (!items || items.length === 0) {
       return undefined;
     }
-    return items[this.selectedIndex()] ?? items[0];
+    const post = items[this.selectedIndex()] ?? items[0];
+    return this.parsePostContent(post);
   });
 
   selectPost(index: number): void {
     this.selectedIndex.set(index);
     document.body.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  scrollToHeading(id: string): void {
+    const target = document.getElementById(id);
+    if (target) {
+      const top = target.getBoundingClientRect().top + document.body.scrollTop - 84;
+      document.body.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+
+  private parsePostContent(post: Post): ParsedPost {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(post.content, 'text/html');
+    const headings: TocEntry[] = [];
+    const usedIds = new Set<string>();
+
+    doc.querySelectorAll('h2, h3').forEach((heading, index) => {
+      const text = heading.textContent?.trim() ?? '';
+      if (!text) {
+        return;
+      }
+      const baseSlug = text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || `section-${index + 1}`;
+      let id = heading.id || baseSlug;
+      let suffix = 2;
+      while (usedIds.has(id)) {
+        id = `${baseSlug}-${suffix++}`;
+      }
+      usedIds.add(id);
+      heading.id = id;
+      headings.push({
+        id,
+        text,
+        level: heading.tagName === 'H3' ? 3 : 2
+      });
+    });
+
+    return {
+      post,
+      html: doc.body.innerHTML,
+      headings
+    };
   }
 }
