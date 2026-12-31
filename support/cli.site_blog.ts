@@ -109,12 +109,15 @@ export class SiteBlogCommand {
   /** Output directory for generated blog JSON files */
   output = 'related/travetto.github.io/src/assets/blog';
 
+  /** Output file for generated latest blog post TypeScript module */
+  latestOutput = 'related/travetto.github.io/src/app/blog/gen/latest.ts';
+
   async main(): Promise<void> {
     const workspaceRoot = Runtime.workspace.path;
     const postsDirectory = path.resolve(workspaceRoot, this.source);
     const outputDirectory = path.resolve(workspaceRoot, this.output);
     const outputFile = path.join(outputDirectory, 'posts.json');
-    const latestOutputFile = path.join(outputDirectory, 'latest.json');
+    const latestOutputFile = path.resolve(workspaceRoot, this.latestOutput);
 
     const entries = await fs.readdir(postsDirectory);
     const markdownFiles = entries.filter(entry => entry.endsWith('.md'));
@@ -216,7 +219,12 @@ export class SiteBlogCommand {
     await fs.writeFile(outputFile, JSON.stringify(payload), 'utf8');
     if (payload.length > 0) {
       const { slug, title, tagline, published } = payload[0];
-      await fs.writeFile(latestOutputFile, JSON.stringify({ slug, title, tagline, published }), 'utf8');
+      await fs.mkdir(path.dirname(latestOutputFile), { recursive: true });
+      await fs.writeFile(
+        latestOutputFile,
+        `export const LATEST_BLOG_POST = ${JSON.stringify({ slug, title, tagline, published }, undefined, 2)};\n`,
+        'utf8'
+      );
     }
 
     console.log(`Built ${payload.length} blog posts -> ${path.relative(workspaceRoot, outputFile)}`);

@@ -1,15 +1,9 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
+import { LATEST_BLOG_POST } from '../blog/gen/latest';
 import { highlightCode } from '../highlight';
-
-interface LatestBlogPost {
-  slug: string;
-  title: string;
-  tagline: string;
-  published: string;
-}
 
 interface CodeExample {
   id: string;
@@ -240,12 +234,7 @@ class TodoSuite {
     }
   ];
 
-  readonly latestPost = resource({
-    loader: (): Promise<LatestBlogPost | undefined> =>
-      fetch('/assets/blog/latest.json')
-        .then(response => (response.ok ? (response.json() as Promise<LatestBlogPost>) : undefined))
-        .catch(() => undefined)
-  }).asReadonly();
+  readonly latestPost = LATEST_BLOG_POST;
 
   get activeExample(): CodeExample {
     return this.codeExamples.find(item => item.id === this.activeTabId) ?? this.codeExamples[0];

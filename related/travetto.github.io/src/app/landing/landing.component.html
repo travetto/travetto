@@ -1,13 +1,9 @@
 <section class="hero">
   <div class="container hero-inner">
-    <div class="release-slot">
-      @if (latestPost.value(); as latest) {
-        <a class="release-pill" [routerLink]="['/blog']">
-          <span class="pill-dot"></span>
-          <span>{{ latest.tagline || latest.title }} &rarr;</span>
-        </a>
-      }
-    </div>
+    <a class="release-pill" [routerLink]="['/blog']">
+      <span class="pill-dot"></span>
+      <span>{{ latestPost.tagline || latestPost.title }} &rarr;</span>
+    </a>
 
     <h1>Build Node.js apps<br>from your types.</h1>
     <p class="hero-lead">
