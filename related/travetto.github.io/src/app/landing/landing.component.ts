@@ -1,8 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, resource } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { highlightCode } from '../highlight';
+
+interface LatestBlogPost {
+  slug: string;
+  title: string;
+  tagline: string;
+  published: string;
+}
 
 interface CodeExample {
   id: string;
@@ -231,6 +238,13 @@ class TodoSuite {
       ]
     }
   ];
+
+  readonly latestPost = resource({
+    loader: (): Promise<LatestBlogPost | undefined> =>
+      fetch('/assets/blog/latest.json')
+        .then(response => (response.ok ? (response.json() as Promise<LatestBlogPost>) : undefined))
+        .catch(() => undefined)
+  }).asReadonly();
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 

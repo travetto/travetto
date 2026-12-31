@@ -14,6 +14,7 @@ const siteRoot = path.resolve(scriptDirectory, '..');
 const postsDirectory = path.resolve(siteRoot, '../../notes/release/posts');
 const outputDirectory = path.resolve(siteRoot, 'src/assets/blog');
 const outputFile = path.join(outputDirectory, 'posts.json');
+const latestOutputFile = path.join(outputDirectory, 'latest.json');
 
 function parseFrontmatter(raw) {
   if (!raw.startsWith('---\n')) {
@@ -145,11 +146,13 @@ async function buildBlog() {
 
     const html = await marked.parse(content);
     const published = metadata.date || readGitDate(fullPath) || '';
-    const author = metadata.author || 'Timothy Soehnlin';
+    const author = metadata.author || 'ArcSine';
+    const tagline = metadata.tagline || '';
 
     posts.push({
       slug,
       title,
+      tagline,
       published,
       author,
       headings,
@@ -168,6 +171,10 @@ async function buildBlog() {
   const payload = posts.map(({ versionKey: _ignored, ...rest }) => rest);
   await fs.mkdir(outputDirectory, { recursive: true });
   await fs.writeFile(outputFile, JSON.stringify(payload), 'utf8');
+  if (payload.length > 0) {
+    const { slug, title, tagline, published } = payload[0];
+    await fs.writeFile(latestOutputFile, JSON.stringify({ slug, title, tagline, published }), 'utf8');
+  }
   console.log(`Built ${payload.length} blog posts -> ${path.relative(siteRoot, outputFile)}`);
 }
 

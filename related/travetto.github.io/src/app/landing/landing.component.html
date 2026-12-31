@@ -1,11 +1,15 @@
 <section class="hero">
   <div class="container hero-inner">
-    <a class="release-pill" [routerLink]="['/blog']">
-      <span class="pill-dot"></span>
-      <span>v9.0 is out</span>
-      <span class="pill-sep">&middot;</span>
-      <span class="pill-detail">TypeScript 7.1 support &rarr;</span>
-    </a>
+    @if (latestPost.value(); as latest) {
+      <a class="release-pill" [routerLink]="['/blog']">
+        <span class="pill-dot"></span>
+        <span>{{ latest.title }}</span>
+        @if (latest.tagline) {
+          <span class="pill-sep">&middot;</span>
+          <span class="pill-detail">{{ latest.tagline }} &rarr;</span>
+        }
+      </a>
+    }
 
     <h1>Build Node.js apps<br>from your types.</h1>
     <p class="hero-lead">
