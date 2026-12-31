@@ -35,64 +35,68 @@ interface ParsedPost {
   selector: 'app-blog',
   imports: [DatePipe],
   template: `
-<div class="blog-layout">
-  <aside class="post-list" aria-label="Blog posts">
-    <div class="list-label">Recent Posts</div>
-    @if (posts.isLoading()) {
-      <p class="status-text">Loading posts&hellip;</p>
-    } @else if (posts.error()) {
-      <p class="status-text">Unable to load posts.</p>
-    } @else {
-      @for (post of posts.value() ?? []; track post.id; let index = $index) {
-        <button
-          type="button"
-          class="post-nav-item"
-          [class.active]="index === selectedIndex()"
-          (click)="selectPost(index)"
-        >
-          <span class="post-nav-title">{{ post.title }}</span>
-          <span class="post-nav-date">{{ post.published | date }}</span>
-        </button>
+<div class="side-layout">
+  <aside class="side-nav" aria-label="Blog posts">
+    <div class="side-nav-inner">
+      <div class="side-nav-label first">Recent Posts</div>
+      @if (posts.isLoading()) {
+        <p class="status-text">Loading posts&hellip;</p>
+      } @else if (posts.error()) {
+        <p class="status-text">Unable to load posts.</p>
+      } @else {
+        @for (post of posts.value() ?? []; track post.id; let index = $index) {
+          <button
+            type="button"
+            class="side-nav-item post-nav-item"
+            [class.active]="index === selectedIndex()"
+            (click)="selectPost(index)"
+          >
+            <span class="post-nav-title">{{ post.title }}</span>
+            <span class="post-nav-date">{{ post.published | date }}</span>
+          </button>
+        }
       }
-    }
+    </div>
   </aside>
 
-  <main class="reader">
-    @if (activePost(); as parsed) {
-      <article class="documentation">
-        <h1>{{ parsed.post.title }}</h1>
-        <div class="meta">
-          <span>{{ parsed.post.published | date }}</span>
-          <span aria-hidden="true">&middot;</span>
-          <span>{{ parsed.post.author.displayName }}</span>
+  <main class="side-content">
+    <div class="documentation blog-article">
+      @if (activePost(); as parsed) {
+        <article>
+          <h1>{{ parsed.post.title }}</h1>
+          <div class="meta">
+            <span>{{ parsed.post.published | date }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ parsed.post.author.displayName }}</span>
+          </div>
+
+          @if (parsed.headings.length >= 2) {
+            <nav class="post-toc" aria-label="On this page">
+              <div class="toc-label">On this page</div>
+              <ul>
+                @for (entry of parsed.headings; track entry.id) {
+                  <li [class.nested]="entry.level === 3">
+                    <a [href]="'#' + entry.id" (click)="scrollToHeading($event, entry.id)">{{ entry.text }}</a>
+                  </li>
+                }
+              </ul>
+            </nav>
+          }
+
+          <div class="content" [innerHTML]="parsed.html"></div>
+        </article>
+      } @else if (posts.isLoading()) {
+        <div class="loading-skeleton">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line meta"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
         </div>
-
-        @if (parsed.headings.length >= 2) {
-          <nav class="post-toc" aria-label="On this page">
-            <div class="toc-label">On this page</div>
-            <ul>
-              @for (entry of parsed.headings; track entry.id) {
-                <li [class.nested]="entry.level === 3">
-                  <a [href]="'#' + entry.id" (click)="scrollToHeading($event, entry.id)">{{ entry.text }}</a>
-                </li>
-              }
-            </ul>
-          </nav>
-        }
-
-        <div class="content" [innerHTML]="parsed.html"></div>
-      </article>
-    } @else if (posts.isLoading()) {
-      <div class="loading-skeleton">
-        <div class="skeleton-line title"></div>
-        <div class="skeleton-line meta"></div>
-        <div class="skeleton-line"></div>
-        <div class="skeleton-line"></div>
-        <div class="skeleton-line short"></div>
-      </div>
-    } @else if (posts.error()) {
-      <p class="status-text">Could not load blog posts right now. Please try again later.</p>
-    }
+      } @else if (posts.error()) {
+        <p class="status-text">Could not load blog posts right now. Please try again later.</p>
+      }
+    </div>
   </main>
 </div>
 `,

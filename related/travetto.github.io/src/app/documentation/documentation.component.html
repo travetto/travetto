@@ -1,48 +1,50 @@
-<aside class="docs-sidebar" aria-label="Documentation navigation">
-  <div class="sidebar-inner">
-    <div class="filter-wrap">
-      <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
-      <input
-        type="search"
-        class="sidebar-filter"
-        placeholder="Filter modules..."
-        [value]="filterQuery"
-        (input)="onFilterInput($event)"
-        aria-label="Filter documentation modules"
-      />
-    </div>
-
-    @if (!filterQuery.trim() || 'overview'.includes(filterQuery.trim().toLowerCase())) {
-      <a class="nav-item overview-link" [routerLink]="['/docs', 'overview']" routerLinkActive="active">Overview</a>
-    }
-
-    @for (group of filteredGroups; track group.path) {
-      <div class="nav-group">
-        <div class="section-label">{{ group.title }}</div>
-        @if (group.overviewPath) {
-          <a
-            class="nav-item"
-            [routerLink]="['/docs', group.overviewPath]"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
-            {{ group.title }} Overview
-          </a>
-        }
-        @for (item of group.items; track item.path) {
-          <a class="nav-item" [routerLink]="['/docs', item.path]" routerLinkActive="active">{{ item.title }}</a>
-        }
+<div class="side-layout">
+  <aside class="side-nav" aria-label="Documentation navigation">
+    <div class="side-nav-inner">
+      <div class="filter-wrap">
+        <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="search"
+          class="sidebar-filter"
+          placeholder="Filter modules..."
+          [value]="filterQuery"
+          (input)="onFilterInput($event)"
+          aria-label="Filter documentation modules"
+        />
       </div>
-    } @empty {
-      <p class="empty-state">No modules match "{{ filterQuery }}"</p>
-    }
-  </div>
-</aside>
-<div class="router-outlet">
-  <div class="documentation">
-    <router-outlet></router-outlet>
+
+      @if (!filterQuery.trim() || 'overview'.includes(filterQuery.trim().toLowerCase())) {
+        <a class="side-nav-item overview-link" [routerLink]="['/docs', 'overview']" routerLinkActive="active">Overview</a>
+      }
+
+      @for (group of filteredGroups; track group.path) {
+        <div class="nav-group">
+          <div class="side-nav-label">{{ group.title }}</div>
+          @if (group.overviewPath) {
+            <a
+              class="side-nav-item"
+              [routerLink]="['/docs', group.overviewPath]"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              {{ group.title }} Overview
+            </a>
+          }
+          @for (item of group.items; track item.path) {
+            <a class="side-nav-item" [routerLink]="['/docs', item.path]" routerLinkActive="active">{{ item.title }}</a>
+          }
+        </div>
+      } @empty {
+        <p class="empty-state">No modules match "{{ filterQuery }}"</p>
+      }
+    </div>
+  </aside>
+  <div class="side-content">
+    <div class="documentation">
+      <router-outlet></router-outlet>
+    </div>
   </div>
 </div>
