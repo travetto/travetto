@@ -24,9 +24,7 @@
     "build": "ng build --configuration=production",
     "test": "ng test",
     "lint": "ng lint",
-    "e2e": "ng e2e",
-    "predeploy": "rm -rf dist/ && mkdir -p src/assets/images/vscode-plugin/ && cp -r ../vscode-plugin/images/* src/assets/images/vscode-plugin/ && ng build -c production",
-    "deploy": "./deploy.sh"
+    "e2e": "ng e2e"
   },
   "dependencies": {
     "@angular/common": "^22.2.6",

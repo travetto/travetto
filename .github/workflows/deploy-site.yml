@@ -1,0 +1,68 @@
+name: Deploy Website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - related/travetto.github.io/**
+      - related/vscode-plugin/images/**
+      - notes/release/posts/**
+      - support/cli.site_blog.ts
+      - .github/workflows/deploy-site.yml
+  workflow_dispatch: {}
+
+env:
+  MAX_AGE: 31557600
+  S3_ROOT: travetto-website
+  DISTRIBUTION_ID: E340S3PX1SNG1Y
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: pnpm/setup@v3
+        with:
+          version: ^12
+          runtime: node@26
+          cache: true
+          
+      - name: Build
+        run: pnpm trvc -b
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Install website dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: related/travetto.github.io
+
+      - name: Copy VS Code plugin images
+        run: |
+          mkdir -p related/travetto.github.io/src/assets/images/vscode-plugin
+          cp -r related/vscode-plugin/images/* related/travetto.github.io/src/assets/images/vscode-plugin/
+
+      - name: Build website
+        run: pnpm run build
+        working-directory: related/travetto.github.io
+
+      - name: Copy Static Files to S3
+        run: |
+          aws s3 sync --delete --exclude index.html --metadata-directive REPLACE --cache-control 'public,max-age=${{ env.MAX_AGE }}' dist/browser s3://${{ env.S3_ROOT }}
+          aws s3 sync --exclude '*' --include index.html dist/browser s3://${{ env.S3_ROOT }}
+        working-directory: related/travetto.github.io
+
+      - name: Invalidate Distribution Cache
+        run: aws cloudfront create-invalidation --distribution-id ${{ env.DISTRIBUTION_ID }} --paths '/*'
