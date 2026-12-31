@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-query-language",
-  "version": "9.0.0-alpha.8",
+  "version": "9.0.0-rc.0",
   "description": "Datastore query language.",
   "keywords": [
     "datastore",

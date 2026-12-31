@@ -1,6 +1,6 @@
 {
   "name": "@travetto/lint",
-  "version": "9.0.0-alpha.8",
+  "version": "9.0.0-rc.0",
   "description": "Linting and Formatting integration for Travetto",
   "keywords": [
     "cspell",
