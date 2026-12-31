@@ -14,13 +14,17 @@ export function travettoEntryPlugin(config: CoreRolldownConfig): Plugin {
     const entry = RuntimeIndex.getEntry(file);
     const specifier = entry ? ManifestModuleUtil.withOutputExtension(entry.import) : file;
     const keys = specifier.endsWith('/index.js') ? [specifier.replace('/index.js', ''), specifier] : [specifier];
-    return keys.map(key => ({ key, file }));
+    const folder = entry ? ManifestModuleUtil.getFolderKey(entry.moduleFile) : undefined;
+    const sideEffectOnly = folder === '$index' || folder === 'src';
+    return keys.map(key => ({ key, file, sideEffectOnly }));
   });
 
   const importer = `
 function trvImp(path) {
   switch (path) {
-${imports.map(({ key, file }) => `    case '${key}': return import('${file}')`).join('\n')}
+${imports
+  .map(({ key, file, sideEffectOnly }) => `    case '${key}': return import('${file}')${sideEffectOnly ? '.then(() => {})' : ''}`)
+  .join('\n')}
     default: return import(path); // Fall back for built-ins
   }
 }
