@@ -1,6 +1,6 @@
 {
   "name": "@travetto/web-upload",
-  "version": "9.0.0-rc.1",
+  "version": "9.0.0-rc.2",
   "private": false,
   "description": "Provides integration between the travetto asset and web module.",
   "keywords": [

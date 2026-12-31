@@ -1,6 +1,6 @@
 {
   "name": "@travetto/email-inky",
-  "version": "9.0.0-rc.1",
+  "version": "9.0.0-rc.2",
   "description": "Email Inky templating module",
   "keywords": [
     "email",

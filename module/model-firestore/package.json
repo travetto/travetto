@@ -1,6 +1,6 @@
 {
   "name": "@travetto/model-firestore",
-  "version": "9.0.0-rc.1",
+  "version": "9.0.0-rc.2",
   "private": false,
   "description": "Firestore backing for the travetto model module.",
   "keywords": [
