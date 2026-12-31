@@ -3,11 +3,7 @@
     @if (latestPost.value(); as latest) {
       <a class="release-pill" [routerLink]="['/blog']">
         <span class="pill-dot"></span>
-        <span>{{ latest.title }}</span>
-        @if (latest.tagline) {
-          <span class="pill-sep">&middot;</span>
-          <span class="pill-detail">{{ latest.tagline }} &rarr;</span>
-        }
+        <span>{{ latest.tagline || latest.title }} &rarr;</span>
       </a>
     }
 
