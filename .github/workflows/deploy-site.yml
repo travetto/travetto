@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - related/travetto.github.io/**
+      - related/website/**
       - related/vscode-plugin/images/**
       - notes/release/posts/**
       - support/cli.site_blog.ts
@@ -47,22 +47,22 @@ jobs:
 
       - name: Install website dependencies
         run: pnpm install --frozen-lockfile
-        working-directory: related/travetto.github.io
+        working-directory: related/website
 
       - name: Copy VS Code plugin images
         run: |
-          mkdir -p related/travetto.github.io/src/assets/images/vscode-plugin
-          cp -r related/vscode-plugin/images/* related/travetto.github.io/src/assets/images/vscode-plugin/
+          mkdir -p related/website/src/assets/images/vscode-plugin
+          cp -r related/vscode-plugin/images/* related/website/src/assets/images/vscode-plugin/
 
       - name: Build website
         run: pnpm run build
-        working-directory: related/travetto.github.io
+        working-directory: related/website
 
       - name: Copy Static Files to S3
         run: |
           aws s3 sync --delete --exclude index.html --metadata-directive REPLACE --cache-control 'public,max-age=${{ env.MAX_AGE }}' dist/browser s3://${{ env.S3_ROOT }}
           aws s3 sync --exclude '*' --include index.html dist/browser s3://${{ env.S3_ROOT }}
-        working-directory: related/travetto.github.io
+        working-directory: related/website
 
       - name: Invalidate Distribution Cache
         run: aws cloudfront create-invalidation --distribution-id ${{ env.DISTRIBUTION_ID }} --paths '/*'

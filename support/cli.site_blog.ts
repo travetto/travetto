@@ -119,10 +119,10 @@ export class SiteBlogCommand {
   source = 'notes/release/posts';
 
   /** Output directory for generated blog JSON files */
-  output = 'related/travetto.github.io/src/assets/blog';
+  output = 'related/website/src/assets/blog';
 
   /** Output file for generated latest blog post TypeScript module */
-  latestOutput = 'related/travetto.github.io/src/app/blog/gen/latest.ts';
+  latestOutput = 'related/website/src/app/blog/gen/latest.ts';
 
   async main(): Promise<void> {
     const workspaceRoot = Runtime.workspace.path;

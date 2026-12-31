@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { Runtime } from '@travetto/runtime';
 
-const page = (file: string): string => path.resolve(Runtime.mainSourcePath, '..', 'travetto.github.io/src', file);
+const page = (file: string): string => path.resolve(Runtime.mainSourcePath, '..', 'website/src', file);
 
 export async function hook(rendered: Record<string, string>): Promise<void> {
   const moduleName = 'vscode-plugin';

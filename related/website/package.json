@@ -1,5 +1,5 @@
 {
-  "name": "travetto.github.io",
+  "name": "website",
   "version": "0.0.0",
   "keywords": [
     "travetto",
@@ -13,7 +13,7 @@
   },
   "repository": {
     "url": "https://github.com/travetto/travetto.git",
-    "directory": "related/travetto.github.io"
+    "directory": "related/website"
   },
   "scripts": {
     "ng": "ng",

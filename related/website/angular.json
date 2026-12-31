@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "travetto.github.io": {
+    "website": {
       "root": "",
       "sourceRoot": "src",
       "projectType": "application",
@@ -71,10 +71,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "travetto.github.io:build:production"
+              "buildTarget": "website:build:production"
             },
             "development": {
-              "buildTarget": "travetto.github.io:build:development"
+              "buildTarget": "website:build:development"
             }
           },
           "defaultConfiguration": "development"

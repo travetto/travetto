@@ -6,8 +6,8 @@
   "files.watcherExclude": {
     "**/.git/**": true,
     "**/node_modules/**": true,
-    "**/travetto.github.io/.angular/**": true,
+    "**/website/.angular/**": true,
     ".trv/**": true,
-    "**/travetto.github.io/node_modules/**": true
+    "**/website/node_modules/**": true
   }
 }

@@ -3,7 +3,7 @@
 ## Toolchain & Workflow
 - **Compiler (`trvc`)**: Never invoke `tsc` directly. Run `npx trvc -b` for one-shot incremental builds, `npx trvc -w` for watch mode, `npx trvc --clean` to clear compiled outputs and caches, and `npx trvc -b --noEmit` to type-check without emitting. Local `trv <cmd>` requires an existing build unless `TRV_AUTO_BUILD=true` is set (`CI`, `pack`, `pack:*`, `lint`, `lint:*`, and `test` auto-build by default; set `TRV_AUTO_BUILD=false` to opt out).
 - **Linting**: Always run `npx trv lint --fix` as a final step after making code changes.
-- **Documentation Generation**: Run `npx trv repo:exec -- trv doc` when updating documentation so both module docs and website docs (`related/travetto.github.io`) are generated.
+- **Documentation Generation**: Run `npx trv repo:exec -- trv doc` when updating documentation so both module docs and website docs (`related/website`) are generated.
 - **Barrel Exports**: Keep `index.ts` files updated when adding or removing source files.
 - **Generated & Archived Files**: Never manually edit generated outputs (such as `openapi.yml`) or modify files in `archived/`.
 

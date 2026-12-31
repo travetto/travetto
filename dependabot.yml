@@ -6,6 +6,6 @@ updates:
       - '**/*' # If you use globstar to find nested subdirectories recursively
     exclude-paths:
       - 'archived/**'
-      - 'related/travetto.github.io/**'
+      - 'related/website/**'
     schedule:
       - interval: 'weekly'

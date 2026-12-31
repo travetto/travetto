@@ -2,7 +2,7 @@
 <!-- Please modify https://github.com/travetto/travetto/tree/main/DOC.tsx and execute "pnpm trv doc" to rebuild -->
 
 <h1>
-  <sub><img src="./doc/images/logo.png" height="40"></sub>
+  <sub><img src="./related/website/src/assets/logo.png" height="40"></sub>
   The Travetto Framework
 </h1>
 
