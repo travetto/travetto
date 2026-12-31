@@ -158,9 +158,9 @@ class TodoSuite {
     },
     {
       id: 'ast',
-      title: 'AST-driven TypeScript',
+      title: 'Type-driven contracts',
       description:
-        'Compile-time type capture powers runtime validation, OpenAPI specs, DI wiring, and CLI flag parsing with zero duplicate metadata.'
+        'Your TypeScript types act as the single source of truth for runtime validation, OpenAPI specs, DI wiring, and CLI flag parsing with zero duplicate metadata.'
     }
   ];
 
