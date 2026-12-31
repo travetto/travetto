@@ -3,7 +3,7 @@ import { InjectableFactory } from '@travetto/di';
 import type { WebHttpConfig, WebHttpServer, WebServerHandle } from '@travetto/web-http';
 
 class Config {
-  @InjectableFactory({ primary: true })
+  @InjectableFactory()
   static target(config: WebHttpConfig, configService: ConfigurationService): WebHttpServer {
     return {
       async serve(): Promise<WebServerHandle> {

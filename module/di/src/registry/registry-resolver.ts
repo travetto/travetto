@@ -2,7 +2,7 @@ import { type Class, castTo } from '@travetto/runtime';
 import { SchemaRegistryIndex, UnknownType } from '@travetto/schema';
 
 import { InjectionError } from '../error.ts';
-import { getDefaultQualifier, type InjectableCandidate, PrimaryCandidateSymbol, type ResolutionType } from '../types.ts';
+import { getDefaultQualifier, type InjectableCandidate, type ResolutionType } from '../types.ts';
 
 type Resolved<T> = { candidate: InjectableCandidate<T>; qualifier: symbol; target: Class };
 
@@ -21,38 +21,28 @@ export class DependencyRegistryResolver {
    */
   #byCandidateType = new Map<Class, Map<symbol, InjectableCandidate>>();
 
-  /**
-   * Maps from inbound class file) to the candidates
-   */
-  #byContainerType = new Map<Class, Map<symbol, InjectableCandidate>>();
-
   #resolveQualifier<T>(type: Class<T>, resolution?: ResolutionType): symbol | undefined {
     const qualifiers = this.#byCandidateType.get(type) ?? new Map<symbol, InjectableCandidate>();
 
     const resolved = [...qualifiers.keys()];
 
-    // If primary found
-    if (qualifiers.has(PrimaryCandidateSymbol)) {
-      return PrimaryCandidateSymbol;
-    } else {
-      const filtered = resolved.filter(qualifier => !!qualifier).filter(qualifier => this.#defaultSymbols.has(qualifier));
-      // If there is only one default symbol
-      if (filtered.length === 1) {
-        return filtered[0];
-      } else if (filtered.length > 1) {
-        // If dealing with sub types, prioritize exact matches
-        const exact = this.getCandidateEntries(type)
-          .map(([_, candidate]) => candidate)
-          .filter(candidate => candidate.candidateType === type);
+    const filtered = resolved.filter(qualifier => !!qualifier).filter(qualifier => this.#defaultSymbols.has(qualifier));
+    // If there is only one default symbol
+    if (filtered.length === 1) {
+      return filtered[0];
+    } else if (filtered.length > 1) {
+      // If dealing with sub types, prioritize exact matches
+      const exact = this.getCandidateEntries(type)
+        .map(([_, candidate]) => candidate)
+        .filter(candidate => candidate.candidateType === type);
 
-        if (exact.length === 1) {
-          return exact[0].qualifier;
+      if (exact.length === 1) {
+        return exact[0].qualifier;
+      } else {
+        if (resolution === 'any') {
+          return filtered[0];
         } else {
-          if (resolution === 'any') {
-            return filtered[0];
-          } else {
-            throw new InjectionError('Dependency has multiple candidates', type, filtered);
-          }
+          throw new InjectionError('Dependency has multiple candidates', type, filtered);
         }
       }
     }
@@ -73,9 +63,6 @@ export class DependencyRegistryResolver {
       this.#defaultSymbols.add(config.qualifier);
     }
 
-    // Register inbound config by method and class
-    setInMap(this.#byContainerType, config.class, config.method, config);
-
     setInMap(this.#byCandidateType, target, qualifier, config);
     setInMap(this.#byCandidateType, candidateType, qualifier, config);
 
@@ -89,27 +76,6 @@ export class DependencyRegistryResolver {
     // If targeting self (default @Injectable behavior)
     if (isSelfTarget && baseParent) {
       setInMap(this.#byCandidateType, baseParent, qualifier, config);
-    }
-
-    // Registry primary candidates
-    if (config.primary) {
-      if (baseParent) {
-        setInMap(this.#byCandidateType, baseParent, PrimaryCandidateSymbol, config);
-      }
-
-      // Register primary for self
-      setInMap(this.#byCandidateType, target, PrimaryCandidateSymbol, config);
-
-      // Register primary if only one interface provided and no parent config
-      if (interfaces.length === 1 && (!baseParent || !this.#byContainerType.has(baseParent))) {
-        const [primaryInterface] = interfaces;
-        setInMap(this.#byCandidateType, primaryInterface, PrimaryCandidateSymbol, config);
-      } else if (isSelfTarget) {
-        // Register primary for all interfaces if self targeting
-        for (const type of interfaces) {
-          setInMap(this.#byCandidateType, type, PrimaryCandidateSymbol, config);
-        }
-      }
     }
   }
 

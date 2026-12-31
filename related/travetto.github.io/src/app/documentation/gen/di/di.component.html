@@ -238,23 +238,29 @@ If you are building modules for others to consume, often times it is possible to
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
 
-By default, if there is only one candidate without qualification, then that candidate will be used. If multiple candidates are found, then the injection system will bail. To overcome this the end user will need to specify which candidate type should be considered <code class="item input">primary</code>:
+By default, if there is only one candidate without qualification, then that candidate will be used. If multiple candidates are found, then the injection system will bail. To overcome this, register candidates with an explicit <code class="item input">qualifier</code> symbol and reference it with <a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/di/src/decorator.ts#L16">&#64;Inject</a>:
 
   <figure class="code">
-    <figcaption class="code">Example Multiple Candidate Types
-<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/di/doc/injectable-multiple-primary.ts">Source</a></cite>
+    <figcaption class="code">Example Multiple Candidate Types with Qualifier
+<cite><a target="_blank" href="https://github.com/travetto/travetto/tree/main/module/di/doc/injectable-multiple-qualifier.ts">Source</a></cite>
 
 </figcaption>
-    <pre><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> InjectableFactory <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/di'</span><span class="token punctuation">;</span>
+    <pre><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{{'{'}}</span> Inject<span class="token punctuation">,</span> InjectableFactory <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'&#64;travetto/di'</span><span class="token punctuation">;</span>
 
 <span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{{'{'}}</span> ComplexContract<span class="token punctuation">,</span> Contract <span class="token punctuation">{{'}'}}</span> <span class="token keyword">from</span> <span class="token string">'./injectable-multiple-default.ts'</span><span class="token punctuation">;</span>
 
+<span class="token keyword">export</span> <span class="token keyword">const</span> ComplexContractSymbol <span class="token operator">=</span> Symbol<span class="token punctuation">.</span><span class="token function">for</span><span class="token punctuation">(</span><span class="token string">'ComplexContract'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
 <span class="token keyword">class</span> <span class="token class-name">Config</span> <span class="token punctuation">{{'{'}}</span>
-  <span class="token comment">// Complex will be marked as the available Contract</span>
-  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">InjectableFactory</span></span><span class="token punctuation">(</span><span class="token punctuation">{{'{'}}</span> primary<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">{{'}'}}</span><span class="token punctuation">)</span>
+  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">InjectableFactory</span></span><span class="token punctuation">(</span>ComplexContractSymbol<span class="token punctuation">)</span>
   <span class="token keyword">static</span> <span class="token function">getContract</span><span class="token punctuation">(</span>complex<span class="token operator">:</span> ComplexContract<span class="token punctuation">)</span><span class="token operator">:</span> Contract <span class="token punctuation">{{'{'}}</span>
     <span class="token keyword">return</span> complex<span class="token punctuation">;</span>
   <span class="token punctuation">{{'}'}}</span>
+<span class="token punctuation">{{'}'}}</span>
+
+<span class="token keyword">class</span> <span class="token class-name">Consumer</span> <span class="token punctuation">{{'{'}}</span>
+  <span class="token decorator"><span class="token at operator">&#64;</span><span class="token function">Inject</span></span><span class="token punctuation">(</span>ComplexContractSymbol<span class="token punctuation">)</span>
+  contract<span class="token operator">:</span> Contract<span class="token punctuation">;</span>
 <span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>
 

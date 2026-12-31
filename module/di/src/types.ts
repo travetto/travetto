@@ -47,10 +47,6 @@ export interface InjectableCandidate<T = unknown> {
    */
   enabled?: boolean | (() => boolean);
   /**
-   * Is this the primary instance
-   */
-  primary?: boolean;
-  /**
    * Should the target be constructed on startup
    */
   autoInject?: boolean;
@@ -98,5 +94,3 @@ export function getDefaultQualifier(cls: Class): symbol {
   }
   return qualifier;
 }
-
-export const PrimaryCandidateSymbol = Symbol();

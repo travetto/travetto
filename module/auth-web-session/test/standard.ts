@@ -7,7 +7,7 @@ import { AuthWebSessionServerSuite } from '@travetto/auth-web-session/support/te
 import { LocalRequestDispatcher } from '@travetto/web/support/test/dispatcher.ts';
 
 class Config {
-  @InjectableFactory({ primary: true, qualifier: SessionModelSymbol })
+  @InjectableFactory(SessionModelSymbol)
   static provider() {
     return new MemoryModelService(new MemoryModelConfig());
   }

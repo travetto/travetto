@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
-import { asFull, toConcrete, Registry } from '@travetto/runtime';
+import { toConcrete, Registry } from '@travetto/runtime';
 import { BeforeEach, Suite, Test } from '@travetto/test';
 
 @Injectable()
@@ -16,14 +16,6 @@ class SubCommonB extends Common {}
 abstract class CommonWithSingle {}
 @Injectable()
 class SubCommonSingle extends CommonWithSingle {}
-
-@Injectable()
-abstract class CommonWithPrimary {}
-@Injectable({ primary: true })
-class SubCommonWithPrimaryA extends CommonWithPrimary {}
-
-@Injectable()
-class SubCommonWithPrimaryB extends CommonWithPrimary {}
 
 @Injectable()
 abstract class CommonWithCustom {}
@@ -45,34 +37,24 @@ class CustomFactory {
   }
 }
 
-@Injectable()
-abstract class PrimaryWithFactory {}
-@Injectable()
-class SubPrimaryWithFactoryA extends PrimaryWithFactory {}
-
-class PrimaryFactory {
-  @InjectableFactory({ primary: true })
-  static getPrimaryFactory(): PrimaryWithFactory {
-    return asFull({});
-  }
-}
-
 /**
  * @concrete
  */
-interface PrimaryTargetInterface {
+interface QualifiedTargetInterface {
   name: string;
 }
 
-class PrimaryTargetFactory {
-  @InjectableFactory({ primary: true })
-  static getPrimaryFactory(): PrimaryTargetInterface {
-    return { name: 'primary' };
+const QualifiedTargetSymbol = Symbol.for('qualified-target');
+
+class QualifiedTargetFactory {
+  @InjectableFactory(QualifiedTargetSymbol)
+  static getQualifiedFactory(): QualifiedTargetInterface {
+    return { name: 'qualified' };
   }
 
   @InjectableFactory()
-  static getPrimaryFactoryAlt(): PrimaryTargetInterface {
-    return { name: 'alt' };
+  static getDefaultFactory(): QualifiedTargetInterface {
+    return { name: 'default' };
   }
 }
 
@@ -94,11 +76,6 @@ class ComplexDiTest {
   }
 
   @Test()
-  async commonWithPrimary() {
-    assert((await DependencyRegistryIndex.getInstance(CommonWithPrimary)) instanceof SubCommonWithPrimaryA);
-  }
-
-  @Test()
   async commonWithCustom() {
     assert((await DependencyRegistryIndex.getInstance(CommonWithCustom)) instanceof SubCommonWithCustomB);
   }
@@ -109,12 +86,10 @@ class ComplexDiTest {
   }
 
   @Test()
-  async primaryWithFactory() {
-    assert(!((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA));
-  }
-
-  @Test()
-  async primaryTargetFactory() {
-    assert.ok(!!(await DependencyRegistryIndex.getInstance(toConcrete<PrimaryTargetInterface>())));
+  async qualifiedTargetFactory() {
+    const defaultInstance = await DependencyRegistryIndex.getInstance(toConcrete<QualifiedTargetInterface>());
+    assert.strictEqual(defaultInstance.name, 'default');
+    const qualifiedInstance = await DependencyRegistryIndex.getInstance(toConcrete<QualifiedTargetInterface>(), QualifiedTargetSymbol);
+    assert.strictEqual(qualifiedInstance.name, 'qualified');
   }
 }
