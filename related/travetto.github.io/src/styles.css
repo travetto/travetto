@@ -388,6 +388,13 @@ code[class*="language-"] .token {
   inherits: false;
 }
 
+.material-icons {
+  font-size: 20px;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
 a[class$="-link"]::after,
 tbody tr td:not(:first-of-type, :empty)::after,
 figcaption::before {

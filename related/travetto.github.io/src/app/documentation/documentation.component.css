@@ -9,9 +9,10 @@
 
 .filter-icon {
   position: absolute;
-  left: 0.65rem;
+  left: 0.55rem;
   top: 50%;
   transform: translateY(-50%);
+  font-size: 16px;
   color: var(--color-text-muted);
   pointer-events: none;
 }
