@@ -208,9 +208,9 @@ class ContractConsumer {
 }
 ```
 
-By default, if there is only one candidate without qualification, then that candidate will be used. If multiple candidates are found, then the injection system will bail. To overcome this the end user will need to specify which candidate type should be considered `primary`:
+By default, if there is only one candidate without qualification, then that candidate will be used. If multiple candidates are found, then the injection system will bail. To overcome this, register candidates with an explicit `qualifier` symbol and reference it with [@Inject](https://github.com/travetto/travetto/tree/main/module/di/src/decorator.ts#L16):
 
-**Code: Example Multiple Candidate Types**
+**Code: Example Multiple Candidate Types with Qualifier**
 ```typescript
 import { Inject, InjectableFactory } from '@travetto/di';
 

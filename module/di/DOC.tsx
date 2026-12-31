@@ -54,7 +54,7 @@ export const text = (
         By default, if there is only one candidate without qualification, then that candidate will be used. If multiple candidates are
         found, then the injection system will bail. To overcome this, register candidates with an explicit {d.input('qualifier')} symbol and
         reference it with {Inject}:
-        <c.Code title="Example Multiple Candidate Types with Qualifier" src="doc/injectable-multiple-primary.ts" />
+        <c.Code title="Example Multiple Candidate Types with Qualifier" src="doc/injectable-multiple-qualifier.ts" />
       </c.SubSection>
     </c.Section>
     <c.Section title="Non-Framework Dependencies">
