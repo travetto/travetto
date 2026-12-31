@@ -9,7 +9,7 @@
 
     <h1>Interactive TypeScript<br>for Node.js.</h1>
     <p class="hero-lead">
-      A modular framework for building REST/RPC APIs, CLI applications, and services with live reloading, AST-driven schemas, and zero-boilerplate dependency injection.
+      A modular framework for building REST/RPC APIs, CLI applications, and services with fast watch-mode restarts, AST-driven schemas, and zero-boilerplate dependency injection.
     </p>
 
     <div class="hero-actions">
@@ -55,18 +55,44 @@
     <div class="section-head">
       <p class="eyebrow">Interactive DX</p>
       <h2>Built to keep you in flow</h2>
+      <p class="section-copy">Focused tooling that eliminates boilerplate metadata and repetitive wiring.</p>
     </div>
 
-    <div class="pillar-list">
-      @for (pillar of pillars; track pillar.title; let odd = $odd) {
-        <article class="pillar-card" [class.reverse]="odd">
+    <div class="pillar-grid">
+      @for (pillar of pillars; track pillar.id) {
+        <article class="pillar-card">
+          <div class="pillar-icon" aria-hidden="true">
+            @switch (pillar.id) {
+              @case ('watch') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              }
+              @case ('test') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 12l2 2 4-4" />
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              }
+              @case ('model') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                  <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+                </svg>
+              }
+              @case ('ast') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              }
+            }
+          </div>
           <div class="pillar-text">
-            <p class="eyebrow">{{ pillar.eyebrow }}</p>
             <h3>{{ pillar.title }}</h3>
             <p>{{ pillar.description }}</p>
-          </div>
-          <div class="pillar-media">
-            <img loading="lazy" [src]="pillar.image" [alt]="pillar.alt">
           </div>
         </article>
       }

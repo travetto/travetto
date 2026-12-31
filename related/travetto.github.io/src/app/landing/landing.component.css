@@ -174,17 +174,16 @@
   color: var(--color-code-text);
 }
 
-.pillar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
 .pillar-card {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr;
-  gap: 2.5rem;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.15rem;
   padding: 1.75rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
@@ -192,25 +191,28 @@
   box-shadow: var(--shadow-sm);
 }
 
-.pillar-card.reverse .pillar-text {
-  order: 2;
+.pillar-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
 }
 
 .pillar-text h3 {
-  font-size: 1.45rem;
-  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  margin: 0 0 0.35rem;
 }
 
-.pillar-text p:last-child {
+.pillar-text p {
+  font-size: 0.92rem;
   margin: 0;
   color: var(--color-text-muted);
-}
-
-.pillar-media img {
-  display: block;
-  width: 100%;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
 }
 
 .ecosystem-grid {
@@ -277,13 +279,8 @@
 }
 
 @media (max-width: 900px) {
-  .pillar-card {
+  .pillar-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .pillar-card.reverse .pillar-text {
-    order: 0;
   }
 
   .ecosystem-grid {

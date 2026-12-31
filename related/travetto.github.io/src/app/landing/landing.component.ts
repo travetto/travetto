@@ -12,11 +12,9 @@ interface CodeExample {
 }
 
 interface FeaturePillar {
-  eyebrow: string;
+  id: 'watch' | 'test' | 'model' | 'ast';
   title: string;
   description: string;
-  image: string;
-  alt: string;
 }
 
 interface EcosystemCard {
@@ -141,36 +139,28 @@ class TodoSuite {
 
   readonly pillars: FeaturePillar[] = [
     {
-      eyebrow: 'Live Reloading',
-      title: 'Zero-latency development feedback',
+      id: 'watch',
+      title: 'Fast watch & restart',
       description:
-        'Travetto integrates directly with the runtime so routes, controllers, services, and config reload on save without tearing down your whole server.',
-      image: '/assets/landing/realtime-routes.gif',
-      alt: 'Live reloading routes in Travetto'
+        'Incremental compilation watches your workspace and restarts your server automatically on save so changes stay quick to verify.'
     },
     {
-      eyebrow: 'Inline Testing',
-      title: 'Unit tests that run as you type',
+      id: 'test',
+      title: 'Tests that run as you type',
       description:
-        'Run targeted suites via CLI or inline inside the VS Code plugin on every save, keeping the feedback loop measured in milliseconds.',
-      image: '/assets/landing/testing.png',
-      alt: 'Inline test runner in VS Code'
+        'Run targeted suites via trv test:watch or inline inside the VS Code plugin with fast feedback on every save.'
     },
     {
-      eyebrow: 'Interactive Modeling',
-      title: 'Swappable storage backends with real types',
+      id: 'model',
+      title: 'Swappable storage backends',
       description:
-        'Declare models once with @Model() and @Schema(). Changes propagate immediately across SQL, Redis, DynamoDB, Firestore, Elasticsearch, or in-memory stores.',
-      image: '/assets/landing/modeling.png',
-      alt: 'Interactive model definition in Travetto'
+        'Declare models once with @Model() and move cleanly between SQLite, Postgres, MongoDB, Redis, DynamoDB, or Firestore.'
     },
     {
-      eyebrow: 'AST Transformations',
-      title: 'More capability, less boilerplate',
+      id: 'ast',
+      title: 'AST-driven TypeScript',
       description:
-        'Rich TypeScript type information is captured at compile time so validation, OpenAPI specs, DI wiring, and CLI parsing work without duplicate annotations.',
-      image: '/assets/landing/ast.png',
-      alt: 'TypeScript AST transformation pipeline'
+        'Compile-time type capture powers runtime validation, OpenAPI specs, DI wiring, and CLI flag parsing with zero duplicate metadata.'
     }
   ];
 
