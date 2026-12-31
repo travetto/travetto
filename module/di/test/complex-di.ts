@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 
-import { DependencyRegistryIndex, getDefaultQualifier, Injectable, InjectableFactory } from '@travetto/di';
-import { asFull, toConcrete, Registry } from '@travetto/runtime';
+import { DependencyRegistryIndex, Injectable, InjectableFactory } from '@travetto/di';
+import { toConcrete, Registry } from '@travetto/runtime';
 import { BeforeEach, Suite, Test } from '@travetto/test';
-
-import { DependencyRegistryResolver } from '../src/registry/registry-resolver.ts';
 
 @Injectable()
 abstract class Common {}
@@ -18,14 +16,6 @@ class SubCommonB extends Common {}
 abstract class CommonWithSingle {}
 @Injectable()
 class SubCommonSingle extends CommonWithSingle {}
-
-@Injectable()
-abstract class CommonWithPrimary {}
-@Injectable({ primary: true })
-class SubCommonWithPrimaryA extends CommonWithPrimary {}
-
-@Injectable()
-class SubCommonWithPrimaryB extends CommonWithPrimary {}
 
 @Injectable()
 abstract class CommonWithCustom {}
@@ -47,34 +37,24 @@ class CustomFactory {
   }
 }
 
-@Injectable()
-abstract class PrimaryWithFactory {}
-@Injectable()
-class SubPrimaryWithFactoryA extends PrimaryWithFactory {}
-
-class PrimaryFactory {
-  @InjectableFactory({ primary: true })
-  static getPrimaryFactory(): PrimaryWithFactory {
-    return asFull({});
-  }
-}
-
 /**
  * @concrete
  */
-interface PrimaryTargetInterface {
+interface QualifiedTargetInterface {
   name: string;
 }
 
-class PrimaryTargetFactory {
-  @InjectableFactory({ primary: true })
-  static getPrimaryFactory(): PrimaryTargetInterface {
-    return { name: 'primary' };
+const QualifiedTargetSymbol = Symbol.for('qualified-target');
+
+class QualifiedTargetFactory {
+  @InjectableFactory(QualifiedTargetSymbol)
+  static getQualifiedFactory(): QualifiedTargetInterface {
+    return { name: 'qualified' };
   }
 
   @InjectableFactory()
-  static getPrimaryFactoryAlt(): PrimaryTargetInterface {
-    return { name: 'alt' };
+  static getDefaultFactory(): QualifiedTargetInterface {
+    return { name: 'default' };
   }
 }
 
@@ -96,15 +76,6 @@ class ComplexDiTest {
   }
 
   @Test()
-  async commonWithPrimary() {
-    const primary = await DependencyRegistryIndex.getInstance(CommonWithPrimary);
-    assert(primary instanceof SubCommonWithPrimaryA);
-    const qualified = await DependencyRegistryIndex.getInstance(CommonWithPrimary, getDefaultQualifier(SubCommonWithPrimaryA));
-    assert.strictEqual(primary, qualified);
-    assert.strictEqual(DependencyRegistryIndex.getCandidates(CommonWithPrimary).length, 2);
-  }
-
-  @Test()
   async commonWithCustom() {
     assert((await DependencyRegistryIndex.getInstance(CommonWithCustom)) instanceof SubCommonWithCustomB);
   }
@@ -115,47 +86,10 @@ class ComplexDiTest {
   }
 
   @Test()
-  async primaryWithFactory() {
-    assert(!((await DependencyRegistryIndex.getInstance(PrimaryWithFactory)) instanceof SubPrimaryWithFactoryA));
-  }
-
-  @Test()
-  async primaryTargetFactory() {
-    const instance = await DependencyRegistryIndex.getInstance(toConcrete<PrimaryTargetInterface>());
-    assert.strictEqual(instance.name, 'primary');
-    assert.strictEqual(DependencyRegistryIndex.getCandidates(toConcrete<PrimaryTargetInterface>()).length, 1);
-  }
-
-  @Test()
-  async duplicatePrimaryThrows() {
-    class DuplicateBase {}
-    class DuplicateA extends DuplicateBase {}
-    class DuplicateB extends DuplicateBase {}
-
-    const resolver = new DependencyRegistryResolver();
-    resolver.registerClass(
-      {
-        class: DuplicateA,
-        method: 'constructor',
-        factory: () => new DuplicateA(),
-        candidateType: DuplicateA,
-        primary: true
-      },
-      DuplicateBase
-    );
-    assert.throws(
-      () =>
-        resolver.registerClass(
-          {
-            class: DuplicateB,
-            method: 'constructor',
-            factory: () => new DuplicateB(),
-            candidateType: DuplicateB,
-            primary: true
-          },
-          DuplicateBase
-        ),
-      /multiple primary/i
-    );
+  async qualifiedTargetFactory() {
+    const defaultInstance = await DependencyRegistryIndex.getInstance(toConcrete<QualifiedTargetInterface>());
+    assert.strictEqual(defaultInstance.name, 'default');
+    const qualifiedInstance = await DependencyRegistryIndex.getInstance(toConcrete<QualifiedTargetInterface>(), QualifiedTargetSymbol);
+    assert.strictEqual(qualifiedInstance.name, 'qualified');
   }
 }

@@ -21,39 +21,7 @@ export class DependencyRegistryResolver {
    */
   #byCandidateType = new Map<Class, Map<symbol, InjectableCandidate>>();
 
-  /**
-   * Maps from inbound class file) to the candidates
-   */
-  #byContainerType = new Map<Class, Map<symbol, InjectableCandidate>>();
-
-  /**
-   * Maps from the requested type to its primary candidate
-   */
-  #primaryByCandidateType = new Map<Class, InjectableCandidate>();
-
-  #setCandidate(type: Class, qualifier: symbol, config: InjectableCandidate): void {
-    const existing = this.#byCandidateType.get(type)?.get(qualifier);
-    if (existing?.primary && !config.primary) {
-      return;
-    }
-    setInMap(this.#byCandidateType, type, qualifier, config);
-  }
-
-  #setPrimary(type: Class, config: InjectableCandidate, qualifier: symbol): void {
-    const existing = this.#primaryByCandidateType.get(type);
-    if (existing && (existing.class !== config.class || existing.method !== config.method)) {
-      const existingQualifier = existing.qualifier ?? getDefaultQualifier(existing.candidateType);
-      throw new InjectionError('Dependency has multiple primary candidates', type, [existingQualifier, qualifier]);
-    }
-    this.#primaryByCandidateType.set(type, config);
-  }
-
   #resolveQualifier<T>(type: Class<T>, resolution?: ResolutionType): symbol | undefined {
-    const primary = this.#primaryByCandidateType.get(type);
-    if (primary) {
-      return primary.qualifier ?? getDefaultQualifier(primary.candidateType);
-    }
-
     const qualifiers = this.#byCandidateType.get(type) ?? new Map<symbol, InjectableCandidate>();
 
     const resolved = [...qualifiers.keys()];
@@ -95,43 +63,19 @@ export class DependencyRegistryResolver {
       this.#defaultSymbols.add(config.qualifier);
     }
 
-    // Register inbound config by method and class
-    setInMap(this.#byContainerType, config.class, config.method, config);
-
-    this.#setCandidate(target, qualifier, config);
-    this.#setCandidate(candidateType, qualifier, config);
+    setInMap(this.#byCandidateType, target, qualifier, config);
+    setInMap(this.#byCandidateType, candidateType, qualifier, config);
 
     // Track interface aliases as targets
     const interfaces = SchemaRegistryIndex.has(candidateType) ? SchemaRegistryIndex.get(candidateType).get().interfaces : [];
 
     for (const type of interfaces) {
-      this.#setCandidate(type, qualifier, config);
+      setInMap(this.#byCandidateType, type, qualifier, config);
     }
 
     // If targeting self (default @Injectable behavior)
     if (isSelfTarget && baseParent) {
-      this.#setCandidate(baseParent, qualifier, config);
-    }
-
-    // Register primary candidates
-    if (config.primary) {
-      if (baseParent) {
-        this.#setPrimary(baseParent, config, qualifier);
-      }
-
-      // Register primary for self
-      this.#setPrimary(target, config, qualifier);
-
-      // Register primary if only one interface provided and no parent config
-      if (interfaces.length === 1 && (!baseParent || !this.#byContainerType.has(baseParent))) {
-        const [primaryInterface] = interfaces;
-        this.#setPrimary(primaryInterface, config, qualifier);
-      } else if (isSelfTarget) {
-        // Register primary for all interfaces if self targeting
-        for (const type of interfaces) {
-          this.#setPrimary(type, config, qualifier);
-        }
-      }
+      setInMap(this.#byCandidateType, baseParent, qualifier, config);
     }
   }
 
