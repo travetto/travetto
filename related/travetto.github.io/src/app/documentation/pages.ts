@@ -304,12 +304,6 @@ export const PAGES = [
         loadComponent: (): Promise<Type<unknown>> => import('./gen/compiler/compiler.component').then(item => item.CompilerComponent)
       },
       {
-        path: 'transformer',
-        title: 'Transformer',
-        loadComponent: (): Promise<Type<unknown>> =>
-          import('./gen/transformer/transformer.component').then(item => item.TransformerComponent)
-      },
-      {
         path: 'manifest',
         title: 'Manifest',
         loadComponent: (): Promise<Type<unknown>> => import('./gen/manifest/manifest.component').then(item => item.ManifestComponent)

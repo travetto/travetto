@@ -1,60 +1,159 @@
-import { Component, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
-interface Post {
-  author: {
-    id: string;
-    displayName: string;
-  };
-  blog: {
-    id: string;
-  };
-  content: string;
-  etag: string;
+interface TocEntry {
   id: string;
-  published: Date;
+  text: string;
+  level: number;
+}
+
+interface BlogPost {
+  slug: string;
   title: string;
-  updated: Date;
-  url: string;
+  published: string;
+  author: string;
+  headings: TocEntry[];
+  html: string;
+}
+
+interface RenderedPost extends Omit<BlogPost, 'html'> {
+  html: SafeHtml;
+}
+
+interface BlogYearGroup {
+  year: string;
+  entries: { post: BlogPost; index: number }[];
 }
 
 @Component({
   selector: 'app-blog',
   imports: [DatePipe],
   template: `
-<div class="documentation">
-  @for (post of posts.value(); track $index) {
-    <article>
-      <h2>
-        {{post.title}}
-      </h2>
-      <div class="meta">
-        <span class="date">
-          {{post.published | date }}
-        </span>
-        <div class="byline">
-          {{post.author.displayName}}
+<div class="side-layout">
+  <aside class="side-nav" aria-label="Blog posts">
+    <div class="side-nav-inner">
+      @if (posts.isLoading()) {
+        <p class="status-text">Loading posts&hellip;</p>
+      } @else if (posts.error()) {
+        <p class="status-text">Unable to load posts.</p>
+      } @else {
+        @for (group of yearGroups(); track group.year; let first = $first) {
+          <div class="year-group">
+            <div class="side-nav-label" [class.first]="first">{{ group.year }}</div>
+            @for (entry of group.entries; track entry.post.slug) {
+              <button
+                type="button"
+                class="side-nav-item post-nav-item"
+                [class.active]="entry.index === selectedIndex()"
+                (click)="selectPost(entry.index)"
+              >
+                <span class="post-nav-title">{{ entry.post.title }}</span>
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+  </aside>
+
+  <main class="side-content">
+    <div class="documentation blog-article">
+      @if (activePost(); as post) {
+        <article>
+          <h1>{{ post.title }}</h1>
+          <div class="meta">
+            @if (post.published) {
+              <span>{{ post.published | date }}</span>
+              <span aria-hidden="true">&middot;</span>
+            }
+            <span>{{ post.author }}</span>
+          </div>
+
+          @if (post.headings.length >= 2) {
+            <nav class="post-toc" aria-label="On this page">
+              <div class="toc-label">On this page</div>
+              <ul>
+                @for (entry of post.headings; track entry.id) {
+                  <li [class.nested]="entry.level === 3">
+                    <a [href]="'#' + entry.id" (click)="scrollToHeading($event, entry.id)">{{ entry.text }}</a>
+                  </li>
+                }
+              </ul>
+            </nav>
+          }
+
+          <div class="content" [innerHTML]="post.html"></div>
+        </article>
+      } @else if (posts.isLoading()) {
+        <div class="loading-skeleton">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line meta"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
         </div>
-      </div>
-      <div class="content" [innerHTML]="post.content"></div>
-    </article>
-  }
+      } @else if (posts.error()) {
+        <p class="status-text">Could not load blog posts right now.</p>
+      }
+    </div>
+  </main>
 </div>
 `,
   styleUrls: ['./blog.component.css']
 })
 export class BlogComponent {
+  readonly #sanitizer = inject(DomSanitizer);
+  readonly selectedIndex = signal(0);
 
-  posts = resource({
-    params: () => ({
-      key: 'AIzaSyBfg2W_JaAJU4qQWSKs-Vx_zVbFh4joYos',
-      blogId: '8362979454426216505'
-    }),
-    loader: ({ params }) =>
-      fetch(`https://www.googleapis.com/blogger/v3/blogs/${params.blogId}/posts/?key=${params.key}`)
-        .then(response => response.json())
-        .then<Post[]>(data => data.items.slice(0, 3))
-
+  readonly posts = resource({
+    loader: (): Promise<BlogPost[]> =>
+      fetch('/assets/blog/posts.json').then(response => {
+        if (!response.ok) {
+          throw new Error(`Failed to load blog posts (${response.status})`);
+        }
+        return response.json() as Promise<BlogPost[]>;
+      })
   }).asReadonly();
-}
 
+  readonly yearGroups = computed<BlogYearGroup[]>(() => {
+    const items = this.posts.value() ?? [];
+    const groups = new Map<string, { post: BlogPost; index: number }[]>();
+
+    items.forEach((post, index) => {
+      const yearMatch = post.published?.match(/^(\d{4})/);
+      const year = yearMatch ? yearMatch[1] : 'Earlier';
+      const list = groups.get(year) ?? [];
+      list.push({ post, index });
+      groups.set(year, list);
+    });
+
+    return Array.from(groups.entries()).map(([year, entries]) => ({ year, entries }));
+  });
+
+  readonly activePost = computed<RenderedPost | undefined>(() => {
+    const items = this.posts.value();
+    if (!items || items.length === 0) {
+      return undefined;
+    }
+    const post = items[this.selectedIndex()] ?? items[0];
+    return {
+      ...post,
+      html: this.#sanitizer.bypassSecurityTrustHtml(post.html)
+    };
+  });
+
+  selectPost(index: number): void {
+    this.selectedIndex.set(index);
+    document.body.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  scrollToHeading(event: Event, id: string): void {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      const top = target.getBoundingClientRect().top + document.body.scrollTop - 84;
+      document.body.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+}

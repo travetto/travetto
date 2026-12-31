@@ -33,7 +33,10 @@
     "preversion": "npm run docs"
   },
   "devDependencies": {
-    "@travetto/repo": "workspace:^"
+    "@travetto/repo": "workspace:^",
+    "@types/prismjs": "^1.26.6",
+    "marked": "^18.4.5",
+    "prismjs": "^1.30.0"
   },
   "overrides": {
     "debug": "4.4.3",

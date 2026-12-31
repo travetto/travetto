@@ -1,30 +1,47 @@
-<div class="toc">
-  <div class="inner">
-    <h3>Pages</h3>
-    <ul>
-      @for (page of pages; track $index) {
-        <li [routerLinkActive]="['active']" class="{{ page.path }}">
-          @if (page.loadComponent) {
-            <a [routerLink]="['', 'docs', page.path]">{{ page.title }}</a>
-          } @else {
-            <h4 [class]="'grouping'" (click)="setActive(page)">{{ page.title }}</h4>
-          }
-          @if (page.subs) {
-            <ul [class.toggled]="active[page.path]">
-              @for (subPage of page.subs; track $index) {
-                <li [ngClass]="{ active: hasFragment(subPage.path) }">
-                  <a [routerLink]="['/', 'docs', subPage.path]">{{ subPage.title }}</a>
-                </li>
-              }
-            </ul>
-          }
-        </li>
+<div class="side-layout">
+  <aside class="side-nav" aria-label="Documentation navigation">
+    <div class="side-nav-inner">
+      <div class="filter-wrap">
+        <span class="material-icons filter-icon" aria-hidden="true">search</span>
+        <input
+          type="search"
+          class="sidebar-filter"
+          placeholder="Filter modules..."
+          [value]="filterQuery"
+          (input)="onFilterInput($event)"
+          aria-label="Filter documentation modules"
+        />
+      </div>
+
+      @if (!filterQuery.trim() || 'overview'.includes(filterQuery.trim().toLowerCase())) {
+        <a class="side-nav-item overview-link" [routerLink]="['/docs', 'overview']" routerLinkActive="active">Overview</a>
       }
-    </ul>
-  </div>
-</div>
-<div class="router-outlet">
-  <div class="documentation">
-    <router-outlet></router-outlet>
+
+      @for (group of filteredGroups; track group.path) {
+        <div class="nav-group">
+          <div class="side-nav-label">{{ group.title }}</div>
+          @if (group.overviewPath) {
+            <a
+              class="side-nav-item"
+              [routerLink]="['/docs', group.overviewPath]"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              {{ group.title }} Overview
+            </a>
+          }
+          @for (item of group.items; track item.path) {
+            <a class="side-nav-item" [routerLink]="['/docs', item.path]" routerLinkActive="active">{{ item.title }}</a>
+          }
+        </div>
+      } @empty {
+        <p class="empty-state">No modules match "{{ filterQuery }}"</p>
+      }
+    </div>
+  </aside>
+  <div class="side-content">
+    <div class="documentation">
+      <router-outlet></router-outlet>
+    </div>
   </div>
 </div>

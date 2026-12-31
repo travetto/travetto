@@ -1,31 +1,70 @@
-<div [attr.href]="href">
-  <div class="toolbar">
-    <img class="logo" src="/assets/logo-inverted.png">
-    <span class="name"><a [routerLink]="'/'">Travetto</a></span>
-    <span class="spacer"></span>
-    <div class="actions">
-      <a [routerLink]="'/landing'" href="/">Home</a>
-      <a [routerLink]="'/guide'" href="/guide">Getting Started</a>
-      <a [routerLink]="'/docs'" href="/docs">Documentation</a>
-      <a [routerLink]="'/blog'" href="/blog">Blog</a>
-      <a href="https://github.com/travetto">Github</a>
-    </div>
-  </div>
+<div class="shell" [attr.data-section]="section">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" [routerLink]="['/landing']" aria-label="Travetto home">
+        <img class="logo" src="/assets/logo.svg" alt="Travetto logo" width="28" height="28">
+        <span class="wordmark">Travetto</span>
+      </a>
 
-  <div class="main-module">
+      <nav class="nav" aria-label="Primary">
+        <a [routerLink]="['/guide']" routerLinkActive="active">Guide</a>
+        <a [routerLink]="['/docs']" routerLinkActive="active">Docs</a>
+        <a [routerLink]="['/blog']" routerLinkActive="active">Blog</a>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          class="icon-button"
+          href="https://github.com/travetto/travetto"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Travetto on GitHub"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="icon-button"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeLabel"
+          [attr.title]="themeLabel"
+        >
+          @switch (preference) {
+            @case ('dark') {
+              <span class="material-icons" aria-hidden="true">dark_mode</span>
+            }
+            @case ('light') {
+              <span class="material-icons" aria-hidden="true">light_mode</span>
+            }
+            @default {
+              <span class="material-icons" aria-hidden="true">desktop_windows</span>
+            }
+          }
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-module">
     <router-outlet></router-outlet>
-  </div>
-  <footer>
-    <div class="copyright">ArcSine Technologies &copy; {{year}}</div>
-    <div class="spacer"></div>
-    <div class="social">
-      <span>Connect on</span>
-      <a href="https://twitter.com/travetto_ts" target="_blank">
-        <img height="32" width="32" src="https://unpkg.com/simple-icons@latest/icons/x.svg" />
-      </a>
-      <a href="https://github.com/travetto" target="_blank">
-        <img height="32" width="32" src="https://unpkg.com/simple-icons@latest/icons/github.svg" />
-      </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="/assets/logo.svg" alt="" width="20" height="20">
+        <span>ArcSine Technologies &copy; {{ year }}</span>
+      </div>
+
+      <div class="footer-links">
+        <a [routerLink]="['/guide']">Getting Started</a>
+        <a [routerLink]="['/docs']">Documentation</a>
+        <a [routerLink]="['/blog']">Blog</a>
+        <a href="https://github.com/travetto/travetto" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </div>
   </footer>
 </div>

@@ -1,67 +1,66 @@
-.modules {
-  max-width: 1200px;
-  grid-gap: .5em;
-  margin: 1em 0;
+:host {
+  display: block;
+  margin: 1.5rem 0 2.5rem;
+}
 
-  >div {
-    display: block;
-    text-align: center;
-    min-width: 80px;
-    hyphens: auto;
-    position: relative;
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
 
-    &:before {
-      position:absolute; 
-      left:-1px; 
-      top:-1px; 
-      content:'';
-      border-top: 15px solid white;
-      border-right: 15px solid transparent;
-    }
-    
-    &:after {
-      position:absolute; 
-      right:-1px; 
-      bottom:-1px;
-      content:'';
-      border-bottom: 15px solid white;
-      border-left: 15px solid transparent;
-    }
+.module-card {
+  --card-accent: var(--color-accent);
+  gap: 0.45rem;
+  padding: 1.15rem;
+  border-top: 3px solid var(--card-accent);
+}
 
-    a {
-      color: #333;
-    }
+.module-card[data-tone="web"] { --card-accent: #e11d48; }
+.module-card[data-tone="model"] { --card-accent: #d97706; }
+.module-card[data-tone="query"] { --card-accent: #ea580c; }
+.module-card[data-tone="auth"] { --card-accent: #2563eb; }
+.module-card[data-tone="email"] { --card-accent: #4f46e5; }
+.module-card[data-tone="app"] { --card-accent: #16a34a; }
+.module-card[data-tone="tools"] { --card-accent: #0d9488; }
+.module-card[data-tone="core"] { --card-accent: #64748b; }
+.module-card[data-tone="foundation"] { --card-accent: #52525b; }
 
-    .title, >a {
-      color: #000;
-      font-family: 'Julius Sans One', sans-serif;
-    }
+.module-card:hover {
+  box-shadow: var(--shadow-md);
+}
 
-    a, .title {
-      font-size: 20pt;
-      line-height: 2em;
-      text-decoration: none;
-      display: block;
-    }
-    
-    ul {
-      margin: 0;
-      padding: 0;
-    }
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
-    .sub {
-      display: inline-block;
-      padding-right: .5em;
-      padding-left: .5em;
+.tone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  flex-shrink: 0;
+}
 
-      & a {
-        font-size: .9em;
-      }
-    }
+.module-card h3 {
+  font-size: 1rem;
+}
 
-    a:hover {
-      text-decoration: underline;
-      cursor: pointer;
-    }
+.module-card p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .module-grid {
+    grid-template-columns: 1fr;
   }
 }

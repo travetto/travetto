@@ -1,219 +1,194 @@
 :host {
-  --header-height: 64px;
-  --footer-height: 70px;
-  --small-header-height: 40px;
-
   display: block;
-  height: 100%;
-
-  .toolbar {
-    background: rgba(76, 175, 80, 1);
-  }
-
-  [href="landing"] {
-    .toolbar {
-      background: linear-gradient(180deg, rgba(76, 175, 80, 1) 0%, rgba(76, 175, 80, 0.8) 100%) !important;
-    }
-
-    .main-module ::ng-deep > * {
-      padding-top: 0px;
-    }
-  }
+  min-height: 100%;
 }
 
-.main-module ::ng-deep > * {
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 1000;
+  background: var(--color-surface-elevated);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  max-width: 1200px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.wordmark {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.nav a {
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav a:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.nav a.active {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-button:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  border-color: var(--color-border);
+}
+
+.main-module {
+  flex: 1 0 auto;
   padding-top: var(--header-height);
 }
 
-.main-module ::ng-deep > * .toc {
-  top: var(--header-height);
+.site-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
 }
 
-.toolbar {
-  height: var(--header-height);
-  position: fixed;
-  top: 0;
-  width: 100dvw;
-  box-sizing: border-box;
-  padding: 0;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  opacity: 0.9;
-  z-index: 10000;
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  align-items: center;
-
-  img.logo {
-    width: 50px;
-    height: 50px;
-    margin-right: 5px;
-  }
-
-  span.name {
-    color: white;
-    font-family: "Julius Sans One", sans-serif;
-    font-size: 32px;
-    font-weight: normal;
-    line-height: 32px;
-
-    a {
-      text-decoration: none;
-      display: inline-block;
-      padding: 0;
-      margin: 0;
-      font-weight: normal;
-    }
-  }
-
-  span.spacer {
-    flex: 1 1 auto;
-  }
-
-  a {
-    color: white;
-    font-weight: bold;
-  }
-
-  .actions {
-    display: flex;
-    gap: 0rem;
-    align-items: center;
-
-    a {
-      text-decoration: none;
-      font-size: 0.9rem;
-      transition: 0.25s ease-in-out all;
-      padding: 0.5rem 1rem;
-
-      &:hover {
-        background: rgba(100, 100, 100, 0.1);
-      }
-    }
-  }
-}
-
-footer {
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
   display: flex;
-  height: var(--footer-height);
-  min-height: var(--footer-height);
-  font-family: "Source Sans Pro", sans-serif;
-  width: 100%;
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
-    url("/assets/landing/bg.jpg") center;
-  color: #eee;
-
-  div {
-    margin-top: calc(var(--footer-height) / 4);
-  }
-
-  .copyright {
-    padding-left: 1em;
-    line-height: calc(var(--footer-height) / 2);
-    height: calc(var(--footer-height) / 2);
-  }
-
-  .spacer {
-    flex: 1 1 0;
-  }
-
-  .social {
-    > * {
-      line-height: calc(var(--footer-height) / 2);
-      height: calc(var(--footer-height) / 2);
-      display: inline-block;
-      margin-right: 0.5em;
-    }
-
-    a {
-      width: calc(var(--footer-height) / 2);
-
-      img {
-        filter: invert(100%);
-        vertical-align: middle;
-      }
-    }
-  }
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-@media (min-width: 700px) {
-  :host {
-    .main-module ::ng-deep > * {
-      min-height: calc(100vh - (var(--footer-height) + var(--header-height)));
-
-      p {
-        margin-bottom: 0;
-        padding-bottom: 12px;
-      }
-    }
-
-    footer {
-      height: var(--footer-height);
-      min-height: var(--footer-height);
-    }
-  }
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
-@media (max-width: 700px) {
-  :host {
-    .toolbar {
-      width: 100%;
-      display: grid;
-      grid-template-columns: auto auto 1fr auto;
-      padding: 0px;
-      height: var(--small-header-height);
-      padding-left: 2px;
-
-      a {
-        min-width: 0;
-        font-size: 15px;
-        height: var(--small-header-height);
-        line-height: var(--small-header-height);
-
-        &[href="/landing"] {
-          display: none;
-        }
-
-        &[href="https://github.com/travetto"]
-        {
-          display: none;
-        }
-      }
-
-      .name {
-        font-size: 25px;
-      }
-
-      img.logo {
-        height: calc(var(--small-header-height) - 4px);
-        width: calc(var(--small-header-height) - 4px);
-        display: block;
-      }
-
-      .actions a {
-        padding: 0 0.5rem;
-      }
-    }
-
-    footer {
-      height: auto;
-      text-align: center;
-      display: block;
-      padding: 10px 0;
-
-      > div {
-        padding: 0;
-        margin: 0;
-      }
-    }
-  }
+.footer-brand img {
+  border-radius: 5px;
 }
 
-@media (max-width: 450px) {
-  :host .toolbar a {
-    font-size: 12px;
-    padding-left: 5px;
-    padding-right: 5px;
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 0 1rem;
+    gap: 0.75rem;
+  }
+
+  .wordmark {
+    display: none;
+  }
+
+  .nav a {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.85rem;
+  }
+
+  .header-actions {
+    padding-left: 0.35rem;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1rem;
   }
 }

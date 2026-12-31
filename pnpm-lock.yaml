@@ -11,6 +11,15 @@ importers:
       '@travetto/repo':
         specifier: workspace:^
         version: link:module/repo
+      '@types/prismjs':
+        specifier: ^1.26.6
+        version: 1.26.6
+      marked:
+        specifier: ^18.4.5
+        version: 18.4.5
+      prismjs:
+        specifier: ^1.30.0
+        version: 1.30.0
 
   doc-exec/cli:
     dependencies:
@@ -2933,6 +2942,11 @@ packages:
     resolution: {integrity: sha512-WFl3qzM6UE+l16RsKrMG36JkOZKNiKWqnhDvw5ImDyMyqsxYET5IZa8sl1q2I3kal99j+9MKi8xmvIaQ4DG2xg==}
     hasBin: true
 
+  marked@18.4.5:
+    resolution: {integrity: sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   mdurl@2.1.0:
     resolution: {integrity: sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg==}
 
@@ -4555,6 +4569,8 @@ snapshots:
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 3.0.0
+
+  marked@18.4.5: {}
 
   mdurl@2.1.0: {}
 

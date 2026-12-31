@@ -1,123 +1,115 @@
 :host {
-  margin: 0 auto;
   display: block;
-  max-width: 800px !important;
+}
 
-  .documentation {
-    max-width: 800px;
-    min-width: 0px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+.side-nav-label.first {
+  padding-top: 0.25rem;
+}
 
-    article+article {
-      border-top: 1px solid #ddd;
-      padding-top: 2em;
-    }
+.post-nav-item {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
 
-    article {
-      display: grid;
-      padding: 0;
-      margin: 0;
-      grid-template-rows: auto auto 1fr;
+.post-nav-title {
+  display: block;
+  font-weight: 500;
+  line-height: 1.35;
+}
 
-      .meta {
-        display: grid;
-        grid-template-columns: 1fr auto auto;
-        gap: 1rem;
-        color: #333;
-        font-size: 12pt;
-        line-height: 1em;
-        font-weight: normal;
-        margin-bottom: 1em;
+.blog-article {
+  max-width: 820px;
+}
 
-        .date {
-          grid-column: 2;
-        }
+.blog-article h1 {
+  border-bottom: none;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0;
+}
 
-        .byline {
-          grid-column: 3;
-        }
-      }
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--color-border);
+}
 
-      h2 {
-        text-align: right;
-        border-bottom: none;
-        font-size: 3rem;
-        line-height: 1em;
-        margin: 0;
-        padding: 0;
-      }
+.post-toc {
+  margin: 0 0 1.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
 
-      & ::ng-deep {
-        div {
-          color: #333;
-        }
+.toc-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 0.45rem;
+}
 
-        .content h2:first-child,
-        .content h3:first-child {
-          margin-top: 0;
-        }
+.post-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
 
-        h2 {
-          text-shadow: 3px 3px 5px rgba(19, 45, 20, 0.5);
-          color: black;
-          align-items: baseline;
-          font-size: 2.5rem;
-        }
+.post-toc li.nested {
+  padding-left: 0.9rem;
+}
 
-        h3 {
-          font-size: 2.1rem;
-        }
+.post-toc a {
+  display: inline-block;
+  padding: 0.15rem 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
 
-        h4 {
-          font-size: 1.5rem;
-        }
+.post-toc a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
 
-        h3,
-        h4 {
-          color: rgba(76, 175, 80, 1);
-          filter: saturate(120%);
-          margin-bottom: 0.25rem;
-          font-weight: 400;
+.status-text {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  padding: 0.5rem 0.65rem;
+  margin: 0;
+}
 
-          span,
-          b {
-            font-weight: 400;
-          }
-        }
+.loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
 
-        code {
-          font-size: 0.9em;
-        }
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+}
 
-        ul.notes {
-          font-size: 1rem;
-          height: 1.5em;
-          overflow: hidden;
-          display: block;
+.skeleton-line.title {
+  height: 32px;
+  width: 65%;
+}
 
-          &::before {
-            text-align: right;
-            text-decoration: underline;
-            display: block;
-            content: "Show notes";
-          }
+.skeleton-line.meta {
+  width: 30%;
+  margin-bottom: 0.75rem;
+}
 
-          &:hover {
-            height: auto;
-          }
-        }
-
-        .content {
-          line-height: 1.5em;
-          font-weight: 300;
-
-          .centered {
-            text-align: center;
-          }
-        }
-      }
-    }
-  }
+.skeleton-line.short {
+  width: 50%;
 }

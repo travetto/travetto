@@ -1,35 +1,65 @@
-import { NgClass } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
-import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { PAGES } from './pages';
+
+type PageEntry = (typeof PAGES)[number];
+
+interface SidebarGroup {
+  path: string;
+  title: string;
+  overviewPath?: string;
+  items: { path: string; title: string }[];
+}
+
+function buildGroups(pages: typeof PAGES): SidebarGroup[] {
+  return pages.map((page: PageEntry) => ({
+    path: page.path,
+    title: page.title,
+    overviewPath: page.loadComponent ? page.path : undefined,
+    items: (page.subs ?? []).map(sub => ({
+      path: sub.path,
+      title: sub.title
+    }))
+  }));
+}
 
 @Component({
   selector: 'app-documentation',
   styleUrls: ['./documentation.component.css'],
   templateUrl: './documentation.component.html',
   encapsulation: ViewEncapsulation.Emulated,
-  imports: [RouterLinkActive, RouterLink, NgClass, RouterOutlet]
+  imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
 export class DocumentationComponent {
-  pages: typeof PAGES = [{ path: 'overview', title: 'Overview', subs: undefined! } as const, ...PAGES];
-  url = '';
+  readonly groups: SidebarGroup[] = buildGroups(PAGES);
+  filterQuery = '';
 
-  active: Record<string, boolean> = {};
-
-  constructor(router: Router) {
-    router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        this.url = event.url;
-      }
-    });
+  get filteredGroups(): SidebarGroup[] {
+    const term = this.filterQuery.trim().toLowerCase();
+    if (!term) {
+      return this.groups;
+    }
+    return this.groups
+      .map((group): SidebarGroup | undefined => {
+        const groupMatches = group.title.toLowerCase().includes(term);
+        const matchingItems = groupMatches
+          ? group.items
+          : group.items.filter(item => item.title.toLowerCase().includes(term) || item.path.toLowerCase().includes(term));
+        if (!groupMatches && matchingItems.length === 0) {
+          return undefined;
+        }
+        return {
+          ...group,
+          overviewPath: groupMatches || !group.overviewPath ? group.overviewPath : undefined,
+          items: matchingItems
+        };
+      })
+      .filter((group): group is SidebarGroup => !!group);
   }
 
-  hasFragment(fragment: string): boolean {
-    return this.url.endsWith(`#${fragment}`);
-  }
-
-  setActive(page: (typeof PAGES)[number]): void {
-    this.active = { [page.path]: true };
+  onFilterInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.filterQuery = target.value;
   }
 }

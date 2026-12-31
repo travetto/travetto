@@ -1,0 +1,173 @@
+<div class="guide-page">
+  <header class="guide-hero">
+    <p class="eyebrow">Getting Started</p>
+    <h1>Up and running in two minutes</h1>
+    <p class="lead">
+      Choose the deterministic manual path or hand the setup to your coding agent using <code>&#64;travetto/llm-support</code>.
+    </p>
+
+    <div class="mode-toggle" role="tablist" aria-label="Onboarding mode">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="mode === 'manual'"
+        [attr.aria-selected]="mode === 'manual'"
+        (click)="setMode('manual')"
+      >
+        Manual
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [class.active]="mode === 'ai'"
+        [attr.aria-selected]="mode === 'ai'"
+        (click)="setMode('ai')"
+      >
+        With AI Agent
+      </button>
+    </div>
+  </header>
+
+  @if (mode === 'manual') {
+    <ol class="steps">
+      <li class="step">
+        <div class="step-index">1</div>
+        <div class="step-body">
+          <h2>Install the core packages</h2>
+          <p>Start with the CLI, HTTP server, schema registry, and SQLite for local persistence out of the box.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>Terminal</span>
+              <button type="button" (click)="copy('install', installSnippet)">
+                {{ copiedKey === 'install' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(installSnippet, 'bash')"></code></pre>
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-index">2</div>
+        <div class="step-body">
+          <h2>Define a typed model</h2>
+          <p>Decorate a plain TypeScript class with <code>&#64;Schema()</code> and <code>&#64;Model()</code>. Validation and storage schemas are derived directly from your types.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>src/model/todo.ts</span>
+              <button type="button" (click)="copy('model', modelSnippet)">
+                {{ copiedKey === 'model' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-typescript" [innerHTML]="highlight(modelSnippet, 'typescript')"></code></pre>
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-index">3</div>
+        <div class="step-body">
+          <h2>Expose a controller</h2>
+          <p>Inject <code>SqliteModelService</code> and map HTTP routes directly to typed methods.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>src/controller/todo.ts</span>
+              <button type="button" (click)="copy('controller', controllerSnippet)">
+                {{ copiedKey === 'controller' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-typescript" [innerHTML]="highlight(controllerSnippet, 'typescript')"></code></pre>
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-index">4</div>
+        <div class="step-body">
+          <h2>Start the server in watch mode</h2>
+          <p>Incremental compilation watches your files and restarts the server automatically on save.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>Terminal</span>
+              <button type="button" (click)="copy('run', runSnippet)">
+                {{ copiedKey === 'run' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(runSnippet, 'bash')"></code></pre>
+          </div>
+        </div>
+      </li>
+    </ol>
+  } @else {
+    <ol class="steps">
+      <li class="step">
+        <div class="step-index">1</div>
+        <div class="step-body">
+          <h2>Install the CLI and LLM support</h2>
+          <p>Travetto ships first-class, plan-first scaffolding and an MCP server inside <code>&#64;travetto/llm-support</code>.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>Terminal</span>
+              <button type="button" (click)="copy('llm-install', llmInstallSnippet)">
+                {{ copiedKey === 'llm-install' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(llmInstallSnippet, 'bash')"></code></pre>
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-index">2</div>
+        <div class="step-body">
+          <h2>Give your agent a starter prompt</h2>
+          <p>Paste this into your AI coding assistant. It can connect directly to <code>trv llm:support:mcp</code> to discover bundles, operations, and conventions.</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>Prompt</span>
+              <button type="button" (click)="copy('llm-prompt', llmPromptSnippet)">
+                {{ copiedKey === 'llm-prompt' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body wrap"><code>{{ llmPromptSnippet }}</code></pre>
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-index">3</div>
+        <div class="step-body">
+          <h2>Or drive the plan-first workflow directly</h2>
+          <p>Inspect recommended bundles and preview file-level changes before applying them (dry-run is the default).</p>
+          <div class="code-frame">
+            <div class="code-frame-bar snippet-bar">
+              <span>Terminal</span>
+              <button type="button" (click)="copy('llm-flow', llmFlowSnippet)">
+                {{ copiedKey === 'llm-flow' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre class="code-frame-body"><code class="language-bash" [innerHTML]="highlight(llmFlowSnippet, 'bash')"></code></pre>
+          </div>
+        </div>
+      </li>
+    </ol>
+  }
+
+  <section class="next-steps">
+    <h2>Where to go next</h2>
+    <div class="next-grid">
+      <a class="next-card" [routerLink]="['/guide', 'todo-app']">
+        <h3>Todo App Walkthrough &rarr;</h3>
+        <p>The complete end-to-end guide covering models, queries, web routes, OpenAPI, and testing.</p>
+      </a>
+      <a class="next-card" [routerLink]="['/docs', 'llm-support']">
+        <h3>LLM Support &amp; MCP Docs &rarr;</h3>
+        <p>Explore bundles, plan-first execution, monorepo bootstrap, and the stdio MCP server.</p>
+      </a>
+      <a class="next-card" [routerLink]="['/docs', 'vscode-plugin']">
+        <h3>VS Code Plugin &rarr;</h3>
+        <p>Run tests inline on save, debug with code lenses, and preview email templates.</p>
+      </a>
+    </div>
+  </section>
+</div>

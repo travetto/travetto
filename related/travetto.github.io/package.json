@@ -17,7 +17,10 @@
   },
   "scripts": {
     "ng": "ng",
+    "build:blog": "pnpm --dir ../.. trv site:blog",
+    "prestart": "pnpm --dir ../.. trv site:blog",
     "start": "ng serve",
+    "prebuild": "pnpm --dir ../.. trv site:blog",
     "build": "ng build --configuration=production",
     "test": "ng test",
     "lint": "ng lint",
@@ -32,6 +35,7 @@
     "@angular/platform-browser": "^22.2.6",
     "@angular/platform-browser-dynamic": "^22.2.6",
     "@angular/router": "^22.2.6",
+    "prismjs": "^1.30.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
@@ -39,6 +43,7 @@
     "@angular/cli": "^22.2.7",
     "@angular/compiler-cli": "^22.2.6",
     "@types/node": "^26.6.6",
+    "@types/prismjs": "^1.26.6",
     "source-map-explorer": "^2.5.3",
     "ts-node": "~10.9.2",
     "typescript": "~6.0.3"
