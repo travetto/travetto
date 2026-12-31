@@ -29,7 +29,6 @@ export class ImportUtil {
    * Collect all imports for a source file, as a hash map
    */
   static collectImports(source: ts.SourceFile): Map<string, Import> {
-    // TODO: Replace with manifest reverse lookup
     const base = path.toPosix(source.fileName);
 
     const imports = new Map<string, Import>();
