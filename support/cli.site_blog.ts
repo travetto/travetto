@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { Marked } from 'marked';
+import { Marked, type Token } from 'marked';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-typescript.js';
 import 'prismjs/components/prism-bash.js';
@@ -91,6 +91,18 @@ function decodeEntities(text: string): string {
     .replace(/&amp;/gi, '&');
 }
 
+function extractPlainText(tokens: Token[]): string {
+  let result = '';
+  for (const token of tokens) {
+    if ('tokens' in token && Array.isArray(token.tokens)) {
+      result += extractPlainText(token.tokens);
+    } else if ('text' in token && typeof token.text === 'string') {
+      result += token.text;
+    }
+  }
+  return result;
+}
+
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -134,7 +146,7 @@ export class SiteBlogCommand {
       renderer: {
         heading({ tokens, depth }) {
           const innerHtml = this.parser.parseInline(tokens);
-          const plainText = decodeEntities(innerHtml.replace(/<[^>]+>/g, '').trim());
+          const plainText = decodeEntities(extractPlainText(tokens).trim());
           const baseSlug = slugify(plainText) || `section-${activeState.headings.length + 1}`;
           let id = baseSlug;
           let suffix = 2;
