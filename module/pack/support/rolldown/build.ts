@@ -10,7 +10,7 @@ export default function buildConfig(): RolldownOptions {
     platform: 'node',
     input: [config.entry],
     output: config.output,
-    external: id => config.external.includes(id) || config.ignore.has(id),
+    external: id => config.external.some(item => id === item || id.startsWith(`${item}/`)) || config.ignore.has(id),
     plugins: [travettoEntryPlugin(config)]
   };
 }
