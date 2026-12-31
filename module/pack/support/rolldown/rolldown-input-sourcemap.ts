@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { ExistingRawSourceMap, Plugin } from 'rolldown';
 
 const SOURCE_MAPPING_URL_PATTERN = /^\/\/# sourceMappingURL=([^\r\n]{1,512})\s{0,16}$/m;
-const JAVASCRIPT_FILE_PATTERN = /\.(?:js|mjs|cjs)$/;
+const JAVASCRIPT_FILE_PATTERN = /[.][cm]?js$/;
 
 /**
  * Load adjacent input sourcemaps referenced by compiled JS files so Rolldown chains mappings to original sources.
