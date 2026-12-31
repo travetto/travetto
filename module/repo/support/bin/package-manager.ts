@@ -169,9 +169,12 @@ export class PackageManager {
         errors.push(`Missing source map file ${sourceMapFile}`);
       } else {
         const rawMap = await fs.readFile(path.resolve(module.sourcePath, sourceMapFile), 'utf8').catch(() => '');
-        const parsedMap = rawMap ? JSONUtil.fromUTF8<{ sourcesContent?: unknown[] }>(rawMap) : undefined;
+        const parsedMap = rawMap ? JSONUtil.fromUTF8<{ sourceRoot?: string; sourcesContent?: unknown[] }>(rawMap) : undefined;
         if (!Array.isArray(parsedMap?.sourcesContent) || parsedMap.sourcesContent.length === 0) {
           errors.push(`Source map ${sourceMapFile} is missing inlineSources (sourcesContent)`);
+        }
+        if (parsedMap?.sourceRoot && path.isAbsolute(parsedMap.sourceRoot)) {
+          errors.push(`Source map ${sourceMapFile} contains absolute sourceRoot ${parsedMap.sourceRoot}`);
         }
       }
     }

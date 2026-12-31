@@ -137,5 +137,17 @@ export class AstPatcherSuite {
     assert.strictEqual(parsed.sourceRoot, '/workspace/');
     assert.deepStrictEqual(parsed.sources, ['src/sample.ts']);
     assert.strictEqual(parsed.mappings, 'AAAA');
+
+    const withoutSourceRoot = JSON.parse(
+      AstPatcher.formatSourceMap(rawMap, {
+        outputFileName: 'sample.js',
+        relativeSourcePath: '../src/sample.ts'
+      })
+    ) as {
+      sourceRoot?: string;
+      sources?: string[];
+    };
+    assert.strictEqual('sourceRoot' in withoutSourceRoot, false);
+    assert.deepStrictEqual(withoutSourceRoot.sources, ['../src/sample.ts']);
   }
 }

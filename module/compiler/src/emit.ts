@@ -19,7 +19,6 @@ export interface EmitSourceOptions {
   transformed: ts.SourceFile;
   compilerOptions: tss.RawCompilerOptions;
   outputFile: string;
-  workspacePath: string;
   checkOnly?: boolean;
 }
 
@@ -145,7 +144,7 @@ export class CompilerEmitUtil {
    * Emit declarations, JS + source maps (native or AST-patched), and formatted diagnostics for one source file
    */
   static emitSourceFile(options: EmitSourceOptions): { outputs: EmitOutputEntry[]; diagnostics: CompilerDiagnosticItem[] } {
-    const { api, program, sourceFile, transformed, compilerOptions, outputFile, workspacePath, checkOnly } = options;
+    const { api, program, sourceFile, transformed, compilerOptions, outputFile, checkOnly } = options;
     const sourcePath = sourceFile.fileName;
 
     if (checkOnly) {
@@ -176,8 +175,7 @@ export class CompilerEmitUtil {
 
     const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
       outputFileName: path.basename(outputLocation),
-      sourceRoot: workspacePath.endsWith('/') ? workspacePath : `${workspacePath}/`,
-      relativeSourcePath: path.relative(workspacePath, sourcePath)
+      relativeSourcePath: path.relative(path.dirname(outputLocation), sourcePath)
     });
 
     const resolved = resolvePath(outputFile);

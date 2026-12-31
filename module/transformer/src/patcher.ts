@@ -6,7 +6,7 @@ import * as tss from 'typescript/sync';
 
 export interface SourceMapMetadata {
   outputFileName: string;
-  sourceRoot: string;
+  sourceRoot?: string;
   relativeSourcePath: string;
 }
 
@@ -132,7 +132,7 @@ export class AstPatcher {
       const transpileTrace = new TraceMap(transpileMapJson);
       const generator = new GenMapping({
         file: metadata.outputFileName,
-        sourceRoot: metadata.sourceRoot
+        ...(metadata.sourceRoot ? { sourceRoot: metadata.sourceRoot } : {})
       });
       if (sourceContent !== undefined) {
         setSourceContent(generator, metadata.relativeSourcePath, sourceContent);
@@ -185,7 +185,11 @@ export class AstPatcher {
         mappings: string;
       };
       parsed.file = metadata.outputFileName;
-      parsed.sourceRoot = metadata.sourceRoot;
+      if (metadata.sourceRoot) {
+        parsed.sourceRoot = metadata.sourceRoot;
+      } else {
+        delete parsed.sourceRoot;
+      }
       parsed.sources = [metadata.relativeSourcePath];
       return JSON.stringify(parsed);
     } catch {

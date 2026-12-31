@@ -83,6 +83,22 @@ class RepoPublishTests {
           PackageManager.validatePackedTarball(mockModule, createDryRunResult(['dist/index.js', 'dist/index.d.ts', 'dist/index.js.map'])),
         /missing inlineSources/
       );
+
+      await fs.writeFile(
+        path.join(distDirectory, 'index.js.map'),
+        JSON.stringify({
+          version: 3,
+          file: 'index.js',
+          sourceRoot: '/Users/example/project/',
+          sources: ['index.ts'],
+          sourcesContent: ['export {};']
+        })
+      );
+      await assert.rejects(
+        () =>
+          PackageManager.validatePackedTarball(mockModule, createDryRunResult(['dist/index.js', 'dist/index.d.ts', 'dist/index.js.map'])),
+        /absolute sourceRoot/
+      );
     } finally {
       await fs.rm(temporaryDirectory, { recursive: true, force: true });
     }
