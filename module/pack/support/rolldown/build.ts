@@ -1,7 +1,7 @@
 import type { RolldownOptions } from 'rolldown';
 
 import { getCoreConfig } from './config.ts';
-import { travettoEntryPlugin } from './rollup-travetto-entry.ts';
+import { travettoEntryPlugin } from './rolldown-travetto-entry.ts';
 
 export default function buildConfig(): RolldownOptions {
   const config = getCoreConfig();

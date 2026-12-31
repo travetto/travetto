@@ -54,9 +54,9 @@ export abstract class BasePackCommand implements CliCommandShape {
   @CliFlag({ short: 'x' })
   ejectFile?: string;
 
-  /** Rollup configuration file */
+  /** Rolldown configuration file */
   @CliFlag({ short: 'r' })
-  rollupConfiguration = '@travetto/pack/support/rollup/build.ts';
+  rolldownConfiguration = '@travetto/pack/support/rolldown/build.ts';
 
   /** Env Flag File Name */
   envFile = '.env';

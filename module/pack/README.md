@@ -43,7 +43,7 @@ Options:
   -s, --sourcemap                            Bundle source maps (default: false)
   -i, --includeSources                       Include source with source maps (default: false)
   -x, --ejectFile <string>                   Eject commands to file
-  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  -r, --rolldownConfiguration <string>       Rolldown configuration file (default: "@travetto/pack/support/rolldown/build.ts")
   --envFile <string>                         Env Flag File Name (default: ".env")
   --manifestFile <string>                    Manifest File Name (default: "manifest.json")
   -w, --includeWorkspaceResources            Include workspace resources (default: false)
@@ -118,7 +118,7 @@ Options:
   -s, --sourcemap                            Bundle source maps (default: false)
   -i, --includeSources                       Include source with source maps (default: false)
   -x, --ejectFile <string>                   Eject commands to file
-  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  -r, --rolldownConfiguration <string>       Rolldown configuration file (default: "@travetto/pack/support/rolldown/build.ts")
   --envFile <string>                         Env Flag File Name (default: ".env")
   --manifestFile <string>                    Manifest File Name (default: "manifest.json")
   -w, --includeWorkspaceResources            Include workspace resources (default: false)
@@ -157,7 +157,7 @@ Options:
   -s, --sourcemap                            Bundle source maps (default: false)
   -i, --includeSources                       Include source with source maps (default: false)
   -x, --ejectFile <string>                   Eject commands to file
-  -r, --rollupConfiguration <string>         Rollup configuration file (default: "@travetto/pack/support/rollup/build.ts")
+  -r, --rolldownConfiguration <string>       Rolldown configuration file (default: "@travetto/pack/support/rolldown/build.ts")
   --envFile <string>                         Env Flag File Name (default: ".env")
   --manifestFile <string>                    Manifest File Name (default: "manifest.json")
   -w, --includeWorkspaceResources            Include workspace resources (default: false)
@@ -272,7 +272,7 @@ export BUNDLE_SOURCES=false
 export BUNDLE_OUTPUT=$DIST
 export TRV_MANIFEST=$TRV_OUT/.trv/manifests/$MODULE.json
 cd $TRV_OUT
-node $TRV_OUT/node_modules/rolldown/bin/cli.mjs -c $TRV_OUT/module/pack/dist/support/rollup/build.js
+node $TRV_OUT/node_modules/rolldown/bin/cli.mjs -c $TRV_OUT/module/pack/dist/support/rolldown/build.js
 cd $ROOT
 
 # Pulling Docker Base Image node:26-alpine 
