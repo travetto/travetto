@@ -126,6 +126,8 @@ export class PackageUtil {
     let args: string[];
     switch (ctx.workspace.manager) {
       case 'yarn':
+        args = ['workspaces', 'list', '--json'];
+        break;
       case 'npm':
         args = ['query', '.workspace'];
         break;
@@ -140,11 +142,16 @@ export class PackageUtil {
       encoding: 'utf8',
       env,
       stdio: ['pipe', 'pipe']
-    });
-    const out: PackageWorkspaceEntry[] = JSON.parse(text.trim());
+    }).trim();
+
+    const raw = text.includes('\n{') ? `[${text.replace(/(\r?\n)+/g, ',')}]` : text;
+    type WorkspaceEntry = { name: string; path?: string; location?: string };
+    const out: Partial<WorkspaceEntry>[] | Partial<WorkspaceEntry>[][] = [JSON.parse(raw)];
     return out
-      .map(item => ({ name: item.name, path: path.resolve(item.path) }))
-      .filter(item => !!item.name && item.path !== ctx.workspace.path);
+      .flat()
+      .filter((item): item is WorkspaceEntry => !!item.name && !!(item.path ?? item.location))
+      .map(item => ({ name: item.name, path: path.resolve(ctx.workspace.path, (item.path ?? item.location)!) }))
+      .filter(item => item.path !== ctx.workspace.path);
   }
 
   /**

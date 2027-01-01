@@ -372,7 +372,9 @@ export class Compiler {
       }
 
       const metrics: CompileEmitEvent[] = [];
-      const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
+      const isCompilerChanged =
+        createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath)) ||
+        deleteEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
       const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
@@ -386,6 +388,11 @@ export class Compiler {
         } else {
           debug('Compilation succeeded');
         }
+      }
+
+      if (!isCompilerChanged && deleteEvents.length && !this.#shutdownSignal.aborted) {
+        const diagnostics = await this.#state.checkAllFiles();
+        this.#writeDiagnostics(diagnostics);
       }
 
       if (metrics.length) {
