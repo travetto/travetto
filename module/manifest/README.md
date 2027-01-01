@@ -97,6 +97,7 @@ By default, all internal paths within the framework use POSIX forward slashes (`
         "src": [
           [ "src/context.ts", "ts" ],
           [ "src/dependencies.ts", "ts" ],
+          [ "src/extension.ts", "ts" ],
           [ "src/file.ts", "ts" ],
           [ "src/manifest-index.ts", "ts" ],
           [ "src/module.ts", "ts" ],
