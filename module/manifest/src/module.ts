@@ -18,6 +18,13 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
+const SOURCE_EXT_MAPPING: Record<string, string> = {
+  '.mts': '.mts',
+  '.mjs': '.mts',
+  '.cts': '.cts',
+  '.cjs': '.cts'
+};
+
 const OUTPUT_EXT_MAPPING: Record<string, string> = {
   '.mts': '.mjs',
   '.cts': '.cjs'
@@ -320,6 +327,13 @@ export class ManifestModuleUtil {
     const pkgs = await PackageModuleVisitor.visit(ctx);
     const modules = await Promise.all([...pkgs].map(module => this.describeModule(ctx, module)));
     return Object.fromEntries(modules.map(module => [module.name, module]));
+  }
+
+  /**
+   * Get the source extension for a given source, output, or declaration file
+   */
+  static getSourceExtension(file: string): string {
+    return SOURCE_EXT_MAPPING[path.extname(file)] ?? this.SOURCE_DEF_EXT;
   }
 
   /**

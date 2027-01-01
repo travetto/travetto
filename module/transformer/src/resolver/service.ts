@@ -17,12 +17,6 @@ const isFinalizeType = (key: string): key is keyof typeof TypeBuilder => key in 
 
 const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
 const BARE_PACKAGE_PATTERN = /^((?:@[^/]+\/)?[^/]+)\/(.+)$/;
-const SOURCE_EXT_MAPPING: Record<string, string> = {
-  '.mts': '.mts',
-  '.mjs': '.mts',
-  '.cts': '.cts',
-  '.cjs': '.cts'
-};
 
 interface PackageInfo {
   name: string;
@@ -150,7 +144,7 @@ export class SimpleResolver implements TransformResolver {
       return undefined;
     }
     let sourceFile = path.toPosix(file);
-    const sourceExtension = SOURCE_EXT_MAPPING[path.extname(sourceFile)] ?? ManifestModuleUtil.SOURCE_DEF_EXT;
+    const sourceExtension = ManifestModuleUtil.getSourceExtension(sourceFile);
     const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
