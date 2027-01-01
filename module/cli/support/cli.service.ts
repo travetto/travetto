@@ -16,14 +16,18 @@ async function validateService(_: ServiceAction, services: string[]): Promise<Va
 }
 
 /**
- * Manage development services (start/stop/restart/status) across the workspace.
+ * Manage development services (start/stop/restart/status/check/upgrade) across the workspace.
  *
  * Services are discovered from registered descriptors and executed with streamed
  * terminal feedback, including optional quiet mode.
  */
 @CliCommand()
 export class CliServiceCommand implements CliCommandShape {
+  /** Suppress streaming output */
   quiet = false;
+
+  /** Include major version updates when checking or upgrading */
+  major = true;
 
   async help(): Promise<string[]> {
     const all = await ServiceRunner.findServices([]);
@@ -48,7 +52,7 @@ export class CliServiceCommand implements CliCommandShape {
       const identifier = descriptor.name.padEnd(maxName);
       const type = `${descriptor.version}`.padStart(maxVersion - 3).padEnd(maxVersion);
       let message: string;
-      for await (const [valueType, value] of new ServiceRunner(descriptor).action(action)) {
+      for await (const [valueType, value] of new ServiceRunner(descriptor).action(action, { major: this.major })) {
         const details = { [valueType === 'message' ? 'subtitle' : valueType]: value };
         queue.add({ idx: i, text: (message = cliTpl`${{ identifier }} ${{ type }} ${details}`) });
         if (valueType === 'failure') {

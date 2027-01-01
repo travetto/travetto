@@ -5,6 +5,8 @@ import rl from 'node:readline/promises';
 
 import { ExecUtil, Runtime, RuntimeIndex, TimeUtil, Util } from '@travetto/runtime';
 
+import { ServiceRegistryUtil } from './internal/service-registry.ts';
+
 const ports = (value: number | `${number}:${number}`): [number, number] =>
   typeof value === 'number' ? [value, value] : (value.split(':').map(number => parseInt(number, 10)) as [number, number]);
 
@@ -26,12 +28,18 @@ export interface ServiceDescriptor {
   startupTimeout?: number;
 }
 
-export type ServiceAction = 'start' | 'stop' | 'status' | 'restart';
+export type ServiceAction = 'start' | 'stop' | 'status' | 'restart' | 'check' | 'upgrade';
+
+export interface ServiceActionOptions {
+  major?: boolean;
+}
 
 /**
  * Service runner
  */
 export class ServiceRunner {
+  static #sourceFiles = new WeakMap<ServiceDescriptor, string>();
+
   /**
    * Find all services
    */
@@ -42,7 +50,13 @@ export class ServiceRunner {
           module: module => module.roles.includes('std'),
           folder: folder => folder === 'support',
           file: file => /support\/service[.]/.test(file.moduleFile)
-        }).map(file => Runtime.importFrom<{ service: ServiceDescriptor }>(file.import).then(value => value.service))
+        }).map(async file => {
+          const loaded = await Runtime.importFrom<{ service: ServiceDescriptor }>(file.import);
+          if (loaded.service) {
+            this.#sourceFiles.set(loaded.service, file.sourceFilePath);
+          }
+          return loaded.service;
+        })
       )
     )
       .filter(file => !!file)
@@ -124,7 +138,20 @@ export class ServiceRunner {
     await ExecUtil.getResult(spawn('docker', ['kill', containerId]));
   }
 
-  async *action(operation: ServiceAction): AsyncIterable<['success' | 'failure' | 'message', string]> {
+  async *action(operation: ServiceAction, options: ServiceActionOptions = {}): AsyncIterable<['success' | 'failure' | 'message', string]> {
+    if (operation === 'check' || operation === 'upgrade') {
+      try {
+        return yield* ServiceRegistryUtil.checkVersion(this.#descriptor.image, this.#descriptor.version, {
+          includeMajor: options.major ?? true,
+          upgrade: operation === 'upgrade',
+          sourceFilePath: ServiceRunner.#sourceFiles.get(this.#descriptor)
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : `${error}`;
+        return yield ['failure', `Failed to check registry: ${message}`];
+      }
+    }
+
     try {
       const containerId = await this.#getContainerId();
       const port = this.#descriptor.port ? ports(this.#descriptor.port)[0] : 0;
