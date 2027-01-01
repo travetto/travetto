@@ -1,6 +1,6 @@
 {
   "name": "@travetto/runtime",
-  "version": "9.0.0-rc.2",
+  "version": "9.0.0-rc.3",
   "private": false,
   "description": "Runtime for travetto applications.",
   "keywords": [

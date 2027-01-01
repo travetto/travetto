@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-web-oidc",
-  "version": "9.0.0-rc.2",
+  "version": "9.0.0-rc.3",
   "private": false,
   "description": "OpenID Connect web authentication integration for the Travetto framework using openid-client v6",
   "keywords": [

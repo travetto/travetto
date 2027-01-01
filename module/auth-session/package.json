@@ -1,6 +1,6 @@
 {
   "name": "@travetto/auth-session",
-  "version": "9.0.0-rc.2",
+  "version": "9.0.0-rc.3",
   "description": "Session provider for the travetto auth module.",
   "keywords": [
     "auth",

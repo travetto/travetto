@@ -1,6 +1,6 @@
 {
   "name": "@travetto/manifest",
-  "version": "9.0.0-rc.1",
+  "version": "9.0.0-rc.2",
   "description": "Support for project indexing and manifesting",
   "keywords": [
     "manifest",
