@@ -80,16 +80,10 @@ export class SimpleResolver implements TransformResolver {
     return found;
   }
 
-  #createEntry(
-    packageName: string,
-    relative: string,
-    fallbackPath: string,
-    pkg?: PackageInfo,
-    sourceExtension = ManifestModuleUtil.SOURCE_DEF_EXT
-  ): IndexedFile {
+  #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
     const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
-    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${sourceExtension}`;
+    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.getExtensionMetadata(normalized).source}`;
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -144,42 +138,37 @@ export class SimpleResolver implements TransformResolver {
       return undefined;
     }
     let sourceFile = path.toPosix(file);
-    let sourceExtension = ManifestModuleUtil.SOURCE_DEF_EXT;
     const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceExtension = ManifestModuleUtil.getExtensionMetadata(sourceFile).source;
-      sourceFile = ManifestModuleUtil.withoutOutputExtension(sourceFile);
+      sourceFile = `${ManifestModuleUtil.withoutOutputExtension(sourceFile)}${ManifestModuleUtil.getExtensionMetadata(sourceFile).source}`;
     } else {
       const type = ManifestModuleUtil.getFileType(file);
       if (type !== 'js' && type !== 'ts') {
         sourceFile = `${sourceFile}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
       }
-      sourceExtension = ManifestModuleUtil.getExtensionMetadata(sourceFile).source;
     }
 
-    const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
-
-    if (base.includes('node_modules/')) {
-      const packagePath = base.split('node_modules/').at(-1)!;
+    if (sourceFile.includes('node_modules/')) {
+      const packagePath = sourceFile.split('node_modules/').at(-1)!;
       const match = BARE_PACKAGE_PATTERN.exec(packagePath);
       if (!match) {
         return undefined;
       }
       const pkg = this.#findPackage(sourceFile) ?? this.#packagesByName.get(match[1]);
-      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg, sourceExtension) : undefined;
+      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg) : undefined;
     }
 
     if (path.isAbsolute(sourceFile)) {
       const pkg = this.#findPackage(sourceFile);
-      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, base), sourceFile, pkg, sourceExtension) : undefined;
+      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, sourceFile), sourceFile, pkg) : undefined;
     }
 
-    const match = BARE_PACKAGE_PATTERN.exec(base);
-    return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1]), sourceExtension) : undefined;
+    const match = BARE_PACKAGE_PATTERN.exec(sourceFile);
+    return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1])) : undefined;
   }
 
   /**
