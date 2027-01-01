@@ -105,13 +105,6 @@ export class ManifestModuleUtil {
     this.#describeCache.clear();
   }
 
-  /**
-   * Replace a source file's extension with a given value
-   */
-  static #pathToExtension(sourceFile: string, ext: string): string {
-    return sourceFile.replace(ManifestModuleUtil.SOURCE_EXT_REGEX, ext);
-  }
-
   static async #scanFolder(ctx: ManifestContext, folder: string, topFolders: Set<string>, topFiles: Set<string>): Promise<string[]> {
     if (!(await fs.stat(folder, { throwIfNoEntry: false }))) {
       return [];
@@ -338,10 +331,12 @@ export class ManifestModuleUtil {
     if (isTypings && (type === 'output' || type === 'types')) {
       return file;
     }
+    const extension = path.extname(file);
     if (type === 'none') {
-      return isTypings ? file : this.#pathToExtension(file, '');
+      return !isTypings && extension in SOURCE_EXT_MAPPING ? file.slice(0, -extension.length) : file;
     }
-    const base = isTypings ? this.withoutOutputExtension(file) : this.#pathToExtension(file, '');
+    const stripLength = isTypings ? `.d${extension}`.length : extension.length;
+    const base = extension in SOURCE_EXT_MAPPING ? file.slice(0, -stripLength) : file;
     const metadata = this.getExtensionMetadata(file);
     switch (type) {
       case 'source':
