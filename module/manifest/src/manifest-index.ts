@@ -79,7 +79,7 @@ export class ManifestIndex {
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
-        id = ManifestModuleUtil.withoutSourceExtension(id);
+        id = ManifestModuleUtil.withExtension(id, 'none');
       }
 
       return { id, type, sourceFilePath, outputFilePath, import: moduleImport, role, moduleFile: file, module: module.name };
@@ -116,7 +116,7 @@ export class ManifestIndex {
           this.#sourceToEntry.set(entry.sourceFilePath, entry);
           this.#importToEntry.set(entry.import, entry);
           if (entry.type === 'ts' || entry.type === 'js') {
-            this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
+            this.#importToEntry.set(ManifestModuleUtil.withExtension(entry.import, 'none'), entry);
             this.#importToEntry.set(ManifestModuleUtil.withExtension(entry.import, 'output'), entry);
           }
         }
@@ -204,7 +204,7 @@ export class ManifestIndex {
    */
   getFromImport(imp: string): IndexedFile | undefined {
     // Strip ext
-    imp = ManifestModuleUtil.withoutSourceExtension(imp);
+    imp = ManifestModuleUtil.withExtension(imp, 'none');
     return this.#importToEntry.get(imp);
   }
 

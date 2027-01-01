@@ -171,7 +171,7 @@ export class SimpleResolver implements TransformResolver {
    */
   getFileImportName(file: string, removeExt?: boolean): string {
     const imp = this.getFileImport(file)?.import ?? file;
-    return removeExt ? ManifestModuleUtil.withoutSourceExtension(imp) : imp;
+    return removeExt ? ManifestModuleUtil.withExtension(imp, 'none') : imp;
   }
 
   /**
