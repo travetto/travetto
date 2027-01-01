@@ -8,6 +8,12 @@ import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { PACKAGE_MANAGERS, type Package, PackagePathSymbol, type PackageWorkspaceEntry } from './types/package.ts';
 
+type TsconfigData = {
+  path: string;
+  compilerOptions?: { outDir?: string; [key: string]: unknown };
+  [key: string]: unknown;
+};
+
 /**
  * Utilities for querying, traversing and reading package.json files.
  */
@@ -15,39 +21,37 @@ export class PackageUtil {
   static #resolvers: Record<string, (imp: string) => string> = {};
   static #cache: Record<string, Package> = {};
   static #workspaces: Record<string, PackageWorkspaceEntry[]> = {};
-  static #outputFolders: Record<string, string> = {};
+  static #tsconfigs: Record<string, TsconfigData | null> = {};
 
   /**
-   * Resolve and cache the module-relative output folder for a file or directory from its nearest tsconfig.json
+   * Locate, parse, and cache the nearest tsconfig.json for a file or directory (stopping at package.json)
    */
-  static getOutputFolderForFile(file: string): string {
-    const start = statSync(file, { throwIfNoEntry: false })?.isDirectory() ? file : path.dirname(file);
-    const key = path.toPosix(start);
-    if (key.includes('/node_modules/')) {
-      return DEFAULT_OUTPUT_FOLDER;
+  static findTsconfigForFile(file: string): TsconfigData | undefined {
+    const posixFile = path.toPosix(file);
+    if (posixFile.includes('/node_modules/')) {
+      return undefined;
     }
-    if (key in this.#outputFolders) {
-      return this.#outputFolders[key];
+    const start = statSync(posixFile, { throwIfNoEntry: false })?.isDirectory() ? posixFile : path.dirname(posixFile);
+    const key = path.toPosix(start);
+    if (key in this.#tsconfigs) {
+      return this.#tsconfigs[key] ?? undefined;
     }
     const visited: string[] = [];
     let current = key;
-    let outDir = DEFAULT_OUTPUT_FOLDER;
+    let found: TsconfigData | null = null;
     while (true) {
-      if (current in this.#outputFolders) {
-        outDir = this.#outputFolders[current];
+      if (current in this.#tsconfigs) {
+        found = this.#tsconfigs[current];
         break;
       }
       visited.push(current);
       const tsconfigFile = path.resolve(current, 'tsconfig.json');
       if (existsSync(tsconfigFile)) {
         try {
-          const parsed = ManifestFileUtil.readAsJsonSync<{ compilerOptions?: { outDir?: string } }>(tsconfigFile);
-          const rawOutDir = parsed.compilerOptions?.outDir;
-          if (rawOutDir) {
-            outDir = path.toPosix(path.relative(current, path.resolve(current, rawOutDir))) || DEFAULT_OUTPUT_FOLDER;
-          }
+          const parsed = ManifestFileUtil.readAsJsonSync<Record<string, unknown>>(tsconfigFile);
+          found = { ...parsed, path: tsconfigFile };
         } catch {
-          // Fall back to DEFAULT_OUTPUT_FOLDER if tsconfig.json cannot be parsed
+          // Return undefined if tsconfig.json cannot be parsed
         }
         break;
       }
@@ -61,9 +65,22 @@ export class PackageUtil {
       current = parent;
     }
     for (const directory of visited) {
-      this.#outputFolders[directory] = outDir;
+      this.#tsconfigs[directory] = found;
     }
-    return outDir;
+    return found ?? undefined;
+  }
+
+  /**
+   * Resolve the module-relative output folder for a file or directory from its nearest tsconfig.json
+   */
+  static getOutputFolderForFile(file: string): string {
+    const tsconfig = this.findTsconfigForFile(file);
+    const rawOutDir = tsconfig?.compilerOptions?.outDir;
+    if (!tsconfig || !rawOutDir) {
+      return DEFAULT_OUTPUT_FOLDER;
+    }
+    const baseDirectory = path.dirname(tsconfig.path);
+    return path.toPosix(path.relative(baseDirectory, path.resolve(baseDirectory, rawOutDir))) || DEFAULT_OUTPUT_FOLDER;
   }
 
   /**
@@ -147,7 +164,7 @@ export class PackageUtil {
     this.#resolvers = {};
     this.#cache = {};
     this.#workspaces = {};
-    this.#outputFolders = {};
+    this.#tsconfigs = {};
   }
 
   static #readCachedWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] | undefined {
