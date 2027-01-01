@@ -7,12 +7,12 @@ import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
 const EXT_MAPPING: Record<string, { type: ManifestModuleFileType; source?: string; output?: string; typings?: string }> = {
-  '.js': { type: 'js' },
+  '.js': { type: 'js', source: '.ts', output: '.js', typings: '.d.ts' },
   '.mjs': { type: 'js', source: '.mts', output: '.mjs', typings: '.d.mts' },
   '.cjs': { type: 'js', source: '.cts', output: '.cjs', typings: '.d.cts' },
   '.json': { type: 'json' },
-  '.ts': { type: 'ts' },
-  '.tsx': { type: 'ts' },
+  '.ts': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
+  '.tsx': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
   '.mts': { type: 'ts', source: '.mts', output: '.mjs', typings: '.d.mts' },
   '.cts': { type: 'ts', source: '.cts', output: '.cjs', typings: '.d.cts' },
   '.md': { type: 'md' }
