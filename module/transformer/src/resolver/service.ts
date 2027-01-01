@@ -83,7 +83,7 @@ export class SimpleResolver implements TransformResolver {
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
     const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
-    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.getExtensionMetadata(normalized).source}`;
+    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.getExtensionMetadata(normalized).srcExt}`;
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -144,7 +144,7 @@ export class SimpleResolver implements TransformResolver {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceFile = `${ManifestModuleUtil.withoutOutputExtension(sourceFile)}${ManifestModuleUtil.getExtensionMetadata(sourceFile).source}`;
+      sourceFile = `${ManifestModuleUtil.withoutOutputExtension(sourceFile)}${ManifestModuleUtil.getExtensionMetadata(sourceFile).srcExt}`;
     } else {
       const type = ManifestModuleUtil.getFileType(file);
       if (type !== 'js' && type !== 'ts') {

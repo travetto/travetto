@@ -6,14 +6,14 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-type ExtensionMetadata = { type: 'ts' | 'js'; source: string; output: string; typings: string; index: string };
+type ExtensionMetadata = { type: 'ts' | 'js'; srcExt: string; outExt: string; typesExt: string; indexFile: string };
 
 const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = `.${flavor}${type}`): ExtensionMetadata => ({
   type,
-  source: `.${flavor}ts`,
-  output: `.${flavor}js`,
-  typings: `.d.${flavor}ts`,
-  index: `index${extension}`
+  srcExt: `.${flavor}ts`,
+  outExt: `.${flavor}js`,
+  typesExt: `.d.${flavor}ts`,
+  indexFile: `index${extension}`
 });
 
 const SOURCE_EXT_MAPPING: Record<string, ExtensionMetadata> = {
@@ -31,7 +31,7 @@ const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
-const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.index));
+const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.indexFile));
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
@@ -338,7 +338,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, this.getExtensionMetadata(sourceFile).output);
+    return this.#pathToExtension(sourceFile, this.getExtensionMetadata(sourceFile).outExt);
   }
 
   /**
