@@ -14,12 +14,7 @@ import { CompilerUtil } from './util.ts';
 const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer']);
 
 export class CompilerState {
-  static async get(
-    workspacePath: string,
-    entries: readonly CompilerSourceEntry[],
-    watch = false,
-    noEmit = false
-  ): Promise<CompilerState> {
+  static async get(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<CompilerState> {
     return new CompilerState().init(workspacePath, entries, watch, noEmit);
   }
 
@@ -57,12 +52,7 @@ export class CompilerState {
     return fs.existsSync(location);
   }
 
-  async init(
-    workspacePath: string,
-    entries: readonly CompilerSourceEntry[],
-    watch = false,
-    noEmit = false
-  ): Promise<this> {
+  async init(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<this> {
     this.#workspacePath = path.toPosix(workspacePath);
     this.#watch = watch;
     this.#noEmit = noEmit;
@@ -355,9 +345,6 @@ export class CompilerState {
   }
 
   /**
-   * Return the workspace-relative output folder derived from tsconfig.json outDir
-   */
-  /**
    * Return whether noEmitOnError is enabled in tsconfig.json
    */
   getNoEmitOnError(): boolean {
@@ -394,7 +381,8 @@ export class CompilerState {
   isCompilerFile(file: string): boolean {
     const relative = path.relative(this.#workspacePath, path.toPosix(file));
     const [prefix, moduleName, ...rest] = relative.split('/');
-    const folder = prefix === 'module' && COMPILER_MODULES.has(moduleName) ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/')) : undefined;
+    const folder =
+      prefix === 'module' && COMPILER_MODULES.has(moduleName) ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/')) : undefined;
     return folder === '$index' || folder === 'src' || folder === 'support' || folder === 'bin';
   }
 
