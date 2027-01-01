@@ -41,7 +41,7 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   }
 
   #resolveOutputEvent(file: string, action: ChangeEventType): OutputChangeEvent | undefined {
-    if (!ManifestModuleUtil.OUTPUT_EXT_REGEX.test(file)) {
+    if (ManifestModuleUtil.getFileType(file) !== 'js') {
       return undefined;
     }
 

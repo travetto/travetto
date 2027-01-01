@@ -55,7 +55,6 @@ const SUPPORT_FILE_REGEX = new RegExp(`^support[/](?<name>${Object.keys(SUPPORT_
 
 export class ManifestModuleUtil {
   static SOURCE_EXT_REGEX = /[.][cm]?[tj]sx?$/;
-  static OUTPUT_EXT_REGEX = /[.][cm]?js$/;
   static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
   static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
 
@@ -369,7 +368,8 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(outputFile)) {
       return outputFile.replace(this.TYPINGS_EXT_REGEX, '');
     }
-    return outputFile.replace(this.OUTPUT_EXT_REGEX, '');
+    const extension = path.extname(outputFile);
+    return SOURCE_EXT_MAPPING[extension]?.type === 'js' ? outputFile.slice(0, -extension.length) : outputFile;
   }
 
   /**
