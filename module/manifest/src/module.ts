@@ -310,17 +310,29 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Look up source extension metadata or throw for unsupported extensions
+   */
+  static #getSourceExtensionInfo(file: string): (typeof SOURCE_EXT_MAPPING)[string] {
+    const extension = path.extname(file);
+    const info = SOURCE_EXT_MAPPING[extension];
+    if (!info) {
+      throw new Error(`Unsupported source file extension "${extension}" for "${file}"`);
+    }
+    return info;
+  }
+
+  /**
    * Get the source extension for a given source, output, or declaration file
    */
   static getSourceExtension(file: string): string {
-    return SOURCE_EXT_MAPPING[path.extname(file)]?.source ?? '.ts';
+    return this.#getSourceExtensionInfo(file).source;
   }
 
   /**
    * Get the declaration extension for a given source or output file
    */
   static getTypingsExtension(file: string): string {
-    return SOURCE_EXT_MAPPING[path.extname(file)]?.typings ?? '.d.ts';
+    return this.#getSourceExtensionInfo(file).typings;
   }
 
   /**
@@ -330,7 +342,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, SOURCE_EXT_MAPPING[path.extname(sourceFile)]?.output ?? '.js');
+    return this.#pathToExtension(sourceFile, this.#getSourceExtensionInfo(sourceFile).output);
   }
 
   /**

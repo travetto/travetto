@@ -115,8 +115,10 @@ export class ManifestIndex {
           this.#outputToEntry.set(entry.outputFilePath, entry);
           this.#sourceToEntry.set(entry.sourceFilePath, entry);
           this.#importToEntry.set(entry.import, entry);
-          this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
-          this.#importToEntry.set(ManifestModuleUtil.withOutputExtension(entry.import), entry);
+          if (entry.type === 'ts' || entry.type === 'js') {
+            this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
+            this.#importToEntry.set(ManifestModuleUtil.withOutputExtension(entry.import), entry);
+          }
         }
       }
     }
