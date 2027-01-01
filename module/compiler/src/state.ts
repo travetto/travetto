@@ -1,11 +1,11 @@
 import fs from 'node:fs';
+import timers from 'node:timers/promises';
 
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
 import { DEFAULT_OUTPUT_FOLDER, ManifestModuleUtil, path } from '@travetto/manifest';
 
-import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
@@ -165,7 +165,7 @@ export class CompilerState {
   async #populateDependencies(signal?: AbortSignal, defer = false): Promise<void> {
     const program = await this.getProgram();
     if (defer) {
-      await CommonUtil.queueMacroTask();
+      await timers.setImmediate(undefined);
     }
     for (const sourceFile of this.#sourceFiles) {
       if (signal?.aborted) {

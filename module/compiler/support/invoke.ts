@@ -1,6 +1,5 @@
 import { getManifestContext } from '@travetto/manifest';
 
-import { CommonUtil } from '../src/common.ts';
 import { Compiler } from '../src/compiler.ts';
 import { CompilerProgram } from '../src/program.ts';
 import { CompilerUtil } from '../src/util.ts';
@@ -10,7 +9,6 @@ import { formatHelp, formatVersion, parseArgs } from './flags.ts';
  * Invoke the compiler using tsc-compatible flags
  */
 export async function invoke(...input: string[]): Promise<unknown> {
-  CommonUtil.enableSourceMaps();
   const options = parseArgs(input);
 
   if (options.help) {

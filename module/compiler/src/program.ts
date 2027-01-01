@@ -5,7 +5,6 @@ import * as tss from 'typescript/sync';
 import { DEFAULT_OUTPUT_FOLDER, path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
-import { CommonUtil } from './common.ts';
 import type { CompilerWatchOptions } from './types.ts';
 
 const TRANSPORT_ERROR_CODES = new Set(['EBADF', 'EPIPE', 'ECONNRESET']);
@@ -297,7 +296,6 @@ export class CompilerProgram {
       }
 
       this.#transformerManager!.init(this.#project.checker, this.#program);
-      await CommonUtil.queueMacroTask();
     }
     return this.#program;
   }

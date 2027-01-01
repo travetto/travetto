@@ -4,7 +4,6 @@ import { existsSync, watch as watchFs } from 'node:fs';
 import { getManifestContext, type ManifestContext, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
-import { CommonUtil } from './common.ts';
 import { CompilerEmitUtil } from './emit.ts';
 import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
@@ -62,7 +61,6 @@ export class Compiler {
    * Run compiler as a main entry point
    */
   static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
-    CommonUtil.enableSourceMaps();
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
     const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
@@ -264,7 +262,6 @@ export class Compiler {
       }
     }
 
-    await CommonUtil.queueMacroTask();
     debug(`Compiled ${index} files`);
   }
 
