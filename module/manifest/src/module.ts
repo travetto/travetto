@@ -6,23 +6,22 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const EXT_MAPPING: Record<string, { type: ManifestModuleFileType; source?: string; output?: string; typings?: string }> = {
+const SOURCE_EXT_MAPPING: Record<string, { type: 'ts' | 'js'; source: string; output: string; typings: string }> = {
   '.js': { type: 'js', source: '.ts', output: '.js', typings: '.d.ts' },
   '.mjs': { type: 'js', source: '.mts', output: '.mjs', typings: '.d.mts' },
   '.cjs': { type: 'js', source: '.cts', output: '.cjs', typings: '.d.cts' },
-  '.json': { type: 'json' },
   '.ts': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
   '.tsx': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
   '.mts': { type: 'ts', source: '.mts', output: '.mjs', typings: '.d.mts' },
-  '.cts': { type: 'ts', source: '.cts', output: '.cjs', typings: '.d.cts' },
-  '.md': { type: 'md' }
+  '.cts': { type: 'ts', source: '.cts', output: '.cjs', typings: '.d.cts' }
 };
 
-const INDEX_FILES = new Set(
-  Object.entries(EXT_MAPPING)
-    .filter(([, info]) => info.type === 'ts' || info.type === 'js')
-    .map(([extension]) => `index${extension}`)
-);
+const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
+  '.json': 'json',
+  '.md': 'md'
+};
+
+const INDEX_FILES = new Set(Object.keys(SOURCE_EXT_MAPPING).map(extension => `index${extension}`));
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
@@ -177,8 +176,8 @@ export class ManifestModuleUtil {
     } else if (this.isTypingsFile(moduleFile)) {
       return 'typings';
     } else {
-      const ext = path.extname(moduleFile);
-      return EXT_MAPPING[ext]?.type ?? 'unknown';
+      const extension = path.extname(moduleFile);
+      return SOURCE_EXT_MAPPING[extension]?.type ?? OTHER_EXT_MAPPING[extension] ?? 'unknown';
     }
   }
 
@@ -314,14 +313,14 @@ export class ManifestModuleUtil {
    * Get the source extension for a given source, output, or declaration file
    */
   static getSourceExtension(file: string): string {
-    return EXT_MAPPING[path.extname(file)]?.source ?? '.ts';
+    return SOURCE_EXT_MAPPING[path.extname(file)]?.source ?? '.ts';
   }
 
   /**
    * Get the declaration extension for a given source or output file
    */
   static getTypingsExtension(file: string): string {
-    return EXT_MAPPING[path.extname(file)]?.typings ?? '.d.ts';
+    return SOURCE_EXT_MAPPING[path.extname(file)]?.typings ?? '.d.ts';
   }
 
   /**
@@ -331,7 +330,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, EXT_MAPPING[path.extname(sourceFile)]?.output ?? '.js');
+    return this.#pathToExtension(sourceFile, SOURCE_EXT_MAPPING[path.extname(sourceFile)]?.output ?? '.js');
   }
 
   /**
