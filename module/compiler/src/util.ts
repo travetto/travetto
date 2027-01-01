@@ -135,14 +135,8 @@ export class CompilerUtil {
    * Get all expected output files for a primary output file
    */
   static getEmittedOutputs(outputFile: string): string[] {
-    const baseOutput = ManifestModuleUtil.withoutOutputExtension(outputFile);
-    const typingsExtension = ManifestModuleUtil.getExtensionMetadata(outputFile).typesExt;
-    return [
-      outputFile,
-      `${outputFile}${ManifestModuleUtil.MAP_EXT}`,
-      `${baseOutput}${typingsExtension}`,
-      `${baseOutput}${typingsExtension}${ManifestModuleUtil.MAP_EXT}`
-    ];
+    const typesFile = ManifestModuleUtil.withTypesExtension(outputFile);
+    return [outputFile, ManifestModuleUtil.withMapExtension(outputFile), typesFile, ManifestModuleUtil.withMapExtension(typesFile)];
   }
 
   /**

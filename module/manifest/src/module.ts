@@ -350,6 +350,13 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Get the source map file name for a given input
+   */
+  static withMapExtension(file: string): string {
+    return `${file}${this.MAP_EXT}`;
+  }
+
+  /**
    * Resolve an emitted file path (js, d.ts, or source map) relative to its primary output file
    */
   static resolveEmittedFilePath(outputFile: string, emittedPath: string): string {
