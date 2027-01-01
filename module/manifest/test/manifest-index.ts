@@ -873,10 +873,7 @@ class ManifestIndexCommandTests {
         JSON.stringify({ name: 'standalone-pnpm', type: 'module' })
       );
       await fs.promises.writeFile(path.join(standaloneDirectory, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
-      await fs.promises.writeFile(
-        path.join(standaloneDirectory, 'pnpm-workspace.yaml'),
-        'onlyBuiltDependencies:\n  - esbuild\n'
-      );
+      await fs.promises.writeFile(path.join(standaloneDirectory, 'pnpm-workspace.yaml'), 'onlyBuiltDependencies:\n  - esbuild\n');
 
       await fs.promises.writeFile(path.join(monoDirectory, 'package.json'), JSON.stringify({ name: 'mono-pnpm', type: 'module' }));
       await fs.promises.writeFile(path.join(monoDirectory, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');

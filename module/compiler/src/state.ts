@@ -104,8 +104,7 @@ export class CompilerState {
     if (type === 'typings') {
       return entry.outputFilePath;
     }
-    const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${extension}`;
+    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${ManifestModuleUtil.getTypingsExtension(sourceFile)}`;
   }
 
   #resolveWorkspaceDependency(

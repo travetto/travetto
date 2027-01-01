@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { type IndexedFile, ManifestModuleUtil, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -22,6 +22,7 @@ interface PackageInfo {
   name: string;
   root: string;
   travetto: boolean;
+  outputFolder?: string;
 }
 
 /**
@@ -53,9 +54,14 @@ export class SimpleResolver implements TransformResolver {
       const packageJsonPath = path.join(current, 'package.json');
       if (fs.existsSync(packageJsonPath)) {
         try {
-          const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { name?: string; travetto?: unknown };
-          if (typeof parsed.name === 'string' && parsed.name) {
-            found = { name: parsed.name, root: current, travetto: !!parsed.travetto };
+          const parsed = PackageUtil.readPackage(packageJsonPath);
+          if (parsed.name && parsed.name !== 'untitled') {
+            found = {
+              name: parsed.name,
+              root: current,
+              travetto: !!parsed.travetto,
+              outputFolder: parsed.travetto?.build?.outputFolder
+            };
             this.#packagesByName.set(parsed.name, found);
             break;
           }
@@ -75,7 +81,8 @@ export class SimpleResolver implements TransformResolver {
   }
 
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
-    const normalized = relative.replace(/^dist\//, '');
+    const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
+    const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
     const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
@@ -84,7 +91,7 @@ export class SimpleResolver implements TransformResolver {
       import: sourceImport,
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
-      outputFilePath: pkg ? path.resolve(pkg.root, 'dist', ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
+      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
       role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
@@ -148,11 +155,8 @@ export class SimpleResolver implements TransformResolver {
     const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
 
     if (base.includes('node_modules/')) {
-      const normalized = base
-        .split('node_modules/')
-        .at(-1)!
-        .replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
-      const match = BARE_PACKAGE_PATTERN.exec(normalized);
+      const packagePath = base.split('node_modules/').at(-1)!;
+      const match = BARE_PACKAGE_PATTERN.exec(packagePath);
       if (!match) {
         return undefined;
       }

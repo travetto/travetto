@@ -22,9 +22,32 @@ type TsconfigOptions = {
 };
 
 const WORKSPACE_IMPORT_PATTERN = /(?:from|import\s*\(|import)\s*['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/g;
-const PACKAGE_SOURCE_PATTERNS = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
+const PACKAGE_SOURCE_PATTERNS = [
+  'index.ts',
+  'src/**/*.ts',
+  'src/**/*.tsx',
+  'src/**/*.mts',
+  'src/**/*.cts',
+  'bin/**/*.ts',
+  'bin/**/*.mts',
+  'bin/**/*.cts',
+  'support/**/*.ts',
+  'support/**/*.tsx',
+  'support/**/*.mts',
+  'support/**/*.cts'
+];
 const ROOT_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, 'DOC.tsx'];
-const TEST_AND_DOCUMENT_PATTERNS = ['test/**/*.ts', 'test/**/*.tsx', 'doc/**/*.ts', 'doc/**/*.tsx', 'DOC.tsx'];
+const TEST_AND_DOCUMENT_PATTERNS = [
+  'test/**/*.ts',
+  'test/**/*.tsx',
+  'test/**/*.mts',
+  'test/**/*.cts',
+  'doc/**/*.ts',
+  'doc/**/*.tsx',
+  'doc/**/*.mts',
+  'doc/**/*.cts',
+  'DOC.tsx'
+];
 const ALL_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PATTERNS];
 const SCAN_EXCLUDE_PATTERNS = ['**/fixtures/**', '**/resources/**'];
 

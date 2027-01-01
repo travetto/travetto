@@ -60,6 +60,21 @@ export class Compiler {
   }
 
   /**
+   * Clear compiler outputs and caches, honoring tsconfig.json outDir when present
+   */
+  static async clean(context: ManifestContext): Promise<void> {
+    let outputFolder = context.build.outputFolder;
+    try {
+      outputFolder = CompilerProgram.readWorkspaceConfig(context.workspace.path, outputFolder).outputFolder;
+    } catch {
+      // Fallback to manifest build outputFolder when tsconfig.json is missing during clean
+    } finally {
+      CompilerProgram.closeApi();
+    }
+    await CompilerUtil.clearCaches({ ...context, build: { ...context.build, outputFolder } }, true);
+  }
+
+  /**
    * Run compiler as a main entry point
    */
   static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
@@ -86,6 +101,7 @@ export class Compiler {
     try {
       cachedConfig = CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
     } catch (error) {
+      CompilerProgram.closeApi();
       const message = error instanceof Error ? error.message : `${error}`;
       console.error!(message);
       process.exitCode = 1;
@@ -113,6 +129,7 @@ export class Compiler {
         const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit, context.build.outputFolder);
         return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
+        CompilerProgram.closeApi();
         if (error instanceof CompilerReset && watch) {
           if (Compiler.isDroppedEventsError(error.cause) && !Compiler.recordWatcherReset(watcherResetTimestamps)) {
             console.error!('Too many file watcher resets in a short window; shutting down', error.message);

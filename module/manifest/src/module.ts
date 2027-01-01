@@ -13,6 +13,8 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.json': 'json',
   '.ts': 'ts',
   '.tsx': 'ts',
+  '.mts': 'ts',
+  '.cts': 'ts',
   '.md': 'md'
 };
 
@@ -38,7 +40,6 @@ const SUPPORT_FILE_REGEX = new RegExp(`^support[/](?<name>${Object.keys(SUPPORT_
 
 export class ManifestModuleUtil {
   static TYPINGS_EXT = '.d.ts';
-  static OUTPUT_EXT = '.js';
   static SOURCE_DEF_EXT = '.ts';
   static MAP_EXT = '.map';
 
@@ -307,13 +308,27 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Get the declaration extension for a given source or output file
+   */
+  static getTypingsExtension(file: string): string {
+    if (file.endsWith('.mts') || file.endsWith('.mjs')) {
+      return '.d.mts';
+    }
+    if (file.endsWith('.cts') || file.endsWith('.cjs')) {
+      return '.d.cts';
+    }
+    return this.TYPINGS_EXT;
+  }
+
+  /**
    * Get the output file name for a given input
    */
   static withOutputExtension(sourceFile: string): string {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, ManifestModuleUtil.OUTPUT_EXT);
+    const extension = sourceFile.endsWith('.mts') ? '.mjs' : sourceFile.endsWith('.cts') ? '.cjs' : '.js';
+    return this.#pathToExtension(sourceFile, extension);
   }
 
   /**

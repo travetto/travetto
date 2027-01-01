@@ -1,3 +1,5 @@
+import { isBuiltin } from 'node:module';
+
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 
@@ -53,7 +55,10 @@ export class ImportManager {
     const targetEntry = this.#resolver.getFileImport(file);
 
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
-      const relative = path.relative(path.dirname(this.#sourceEntry.outputFilePath), targetEntry.outputFilePath);
+      const relative = path.relative(
+        path.dirname(this.#sourceEntry.moduleFile),
+        ManifestModuleUtil.withOutputExtension(targetEntry.moduleFile)
+      );
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
@@ -64,7 +69,12 @@ export class ImportManager {
 
       // Allow for node classes to be imported directly
       if (/@types\/node\//.test(file)) {
-        file = PackageUtil.resolveImport(file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, ''));
+        const builtinName = file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, '');
+        file = isBuiltin(builtinName)
+          ? builtinName.startsWith('node:')
+            ? builtinName
+            : `node:${builtinName}`
+          : PackageUtil.resolveImport(builtinName);
       }
     }
 

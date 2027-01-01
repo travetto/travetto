@@ -20,6 +20,36 @@ export interface ParsedWorkspaceConfig {
  * Manages the TypeScript 7.1 API process, incremental snapshots, and transformer pipeline
  */
 export class CompilerProgram {
+  static #sharedApi?: tss.API;
+  static #sharedApiWorkspace?: string;
+
+  /**
+   * Return the shared TypeScript 7.1 API session for the given workspace, replacing it if the workspace changed
+   */
+  static getApi(workspacePath: string): tss.API {
+    if (this.#sharedApi && this.#sharedApiWorkspace === workspacePath) {
+      return this.#sharedApi;
+    }
+    this.closeApi();
+    this.#sharedApi = new tss.API({ cwd: workspacePath });
+    this.#sharedApiWorkspace = workspacePath;
+    return this.#sharedApi;
+  }
+
+  /**
+   * Close and clear the shared TypeScript 7.1 API session if open
+   */
+  static closeApi(): void {
+    const api = this.#sharedApi;
+    this.#sharedApi = undefined;
+    this.#sharedApiWorkspace = undefined;
+    if (api) {
+      try {
+        api.close();
+      } catch {}
+    }
+  }
+
   /**
    * Determine if an error came from a closed or crashed TypeScript RPC child process
    */
@@ -80,17 +110,12 @@ export class CompilerProgram {
     if (!fs.existsSync(tsconfigFile)) {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
-    const api = new tss.API({ cwd: workspacePath });
-    try {
-      const parsed = api.parseConfigFile(tsconfigFile);
-      return {
-        options: parsed.options,
-        outputFolder: this.resolveOutputFolder(workspacePath, parsed.options.outDir, fallbackOutputFolder),
-        watchOptions: this.extractWatchOptions(parsed.raw)
-      };
-    } finally {
-      api.close();
-    }
+    const parsed = this.getApi(workspacePath).parseConfigFile(tsconfigFile);
+    return {
+      options: parsed.options,
+      outputFolder: this.resolveOutputFolder(workspacePath, parsed.options.outDir, fallbackOutputFolder),
+      watchOptions: this.extractWatchOptions(parsed.raw)
+    };
   }
 
   #workspacePath: string;
@@ -172,9 +197,7 @@ export class CompilerProgram {
    * Initialize the TS 7.1 API client, compiler options, and transformer manager
    */
   async initialize(): Promise<void> {
-    if (!this.#api) {
-      this.#api = new tss.API({ cwd: this.#workspacePath });
-    }
+    this.#api ??= CompilerProgram.getApi(this.#workspacePath);
     this.#compilerOptions ??= this.#initCompilerOptions();
     this.#transformerManager ??= TransformerManager.create(this.#workspacePath);
   }
@@ -191,9 +214,13 @@ export class CompilerProgram {
     this.#project = undefined;
     this.#program = undefined;
     if (this.#api) {
-      try {
-        this.#api.close();
-      } catch {}
+      if (this.#api === CompilerProgram.#sharedApi) {
+        CompilerProgram.closeApi();
+      } else {
+        try {
+          this.#api.close();
+        } catch {}
+      }
     }
     this.#api = undefined;
   }

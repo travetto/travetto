@@ -1,8 +1,6 @@
 import { getManifestContext } from '@travetto/manifest';
 
 import { Compiler } from '../src/compiler.ts';
-import { CompilerProgram } from '../src/program.ts';
-import { CompilerUtil } from '../src/util.ts';
 import { formatHelp, formatVersion, parseArgs } from './flags.ts';
 
 /**
@@ -28,13 +26,7 @@ export async function invoke(...input: string[]): Promise<unknown> {
 
   switch (options.mode) {
     case 'clean': {
-      let outputFolder = context.build.outputFolder;
-      try {
-        outputFolder = CompilerProgram.readWorkspaceConfig(context.workspace.path, outputFolder).outputFolder;
-      } catch {
-        // Fallback to manifest build outputFolder when tsconfig.json is missing during clean
-      }
-      await CompilerUtil.clearCaches({ ...context, build: { ...context.build, outputFolder } }, true);
+      await Compiler.clean(context);
       console.log!(`Clean triggered ${context.workspace.path}`);
       return;
     }

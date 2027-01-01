@@ -88,10 +88,18 @@ export const text = async () => {
       <c.Section title="Compilation Architecture">
         The compiler will move through the following phases on a given compilation execution:
         <ul>
-          <li>{d.method('Discover Workspace Entries')} - Parses workspace {d.path('tsconfig.json')} and project references</li>
-          <li>{d.method('Compute Startup Delta')} - Compares tracked source entries against emitted outputs on disk (bypassed on {d.input('--noEmit')})</li>
+          <li>
+            {d.method('Discover Workspace Entries')} - Parses workspace {d.path('tsconfig.json')} and project references
+          </li>
+          <li>
+            {d.method('Compute Startup Delta')} - Compares tracked source entries against emitted outputs on disk (bypassed on{' '}
+            {d.input('--noEmit')})
+          </li>
           <li>{d.method('Load Transformers')} - Loads the framework's built-in transformers</li>
-          <li>{d.method('Full Rebuild on Compiler Change')} - When compiler, manifest, or transformer source files change, recompiles the full workspace</li>
+          <li>
+            {d.method('Full Rebuild on Compiler Change')} - When compiler, manifest, or transformer source files change, recompiles the full
+            workspace
+          </li>
           <li>
             {d.method('Invoke Compiler')} - Runs the {d.library('Typescript')} compiler with the aforementioned enhancements
           </li>

@@ -17,11 +17,7 @@ const WATCH_ERROR_PATTERN = /Found (\d+) errors?\./;
 function isWorkspaceWatchCommand(commandLine: string, workspacePath: string): boolean {
   const command = path.toPosix(commandLine).toLowerCase();
   const workspace = path.toPosix(workspacePath).replace(/\/+$/, '').toLowerCase();
-  return (
-    command.includes(`${workspace}/`) &&
-    /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) &&
-    /(?:^|\s)(?:-w|--watch)(?:\s|$)/.test(command)
-  );
+  return command.includes(`${workspace}/`) && /\/trvc\.(?:js|ts)(?:\s|$)/.test(command) && /(?:^|\s)(?:-w|--watch)(?:\s|$)/.test(command);
 }
 
 /**
