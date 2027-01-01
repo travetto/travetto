@@ -5,7 +5,6 @@ import { ManifestModuleUtil, path } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
 import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
-import { CompilerUtil } from './util.ts';
 
 export interface EmitOutputEntry {
   outputLocation: string;
@@ -172,42 +171,35 @@ export class CompilerEmitUtil {
     const declEmit = shouldEmitDeclarations ? (batchResults[2] as ReturnType<tss.Program['getDeclarationEmit']>) : undefined;
     const declaration = shouldEmitDeclarations ? (batchResults[3] as readonly tss.Diagnostic[]) : [];
 
-    const resolvePath = (emittedPath: string): { outputLocation: string } => CompilerUtil.resolveEmittedFilePath(outputFile, emittedPath);
+    const resolvePath = (emittedPath: string): string => ManifestModuleUtil.resolveEmittedFilePath(outputFile, emittedPath);
 
     const outputs: EmitOutputEntry[] = [];
     if (declEmit) {
       for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {
-        const resolved = resolvePath(emittedPath);
-        outputs.push({ ...resolved, text: emittedFile.text });
+        outputs.push({ outputLocation: resolvePath(emittedPath), text: emittedFile.text });
       }
     }
 
     if (shouldEmitJavaScript) {
-      const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
+      const outputLocation = resolvePath(outputFile);
+      const buildMapMetadata = (): SourceMapMetadata => ({
         outputFileName: path.basename(outputLocation),
         relativeSourcePath: path.relative(path.dirname(outputLocation), sourcePath)
       });
 
-      const resolved = resolvePath(outputFile);
       // Always route JS emit through AstPatcher.patchAndTranspile so untransformed files
       // also receive rewriteRelativeImportExtensions: true (program.getJavaScriptEmit does not).
-      const patched = AstPatcher.patchAndTranspile(
-        api,
-        sourceFile,
-        transformed,
-        compilerOptions,
-        buildMapMetadata(resolved.outputLocation)
-      );
+      const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata());
       let outputText = patched.outputText;
       if (patched.sourceMapText) {
-        const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
+        const mapFileName = `${path.basename(outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
         outputs.push({
-          outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
+          outputLocation: `${outputLocation}${ManifestModuleUtil.MAP_EXT}`,
           text: patched.sourceMapText
         });
         outputText = this.attachSourceMappingUrl(outputText, mapFileName);
       }
-      outputs.push({ ...resolved, text: outputText });
+      outputs.push({ outputLocation, text: outputText });
     }
 
     return {

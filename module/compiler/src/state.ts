@@ -196,7 +196,7 @@ export class CompilerState {
         }
         break;
       case 'typings': {
-        const { outputLocation } = CompilerUtil.resolveEmittedFilePath(entry.outputFilePath, output);
+        const outputLocation = ManifestModuleUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }

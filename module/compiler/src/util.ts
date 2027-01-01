@@ -146,22 +146,6 @@ export class CompilerUtil {
   }
 
   /**
-   * Resolve an emitted path to its final output location
-   */
-  static resolveEmittedFilePath(outputFile: string, emittedPath: string): { outputLocation: string } {
-    const isMap = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT);
-    const isTypings = ManifestModuleUtil.isTypingsWithMapFile(emittedPath);
-
-    const outputLocation = isTypings
-      ? `${ManifestModuleUtil.withoutOutputExtension(outputFile)}${ManifestModuleUtil.getExtensionMetadata(outputFile).typesExt}${isMap ? ManifestModuleUtil.MAP_EXT : ''}`
-      : isMap
-        ? `${outputFile}${ManifestModuleUtil.MAP_EXT}`
-        : outputFile;
-
-    return { outputLocation };
-  }
-
-  /**
    * Clear compiler output data
    */
   static async clearCaches(context: ManifestContext, deleteOutput = false): Promise<void> {

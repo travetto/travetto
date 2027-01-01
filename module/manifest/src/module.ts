@@ -340,6 +340,17 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Resolve an emitted file path (js, d.ts, or source map) relative to its primary output file
+   */
+  static resolveEmittedFilePath(outputFile: string, emittedPath: string): string {
+    const mapSuffix = emittedPath.endsWith(this.MAP_EXT) ? this.MAP_EXT : '';
+    const base = this.isTypingsWithMapFile(emittedPath)
+      ? `${this.withoutOutputExtension(outputFile)}${this.getExtensionMetadata(outputFile).typesExt}`
+      : outputFile;
+    return `${base}${mapSuffix}`;
+  }
+
+  /**
    * Get the output file name for a given input
    */
   static withOutputExtension(sourceFile: string): string {
