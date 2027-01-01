@@ -9,6 +9,7 @@ import {
   type IndexedFile,
   type IndexedModule,
   type ManifestContext,
+  ManifestExtensionUtil,
   ManifestIndex,
   ManifestModuleUtil,
   ManifestUtil,
@@ -16,7 +17,10 @@ import {
 } from '@travetto/manifest';
 import { hasProperty } from '@travetto/runtime';
 
-const SUFFIXES = ['.ts', '.js', '.tsx', '.jsx', '.d.ts'];
+const SUFFIXES = [
+  ...Object.keys(ManifestExtensionUtil.SOURCE_EXT_MAPPING),
+  ...new Set(Object.values(ManifestExtensionUtil.SOURCE_EXT_MAPPING).map(info => info.typesExt))
+];
 const PACKAGE_COMMAND_MAP: Record<string, string> = {
   trv: '@travetto/cli',
   trvc: '@travetto/compiler'

@@ -54,6 +54,7 @@ const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.i
 export class ManifestExtensionUtil {
   static readonly MAP_EXT = MAP_EXT;
   static readonly INDEX_FILES = INDEX_FILES;
+  static readonly SOURCE_EXT_MAPPING: Readonly<Record<string, ExtensionMetadata>> = SOURCE_EXT_MAPPING;
   static readonly OTHER_EXT_MAPPING = OTHER_EXT_MAPPING;
 
   /**
