@@ -7,7 +7,7 @@ import type { WorkspaceChangeEvent, WorkspaceWatcherOptions } from './types.ts';
 import { coalesceParcelEvents, findOwningModule } from './util.ts';
 
 const PACKAGE_META_PATTERN = /(^|\/)(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
-const WORKSPACE_IGNORES = ['dist', 'node_modules', '.trv', '.git', '**/dist/**', '**/node_modules/**', '**/.trv/**', '**/.git/**'];
+const WORKSPACE_IGNORES = ['node_modules', '.trv', '.git', '**/node_modules/**', '**/.trv/**', '**/.git/**'];
 
 /**
  * Watches workspace source/asset folders, keeps manifest.json in sync, and emits WorkspaceChangeEvent batches
@@ -24,7 +24,10 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
   async onStart(): Promise<void> {
     const manifest = await this.ensureManifest();
     this.#manifestIndex = new ManifestIndex(manifest);
-    const ignores = [...new Set([...this.#ignores, manifest.build.outputFolder, `**/${manifest.build.outputFolder}/**`])];
+    const outputFolders = Object.values(manifest.modules)
+      .filter(module => module.workspace)
+      .flatMap(module => [module.outputFolder, `${module.outputFolder}/**`]);
+    const ignores = [...new Set([...this.#ignores, ...outputFolders])];
     const { subscribe } = await import('@parcel/watcher');
     const subscription = await subscribe(
       this.context.workspace.path,

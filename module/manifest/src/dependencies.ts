@@ -48,7 +48,7 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
-    const outputFolder = path.join(sourceFolder, DEFAULT_OUTPUT_FOLDER);
+    const outputFolder = path.join(sourceFolder, isWorkspace ? PackageUtil.getOutputFolderForFile(sourcePath) : DEFAULT_OUTPUT_FOLDER);
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,

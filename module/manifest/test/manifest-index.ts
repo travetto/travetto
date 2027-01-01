@@ -6,7 +6,8 @@ import {
   getManifestContext,
   type ManifestContext,
   ManifestIndex,
-  ManifestExtensionUtil, ManifestModuleUtil,
+  ManifestExtensionUtil,
+  ManifestModuleUtil,
   type ManifestRoot,
   ManifestUtil,
   type PackageModule,
@@ -26,7 +27,6 @@ function buildTestManifest(workspacePath: string): ManifestRoot {
       manager: 'pnpm'
     },
     build: {
-      outputFolder: 'dist',
       toolFolder: '.trv/tool'
     },
     main: {
@@ -277,7 +277,7 @@ class ManifestIndexCommandTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: workspacePath, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        build: { toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
 
@@ -363,7 +363,7 @@ class ManifestIndexCommandTests {
       const inPlaceManifest: ManifestRoot = {
         generated: Date.now(),
         workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        build: { toolFolder: '.trv/tool' },
         main: { name: '@test/app', folder: 'module/app', version: '1.0.0' },
         modules: {
           '@test/app': {
@@ -499,7 +499,7 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: true, manager: 'npm' },
-            build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+            build: { toolFolder: '.trv/tool' },
             main: { name: '@test/app', folder: 'module/app', version: '1.0.0' }
           },
           { '@test/app': appSourcePath }
@@ -511,7 +511,7 @@ class ManifestIndexCommandTests {
         ...(await new PackageModuleVisitor(
           {
             workspace: { name: 'test-workspace', path: workspacePath, mono: false, manager: 'npm' },
-            build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+            build: { toolFolder: '.trv/tool' },
             main: { name: 'test-workspace', folder: '', version: '1.0.0' }
           },
           {}
@@ -541,7 +541,7 @@ class ManifestIndexCommandTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: temporaryDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        build: { toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
 

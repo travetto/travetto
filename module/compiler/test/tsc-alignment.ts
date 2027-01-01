@@ -147,7 +147,7 @@ class CompilerTscAlignmentTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        build: { toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
       const result = await new Compiler(context, state, [], { watch: false, noEmit: true }).run();
@@ -166,7 +166,7 @@ class CompilerTscAlignmentTests {
   }
 
   @Test()
-  async verifyCustomOutDirIsRejected() {
+  async verifyCustomOutDirFromTsconfig() {
     const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-custom-outdir-'))));
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
@@ -190,7 +190,9 @@ class CompilerTscAlignmentTests {
       );
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
 
-      assert.throws(() => CompilerProgram.readWorkspaceConfig(tempDirectory), /output folder must be "dist"/);
+      const entries = CompilerUtil.discoverWorkspaceEntries(tempDirectory);
+      assert.strictEqual(entries.length, 1);
+      assert.strictEqual(entries[0].outDir, path.join(tempDirectory, 'build-out'));
     } finally {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
@@ -280,7 +282,7 @@ class CompilerTscAlignmentTests {
 
       const context: ManifestContext = {
         workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: 'dist', toolFolder: '.trv/tool' },
+        build: { toolFolder: '.trv/tool' },
         main: { name: 'test-app', folder: '', version: '1.0.0' }
       };
       await ManifestUtil.writeManifest(await ManifestUtil.buildManifest(context));

@@ -249,10 +249,7 @@ export class PackOperation {
     } else {
       const targetModule = RuntimeIndex.getModule(config.module);
       const context = getManifestContext(targetModule?.sourcePath ?? Runtime.mainSourcePath);
-      const manifest = await ManifestUtil.buildManifest({
-        ...context,
-        build: { ...context.build, outputFolder: RuntimeIndex.manifest.build.outputFolder }
-      });
+      const manifest = await ManifestUtil.buildManifest(context);
       const productionManifest = ManifestUtil.createProductionManifest(manifest);
       await ManifestUtil.writeManifestToFile(out, productionManifest);
     }

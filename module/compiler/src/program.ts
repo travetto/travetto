@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, path } from '@travetto/manifest';
+import { path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import type { CompilerWatchOptions } from './types.ts';
@@ -90,7 +90,7 @@ export class CompilerProgram {
 
   /**
    * Parse workspace tsconfig.json and extract compiler options and leaf watch options.
-   * Throws error TS5057 if tsconfig.json does not exist, or an error if outDir is not "dist".
+   * Throws error TS5057 if tsconfig.json does not exist.
    */
   static readWorkspaceConfig(workspacePath: string): ParsedWorkspaceConfig {
     const tsconfigFile = path.resolve(workspacePath, 'tsconfig.json');
@@ -98,12 +98,6 @@ export class CompilerProgram {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
     const parsed = this.getApi(workspacePath).parseConfigFile(tsconfigFile);
-    if (parsed.options.outDir) {
-      const relative = path.toPosix(path.relative(workspacePath, path.resolve(workspacePath, parsed.options.outDir)));
-      if (relative !== DEFAULT_OUTPUT_FOLDER) {
-        throw new Error(`Custom outDir "${parsed.options.outDir}" is not supported; output folder must be "${DEFAULT_OUTPUT_FOLDER}".`);
-      }
-    }
     return {
       options: parsed.options,
       watchOptions: this.extractWatchOptions(parsed.raw)
@@ -138,13 +132,6 @@ export class CompilerProgram {
 
   get transformerManager(): TransformerManager {
     return this.#transformerManager!;
-  }
-
-  /**
-   * Get the workspace-relative output folder
-   */
-  getOutputFolder(): string {
-    return DEFAULT_OUTPUT_FOLDER;
   }
 
   /**

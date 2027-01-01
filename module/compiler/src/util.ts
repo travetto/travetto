@@ -105,7 +105,7 @@ export class CompilerUtil {
       const parsed = parsedConfigs.get(configFile)!;
       const configDirectory = path.dirname(configFile);
       const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-      const outDir = path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
+      const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
 
       for (const fileName of parsed.fileNames ?? []) {
         const sourceFilePath = path.toPosix(path.resolve(fileName));
@@ -161,14 +161,16 @@ export class CompilerUtil {
         }
       };
 
-      const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
-      const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
-      const foldersToRemove: string[] = [];
-      for (const root of roots) {
-        foldersToRemove.push(path.resolve(root, context.build.outputFolder));
+      let foldersToRemove: Set<string>;
+      try {
+        foldersToRemove = new Set(this.discoverWorkspaceEntries(context.workspace.path).map(entry => entry.outDir));
+      } catch {
+        const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
+        const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
+        foldersToRemove = new Set(roots.map(root => path.resolve(root, DEFAULT_OUTPUT_FOLDER)));
       }
 
-      await Promise.all(foldersToRemove.map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
+      await Promise.all([...foldersToRemove].map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
       void fs.rm(deletingRoot, { recursive: true, force: true });
       await Promise.all([
         fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),

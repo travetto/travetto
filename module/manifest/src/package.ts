@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
+import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { ManifestFileUtil } from './file.ts';
 import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
@@ -14,6 +15,53 @@ export class PackageUtil {
   static #resolvers: Record<string, (imp: string) => string> = {};
   static #cache: Record<string, Package> = {};
   static #workspaces: Record<string, PackageWorkspaceEntry[]> = {};
+  static #outputFolders: Record<string, string> = {};
+
+  /**
+   * Resolve and cache the module-relative output folder for a file or directory from its nearest tsconfig.json
+   */
+  static getOutputFolderForFile(file: string): string {
+    const start = statSync(file, { throwIfNoEntry: false })?.isDirectory() ? file : path.dirname(file);
+    const key = path.toPosix(start);
+    if (key in this.#outputFolders) {
+      return this.#outputFolders[key];
+    }
+    const visited: string[] = [];
+    let current = key;
+    let outDir = DEFAULT_OUTPUT_FOLDER;
+    while (true) {
+      if (current in this.#outputFolders) {
+        outDir = this.#outputFolders[current];
+        break;
+      }
+      visited.push(current);
+      const tsconfigFile = path.resolve(current, 'tsconfig.json');
+      if (existsSync(tsconfigFile)) {
+        try {
+          const parsed = ManifestFileUtil.readAsJsonSync<{ compilerOptions?: { outDir?: string } }>(tsconfigFile);
+          const rawOutDir = parsed.compilerOptions?.outDir;
+          if (rawOutDir) {
+            outDir = path.toPosix(path.relative(current, path.resolve(current, rawOutDir))) || DEFAULT_OUTPUT_FOLDER;
+          }
+        } catch {
+          // Fall back to DEFAULT_OUTPUT_FOLDER if tsconfig.json cannot be parsed
+        }
+        break;
+      }
+      if (existsSync(path.resolve(current, 'package.json'))) {
+        break;
+      }
+      const parent = path.dirname(current);
+      if (parent === current) {
+        break;
+      }
+      current = parent;
+    }
+    for (const directory of visited) {
+      this.#outputFolders[directory] = outDir;
+    }
+    return outDir;
+  }
 
   /**
    * Resolve import given a manifest context
@@ -96,6 +144,7 @@ export class PackageUtil {
     this.#resolvers = {};
     this.#cache = {};
     this.#workspaces = {};
+    this.#outputFolders = {};
   }
 
   static #readCachedWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] | undefined {

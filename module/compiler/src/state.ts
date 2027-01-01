@@ -357,10 +357,6 @@ export class CompilerState {
   /**
    * Return the workspace-relative output folder derived from tsconfig.json outDir
    */
-  getOutputFolder(): string {
-    return this.#tsProgram.getOutputFolder();
-  }
-
   /**
    * Return whether noEmitOnError is enabled in tsconfig.json
    */

@@ -63,7 +63,11 @@ export class Compiler {
    * Clear compiler outputs and caches
    */
   static async clean(context: ManifestContext): Promise<void> {
-    await CompilerUtil.clearCaches(context, true);
+    try {
+      await CompilerUtil.clearCaches(context, true);
+    } finally {
+      CompilerProgram.closeApi();
+    }
   }
 
   /**

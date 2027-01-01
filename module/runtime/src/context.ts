@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { type ManifestContext, type ManifestIndex, ManifestExtensionUtil, ManifestModuleUtil } from '@travetto/manifest';
+import { type ManifestContext, type ManifestIndex, ManifestExtensionUtil, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
 
 import { Env, type Role } from './env.ts';
 import { JSONUtil } from './json.ts';
@@ -129,19 +129,27 @@ class $Runtime {
         return import(pathToFileURL(entry.outputFilePath).href);
       }
     }
-    // In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;
-    // resolve <workspace.name>/... imports from submodules (e.g., workspace-level doc hooks) against the root output folder.
     if (this.workspace.mono && location.startsWith(`${this.workspace.name}/`)) {
-      const workspaceOutput = path.resolve(
-        this.workspace.path,
-        this.#idx.manifest.build.outputFolder,
-        location.slice(this.workspace.name.length + 1)
-      );
-      if (await fs.stat(workspaceOutput, { throwIfNoEntry: false })) {
-        return import(pathToFileURL(workspaceOutput).href);
+      const workspaceOutputUrl = await this.#resolveWorkspaceRootImport(location);
+      if (workspaceOutputUrl) {
+        return import(workspaceOutputUrl);
       }
     }
     return dynamicImport(location);
+  }
+
+  /**
+   * In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;
+   * resolve <workspace.name>/... imports from submodules (e.g., workspace-level doc hooks) against the root output folder.
+   */
+  async #resolveWorkspaceRootImport(location: string): Promise<string | undefined> {
+    const rootManifest = ManifestUtil.readManifestSync(ManifestUtil.getManifestLocation(this.#idx.manifest));
+    const rootOutputFolder = rootManifest.modules[this.workspace.name]?.outputFolder;
+    if (!rootOutputFolder) {
+      return undefined;
+    }
+    const workspaceOutput = path.resolve(this.workspace.path, rootOutputFolder, location.slice(this.workspace.name.length + 1));
+    return (await fs.stat(workspaceOutput, { throwIfNoEntry: false })) ? pathToFileURL(workspaceOutput).href : undefined;
   }
 
   /** Get an install command for a given npm module */
