@@ -34,7 +34,7 @@ const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
 };
 
 const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.indexFile));
-const TYPES_EXTENSIONS = [...new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.typesExt))];
+const TYPES_EXTENSIONS = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.typesExt));
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
@@ -64,7 +64,8 @@ export class ManifestModuleUtil {
    * Determine if a file path is a declaration file (.d.ts, .d.mts, .d.cts)
    */
   static isTypingsFile(file: string): boolean {
-    return TYPES_EXTENSIONS.some(extension => file.endsWith(extension));
+    const typesExtension = `.d${path.extname(file)}`;
+    return file.endsWith(typesExtension) && TYPES_EXTENSIONS.has(typesExtension);
   }
 
   /**
