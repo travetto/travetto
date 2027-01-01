@@ -63,7 +63,7 @@ export class ImportManager {
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
 
-      if (file.endsWith(ManifestModuleUtil.SOURCE_DEF_EXT) && !file.endsWith(ManifestModuleUtil.TYPINGS_EXT)) {
+      if (ManifestModuleUtil.getFileType(file) === 'ts') {
         file = ManifestModuleUtil.withOutputExtension(file);
       }
 

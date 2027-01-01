@@ -18,6 +18,18 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
+const OUTPUT_EXT_MAPPING: Record<string, string> = {
+  '.mts': '.mjs',
+  '.cts': '.cjs'
+};
+
+const TYPINGS_EXT_MAPPING: Record<string, string> = {
+  '.mts': '.d.mts',
+  '.mjs': '.d.mts',
+  '.cts': '.d.cts',
+  '.cjs': '.d.cts'
+};
+
 const INDEX_FILES = new Set(['ts', 'tsx', 'js'].map(ext => `index.${ext}`));
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
@@ -39,7 +51,6 @@ const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
 const SUPPORT_FILE_REGEX = new RegExp(`^support[/](?<name>${Object.keys(SUPPORT_FILE_MAP).join('|')})[./]`);
 
 export class ManifestModuleUtil {
-  static TYPINGS_EXT = '.d.ts';
   static SOURCE_DEF_EXT = '.ts';
   static MAP_EXT = '.map';
 
@@ -311,13 +322,7 @@ export class ManifestModuleUtil {
    * Get the declaration extension for a given source or output file
    */
   static getTypingsExtension(file: string): string {
-    if (file.endsWith('.mts') || file.endsWith('.mjs')) {
-      return '.d.mts';
-    }
-    if (file.endsWith('.cts') || file.endsWith('.cjs')) {
-      return '.d.cts';
-    }
-    return this.TYPINGS_EXT;
+    return TYPINGS_EXT_MAPPING[path.extname(file)] ?? '.d.ts';
   }
 
   /**
@@ -327,8 +332,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    const extension = sourceFile.endsWith('.mts') ? '.mjs' : sourceFile.endsWith('.cts') ? '.cjs' : '.js';
-    return this.#pathToExtension(sourceFile, extension);
+    return this.#pathToExtension(sourceFile, OUTPUT_EXT_MAPPING[path.extname(sourceFile)] ?? '.js');
   }
 
   /**
