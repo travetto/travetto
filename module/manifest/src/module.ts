@@ -18,8 +18,17 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
-const MODULE_FLAVOR_REGEX = /^\.([mc])[tj]s$/;
-const getModuleFlavor = (file: string): string => MODULE_FLAVOR_REGEX.exec(path.extname(file))?.[1] ?? '';
+const getModuleFlavor = (file: string): string => {
+  const extension = path.extname(file);
+  const type = EXT_MAPPING[extension];
+  if (type === 'ts' || type === 'js') {
+    const prefix = extension[1];
+    if (prefix === 'm' || prefix === 'c') {
+      return prefix;
+    }
+  }
+  return '';
+};
 
 const INDEX_FILES = new Set(
   Object.entries(EXT_MAPPING)
