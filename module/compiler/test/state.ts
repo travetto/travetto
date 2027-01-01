@@ -618,4 +618,49 @@ class CompilerStateTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyMtsAndCtsEmitOutputs() {
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mts-cts-emit-test-'))));
+    let state: CompilerState | undefined;
+    try {
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      const mtsFile = path.join(tempDirectory, 'src/module.mts');
+      const ctsFile = path.join(tempDirectory, 'src/common.cts');
+
+      await fs.promises.writeFile(path.join(tempDirectory, 'package.json'), JSON.stringify({ name: 'mts-cts-test', type: 'module' }));
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ESNext',
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            declaration: true,
+            outDir: 'dist'
+          }
+        })
+      );
+      await fs.promises.writeFile(mtsFile, 'export const esmValue: number = 1;\n');
+      await fs.promises.writeFile(ctsFile, 'export const cjsValue: number = 2;\n');
+
+      state = await CompilerState.get(tempDirectory, this.#createEntries(tempDirectory, ['src/module.mts', 'src/common.cts']), false);
+      for await (const result of state.compileAffectedFiles([mtsFile, ctsFile])) {
+        assert.deepStrictEqual(result.diagnostics, []);
+      }
+
+      const mjs = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/module.mjs'), 'utf8');
+      const dmts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/module.d.mts'), 'utf8');
+      const cjs = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/common.cjs'), 'utf8');
+      const dcts = await fs.promises.readFile(path.join(tempDirectory, 'dist/src/common.d.cts'), 'utf8');
+
+      assert(mjs.includes('export const esmValue = 1;'));
+      assert(dmts.includes('export declare const esmValue: number;'));
+      assert(cjs.includes('exports.cjsValue = 2;'));
+      assert(dcts.includes('export declare const cjsValue: number;'));
+    } finally {
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }

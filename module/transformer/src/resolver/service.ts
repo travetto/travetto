@@ -17,6 +17,12 @@ const isFinalizeType = (key: string): key is keyof typeof TypeBuilder => key in 
 
 const UNSAFE_PROPERTIES = ['prototype', 'constructor', '__proto__'];
 const BARE_PACKAGE_PATTERN = /^((?:@[^/]+\/)?[^/]+)\/(.+)$/;
+const SOURCE_EXT_MAPPING: Record<string, string> = {
+  '.mts': '.mts',
+  '.mjs': '.mts',
+  '.cts': '.cts',
+  '.cjs': '.cts'
+};
 
 interface PackageInfo {
   name: string;
@@ -80,10 +86,16 @@ export class SimpleResolver implements TransformResolver {
     return found;
   }
 
-  #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
+  #createEntry(
+    packageName: string,
+    relative: string,
+    fallbackPath: string,
+    pkg?: PackageInfo,
+    sourceExtension = ManifestModuleUtil.SOURCE_DEF_EXT
+  ): IndexedFile {
     const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
-    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
+    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${sourceExtension}`;
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -138,6 +150,7 @@ export class SimpleResolver implements TransformResolver {
       return undefined;
     }
     let sourceFile = path.toPosix(file);
+    const sourceExtension = SOURCE_EXT_MAPPING[path.extname(sourceFile)] ?? ManifestModuleUtil.SOURCE_DEF_EXT;
     const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
@@ -161,16 +174,16 @@ export class SimpleResolver implements TransformResolver {
         return undefined;
       }
       const pkg = this.#findPackage(sourceFile) ?? this.#packagesByName.get(match[1]);
-      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg) : undefined;
+      return pkg?.travetto ? this.#createEntry(match[1], match[2], sourceFile, pkg, sourceExtension) : undefined;
     }
 
     if (path.isAbsolute(sourceFile)) {
       const pkg = this.#findPackage(sourceFile);
-      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, base), sourceFile, pkg) : undefined;
+      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, base), sourceFile, pkg, sourceExtension) : undefined;
     }
 
     const match = BARE_PACKAGE_PATTERN.exec(base);
-    return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1])) : undefined;
+    return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1]), sourceExtension) : undefined;
   }
 
   /**
