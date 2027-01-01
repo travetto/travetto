@@ -18,24 +18,8 @@ const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
   '.md': 'md'
 };
 
-const SOURCE_EXT_MAPPING: Record<string, string> = {
-  '.mts': '.mts',
-  '.mjs': '.mts',
-  '.cts': '.cts',
-  '.cjs': '.cts'
-};
-
-const OUTPUT_EXT_MAPPING: Record<string, string> = {
-  '.mts': '.mjs',
-  '.cts': '.cjs'
-};
-
-const TYPINGS_EXT_MAPPING: Record<string, string> = {
-  '.mts': '.d.mts',
-  '.mjs': '.d.mts',
-  '.cts': '.d.cts',
-  '.cjs': '.d.cts'
-};
+const MODULE_FLAVOR_REGEX = /^\.([mc])[tj]s$/;
+const getModuleFlavor = (file: string): string => MODULE_FLAVOR_REGEX.exec(path.extname(file))?.[1] ?? '';
 
 const INDEX_FILES = new Set(
   Object.entries(EXT_MAPPING)
@@ -333,14 +317,14 @@ export class ManifestModuleUtil {
    * Get the source extension for a given source, output, or declaration file
    */
   static getSourceExtension(file: string): string {
-    return SOURCE_EXT_MAPPING[path.extname(file)] ?? this.SOURCE_DEF_EXT;
+    return `.${getModuleFlavor(file)}ts`;
   }
 
   /**
    * Get the declaration extension for a given source or output file
    */
   static getTypingsExtension(file: string): string {
-    return TYPINGS_EXT_MAPPING[path.extname(file)] ?? '.d.ts';
+    return `.d.${getModuleFlavor(file)}ts`;
   }
 
   /**
@@ -350,7 +334,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, OUTPUT_EXT_MAPPING[path.extname(sourceFile)] ?? '.js');
+    return this.#pathToExtension(sourceFile, `.${getModuleFlavor(sourceFile)}js`);
   }
 
   /**
