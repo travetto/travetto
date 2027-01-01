@@ -7,6 +7,10 @@ on:
       - openapi.yml
       - openapi.generated.yml
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   generate-client:
     runs-on: ubuntu-latest
