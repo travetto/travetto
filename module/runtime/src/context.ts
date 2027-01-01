@@ -111,7 +111,8 @@ class $Runtime {
       return fs.readFile(location).then(JSONUtil.fromBinaryArray<T>);
     }
 
-    if (ManifestModuleUtil.SOURCE_EXT_REGEX.test(location)) {
+    const fileType = ManifestModuleUtil.getFileType(location);
+    if (fileType === 'ts' || fileType === 'js') {
       location = ManifestModuleUtil.withExtension(location, 'output');
     } else if (!location.startsWith('@') || /[/].*?[/]/.test(location)) {
       location = `${location}.js`;
