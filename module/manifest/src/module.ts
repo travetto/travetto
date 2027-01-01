@@ -6,14 +6,24 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const SOURCE_EXT_MAPPING: Record<string, { type: 'ts' | 'js'; source: string; output: string; typings: string }> = {
-  '.js': { type: 'js', source: '.ts', output: '.js', typings: '.d.ts' },
-  '.mjs': { type: 'js', source: '.mts', output: '.mjs', typings: '.d.mts' },
-  '.cjs': { type: 'js', source: '.cts', output: '.cjs', typings: '.d.cts' },
-  '.ts': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
-  '.tsx': { type: 'ts', source: '.ts', output: '.js', typings: '.d.ts' },
-  '.mts': { type: 'ts', source: '.mts', output: '.mjs', typings: '.d.mts' },
-  '.cts': { type: 'ts', source: '.cts', output: '.cjs', typings: '.d.cts' }
+const createSourceExtensionInfo = (
+  type: 'ts' | 'js',
+  flavor: '' | 'm' | 'c' = ''
+): { type: 'ts' | 'js'; source: string; output: string; typings: string } => ({
+  type,
+  source: `.${flavor}ts`,
+  output: `.${flavor}js`,
+  typings: `.d.${flavor}ts`
+});
+
+const SOURCE_EXT_MAPPING: Record<string, ReturnType<typeof createSourceExtensionInfo>> = {
+  '.js': createSourceExtensionInfo('js'),
+  '.mjs': createSourceExtensionInfo('js', 'm'),
+  '.cjs': createSourceExtensionInfo('js', 'c'),
+  '.ts': createSourceExtensionInfo('ts'),
+  '.tsx': createSourceExtensionInfo('ts'),
+  '.mts': createSourceExtensionInfo('ts', 'm'),
+  '.cts': createSourceExtensionInfo('ts', 'c')
 };
 
 const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
