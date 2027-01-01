@@ -4,7 +4,6 @@ import fs from 'node:fs/promises';
 import type * as tss from 'typescript/sync';
 
 import {
-  DEFAULT_OUTPUT_FOLDER,
   type ManifestContext,
   type ManifestModuleFileType,
   ManifestExtensionUtil, ManifestModuleUtil,
@@ -105,7 +104,9 @@ export class CompilerUtil {
       const parsed = parsedConfigs.get(configFile)!;
       const configDirectory = path.dirname(configFile);
       const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-      const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
+      const outDir = parsed.options.outDir
+        ? path.resolve(configDirectory, parsed.options.outDir)
+        : path.resolve(rootDir, PackageUtil.getOutputFolderForFile(rootDir));
 
       for (const fileName of parsed.fileNames ?? []) {
         const sourceFilePath = path.toPosix(path.resolve(fileName));
@@ -167,7 +168,7 @@ export class CompilerUtil {
       } catch {
         const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
         const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
-        foldersToRemove = new Set(roots.map(root => path.resolve(root, DEFAULT_OUTPUT_FOLDER)));
+        foldersToRemove = new Set(roots.map(root => path.resolve(root, PackageUtil.getOutputFolderForFile(root))));
       }
 
       await Promise.all([...foldersToRemove].map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));

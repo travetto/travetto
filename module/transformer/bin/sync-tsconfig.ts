@@ -286,8 +286,24 @@ export async function syncTsconfigs(
   const written: string[] = [];
   let total = 0;
 
+  const readExistingOutDir = async (targetPath: string): Promise<string | undefined> => {
+    if (force) {
+      return undefined;
+    }
+    try {
+      const parsed = JSON.parse(await fs.readFile(targetPath, 'utf8')) as { compilerOptions?: { outDir?: string } };
+      return parsed.compilerOptions?.outDir;
+    } catch {
+      return undefined;
+    }
+  };
+
   const recordWrite = async (targetPath: string, payload: Record<string, unknown>): Promise<void> => {
     total += 1;
+    const existingOutDir = await readExistingOutDir(targetPath);
+    if (existingOutDir && payload.compilerOptions && typeof payload.compilerOptions === 'object') {
+      payload = { ...payload, compilerOptions: { ...(payload.compilerOptions as Record<string, unknown>), outDir: existingOutDir } };
+    }
     if (await writeIfChanged(targetPath, payload, force)) {
       written.push(path.toPosix(nodePath.relative(workspaceRoot, targetPath)));
     }

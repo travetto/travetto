@@ -702,4 +702,42 @@ class ManifestIndexCommandTests {
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mjs'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.cjs'), '$index');
   }
+
+  @Test()
+  async verifyNonDistOutputFolderFromTsconfig() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-custom-outdir-')))
+    );
+    try {
+      const sourceFile = path.join(temporaryDirectory, 'src', 'service.ts');
+      await fs.promises.mkdir(path.dirname(sourceFile), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(temporaryDirectory, 'package.json'),
+        JSON.stringify({ name: 'custom-out-app', version: '1.0.0', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(temporaryDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { outDir: './build-out' } }),
+        'utf8'
+      );
+      await fs.promises.writeFile(sourceFile, 'export const service = 1;\n', 'utf8');
+
+      assert.strictEqual(PackageUtil.getOutputFolderForFile(temporaryDirectory), 'build-out');
+      assert.strictEqual(PackageUtil.getOutputFolderForFile(sourceFile), 'build-out');
+
+      const manifest = await ManifestUtil.buildManifest(getManifestContext(temporaryDirectory));
+      const index = new ManifestIndex(manifest);
+      const module = index.getModule('custom-out-app')!;
+      assert.strictEqual(module.outputFolder, 'build-out');
+      assert.strictEqual(
+        index.getFromImport('custom-out-app/src/service.ts')?.outputFilePath,
+        path.join(temporaryDirectory, 'build-out', 'src', 'service.js')
+      );
+    } finally {
+      ManifestModuleUtil.clearScanCache();
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

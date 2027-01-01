@@ -1,4 +1,3 @@
-import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { PackageUtil } from './package.ts';
 import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
@@ -48,7 +47,7 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
-    const outputFolder = path.join(sourceFolder, isWorkspace ? PackageUtil.getOutputFolderForFile(sourcePath) : DEFAULT_OUTPUT_FOLDER);
+    const outputFolder = path.join(sourceFolder, PackageUtil.getOutputFolderForFile(sourcePath));
     const value = (this.#cache[sourcePath] ??= {
       main,
       production,

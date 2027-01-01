@@ -51,7 +51,6 @@ By default, all internal paths within the framework use POSIX forward slashes (`
     "manager": "pnpm"
   },
   "build": {
-    "outputFolder": "dist",
     "toolFolder": ".trv/tool"
   },
   "main": {

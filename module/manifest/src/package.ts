@@ -23,6 +23,9 @@ export class PackageUtil {
   static getOutputFolderForFile(file: string): string {
     const start = statSync(file, { throwIfNoEntry: false })?.isDirectory() ? file : path.dirname(file);
     const key = path.toPosix(start);
+    if (key.includes('/node_modules/')) {
+      return DEFAULT_OUTPUT_FOLDER;
+    }
     if (key in this.#outputFolders) {
       return this.#outputFolders[key];
     }

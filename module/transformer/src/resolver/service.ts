@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -60,7 +60,7 @@ export class SimpleResolver implements TransformResolver {
               name: parsed.name,
               root: current,
               travetto: !!parsed.travetto,
-              outputFolder: current.includes('/node_modules/') ? DEFAULT_OUTPUT_FOLDER : PackageUtil.getOutputFolderForFile(current)
+              outputFolder: PackageUtil.getOutputFolderForFile(current)
             };
             this.#packagesByName.set(parsed.name, found);
             break;
@@ -81,7 +81,7 @@ export class SimpleResolver implements TransformResolver {
   }
 
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
-    const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
+    const outputFolder = pkg?.outputFolder ?? PackageUtil.getOutputFolderForFile(fallbackPath);
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
     const sourceRelative = ManifestExtensionUtil.withExtension(normalized, 'source');
     const sourceImport = `${packageName}/${sourceRelative}`;

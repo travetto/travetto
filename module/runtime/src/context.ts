@@ -138,11 +138,11 @@ class $Runtime {
     return dynamicImport(location);
   }
 
-  /**
-   * In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;
-   * resolve <workspace.name>/... imports from submodules (e.g., workspace-level doc hooks) against the root output folder.
-   */
   async #resolveWorkspaceRootImport(location: string): Promise<string | undefined> {
+    /**
+     * In a monorepo, the workspace root is not symlinked into node_modules and is omitted from per-module manifests;
+     * resolve <workspace.name>/... imports from submodules (e.g., workspace-level doc hooks) against the root output folder.
+     */
     const rootManifest = ManifestUtil.readManifestSync(ManifestUtil.getManifestLocation(this.#idx.manifest));
     const rootOutputFolder = rootManifest.modules[this.workspace.name]?.outputFolder;
     if (!rootOutputFolder) {
