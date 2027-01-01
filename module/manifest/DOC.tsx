@@ -29,7 +29,6 @@ export const text = (
     This module aims to be the boundary between the file system and the code. The module provides:
     <ul>
       <li>Project Manifesting</li>
-      <li>Class and Function Metadata</li>
       <li>Runtime Indexing</li>
       <li>Path Normalization</li>
     </ul>
@@ -95,7 +94,6 @@ export const text = (
           <li>Which package manager is in use {PACKAGE_MANAGER_LIST}</li>
           <li>The main module version</li>
           <li>The main module description</li>
-          <li>The framework version (based on @travetto/manifest)</li>
         </ul>
       </c.SubSection>
       <c.SubSection title="Modules">
@@ -109,7 +107,7 @@ export const text = (
           <li>The path to the source folder, relative to the workspace root</li>
           <li>The path to the compiled output folder (default {d.path('dist/')})</li>
           <li>The list of all files</li>
-          <li>The profiles a module applies to. Values are std, test, compile, doc. Any empty value implies std</li>
+          <li>The profiles a module applies to. Values are std, test, doc, compile, build. Any empty value implies std</li>
           <li>Parent modules that imported this module</li>
         </ul>
       </c.SubSection>

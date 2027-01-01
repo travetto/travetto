@@ -15,7 +15,7 @@
 
 This module expands upon the <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a> compiler, with the additional features:
 <ul> <li>Integration with the <a class="module-link" routerLink="/docs/transformer" title="Functionality for AST transformations, with transformer registration, and general utils">Transformation</a> module, allowing for rich, type-aware transformations</li>
-<li>Automatic conversion to either <a target="_blank" class="external-link" href="https://nodejs.org/api/esm.html">Ecmascript Module</a> or <a target="_blank" class="external-link" href="https://nodejs.org/api/modules.html">CommonJS</a> based on the <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a> <code class="item field">type</code> value</li>
+<li>Targets <a target="_blank" class="external-link" href="https://nodejs.org/api/esm.html">Ecmascript Module</a> output (non-ESM <a target="_blank" class="external-link" href="https://docs.npmjs.com/cli/v9/configuring-npm/package-json">Package JSON</a> configurations are rejected)</li>
 <li>Enforces <code class="item input">verbatimModuleSyntax</code> via <code class="item path">tsconfig.trv.json</code> so type-only imports are cleanly handled by <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a></li>
 <li>Rewrites relative <code class="item path">.ts</code> / <code class="item path">.tsx</code> import extensions to <code class="item path">.js</code> during emit using <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a>'s <code class="item input">rewriteRelativeImportExtensions</code> option</li>
 </ul>
@@ -54,10 +54,9 @@ In addition to standard output, the compiler emits debug diagnostics via <code c
 <h2 id="compilation-architecture">Compilation Architecture</h2>
 
 The compiler will move through the following phases on a given compilation execution:
-<ul> <li><code class="item method">Build Manifest</code> - Produces the manifest for the given execution</li>
+<ul> <li><code class="item method">Discover Workspace Entries</code> - Parses workspace <code class="item path">tsconfig.json</code> and project references</li>
+<li><code class="item method">Compute Startup Delta</code> - Compares tracked source entries against emitted outputs on disk (bypassed on <code class="item input">--noEmit</code>)</li>
 <li><code class="item method">Load Transformers</code> - Loads the framework's built-in transformers</li>
-<li><code class="item method">Compute Startup Delta</code> - Compares the output file system with the manifest to determine what needs to be compiled (bypassed on <code class="item input">--noEmit</code>)</li>
-<li><code class="item method">Clear Output if Needed</code> - When the compiler source or transformers change, invalidate the entire output</li>
-<li><code class="item method">Persist Manifest(s)</code> - Ensures the manifest is available for runtime execution. Multiple will be written if in a monorepo</li>
+<li><code class="item method">Full Rebuild on Compiler Change</code> - When compiler, manifest, or transformer source files change, recompiles the full workspace</li>
 <li><code class="item method">Invoke Compiler</code> - Runs the <a target="_blank" class="external-link" href="https://typescriptlang.org">Typescript</a> compiler with the aforementioned enhancements</li>
 </ul>

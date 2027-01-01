@@ -41,16 +41,6 @@ export class TransformerManager {
       ({ module, transformer }) => getTransformerHandlers(transformer, module)
     );
 
-    for (const transformer of transformers) {
-      process.send?.({
-        type: 'log',
-        payload: {
-          level: 'debug',
-          message: `Loaded Transformer: ${transformer.key}#${transformer.type}`
-        }
-      });
-    }
-
     // Prepare a new visitor factory with a given type checker
     return new TransformerManager(transformers);
   }

@@ -308,35 +308,6 @@ export class ManifestIndex {
   }
 
   /**
-   * Group by lineage, data can be duplicated
-   */
-  groupByLineage<T extends { action: string }>(items: { item: T; module: string }[]): Map<string, T[]> {
-    const itemsByModule = new Map<string, T[]>();
-    for (const event of items) {
-      const moduleSet = new Set(this.getDependentModules(event.module, 'parents').map(module => module.name));
-      moduleSet.add(this.manifest.workspace.name);
-      for (const moduleName of moduleSet) {
-        itemsByModule.getOrInsert(moduleName, []).push(event.item);
-      }
-    }
-    return itemsByModule;
-  }
-
-  /**
-   * Resolve child manifest relative to current manifest, building if missing on disk
-   */
-  async resolveDependentManifest(moduleName: string): Promise<ManifestRoot> {
-    const moduleRoot = this.getManifestModule(moduleName)!.sourceFolder;
-    const moduleContext = ManifestUtil.getModuleContext(this.manifest, moduleRoot);
-    const manifestLocation = ManifestUtil.getManifestLocation(moduleContext, moduleName);
-    try {
-      return ManifestUtil.readManifestSync(manifestLocation);
-    } catch {
-      return ManifestUtil.buildManifest(moduleContext);
-    }
-  }
-
-  /**
    * Resolve a package command script from a manifest module or standard node_modules resolution
    */
   resolvePackageCommand(packageName: string, command?: string, ownerModule?: IndexedModule | string): string {

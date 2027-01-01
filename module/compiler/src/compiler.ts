@@ -219,30 +219,6 @@ export class Compiler {
   }
 
   /**
-   * Log compilation statistics
-   */
-  logStatistics(metrics: CompileEmitEvent[]): void {
-    const durations = metrics.map(event => event.duration);
-    const total = durations.reduce((a, b) => a + b, 0);
-    const average = total / durations.length;
-    const sorted = [...durations].sort((a, b) => a - b);
-    const median = sorted[Math.trunc(sorted.length / 2)];
-
-    const slowest = [...metrics]
-      .sort((a, b) => b.duration - a.duration)
-      .slice(0, 5)
-      .map(event => ({ file: event.file, duration: event.duration }));
-
-    debug('Compilation Statistics', {
-      files: metrics.length,
-      totalTime: total,
-      averageTime: Math.round(average),
-      medianTime: median,
-      slowest
-    });
-  }
-
-  /**
    * Emit all files as a stream
    */
   async *emit(files: string[]): AsyncIterable<CompileEmitEvent> {
@@ -371,15 +347,14 @@ export class Compiler {
         }
       }
 
-      const metrics: CompileEmitEvent[] = [];
       const isCompilerChanged =
         createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath)) ||
         deleteEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
       const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
-        for await (const event of this.emit(changedFiles)) {
-          metrics.push(event);
+        for await (const _ of this.emit(changedFiles)) {
+          // Consume stream
         }
         if (this.#shutdownSignal.aborted) {
           debug('Compilation aborted');
@@ -393,10 +368,6 @@ export class Compiler {
       if (!isCompilerChanged && deleteEvents.length && !this.#shutdownSignal.aborted) {
         const diagnostics = await this.#state.checkAllFiles();
         this.#writeDiagnostics(diagnostics);
-      }
-
-      if (metrics.length) {
-        this.logStatistics(metrics);
       }
     }
 

@@ -13,7 +13,7 @@ pnpm add @travetto/compiler
 
 This module expands upon the [Typescript](https://typescriptlang.org) compiler, with the additional features:
    *  Integration with the [Transformation](https://github.com/travetto/travetto/tree/main/module/transformer#readme "Functionality for AST transformations, with transformer registration, and general utils") module, allowing for rich, type-aware transformations
-   *  Automatic conversion to either [Ecmascript Module](https://nodejs.org/api/esm.html) or [CommonJS](https://nodejs.org/api/modules.html) based on the [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) `type` value
+   *  Targets [Ecmascript Module](https://nodejs.org/api/esm.html) output (non-ESM [Package JSON](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) configurations are rejected)
    *  Enforces `verbatimModuleSyntax` via `tsconfig.trv.json` so type-only imports are cleanly handled by [Typescript](https://typescriptlang.org)
    *  Rewrites relative `.ts` / `.tsx` import extensions to `.js` during emit using [Typescript](https://typescriptlang.org)'s `rewriteRelativeImportExtensions` option
 
@@ -48,9 +48,8 @@ $ trvc -b
 
 ## Compilation Architecture
 The compiler will move through the following phases on a given compilation execution:
-   *  `Build Manifest` - Produces the manifest for the given execution
+   *  `Discover Workspace Entries` - Parses workspace `tsconfig.json` and project references
+   *  `Compute Startup Delta` - Compares tracked source entries against emitted outputs on disk (bypassed on `--noEmit`)
    *  `Load Transformers` - Loads the framework's built-in transformers
-   *  `Compute Startup Delta` - Compares the output file system with the manifest to determine what needs to be compiled (bypassed on `--noEmit`)
-   *  `Clear Output if Needed` - When the compiler source or transformers change, invalidate the entire output
-   *  `Persist Manifest(s)` - Ensures the manifest is available for runtime execution. Multiple will be written if in a monorepo
+   *  `Full Rebuild on Compiler Change` - When compiler, manifest, or transformer source files change, recompiles the full workspace
    *  `Invoke Compiler` - Runs the [Typescript](https://typescriptlang.org) compiler with the aforementioned enhancements

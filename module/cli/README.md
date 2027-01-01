@@ -51,6 +51,7 @@ Commands:
   repo:version          Bump workspace module versions and optionally commit/tag release metadata.
   repo:version-sync     Synchronize package versions and dependency ranges across the monorepo.
   service               Manage development services (start/stop/restart/status) across the workspace.
+  site:blog             Compile release blog markdown posts into JSON assets for the Travetto website
   test                  Execute the test framework for targeted files, suites, or methods.
   test:watch            Start the test watcher for continuous test execution.
   web:http              Start the configured web HTTP server for a module.

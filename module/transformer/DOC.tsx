@@ -5,11 +5,7 @@ export const text = () => (
   <>
     <c.StdHeader />
     This module provides internal AST transformation support, declarative transformer registration, and shared utilities used by the
-    framework's built-in transformers. Many modules build upon the foundational transformers defined in {d.module(
-      '@travetto/manifest'
-    )},{' '}
-    {d.module('@travetto/runtime')}, {d.module('@travetto/schema')}, and {d.module('@travetto/di')}, which center around defining a registry
-    of classes and associated type information. <br />
+    framework's built-in transformers in {d.module('@travetto/runtime')}, {d.module('@travetto/schema')}, and {d.module('@travetto/test')}. <br />
     Because working with the {d.library('Typescript')} API is delicate and subject to breaking changes, writing custom transformers is not
     recommended.
     <c.Section title="TypeScript Configuration">
