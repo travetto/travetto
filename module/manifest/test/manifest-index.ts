@@ -895,9 +895,9 @@ class ManifestIndexCommandTests {
   verifyModuleAndCommonJsExtensionHelpers() {
     assert.strictEqual(ManifestModuleUtil.getFileType('src/alpha.mts'), 'ts');
     assert.strictEqual(ManifestModuleUtil.getFileType('src/beta.cts'), 'ts');
-    assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/alpha.ts'), 'src/alpha.js');
-    assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/alpha.mts'), 'src/alpha.mjs');
-    assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/beta.cts'), 'src/beta.cjs');
+    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.ts', 'out'), 'src/alpha.js');
+    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.mts', 'out'), 'src/alpha.mjs');
+    assert.strictEqual(ManifestModuleUtil.withExtension('src/beta.cts', 'out'), 'src/beta.cjs');
     assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.ts').typesExt, '.d.ts');
     assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.mts').typesExt, '.d.mts');
     assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.mjs').typesExt, '.d.mts');

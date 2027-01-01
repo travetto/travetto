@@ -291,7 +291,7 @@ export class CompilerState {
           }
           currentOrder = nextOrder;
         }
-        const declarationFile = entry ? ManifestModuleUtil.withTypesExtension(entry.outputFilePath) : undefined;
+        const declarationFile = entry ? ManifestModuleUtil.withExtension(entry.outputFilePath, 'types') : undefined;
         const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
         const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];

@@ -124,7 +124,7 @@ class $Runtime {
     const dynamicImport = <R = T>(id: string): Promise<R> =>
       (globalThis as { __trv_imp?: <V>(target: string) => Promise<V> }).__trv_imp?.(id) ?? import(id);
 
-    location = ManifestModuleUtil.withOutputExtension(location);
+    location = ManifestModuleUtil.withExtension(location, 'out');
     const entry = this.#idx.getFromImport(location);
     if (entry) {
       try {

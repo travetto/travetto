@@ -91,7 +91,7 @@ export class ManifestModuleUtil {
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
     const isEmitted = isSource || fileType === 'typings';
-    const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
+    const outputRelative = isSource ? this.withExtension(moduleFile, 'out') : moduleFile;
     if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return path.resolve(outputPath, outputRelative);
     }
@@ -332,21 +332,15 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Get the source file name for a given input
+   * Rewrite a source, output, or declaration file path to the requested extension type
    */
-  static withSourceExtension(file: string): string {
-    const base = this.isTypingsFile(file) ? this.withoutOutputExtension(file) : this.withoutSourceExtension(file);
-    return `${base}${this.getExtensionMetadata(file).srcExt}`;
-  }
-
-  /**
-   * Get the declaration file name for a given input
-   */
-  static withTypesExtension(file: string): string {
-    if (this.isTypingsFile(file)) {
+  static withExtension(file: string, type: 'src' | 'out' | 'types'): string {
+    const isTypings = this.isTypingsFile(file);
+    if (isTypings && type !== 'src') {
       return file;
     }
-    return `${this.withoutOutputExtension(file)}${this.getExtensionMetadata(file).typesExt}`;
+    const base = isTypings ? this.withoutOutputExtension(file) : this.withoutSourceExtension(file);
+    return `${base}${this.getExtensionMetadata(file)[`${type}Ext`]}`;
   }
 
   /**
@@ -361,18 +355,8 @@ export class ManifestModuleUtil {
    */
   static resolveEmittedFilePath(outputFile: string, emittedPath: string): string {
     const mapSuffix = emittedPath.endsWith(this.MAP_EXT) ? this.MAP_EXT : '';
-    const base = this.isTypingsWithMapFile(emittedPath) ? this.withTypesExtension(outputFile) : outputFile;
+    const base = this.isTypingsWithMapFile(emittedPath) ? this.withExtension(outputFile, 'types') : outputFile;
     return `${base}${mapSuffix}`;
-  }
-
-  /**
-   * Get the output file name for a given input
-   */
-  static withOutputExtension(sourceFile: string): string {
-    if (this.isTypingsFile(sourceFile)) {
-      return sourceFile;
-    }
-    return this.#pathToExtension(sourceFile, this.getExtensionMetadata(sourceFile).outExt);
   }
 
   /**

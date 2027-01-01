@@ -117,7 +117,7 @@ export class ManifestIndex {
           this.#importToEntry.set(entry.import, entry);
           if (entry.type === 'ts' || entry.type === 'js') {
             this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
-            this.#importToEntry.set(ManifestModuleUtil.withOutputExtension(entry.import), entry);
+            this.#importToEntry.set(ManifestModuleUtil.withExtension(entry.import, 'out'), entry);
           }
         }
       }
