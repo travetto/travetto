@@ -111,20 +111,15 @@ class $Runtime {
       return fs.readFile(location).then(JSONUtil.fromBinaryArray<T>);
     }
 
-    if (!ManifestModuleUtil.SOURCE_EXT_REGEX.test(location)) {
-      if (location.startsWith('@')) {
-        if (/[/].*?[/]/.test(location)) {
-          location = `${location}.ts`;
-        }
-      } else {
-        location = `${location}.ts`;
-      }
+    if (ManifestModuleUtil.SOURCE_EXT_REGEX.test(location)) {
+      location = ManifestModuleUtil.withExtension(location, 'output');
+    } else if (!location.startsWith('@') || /[/].*?[/]/.test(location)) {
+      location = `${location}.js`;
     }
 
     const dynamicImport = <R = T>(id: string): Promise<R> =>
       (globalThis as { __trv_imp?: <V>(target: string) => Promise<V> }).__trv_imp?.(id) ?? import(id);
 
-    location = ManifestModuleUtil.withExtension(location, 'output');
     const entry = this.#idx.getFromImport(location);
     if (entry) {
       try {
