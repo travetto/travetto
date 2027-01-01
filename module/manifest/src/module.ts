@@ -6,17 +6,16 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const srcExtInfo = (
-  type: 'ts' | 'js',
-  flavor: '' | 'm' | 'c' = ''
-): { type: 'ts' | 'js'; source: string; output: string; typings: string } => ({
+type SourceExtensionInfo = { type: 'ts' | 'js'; source: string; output: string; typings: string };
+
+const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = ''): SourceExtensionInfo => ({
   type,
   source: `.${flavor}ts`,
   output: `.${flavor}js`,
   typings: `.d.${flavor}ts`
 });
 
-const SOURCE_EXT_MAPPING: Record<string, ReturnType<typeof srcExtInfo>> = {
+const SOURCE_EXT_MAPPING: Record<string, SourceExtensionInfo> = {
   '.js': srcExtInfo('js'),
   '.mjs': srcExtInfo('js', 'm'),
   '.cjs': srcExtInfo('js', 'c'),
@@ -322,7 +321,7 @@ export class ManifestModuleUtil {
   /**
    * Look up source extension metadata or throw for unsupported extensions
    */
-  static getSourceExtensionInfo(file: string): (typeof SOURCE_EXT_MAPPING)[string] {
+  static getSourceExtensionInfo(file: string): SourceExtensionInfo {
     const extension = path.extname(file);
     const info = SOURCE_EXT_MAPPING[extension];
     if (!info) {
