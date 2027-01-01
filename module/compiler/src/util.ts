@@ -105,7 +105,7 @@ export class CompilerUtil {
       const parsed = parsedConfigs.get(configFile)!;
       const configDirectory = path.dirname(configFile);
       const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-      const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
+      const outDir = path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
 
       for (const fileName of parsed.fileNames ?? []) {
         const sourceFilePath = path.toPosix(path.resolve(fileName));
