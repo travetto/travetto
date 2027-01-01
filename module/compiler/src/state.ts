@@ -11,7 +11,7 @@ import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
-const COMPILER_FILE_PATTERN = /(?:^|\/)(?:compiler|manifest|transformer)\/(?:index\.ts|(?:src|support|bin)\/)/;
+const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer']);
 
 export class CompilerState {
   static async get(
@@ -398,7 +398,10 @@ export class CompilerState {
   }
 
   isCompilerFile(file: string): boolean {
-    return COMPILER_FILE_PATTERN.test(path.toPosix(file));
+    const relative = path.relative(this.#workspacePath, path.toPosix(file));
+    const [prefix, moduleName, ...rest] = relative.split('/');
+    const folder = prefix === 'module' && COMPILER_MODULES.has(moduleName) ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/')) : undefined;
+    return folder === '$index' || folder === 'src' || folder === 'support' || folder === 'bin';
   }
 
   registerInput(sourceEntry: CompilerSourceEntry): CompileStateEntry {

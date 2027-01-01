@@ -113,10 +113,11 @@ export class CompilerUtil {
           continue;
         }
         const relative = path.relative(rootDir, sourceFilePath);
+        const folder = ManifestModuleUtil.getFolderKeyOptional(relative);
         const subOrder =
-          relative === 'index.ts' || relative.startsWith('src/')
+          folder === '$index' || folder === 'src'
             ? 0
-            : (relative.startsWith('support/') || relative.startsWith('bin/')) && !relative.endsWith('.tsx')
+            : (folder === 'support' || folder === 'bin') && !relative.endsWith('.tsx')
               ? 1
               : 2;
         seen.set(sourceFilePath, {

@@ -3,8 +3,9 @@ import path from 'node:path';
 
 import type { ExistingRawSourceMap, Plugin } from 'rolldown';
 
+import { ManifestModuleUtil } from '@travetto/manifest';
+
 const SOURCE_MAPPING_URL_PATTERN = /^\/\/# sourceMappingURL=([^\r\n]{1,512})\s{0,16}$/m;
-const JAVASCRIPT_FILE_PATTERN = /[.][cm]?js$/;
 
 /**
  * Load adjacent input sourcemaps referenced by compiled JS files so Rolldown chains mappings to original sources.
@@ -13,7 +14,7 @@ export function inputSourceMapPlugin(enabled: boolean): Plugin {
   return {
     name: 'travetto-input-sourcemap',
     load(id) {
-      if (!enabled || !JAVASCRIPT_FILE_PATTERN.test(id)) {
+      if (!enabled || ManifestModuleUtil.getFileType(id) !== 'js') {
         return null;
       }
 

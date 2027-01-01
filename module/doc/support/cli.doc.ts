@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { CliCommand, type CliCommandShape } from '@travetto/cli';
-import { PackageUtil } from '@travetto/manifest';
+import { ManifestModuleUtil, PackageUtil } from '@travetto/manifest';
 import { Env, ExecUtil, Runtime, ShutdownManager } from '@travetto/runtime';
 import { MinLength, Validator } from '@travetto/schema';
 
@@ -56,8 +56,10 @@ export class DocCommand implements CliCommandShape {
       });
       await ExecUtil.getResult(subProcess, { catch: true });
     };
-    const isDocOutput = (moduleFile: string): boolean =>
-      moduleFile === 'DOC.js' || moduleFile.startsWith('doc/') || moduleFile.startsWith('support/');
+    const isDocOutput = (moduleFile: string): boolean => {
+      const folder = ManifestModuleUtil.getFolderKeyOptional(moduleFile);
+      return moduleFile === 'DOC.js' || folder === 'doc' || folder === 'support';
+    };
 
     await Promise.all([
       new WorkspaceWatcher({

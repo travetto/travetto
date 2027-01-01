@@ -1,3 +1,4 @@
+import { ManifestModuleUtil } from '@travetto/manifest';
 import { type Class, castKey, castTo, RuntimeError, safeAssign, type RegistryAdapter } from '@travetto/runtime';
 
 import {
@@ -298,7 +299,7 @@ export class SchemaRegistryAdapter implements RegistryAdapter<SchemaClassConfig>
 
   getClassId(): string {
     if (this.#config.module && this.#config.relativePath) {
-      const modulePath = this.#config.relativePath.replace(/[.][cm]?[jt]sx?$/, '');
+      const modulePath = ManifestModuleUtil.withExtension(this.#config.relativePath, 'none');
       return this.#cls.name ? `${this.#config.module}:${modulePath}#${this.#cls.name}` : `${this.#config.module}:${modulePath}`;
     }
     return this.#cls.name;

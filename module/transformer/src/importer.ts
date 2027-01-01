@@ -9,8 +9,6 @@ import type { AnyType, ManagedType, MappedType, TransformResolver } from './reso
 import type { Import } from './types/shared.ts';
 import { ImportUtil } from './util/import.ts';
 
-const D_OR_D_TS_EXT_REGEX = /[.]d([.]ts)?$/;
-
 /**
  * Manages imports within a ts.SourceFile
  */
@@ -69,7 +67,9 @@ export class ImportManager {
 
       // Allow for node classes to be imported directly
       if (/@types\/node\//.test(file)) {
-        const builtinName = file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, '');
+        const metadata = ManifestModuleUtil.getExtensionMetadata(file);
+        const builtinPath = file.split('@types/node/')[1];
+        const builtinName = metadata?.isTypes ? builtinPath.slice(0, -metadata.ext.length) : builtinPath;
         file = isBuiltin(builtinName)
           ? builtinName.startsWith('node:')
             ? builtinName
@@ -78,7 +78,7 @@ export class ImportManager {
       }
     }
 
-    if (!D_OR_D_TS_EXT_REGEX.test(file) && !this.#newImports.has(file)) {
+    if (!ManifestModuleUtil.isTypingsFile(file) && !this.#newImports.has(file)) {
       const identifier = this.getIdentifier(file, name);
       const uniqueName = identifier.text;
 

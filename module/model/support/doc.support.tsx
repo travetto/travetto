@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { Config } from '@travetto/config';
 import { c, DocFileUtil, type DocJSXElement, type DocJSXElementByFn, d, type module as docModule } from '@travetto/doc';
+import { ManifestModuleUtil } from '@travetto/manifest';
 import { castKey, Runtime } from '@travetto/runtime';
 
 type DocModuleName = keyof typeof docModule;
@@ -49,7 +50,7 @@ export const getModelSupport = (): ModelSupportEntry[] => {
     }
     const interfaces = new Set<string>();
     for (const file of fs.readdirSync(sourceFolder)) {
-      if (!file.endsWith('.ts')) {
+      if (ManifestModuleUtil.getFileType(file) !== 'ts') {
         continue;
       }
       const content = fs.readFileSync(path.join(sourceFolder, file), 'utf8');
@@ -89,7 +90,7 @@ const getContractLinks = (): Map<string, DocJSXElementByFn<'CodeLink'>> => {
       continue;
     }
     for (const file of fs.readdirSync(typesFolder).toSorted()) {
-      if (!file.endsWith('.ts')) {
+      if (ManifestModuleUtil.getFileType(file) !== 'ts') {
         continue;
       }
       const filePath = path.join(typesFolder, file);

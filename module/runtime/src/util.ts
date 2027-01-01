@@ -1,11 +1,11 @@
 import timers from 'node:timers/promises';
 
-import { path } from '@travetto/manifest';
+import { ManifestModuleUtil, path } from '@travetto/manifest';
 
 type StackFrame = { message: string; filename: string; line: number; column: number };
 
 const STACK_POSITION_PATTERN =
-  /[(]\s{0,5}(?<filename>[^()]{1,1000}[.]([cm]?[jt]s))([:](?<line>\d{1,10}))?([:](?<column>\d{1,10}))?\s{0,5}[)]/;
+  /[(]\s{0,5}(?<filename>[^()]{1,1000}[.][^.:]{2,4})([:](?<line>\d{1,10}))?([:](?<column>\d{1,10}))?\s{0,5}[)]/;
 
 /**
  * Grab bag of common utilities
@@ -119,6 +119,10 @@ export class Util {
           return undefined;
         }
         const { filename, line, column } = match.groups;
+        const type = ManifestModuleUtil.getFileType(filename);
+        if (type !== 'ts' && type !== 'js') {
+          return undefined;
+        }
         return {
           message: frameText.split(match[0])[0].trim(),
           filename: path.normalize(filename),
