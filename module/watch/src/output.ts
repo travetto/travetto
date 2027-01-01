@@ -6,7 +6,7 @@ import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
 import { coalesceChange, coalesceParcelEvents, findOwningModule } from './util.ts';
 
-const OUTPUT_IGNORES = ['node_modules', '.git', '**/node_modules/**', '**/.git/**'];
+const OUTPUT_IGNORES = ['node_modules', '.*/**', '**/node_modules/**', '**/.*/**'];
 
 /**
  * Watches compiled workspace outputs (<pkg>/dist) with a sliding debounce
