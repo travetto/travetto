@@ -6,7 +6,8 @@ import type * as tss from 'typescript/sync';
 import {
   type ManifestContext,
   type ManifestModuleFileType,
-  ManifestExtensionUtil, ManifestModuleUtil,
+  ManifestExtensionUtil,
+  ManifestModuleUtil,
   ManifestUtil,
   PackageUtil,
   path
@@ -116,11 +117,7 @@ export class CompilerUtil {
         const relative = path.relative(rootDir, sourceFilePath);
         const folder = ManifestModuleUtil.getFolderKeyOptional(relative);
         const subOrder =
-          folder === '$index' || folder === 'src'
-            ? 0
-            : (folder === 'support' || folder === 'bin') && !relative.endsWith('.tsx')
-              ? 1
-              : 2;
+          folder === '$index' || folder === 'src' ? 0 : (folder === 'support' || folder === 'bin') && !relative.endsWith('.tsx') ? 1 : 2;
         seen.set(sourceFilePath, {
           sourceFilePath,
           outputFilePath: this.resolveOutputFile(sourceFilePath, rootDir, outDir),
