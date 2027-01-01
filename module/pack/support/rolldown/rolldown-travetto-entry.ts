@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { Plugin } from 'rolldown';
 
-import { ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, ManifestModuleUtil } from '@travetto/manifest';
 import { RuntimeIndex } from '@travetto/runtime';
 
 import type { CoreRolldownConfig } from '../../src/types.ts';
@@ -13,10 +13,7 @@ export function travettoEntryPlugin(config: CoreRolldownConfig): Plugin {
   const imports = config.files.flatMap(file => {
     const entry = RuntimeIndex.getEntry(file);
     const specifier = entry ? ManifestExtensionUtil.withExtension(entry.import, 'output') : file;
-    const keys =
-      specifier.includes('/') && ManifestModuleUtil.getFolderKey(path.basename(specifier)) === '$index'
-        ? [path.dirname(specifier), specifier]
-        : [specifier];
+    const keys = entry && ManifestModuleUtil.getFolderKeyOptional(entry.moduleFile) === '$index' ? [entry.module, specifier] : [specifier];
     return keys.map(key => ({ key, file }));
   });
 

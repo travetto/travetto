@@ -100,7 +100,7 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     manager: resolvePackageManager(workspace.path)
   };
   const buildContext: ManifestContext['build'] = {
-    outputFolder: path.toPosix(build.outputFolder ?? DEFAULT_OUTPUT_FOLDER),
+    outputFolder: DEFAULT_OUTPUT_FOLDER,
     toolFolder: path.toPosix(build.toolFolder ?? '.trv/tool')
   };
   const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });

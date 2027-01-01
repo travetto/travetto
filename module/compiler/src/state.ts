@@ -4,7 +4,7 @@ import timers from 'node:timers/promises';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
@@ -18,10 +18,9 @@ export class CompilerState {
     workspacePath: string,
     entries: readonly CompilerSourceEntry[],
     watch = false,
-    noEmit = false,
-    outputFolder = DEFAULT_OUTPUT_FOLDER
+    noEmit = false
   ): Promise<CompilerState> {
-    return new CompilerState().init(workspacePath, entries, watch, noEmit, outputFolder);
+    return new CompilerState().init(workspacePath, entries, watch, noEmit);
   }
 
   #failures = new Map<string, number>();
@@ -62,13 +61,12 @@ export class CompilerState {
     workspacePath: string,
     entries: readonly CompilerSourceEntry[],
     watch = false,
-    noEmit = false,
-    outputFolder = DEFAULT_OUTPUT_FOLDER
+    noEmit = false
   ): Promise<this> {
     this.#workspacePath = path.toPosix(workspacePath);
     this.#watch = watch;
     this.#noEmit = noEmit;
-    this.#tsProgram = new CompilerProgram(this.#workspacePath, { noEmit, outputFolder });
+    this.#tsProgram = new CompilerProgram(this.#workspacePath, { noEmit });
 
     const seenRoots = new Set<string>();
     for (const entry of entries) {

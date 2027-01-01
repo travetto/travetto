@@ -22,7 +22,6 @@ interface PackageInfo {
   name: string;
   root: string;
   travetto: boolean;
-  outputFolder?: string;
 }
 
 /**
@@ -59,8 +58,7 @@ export class SimpleResolver implements TransformResolver {
             found = {
               name: parsed.name,
               root: current,
-              travetto: !!parsed.travetto,
-              outputFolder: parsed.travetto?.build?.outputFolder
+              travetto: !!parsed.travetto
             };
             this.#packagesByName.set(parsed.name, found);
             break;
@@ -81,8 +79,7 @@ export class SimpleResolver implements TransformResolver {
   }
 
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
-    const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
-    const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
+    const normalized = relative.startsWith(`${DEFAULT_OUTPUT_FOLDER}/`) ? relative.slice(DEFAULT_OUTPUT_FOLDER.length + 1) : relative;
     const sourceRelative = ManifestExtensionUtil.withExtension(normalized, 'source');
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
@@ -91,7 +88,9 @@ export class SimpleResolver implements TransformResolver {
       import: sourceImport,
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
-      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestExtensionUtil.withExtension(sourceRelative, 'output')) : fallbackPath,
+      outputFilePath: pkg
+        ? path.resolve(pkg.root, DEFAULT_OUTPUT_FOLDER, ManifestExtensionUtil.withExtension(sourceRelative, 'output'))
+        : fallbackPath,
       role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };

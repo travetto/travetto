@@ -12,7 +12,6 @@ const TRANSPORT_ERROR_MESSAGE_PATTERN = /Unexpected EOF|SyncRpcChannel is closed
 
 export interface ParsedWorkspaceConfig {
   options: tss.RawCompilerOptions;
-  outputFolder: string;
   watchOptions: CompilerWatchOptions;
 }
 
@@ -63,18 +62,6 @@ export class CompilerProgram {
   }
 
   /**
-   * Resolve a workspace-relative output folder from tsconfig outDir, falling back when unset or external
-   */
-  static resolveOutputFolder(workspacePath: string, outDir: string | undefined, fallback: string = DEFAULT_OUTPUT_FOLDER): string {
-    if (!outDir) {
-      return fallback;
-    }
-    const resolvedOutDir = path.resolve(workspacePath, outDir);
-    const relative = path.relative(workspacePath, resolvedOutDir);
-    return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
-  }
-
-  /**
    * Extract leaf watchOptions from parsed tsconfig raw JSON.
    * Note: TypeScript 7.1's parseConfigFile() does not populate parsed.watchOptions and raw only contains
    * the leaf tsconfig.json settings; inherited watchOptions across extends are intentionally not merged.
@@ -102,24 +89,28 @@ export class CompilerProgram {
   }
 
   /**
-   * Parse workspace tsconfig.json and extract compiler options, output folder, and leaf watch options.
-   * Throws an error TS5057 diagnostic if tsconfig.json does not exist.
+   * Parse workspace tsconfig.json and extract compiler options and leaf watch options.
+   * Throws error TS5057 if tsconfig.json does not exist, or an error if outDir is not "dist".
    */
-  static readWorkspaceConfig(workspacePath: string, fallbackOutputFolder: string = DEFAULT_OUTPUT_FOLDER): ParsedWorkspaceConfig {
+  static readWorkspaceConfig(workspacePath: string): ParsedWorkspaceConfig {
     const tsconfigFile = path.resolve(workspacePath, 'tsconfig.json');
     if (!fs.existsSync(tsconfigFile)) {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
     const parsed = this.getApi(workspacePath).parseConfigFile(tsconfigFile);
+    if (parsed.options.outDir) {
+      const relative = path.toPosix(path.relative(workspacePath, path.resolve(workspacePath, parsed.options.outDir)));
+      if (relative !== DEFAULT_OUTPUT_FOLDER) {
+        throw new Error(`Custom outDir "${parsed.options.outDir}" is not supported; output folder must be "${DEFAULT_OUTPUT_FOLDER}".`);
+      }
+    }
     return {
       options: parsed.options,
-      outputFolder: this.resolveOutputFolder(workspacePath, parsed.options.outDir, fallbackOutputFolder),
       watchOptions: this.extractWatchOptions(parsed.raw)
     };
   }
 
   #workspacePath: string;
-  #outputFolder: string;
   #noEmit: boolean;
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
@@ -132,9 +123,8 @@ export class CompilerProgram {
   #pendingDeleted = new Set<string>();
   #rootFilesDirty = false;
 
-  constructor(workspacePath: string, options: { noEmit?: boolean; outputFolder?: string } = {}) {
+  constructor(workspacePath: string, options: { noEmit?: boolean } = {}) {
     this.#workspacePath = workspacePath;
-    this.#outputFolder = options.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     this.#noEmit = !!options.noEmit;
   }
 
@@ -151,10 +141,10 @@ export class CompilerProgram {
   }
 
   /**
-   * Get the workspace-relative output folder derived from tsconfig outDir (falling back to manifest build outputFolder)
+   * Get the workspace-relative output folder
    */
   getOutputFolder(): string {
-    return CompilerProgram.resolveOutputFolder(this.#workspacePath, this.#compilerOptions?.outDir, this.#outputFolder);
+    return DEFAULT_OUTPUT_FOLDER;
   }
 
   /**

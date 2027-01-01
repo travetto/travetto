@@ -166,10 +166,8 @@ class CompilerTscAlignmentTests {
   }
 
   @Test()
-  async verifyCustomOutDirFlowsToManifestAndClearCaches() {
+  async verifyCustomOutDirIsRejected() {
     const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-custom-outdir-'))));
-    const originalRole = process.env.TRV_ROLE;
-    let state: CompilerState | undefined;
     try {
       await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
       await fs.promises.writeFile(
@@ -192,51 +190,8 @@ class CompilerTscAlignmentTests {
       );
       await fs.promises.writeFile(path.join(tempDirectory, 'src', 'alpha.ts'), 'export const alpha = 1;\n', 'utf8');
 
-      const config = CompilerProgram.readWorkspaceConfig(tempDirectory);
-      assert.strictEqual(config.outputFolder, 'build-out');
-
-      const context: ManifestContext = {
-        workspace: { name: 'test-app', path: tempDirectory, mono: false, manager: 'npm' },
-        build: { outputFolder: config.outputFolder, toolFolder: '.trv/tool' },
-        main: { name: 'test-app', folder: '', version: '1.0.0' }
-      };
-
-      const manifest = await ManifestUtil.buildManifest(context);
-      assert.strictEqual(manifest.build.outputFolder, 'build-out');
-      assert.strictEqual(manifest.modules['test-app'].outputFolder, 'build-out');
-
-      state = await CompilerState.get(
-        tempDirectory,
-        this.#createEntries(tempDirectory, ['src/alpha.ts'], 'build-out'),
-        false,
-        false,
-        'build-out'
-      );
-      await state.initializeTypescript();
-      assert.strictEqual(state.getOutputFolder(), 'build-out');
-
-      await ManifestUtil.writeManifest(manifest);
-      const manifestLocation = ManifestUtil.getManifestLocation(context);
-      assert.strictEqual(fs.existsSync(manifestLocation), true);
-      const diskManifest: ManifestRoot = JSON.parse(await fs.promises.readFile(manifestLocation, 'utf8'));
-      assert.strictEqual(diskManifest.build.outputFolder, 'build-out');
-
-      const customOutputDir = path.join(tempDirectory, 'build-out');
-      await fs.promises.mkdir(customOutputDir, { recursive: true });
-      await fs.promises.writeFile(path.join(customOutputDir, 'alpha.js'), 'export const alpha = 1;\n', 'utf8');
-
-      delete process.env.TRV_ROLE;
-      await CompilerUtil.clearCaches(context, true);
-
-      assert.strictEqual(fs.existsSync(customOutputDir), false);
-      assert.strictEqual(fs.existsSync(manifestLocation), false);
+      assert.throws(() => CompilerProgram.readWorkspaceConfig(tempDirectory), /output folder must be "dist"/);
     } finally {
-      state?.dispose();
-      if (originalRole !== undefined) {
-        process.env.TRV_ROLE = originalRole;
-      } else {
-        delete process.env.TRV_ROLE;
-      }
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }

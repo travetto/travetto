@@ -38,7 +38,7 @@ export class CompilerUtil {
   /**
    * Discover all workspace source entries from root tsconfig.json project references (or root tsconfig.json itself)
    */
-  static discoverWorkspaceEntries(workspacePath: string, outputFolder: string = DEFAULT_OUTPUT_FOLDER): CompilerSourceEntry[] {
+  static discoverWorkspaceEntries(workspacePath: string): CompilerSourceEntry[] {
     const api = CompilerProgram.getApi(workspacePath);
     const seen = new Map<string, CompilerSourceEntry>();
     const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
@@ -105,7 +105,7 @@ export class CompilerUtil {
       const parsed = parsedConfigs.get(configFile)!;
       const configDirectory = path.dirname(configFile);
       const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-      const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, outputFolder);
+      const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, DEFAULT_OUTPUT_FOLDER);
 
       for (const fileName of parsed.fileNames ?? []) {
         const sourceFilePath = path.toPosix(path.resolve(fileName));

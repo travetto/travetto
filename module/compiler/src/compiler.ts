@@ -60,18 +60,10 @@ export class Compiler {
   }
 
   /**
-   * Clear compiler outputs and caches, honoring tsconfig.json outDir when present
+   * Clear compiler outputs and caches
    */
   static async clean(context: ManifestContext): Promise<void> {
-    let outputFolder = context.build.outputFolder;
-    try {
-      outputFolder = CompilerProgram.readWorkspaceConfig(context.workspace.path, outputFolder).outputFolder;
-    } catch {
-      // Fallback to manifest build outputFolder when tsconfig.json is missing during clean
-    } finally {
-      CompilerProgram.closeApi();
-    }
-    await CompilerUtil.clearCaches({ ...context, build: { ...context.build, outputFolder } }, true);
+    await CompilerUtil.clearCaches(context, true);
   }
 
   /**
@@ -80,26 +72,11 @@ export class Compiler {
   static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
-    const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
+    const context = ManifestUtil.getWorkspaceContext(getManifestContext());
 
     let cachedConfig: ReturnType<typeof CompilerProgram.readWorkspaceConfig> | undefined;
-    const loadWorkspaceConfig = (): { context: ManifestContext; watchOptions: CompilerWatchOptions } => {
-      const parsedConfig = cachedConfig ?? CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
-      cachedConfig = undefined;
-      return {
-        context: {
-          ...baseContext,
-          build: {
-            ...baseContext.build,
-            outputFolder: parsedConfig.outputFolder
-          }
-        },
-        watchOptions: parsedConfig.watchOptions
-      };
-    };
-
     try {
-      cachedConfig = CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
+      cachedConfig = CompilerProgram.readWorkspaceConfig(context.workspace.path);
     } catch (error) {
       CompilerProgram.closeApi();
       const message = error instanceof Error ? error.message : `${error}`;
@@ -109,24 +86,18 @@ export class Compiler {
     }
 
     if (options.clean) {
-      const cleanContext: ManifestContext = {
-        ...baseContext,
-        build: {
-          ...baseContext.build,
-          outputFolder: cachedConfig.outputFolder
-        }
-      };
-      await CompilerUtil.clearCaches(cleanContext, true);
+      await CompilerUtil.clearCaches(context, true);
     }
 
     const watcherResetTimestamps: number[] = [];
 
     while (true) {
       try {
-        const { context, watchOptions } = loadWorkspaceConfig();
-        const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path, context.build.outputFolder);
+        const watchOptions = (cachedConfig ?? CompilerProgram.readWorkspaceConfig(context.workspace.path)).watchOptions;
+        cachedConfig = undefined;
+        const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path);
         const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(entries);
-        const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit, context.build.outputFolder);
+        const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit);
         return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
         CompilerProgram.closeApi();

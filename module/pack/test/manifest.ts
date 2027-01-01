@@ -141,47 +141,4 @@ class PackManifestTests {
     assert(copyIndex >= 0, `Expected ${expectedCopy.join(' ')} in ejected lines`);
     assert(mkdirIndex < copyIndex, 'Expected mkdir before copyRecursive');
   }
-
-  @Test()
-  async verifyManifestProductionCommandPreservesCustomOutputFolder() {
-    const temporaryDirectory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'trv-pack-custom-out-')));
-    const outputFile = path.join(temporaryDirectory, 'production-manifest.json');
-    const originalWorkingDirectory = process.cwd();
-    const originalModule = process.env.TRV_MODULE;
-    try {
-      const packageJsonPath = path.join(temporaryDirectory, 'package.json');
-      await fs.mkdir(path.join(temporaryDirectory, 'src'), { recursive: true });
-      await fs.writeFile(packageJsonPath, JSON.stringify({ name: 'pack-custom-out-app', version: '1.0.0', type: 'module' }), 'utf8');
-      await fs.writeFile(path.join(temporaryDirectory, 'src', 'index.ts'), 'export const value = 1;\n', 'utf8');
-
-      process.chdir(temporaryDirectory);
-      delete process.env.TRV_MODULE;
-
-      const existingManifest = await ManifestUtil.buildManifest({
-        ...getManifestContext(temporaryDirectory),
-        build: { outputFolder: 'build-out', toolFolder: '.trv/tool' }
-      });
-      await ManifestUtil.writeManifest(existingManifest);
-
-      const packageBumpTime = new Date(Date.now() + 5000);
-      await fs.utimes(packageJsonPath, packageBumpTime, packageBumpTime);
-
-      const command = new ManifestProductionCommand();
-      await command.main(outputFile);
-
-      const produced = JSON.parse(await fs.readFile(outputFile, 'utf8'));
-      assert.strictEqual(produced.build.outputFolder, 'build-out');
-      assert.strictEqual(produced.modules['pack-custom-out-app'].outputFolder, 'build-out');
-    } finally {
-      process.chdir(originalWorkingDirectory);
-      if (originalModule === undefined) {
-        delete process.env.TRV_MODULE;
-      } else {
-        process.env.TRV_MODULE = originalModule;
-      }
-      ManifestModuleUtil.clearScanCache();
-      PackageUtil.clearCache();
-      await fs.rm(temporaryDirectory, { recursive: true, force: true });
-    }
-  }
 }
