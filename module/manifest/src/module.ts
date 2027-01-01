@@ -34,6 +34,7 @@ const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
 };
 
 const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.indexFile));
+const TYPES_EXTENSIONS = [...new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.typesExt))];
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
@@ -54,10 +55,6 @@ const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
 const SUPPORT_FILE_REGEX = new RegExp(`^support[/](?<name>${Object.keys(SUPPORT_FILE_MAP).join('|')})[./]`);
 
 export class ManifestModuleUtil {
-  static SOURCE_EXT_REGEX = /[.][cm]?[tj]sx?$/;
-  static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
-  static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
-
   static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', 'test', 'doc']);
 
   static #scanCache = new Map<string, Promise<string[]>>();
@@ -67,14 +64,14 @@ export class ManifestModuleUtil {
    * Determine if a file path is a declaration file (.d.ts, .d.mts, .d.cts)
    */
   static isTypingsFile(file: string): boolean {
-    return this.TYPINGS_EXT_REGEX.test(file);
+    return TYPES_EXTENSIONS.some(extension => file.endsWith(extension));
   }
 
   /**
    * Determine if a file path is a declaration file or map (.d.ts, .d.ts.map, etc.)
    */
   static isTypingsWithMapFile(file: string): boolean {
-    return this.TYPINGS_WITH_MAP_EXT_REGEX.test(file);
+    return this.isTypingsFile(file.endsWith(MAP_EXT) ? file.slice(0, -MAP_EXT.length) : file);
   }
 
   /**
@@ -365,10 +362,10 @@ export class ManifestModuleUtil {
    * Get the output file without an extension
    */
   static withoutOutputExtension(outputFile: string): string {
-    if (this.isTypingsFile(outputFile)) {
-      return outputFile.replace(this.TYPINGS_EXT_REGEX, '');
-    }
     const extension = path.extname(outputFile);
+    if (this.isTypingsFile(outputFile)) {
+      return outputFile.slice(0, -`.d${extension}`.length);
+    }
     return SOURCE_EXT_MAPPING[extension]?.type === 'js' ? outputFile.slice(0, -extension.length) : outputFile;
   }
 
