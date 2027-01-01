@@ -30,7 +30,9 @@
     "vscode:package": "cd related/vscode-plugin; npm run package",
     "version": "trv repo:version",
     "docs": "trv repo:exec -x DOC.tsx trv doc",
-    "preversion": "npm run docs"
+    "preversion": "npm run docs",
+    "prevscode-install": "pnpm --dir=related/vscode-plugin package",
+    "vscode-install": "code --install-extension ./related/vscode-plugin/travetto-plugin-9.0.0.vsix"
   },
   "devDependencies": {
     "@travetto/repo": "workspace:^",

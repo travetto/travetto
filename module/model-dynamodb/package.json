@@ -46,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1193.0",
+    "@aws-sdk/client-dynamodb": "^3.1200.0",
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/model": "workspace:^",

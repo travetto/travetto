@@ -50,7 +50,7 @@
     "@travetto/di": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/web": "workspace:^",
-    "@types/aws-lambda": "^8.10.165"
+    "@types/aws-lambda": "^8.10.166"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",

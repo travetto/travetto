@@ -1,10 +1,10 @@
 import {
   Binary,
-  type CreateIndexesOptions,
   type Filter,
   type FindCursor,
   type IndexDescriptionInfo,
   type IndexDirection,
+  type IndexOptions,
   type WithId as MongoWithId,
   ObjectId
 } from 'mongodb';
@@ -177,8 +177,8 @@ export class MongoUtil {
     return out;
   }
 
-  static getExtraIndices<T extends ModelType>(cls: Class<T>): [BasicIdx, CreateIndexesOptions][] {
-    const out: [BasicIdx, CreateIndexesOptions][] = [];
+  static getExtraIndices<T extends ModelType>(cls: Class<T>): [BasicIdx, IndexOptions][] {
+    const out: [BasicIdx, IndexOptions][] = [];
     const textFields: string[] = [];
     SchemaRegistryIndex.visitFields(cls, (field, path) => {
       if (field.type === PointConcrete) {
@@ -196,7 +196,7 @@ export class MongoUtil {
     return out;
   }
 
-  static getIndex(cls: Class, idx: IndexConfig): [BasicIdx, CreateIndexesOptions] {
+  static getIndex(cls: Class, idx: IndexConfig): [BasicIdx, IndexOptions] {
     const name = this.namespaceIndex(cls, idx.name);
     if (isModelQueryIndex(idx)) {
       const out = idx.fields.reduce(
@@ -252,7 +252,7 @@ export class MongoUtil {
     return castTo(cursor);
   }
 
-  static isIndexChanged(existing: IndexDescriptionInfo, [pendingKey, pendingOptions]: [BasicIdx, CreateIndexesOptions]): boolean {
+  static isIndexChanged(existing: IndexDescriptionInfo, [pendingKey, pendingOptions]: [BasicIdx, IndexOptions]): boolean {
     let changed = false;
     // Config changed
     changed ||=

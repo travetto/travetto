@@ -58,13 +58,19 @@ export class DiagnosticManager {
   }
 
   afterTest(test: TestResult): void {
-    const file = Workspace.resolveImport(test.import);
+    const file = Workspace.resolveManifestFileFromImport(test.import);
+    if (!file) {
+      return;
+    }
     this.#tracked.getOrInsert(file, new Map()).getOrInsert(test.className, new Map()).set(test.methodName, test);
     this.#setDiagnostics(file);
   }
 
   onTestRemove(event: TestRemoveEvent): void {
-    const file = Workspace.resolveImport(event.import);
+    const file = Workspace.resolveManifestFileFromImport(event.import);
+    if (!file) {
+      return;
+    }
     if (event.methodName && event.className) {
       this.#tracked.get(file)?.get(event.className)?.delete(event.methodName);
     } else if (event.className) {

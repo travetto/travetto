@@ -50,7 +50,7 @@
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@travetto/terminal": "workspace:^",
-    "rolldown": "^1.5.1"
+    "rolldown": "^1.6.0"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

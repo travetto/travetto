@@ -54,7 +54,7 @@
     "@travetto/model-query": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "mongodb": "^7.10.1"
+    "mongodb": "^8.0.0"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

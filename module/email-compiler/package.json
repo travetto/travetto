@@ -46,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@css-inline/css-inline": "^1.0.0",
+    "@css-inline/css-inline": "^1.0.3",
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/email": "workspace:^",
@@ -54,9 +54,9 @@
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/worker": "workspace:^",
-    "html-entities": "^2.6.0",
+    "html-entities": "^2.6.3",
     "purgecss": "^9.1.0",
-    "sass": "^2.1.0",
+    "sass": "^2.3.0",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {

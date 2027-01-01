@@ -54,7 +54,7 @@
     "@jridgewell/gen-mapping": "^0.3.13",
     "@jridgewell/trace-mapping": "^0.3.31",
     "@travetto/manifest": "workspace:^",
-    "magic-string": "^1.5.1",
+    "magic-string": "^1.5.4",
     "typescript": "^7.1.2"
   },
   "travetto": {

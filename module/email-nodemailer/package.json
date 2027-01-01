@@ -47,11 +47,10 @@
   "dependencies": {
     "@travetto/email": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "@types/nodemailer": "^8.0.2",
-    "nodemailer": "^10.6.7"
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
-    "@aws-sdk/client-sesv2": "^3.1193.0"
+    "@aws-sdk/client-sesv2": "^3.1200.0"
   },
   "travetto": {
     "displayName": "Email Nodemailer Support"
