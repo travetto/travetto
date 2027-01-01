@@ -6,34 +6,24 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
-  '.js': 'js',
-  '.mjs': 'js',
-  '.cjs': 'js',
-  '.json': 'json',
-  '.ts': 'ts',
-  '.tsx': 'ts',
-  '.mts': 'ts',
-  '.cts': 'ts',
-  '.md': 'md'
+const EXT_MAPPING: Record<string, { type: ManifestModuleFileType; flavor?: 'm' | 'c' }> = {
+  '.js': { type: 'js' },
+  '.mjs': { type: 'js', flavor: 'm' },
+  '.cjs': { type: 'js', flavor: 'c' },
+  '.json': { type: 'json' },
+  '.ts': { type: 'ts' },
+  '.tsx': { type: 'ts' },
+  '.mts': { type: 'ts', flavor: 'm' },
+  '.cts': { type: 'ts', flavor: 'c' },
+  '.md': { type: 'md' }
 };
 
-const getModuleFlavor = (file: string): string => {
-  const extension = path.extname(file);
-  const type = EXT_MAPPING[extension];
-  if (type === 'ts' || type === 'js') {
-    const prefix = extension[1];
-    if (prefix === 'm' || prefix === 'c') {
-      return prefix;
-    }
-  }
-  return '';
-};
+const getModuleFlavor = (file: string): string => EXT_MAPPING[path.extname(file)]?.flavor ?? '';
 
 const INDEX_FILES = new Set(
   Object.entries(EXT_MAPPING)
-    .filter(([, type]) => type === 'ts' || type === 'js')
-    .map(([ext]) => `index${ext}`)
+    .filter(([, info]) => info.type === 'ts' || info.type === 'js')
+    .map(([extension]) => `index${extension}`)
 );
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
@@ -190,7 +180,7 @@ export class ManifestModuleUtil {
       return 'typings';
     } else {
       const ext = path.extname(moduleFile);
-      return EXT_MAPPING[ext] ?? 'unknown';
+      return EXT_MAPPING[ext]?.type ?? 'unknown';
     }
   }
 
