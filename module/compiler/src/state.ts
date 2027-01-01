@@ -100,13 +100,6 @@ export class CompilerState {
     return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
   }
 
-  #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
-    if (type === 'typings') {
-      return entry.outputFilePath;
-    }
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${ManifestModuleUtil.getExtensionMetadata(sourceFile).typesExt}`;
-  }
-
   #resolveWorkspaceDependency(
     specifierText: string,
     specifierNode: ts.StringLiteral,
@@ -298,7 +291,9 @@ export class CompilerState {
           }
           currentOrder = nextOrder;
         }
-        const declarationFile = entry ? this.#getDeclarationFile(file, entry, type) : undefined;
+        const declarationFile = entry
+          ? ManifestModuleUtil.resolveEmittedFilePath(entry.outputFilePath, type === 'typings' ? entry.outputFilePath : '.d.ts')
+          : undefined;
         const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
         const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
