@@ -340,13 +340,21 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Get the declaration file name for a given input
+   */
+  static withTypesExtension(file: string): string {
+    if (this.isTypingsFile(file)) {
+      return file;
+    }
+    return `${this.withoutOutputExtension(file)}${this.getExtensionMetadata(file).typesExt}`;
+  }
+
+  /**
    * Resolve an emitted file path (js, d.ts, or source map) relative to its primary output file
    */
   static resolveEmittedFilePath(outputFile: string, emittedPath: string): string {
     const mapSuffix = emittedPath.endsWith(this.MAP_EXT) ? this.MAP_EXT : '';
-    const base = this.isTypingsWithMapFile(emittedPath)
-      ? `${this.withoutOutputExtension(outputFile)}${this.getExtensionMetadata(outputFile).typesExt}`
-      : outputFile;
+    const base = this.isTypingsWithMapFile(emittedPath) ? this.withTypesExtension(outputFile) : outputFile;
     return `${base}${mapSuffix}`;
   }
 
