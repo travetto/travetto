@@ -332,6 +332,14 @@ export class ManifestModuleUtil {
   }
 
   /**
+   * Get the source file name for a given input
+   */
+  static withSourceExtension(file: string): string {
+    const base = this.isTypingsFile(file) ? this.withoutOutputExtension(file) : this.withoutSourceExtension(file);
+    return `${base}${this.getExtensionMetadata(file).srcExt}`;
+  }
+
+  /**
    * Get the output file name for a given input
    */
   static withOutputExtension(sourceFile: string): string {
