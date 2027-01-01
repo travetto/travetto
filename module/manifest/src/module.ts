@@ -30,7 +30,11 @@ const TYPINGS_EXT_MAPPING: Record<string, string> = {
   '.cjs': '.d.cts'
 };
 
-const INDEX_FILES = new Set(['ts', 'tsx', 'js'].map(ext => `index.${ext}`));
+const INDEX_FILES = new Set(
+  Object.entries(EXT_MAPPING)
+    .filter(([, type]) => type === 'ts' || type === 'js')
+    .map(([ext]) => `index${ext}`)
+);
 
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);

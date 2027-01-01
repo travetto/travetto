@@ -24,6 +24,8 @@ type TsconfigOptions = {
 const WORKSPACE_IMPORT_PATTERN = /(?:from|import\s*\(|import)\s*['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/g;
 const PACKAGE_SOURCE_PATTERNS = [
   'index.ts',
+  'index.mts',
+  'index.cts',
   'src/**/*.ts',
   'src/**/*.tsx',
   'src/**/*.mts',
