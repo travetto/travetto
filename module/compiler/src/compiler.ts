@@ -1,11 +1,12 @@
 import { setMaxListeners } from 'node:events';
 import { existsSync, watch as watchFs } from 'node:fs';
 
+import createDebug from 'debug';
+
 import { getManifestContext, type ManifestContext, ManifestModuleUtil, ManifestUtil, path } from '@travetto/manifest';
 import { type WorkspaceChangeEvent, WorkspaceWatcher } from '@travetto/watch';
 
 import { CompilerEmitUtil } from './emit.ts';
-import { debug } from './log.ts';
 import { CompilerProgram } from './program.ts';
 import { CompilerState } from './state.ts';
 import {
@@ -18,6 +19,7 @@ import {
 } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
+const debug = createDebug('@travetto/compiler');
 const formatWatchTime = (): string => new Date().toLocaleTimeString();
 const formatErrorSummary = (count: number): string => (count === 1 ? 'Found 1 error.' : `Found ${count} errors.`);
 const FSEVENTS_DROPPED_PATTERN = /Events were dropped by the FSEvents client/i;
