@@ -6,9 +6,9 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-type SourceExtensionInfo = { type: 'ts' | 'js'; source: string; output: string; typings: string; index: string };
+type ExtensionMetadata = { type: 'ts' | 'js'; source: string; output: string; typings: string; index: string };
 
-const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = `.${flavor}${type}`): SourceExtensionInfo => ({
+const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = `.${flavor}${type}`): ExtensionMetadata => ({
   type,
   source: `.${flavor}ts`,
   output: `.${flavor}js`,
@@ -16,7 +16,7 @@ const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = 
   index: `index${extension}`
 });
 
-const SOURCE_EXT_MAPPING: Record<string, SourceExtensionInfo> = {
+const SOURCE_EXT_MAPPING: Record<string, ExtensionMetadata> = {
   '.js': srcExtInfo('js'),
   '.mjs': srcExtInfo('js', 'm'),
   '.cjs': srcExtInfo('js', 'c'),
@@ -322,7 +322,7 @@ export class ManifestModuleUtil {
   /**
    * Look up source extension metadata or throw for unsupported extensions
    */
-  static getSourceExtensionInfo(file: string): SourceExtensionInfo {
+  static getExtensionMetadata(file: string): ExtensionMetadata {
     const extension = path.extname(file);
     const info = SOURCE_EXT_MAPPING[extension];
     if (!info) {
@@ -338,7 +338,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, this.getSourceExtensionInfo(sourceFile).output);
+    return this.#pathToExtension(sourceFile, this.getExtensionMetadata(sourceFile).output);
   }
 
   /**
