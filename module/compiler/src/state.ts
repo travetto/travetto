@@ -104,7 +104,7 @@ export class CompilerState {
     if (type === 'typings') {
       return entry.outputFilePath;
     }
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${ManifestModuleUtil.getTypingsExtension(sourceFile)}`;
+    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${ManifestModuleUtil.getSourceExtensionInfo(sourceFile).typings}`;
   }
 
   #resolveWorkspaceDependency(

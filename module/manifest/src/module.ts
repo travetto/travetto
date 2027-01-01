@@ -322,7 +322,7 @@ export class ManifestModuleUtil {
   /**
    * Look up source extension metadata or throw for unsupported extensions
    */
-  static #getSourceExtensionInfo(file: string): (typeof SOURCE_EXT_MAPPING)[string] {
+  static getSourceExtensionInfo(file: string): (typeof SOURCE_EXT_MAPPING)[string] {
     const extension = path.extname(file);
     const info = SOURCE_EXT_MAPPING[extension];
     if (!info) {
@@ -332,27 +332,13 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Get the source extension for a given source, output, or declaration file
-   */
-  static getSourceExtension(file: string): string {
-    return this.#getSourceExtensionInfo(file).source;
-  }
-
-  /**
-   * Get the declaration extension for a given source or output file
-   */
-  static getTypingsExtension(file: string): string {
-    return this.#getSourceExtensionInfo(file).typings;
-  }
-
-  /**
    * Get the output file name for a given input
    */
   static withOutputExtension(sourceFile: string): string {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, this.#getSourceExtensionInfo(sourceFile).output);
+    return this.#pathToExtension(sourceFile, this.getSourceExtensionInfo(sourceFile).output);
   }
 
   /**

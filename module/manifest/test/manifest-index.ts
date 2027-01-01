@@ -898,11 +898,11 @@ class ManifestIndexCommandTests {
     assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/alpha.ts'), 'src/alpha.js');
     assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/alpha.mts'), 'src/alpha.mjs');
     assert.strictEqual(ManifestModuleUtil.withOutputExtension('src/beta.cts'), 'src/beta.cjs');
-    assert.strictEqual(ManifestModuleUtil.getTypingsExtension('src/alpha.ts'), '.d.ts');
-    assert.strictEqual(ManifestModuleUtil.getTypingsExtension('src/alpha.mts'), '.d.mts');
-    assert.strictEqual(ManifestModuleUtil.getTypingsExtension('src/alpha.mjs'), '.d.mts');
-    assert.strictEqual(ManifestModuleUtil.getTypingsExtension('src/beta.cts'), '.d.cts');
-    assert.strictEqual(ManifestModuleUtil.getTypingsExtension('src/beta.cjs'), '.d.cts');
+    assert.strictEqual(ManifestModuleUtil.getSourceExtensionInfo('src/alpha.ts').typings, '.d.ts');
+    assert.strictEqual(ManifestModuleUtil.getSourceExtensionInfo('src/alpha.mts').typings, '.d.mts');
+    assert.strictEqual(ManifestModuleUtil.getSourceExtensionInfo('src/alpha.mjs').typings, '.d.mts');
+    assert.strictEqual(ManifestModuleUtil.getSourceExtensionInfo('src/beta.cts').typings, '.d.cts');
+    assert.strictEqual(ManifestModuleUtil.getSourceExtensionInfo('src/beta.cjs').typings, '.d.cts');
     assert.strictEqual(ManifestModuleUtil.withoutOutputExtension('src/alpha.mjs'), 'src/alpha');
     assert.strictEqual(ManifestModuleUtil.withoutOutputExtension('src/beta.cjs'), 'src/beta');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mts'), '$index');

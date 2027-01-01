@@ -136,7 +136,7 @@ export class CompilerUtil {
    */
   static getEmittedOutputs(outputFile: string): string[] {
     const baseOutput = ManifestModuleUtil.withoutOutputExtension(outputFile);
-    const typingsExtension = ManifestModuleUtil.getTypingsExtension(outputFile);
+    const typingsExtension = ManifestModuleUtil.getSourceExtensionInfo(outputFile).typings;
     return [
       outputFile,
       `${outputFile}${ManifestModuleUtil.MAP_EXT}`,
@@ -153,7 +153,7 @@ export class CompilerUtil {
     const isTypings = ManifestModuleUtil.isTypingsWithMapFile(emittedPath);
 
     const outputLocation = isTypings
-      ? `${ManifestModuleUtil.withoutOutputExtension(outputFile)}${ManifestModuleUtil.getTypingsExtension(outputFile)}${isMap ? ManifestModuleUtil.MAP_EXT : ''}`
+      ? `${ManifestModuleUtil.withoutOutputExtension(outputFile)}${ManifestModuleUtil.getSourceExtensionInfo(outputFile).typings}${isMap ? ManifestModuleUtil.MAP_EXT : ''}`
       : isMap
         ? `${outputFile}${ManifestModuleUtil.MAP_EXT}`
         : outputFile;

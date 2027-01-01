@@ -151,14 +151,14 @@ export class SimpleResolver implements TransformResolver {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceExtension = ManifestModuleUtil.getSourceExtension(sourceFile);
+      sourceExtension = ManifestModuleUtil.getSourceExtensionInfo(sourceFile).source;
       sourceFile = ManifestModuleUtil.withoutOutputExtension(sourceFile);
     } else {
       const type = ManifestModuleUtil.getFileType(file);
       if (type !== 'js' && type !== 'ts') {
         sourceFile = `${sourceFile}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
       }
-      sourceExtension = ManifestModuleUtil.getSourceExtension(sourceFile);
+      sourceExtension = ManifestModuleUtil.getSourceExtensionInfo(sourceFile).source;
     }
 
     const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
