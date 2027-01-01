@@ -32,7 +32,7 @@ export class CompilerUtil {
     if (type === 'typings') {
       return path.resolve(outDir, relative);
     }
-    return path.resolve(outDir, type === 'ts' ? ManifestModuleUtil.withExtension(relative, 'out') : relative);
+    return path.resolve(outDir, type === 'ts' ? ManifestModuleUtil.withExtension(relative, 'output') : relative);
   }
 
   /**
@@ -135,8 +135,12 @@ export class CompilerUtil {
    * Get all expected output files for a primary output file
    */
   static getEmittedOutputs(outputFile: string): string[] {
-    const typesFile = ManifestModuleUtil.withExtension(outputFile, 'types');
-    return [outputFile, ManifestModuleUtil.withMapExtension(outputFile), typesFile, ManifestModuleUtil.withMapExtension(typesFile)];
+    return [
+      outputFile,
+      ManifestModuleUtil.withExtension(outputFile, 'outputMap'),
+      ManifestModuleUtil.withExtension(outputFile, 'types'),
+      ManifestModuleUtil.withExtension(outputFile, 'typesMap')
+    ];
   }
 
   /**

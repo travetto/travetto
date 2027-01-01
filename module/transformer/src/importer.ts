@@ -57,14 +57,14 @@ export class ImportManager {
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
       const relative = path.relative(
         path.dirname(this.#sourceEntry.moduleFile),
-        ManifestModuleUtil.withExtension(targetEntry.moduleFile, 'out')
+        ManifestModuleUtil.withExtension(targetEntry.moduleFile, 'output')
       );
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
 
       if (ManifestModuleUtil.getFileType(file) === 'ts') {
-        file = ManifestModuleUtil.withExtension(file, 'out');
+        file = ManifestModuleUtil.withExtension(file, 'output');
       }
 
       // Allow for node classes to be imported directly

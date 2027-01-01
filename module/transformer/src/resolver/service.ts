@@ -83,7 +83,7 @@ export class SimpleResolver implements TransformResolver {
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
     const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
-    const sourceRelative = ManifestModuleUtil.withExtension(normalized, 'src');
+    const sourceRelative = ManifestModuleUtil.withExtension(normalized, 'source');
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -91,7 +91,7 @@ export class SimpleResolver implements TransformResolver {
       import: sourceImport,
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
-      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestModuleUtil.withExtension(sourceRelative, 'out')) : fallbackPath,
+      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestModuleUtil.withExtension(sourceRelative, 'output')) : fallbackPath,
       role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
@@ -144,7 +144,7 @@ export class SimpleResolver implements TransformResolver {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceFile = ManifestModuleUtil.withExtension(sourceFile, 'src');
+      sourceFile = ManifestModuleUtil.withExtension(sourceFile, 'source');
     }
 
     if (sourceFile.includes('node_modules/')) {

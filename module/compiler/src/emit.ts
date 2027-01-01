@@ -192,7 +192,7 @@ export class CompilerEmitUtil {
       const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata());
       let outputText = patched.outputText;
       if (patched.sourceMapText) {
-        const mapOutputLocation = ManifestModuleUtil.withMapExtension(outputLocation);
+        const mapOutputLocation = ManifestModuleUtil.withExtension(outputLocation, 'outputMap');
         outputs.push({
           outputLocation: mapOutputLocation,
           text: patched.sourceMapText
