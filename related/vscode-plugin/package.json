@@ -256,7 +256,7 @@
         },
         {
           "command": "travetto.compiler.watch:viewOutput",
-          "when": "travetto && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && resourceLangId =~ /^(type|java)script(react)?$/ && editorIsOpen"
         },
         {
           "command": "travetto.compiler.watch:clean",
@@ -276,11 +276,11 @@
         },
         {
           "command": "travetto.test.test:line",
-          "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && !inDebugMode && resourceLangId =~ /^(type|java)script(react)?$/ && editorIsOpen"
         },
         {
           "command": "travetto.test.test:rerun",
-          "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorIsOpen"
+          "when": "travetto && !inDebugMode && resourceLangId =~ /^(type|java)script(react)?$/ && editorIsOpen"
         },
         {
           "command": "travetto.cli.run:new",
@@ -329,13 +329,13 @@
         "command": "travetto.test.test:line",
         "key": "ctrl+shift+t",
         "mac": "cmd+shift+t",
-        "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorTextFocus"
+        "when": "travetto && !inDebugMode && resourceLangId =~ /^(type|java)script(react)?$/ && editorTextFocus"
       },
       {
         "command": "travetto.test.test:rerun",
         "key": "ctrl+shift+r",
         "mac": "cmd+shift+r",
-        "when": "travetto && !inDebugMode && resourceFilename =~ /[.]tsx?$/ && editorFocus"
+        "when": "travetto && !inDebugMode && resourceLangId =~ /^(type|java)script(react)?$/ && editorFocus"
       }
     ]
   },

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import * as vscode from 'vscode';
 
-import type { IndexedModule, ManifestModule } from '@travetto/manifest';
+import { type IndexedModule, ManifestExtensionUtil, type ManifestModule } from '@travetto/manifest';
 import { AsyncIterableHelper, CodecUtil, Env } from '@travetto/runtime';
 import type { TestWatchEvent } from '@travetto/test';
 
@@ -288,13 +288,16 @@ class TestRunnerFeature extends BaseFeature {
     vscode.workspace.onDidRenameFiles(event => this.renameFiles(event.files), null, context.subscriptions);
     vscode.window.onDidChangeActiveColorTheme(() => this.#consumer.refreshAll(true), null, context.subscriptions);
 
+    const extensions = Object.keys(ManifestExtensionUtil.SOURCE_EXT_MAPPING)
+      .map(extension => extension.slice(1))
+      .join(',');
     context.subscriptions.push(
       vscode.languages.registerCodeLensProvider(
         {
           pattern: {
             baseUri: Workspace.uri,
             base: Workspace.path,
-            pattern: '**/test/**/*.{ts,tsx}'
+            pattern: `**/test/**/*.{${extensions}}`
           }
         },
         {
