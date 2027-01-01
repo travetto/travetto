@@ -6,19 +6,17 @@ import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRo
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const EXT_MAPPING: Record<string, { type: ManifestModuleFileType; flavor?: 'm' | 'c' }> = {
+const EXT_MAPPING: Record<string, { type: ManifestModuleFileType; source?: string; output?: string; typings?: string }> = {
   '.js': { type: 'js' },
-  '.mjs': { type: 'js', flavor: 'm' },
-  '.cjs': { type: 'js', flavor: 'c' },
+  '.mjs': { type: 'js', source: '.mts', output: '.mjs', typings: '.d.mts' },
+  '.cjs': { type: 'js', source: '.cts', output: '.cjs', typings: '.d.cts' },
   '.json': { type: 'json' },
   '.ts': { type: 'ts' },
   '.tsx': { type: 'ts' },
-  '.mts': { type: 'ts', flavor: 'm' },
-  '.cts': { type: 'ts', flavor: 'c' },
+  '.mts': { type: 'ts', source: '.mts', output: '.mjs', typings: '.d.mts' },
+  '.cts': { type: 'ts', source: '.cts', output: '.cjs', typings: '.d.cts' },
   '.md': { type: 'md' }
 };
-
-const getModuleFlavor = (file: string): string => EXT_MAPPING[path.extname(file)]?.flavor ?? '';
 
 const INDEX_FILES = new Set(
   Object.entries(EXT_MAPPING)
@@ -316,14 +314,14 @@ export class ManifestModuleUtil {
    * Get the source extension for a given source, output, or declaration file
    */
   static getSourceExtension(file: string): string {
-    return `.${getModuleFlavor(file)}ts`;
+    return EXT_MAPPING[path.extname(file)]?.source ?? '.ts';
   }
 
   /**
    * Get the declaration extension for a given source or output file
    */
   static getTypingsExtension(file: string): string {
-    return `.d.${getModuleFlavor(file)}ts`;
+    return EXT_MAPPING[path.extname(file)]?.typings ?? '.d.ts';
   }
 
   /**
@@ -333,7 +331,7 @@ export class ManifestModuleUtil {
     if (this.isTypingsFile(sourceFile)) {
       return sourceFile;
     }
-    return this.#pathToExtension(sourceFile, `.${getModuleFlavor(sourceFile)}js`);
+    return this.#pathToExtension(sourceFile, EXT_MAPPING[path.extname(sourceFile)]?.output ?? '.js');
   }
 
   /**
