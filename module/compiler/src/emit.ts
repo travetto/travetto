@@ -1,7 +1,7 @@
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, path } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
 import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
@@ -171,7 +171,7 @@ export class CompilerEmitUtil {
     const declEmit = shouldEmitDeclarations ? (batchResults[2] as ReturnType<tss.Program['getDeclarationEmit']>) : undefined;
     const declaration = shouldEmitDeclarations ? (batchResults[3] as readonly tss.Diagnostic[]) : [];
 
-    const resolvePath = (emittedPath: string): string => ManifestModuleUtil.resolveEmittedFilePath(outputFile, emittedPath);
+    const resolvePath = (emittedPath: string): string => ManifestExtensionUtil.resolveEmittedFilePath(outputFile, emittedPath);
 
     const outputs: EmitOutputEntry[] = [];
     if (declEmit) {
@@ -192,7 +192,7 @@ export class CompilerEmitUtil {
       const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata());
       let outputText = patched.outputText;
       if (patched.sourceMapText) {
-        const mapOutputLocation = ManifestModuleUtil.withExtension(outputLocation, 'outputMap');
+        const mapOutputLocation = ManifestExtensionUtil.withExtension(outputLocation, 'outputMap');
         outputs.push({
           outputLocation: mapOutputLocation,
           text: patched.sourceMapText

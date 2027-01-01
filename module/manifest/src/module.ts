@@ -1,64 +1,15 @@
 import fs from 'node:fs/promises';
 
 import { PackageModuleVisitor } from './dependencies.ts';
+import { ManifestExtensionUtil } from './extension.ts';
 import { path } from './path.ts';
 import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRole } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-type ExtensionMetadata = {
-  type: 'ts' | 'js';
-  ext: string;
-  sourceExt: string;
-  outputExt: string;
-  typesExt: string;
-  indexFile: string;
-  isMap: boolean;
-  isTypes: boolean;
-};
-
-const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = `.${flavor}${type}`): ExtensionMetadata => ({
-  type,
-  ext: extension,
-  sourceExt: `.${flavor}ts`,
-  outputExt: `.${flavor}js`,
-  typesExt: `.d.${flavor}ts`,
-  indexFile: `index${extension}`,
-  isMap: false,
-  isTypes: false
-});
-
-const MAP_EXT = '.map';
-
-const SOURCE_EXT_MAPPING: Record<string, ExtensionMetadata> = {
-  '.js': srcExtInfo('js'),
-  '.mjs': srcExtInfo('js', 'm'),
-  '.cjs': srcExtInfo('js', 'c'),
-  '.ts': srcExtInfo('ts'),
-  '.tsx': srcExtInfo('ts', '', '.tsx'),
-  '.mts': srcExtInfo('ts', 'm'),
-  '.cts': srcExtInfo('ts', 'c')
-};
-
-const FULL_EXT_MAPPING: Record<string, ExtensionMetadata> = { ...SOURCE_EXT_MAPPING };
-for (const info of Object.values(SOURCE_EXT_MAPPING)) {
-  const typesMapExt = `${info.typesExt}${MAP_EXT}`;
-  const outputMapExt = `${info.outputExt}${MAP_EXT}`;
-  FULL_EXT_MAPPING[info.typesExt] ??= { ...info, ext: info.typesExt, isTypes: true };
-  FULL_EXT_MAPPING[typesMapExt] ??= { ...info, ext: typesMapExt, isTypes: true, isMap: true };
-  FULL_EXT_MAPPING[outputMapExt] ??= { ...info, ext: outputMapExt, isMap: true };
-}
-
-const OTHER_EXT_MAPPING: Record<string, ManifestModuleFileType> = {
-  '.json': 'json',
-  '.md': 'md'
-};
-
-const INDEX_FILES = new Set(Object.values(SOURCE_EXT_MAPPING).map(info => info.indexFile));
-
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
-const STD_TOP_FILES = new Set([...INDEX_FILES, 'package.json']);
+const STD_TOP_FILES = new Set([...ManifestExtensionUtil.INDEX_FILES, 'package.json']);
 const FULL_TOP_FILES = new Set([...STD_TOP_FILES, 'DOC.tsx', 'README.md', 'LICENSE', 'DOC.html']);
 const EXTERNAL_ROOT_TOP_FOLDERS = new Set(['bin', 'resources', 'support']);
 const EXTERNAL_ROOT_TOP_FILES = new Set(['package.json']);
@@ -80,29 +31,6 @@ export class ManifestModuleUtil {
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
 
   /**
-   * Look up TypeScript-aware extension metadata (including .d.[mc]?ts and .map variants)
-   */
-  static getExtensionMetadata(file: string): ExtensionMetadata | undefined {
-    const isMap = file.endsWith(MAP_EXT);
-    const target = isMap ? file.slice(0, -MAP_EXT.length) : file;
-    const extension = path.extname(target);
-    const info = SOURCE_EXT_MAPPING[extension];
-    if (!info) {
-      return undefined;
-    }
-    const baseExt = target.endsWith(info.typesExt) ? info.typesExt : extension;
-    return FULL_EXT_MAPPING[isMap ? `${baseExt}${MAP_EXT}` : baseExt];
-  }
-
-  /**
-   * Determine if a file path is a declaration file (.d.ts, .d.mts, .d.cts)
-   */
-  static isTypingsFile(file: string): boolean {
-    const metadata = this.getExtensionMetadata(file);
-    return !!metadata?.isTypes && !metadata.isMap;
-  }
-
-  /**
    * Resolve output file path for a module entry in in-place dist/ layout
    */
   static resolveInPlaceOutputFile(
@@ -114,7 +42,7 @@ export class ManifestModuleUtil {
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
     const isEmitted = isSource || fileType === 'typings';
-    const outputRelative = isSource ? this.withExtension(moduleFile, 'output') : moduleFile;
+    const outputRelative = isSource ? ManifestExtensionUtil.withExtension(moduleFile, 'output') : moduleFile;
     if (EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return path.resolve(outputPath, outputRelative);
     }
@@ -200,11 +128,11 @@ export class ManifestModuleUtil {
     ) {
       return 'fixture';
     } else {
-      const metadata = this.getExtensionMetadata(moduleFile);
+      const metadata = ManifestExtensionUtil.getExtensionMetadata(moduleFile);
       if (metadata) {
         return metadata.isMap ? 'unknown' : metadata.isTypes ? 'typings' : metadata.type;
       }
-      return OTHER_EXT_MAPPING[path.extname(moduleFile)] ?? 'unknown';
+      return ManifestExtensionUtil.OTHER_EXT_MAPPING[path.extname(moduleFile)] ?? 'unknown';
     }
   }
 
@@ -251,7 +179,7 @@ export class ManifestModuleUtil {
       }
     } else if (/^DOC[.]tsx?$/.test(moduleFile)) {
       return 'doc';
-    } else if (INDEX_FILES.has(moduleFile)) {
+    } else if (ManifestExtensionUtil.INDEX_FILES.has(moduleFile)) {
       return '$index';
     } else if (moduleFile === 'package.json') {
       return '$package';
@@ -284,8 +212,8 @@ export class ManifestModuleUtil {
     const outputPath = path.resolve(ctx.workspace.path, module.outputFolder);
     const hasOutput = !!(await fs.stat(outputPath, { throwIfNoEntry: false }))?.isDirectory();
     if (hasOutput) {
-      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
-        file => !file.endsWith(MAP_EXT) && !this.isTypingsFile(file)
+      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, ManifestExtensionUtil.INDEX_FILES)).filter(
+        file => !file.endsWith(ManifestExtensionUtil.MAP_EXT) && !ManifestExtensionUtil.isTypingsFile(file)
       );
       const outputFileSet = new Set(outputFiles);
       const rootFiles = (await this.#scanFolder(ctx, sourcePath, EXTERNAL_ROOT_TOP_FOLDERS, EXTERNAL_ROOT_TOP_FILES)).filter(file =>
@@ -345,56 +273,6 @@ export class ManifestModuleUtil {
     const pkgs = await PackageModuleVisitor.visit(ctx);
     const modules = await Promise.all([...pkgs].map(module => this.describeModule(ctx, module)));
     return Object.fromEntries(modules.map(module => [module.name, module]));
-  }
-
-  /**
-   * Rewrite a source, output, declaration, or source map file path to the requested extension type
-   */
-  static withExtension(file: string, type: 'source' | 'output' | 'types' | 'outputMap' | 'typesMap' | 'none'): string {
-    const metadata = this.getExtensionMetadata(file);
-    const isTypings = !!metadata?.isTypes && !metadata.isMap;
-    if (isTypings && (type === 'output' || type === 'types')) {
-      return file;
-    }
-    if (type === 'none') {
-      return metadata && !isTypings && !metadata.isMap ? file.slice(0, -metadata.ext.length) : file;
-    }
-    if (!metadata) {
-      throw new Error(`Unsupported source file extension "${path.extname(file)}" for "${file}"`);
-    }
-    const base = file.slice(0, -metadata.ext.length);
-    switch (type) {
-      case 'source':
-      case 'output':
-      case 'types':
-        return `${base}${metadata[`${type}Ext`]}`;
-      case 'outputMap':
-        return `${base}${metadata.outputExt}${MAP_EXT}`;
-      case 'typesMap':
-        return `${base}${metadata.typesExt}${MAP_EXT}`;
-    }
-  }
-
-  /**
-   * Resolve an emitted file path (js, d.ts, or source map) relative to its primary output file
-   */
-  static resolveEmittedFilePath(outputFile: string, emittedPath: string): string {
-    const metadata = this.getExtensionMetadata(emittedPath);
-    if (metadata?.isTypes) {
-      return this.withExtension(outputFile, metadata.isMap ? 'typesMap' : 'types');
-    }
-    return metadata?.isMap ? this.withExtension(outputFile, 'outputMap') : outputFile;
-  }
-
-  /**
-   * Get the output file without an extension
-   */
-  static withoutOutputExtension(outputFile: string): string {
-    const metadata = this.getExtensionMetadata(outputFile);
-    if (metadata && !metadata.isMap && (metadata.isTypes || metadata.type === 'js')) {
-      return outputFile.slice(0, -metadata.ext.length);
-    }
-    return outputFile;
   }
 
   /**

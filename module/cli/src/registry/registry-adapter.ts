@@ -1,6 +1,6 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 
-import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, path } from '@travetto/manifest';
 import { type Class, classConstruct, type RegistryAdapter } from '@travetto/runtime';
 import { type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
@@ -8,7 +8,7 @@ import { CliParseUtil, ENV_PREFIX, isBoolFlag } from '../parse.ts';
 import type { CliCommandConfig, CliCommandShape } from '../types.ts';
 
 export const getCommandName = (name: string): string => {
-  const base = ManifestModuleUtil.withExtension(path.basename(name), 'none');
+  const base = ManifestExtensionUtil.withExtension(path.basename(name), 'none');
   return (base.startsWith('cli.') ? base.slice(4) : name).replaceAll('_', ':');
 };
 const stripDashes = (flag?: string): string | undefined => flag?.replace(/^-+/, '');

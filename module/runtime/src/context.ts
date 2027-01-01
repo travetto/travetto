@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { type ManifestContext, type ManifestIndex, ManifestModuleUtil } from '@travetto/manifest';
+import { type ManifestContext, type ManifestIndex, ManifestExtensionUtil, ManifestModuleUtil } from '@travetto/manifest';
 
 import { Env, type Role } from './env.ts';
 import { JSONUtil } from './json.ts';
@@ -113,7 +113,7 @@ class $Runtime {
 
     const fileType = ManifestModuleUtil.getFileType(location);
     if (fileType === 'ts' || fileType === 'js') {
-      location = ManifestModuleUtil.withExtension(location, 'output');
+      location = ManifestExtensionUtil.withExtension(location, 'output');
     } else if (!location.startsWith('@') || /[/].*?[/]/.test(location)) {
       location = `${location}.js`;
     }

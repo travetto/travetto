@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -83,7 +83,7 @@ export class SimpleResolver implements TransformResolver {
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
     const outputFolder = pkg?.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
-    const sourceRelative = ManifestModuleUtil.withExtension(normalized, 'source');
+    const sourceRelative = ManifestExtensionUtil.withExtension(normalized, 'source');
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -91,7 +91,7 @@ export class SimpleResolver implements TransformResolver {
       import: sourceImport,
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
-      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestModuleUtil.withExtension(sourceRelative, 'output')) : fallbackPath,
+      outputFilePath: pkg ? path.resolve(pkg.root, outputFolder, ManifestExtensionUtil.withExtension(sourceRelative, 'output')) : fallbackPath,
       role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
@@ -138,13 +138,13 @@ export class SimpleResolver implements TransformResolver {
       return undefined;
     }
     let sourceFile = path.toPosix(file);
-    const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
+    const isTypings = ManifestExtensionUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceFile = ManifestModuleUtil.withExtension(sourceFile, 'source');
+      sourceFile = ManifestExtensionUtil.withExtension(sourceFile, 'source');
     }
 
     if (sourceFile.includes('node_modules/')) {
@@ -171,7 +171,7 @@ export class SimpleResolver implements TransformResolver {
    */
   getFileImportName(file: string, removeExt?: boolean): string {
     const imp = this.getFileImport(file)?.import ?? file;
-    return removeExt ? ManifestModuleUtil.withExtension(imp, 'none') : imp;
+    return removeExt ? ManifestExtensionUtil.withExtension(imp, 'none') : imp;
   }
 
   /**

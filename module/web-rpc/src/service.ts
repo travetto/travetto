@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { Inject, Injectable, PostConstruct } from '@travetto/di';
-import { ManifestModuleUtil } from '@travetto/manifest';
+import { ManifestExtensionUtil } from '@travetto/manifest';
 import { Runtime, RuntimeIndex } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { ControllerRegistryIndex } from '@travetto/web';
@@ -41,7 +41,7 @@ export class WebRpcClientGeneratorService {
     if (!entry) {
       return '<unknown>';
     }
-    const sourcePath = ManifestModuleUtil.withExtension(entry.sourceFilePath, 'source');
+    const sourcePath = ManifestExtensionUtil.withExtension(entry.sourceFilePath, 'source');
     return (await fs.stat(sourcePath).catch(() => undefined)) ? sourcePath : entry.outputFilePath;
   }
 

@@ -6,7 +6,7 @@ import {
   getManifestContext,
   type ManifestContext,
   ManifestIndex,
-  ManifestModuleUtil,
+  ManifestExtensionUtil, ManifestModuleUtil,
   type ManifestRoot,
   ManifestUtil,
   type PackageModule,
@@ -895,18 +895,18 @@ class ManifestIndexCommandTests {
   verifyModuleAndCommonJsExtensionHelpers() {
     assert.strictEqual(ManifestModuleUtil.getFileType('src/alpha.mts'), 'ts');
     assert.strictEqual(ManifestModuleUtil.getFileType('src/beta.cts'), 'ts');
-    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.ts', 'output'), 'src/alpha.js');
-    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.mts', 'output'), 'src/alpha.mjs');
-    assert.strictEqual(ManifestModuleUtil.withExtension('src/beta.cts', 'output'), 'src/beta.cjs');
-    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.ts', 'outputMap'), 'src/alpha.js.map');
-    assert.strictEqual(ManifestModuleUtil.withExtension('src/alpha.mts', 'typesMap'), 'src/alpha.d.mts.map');
-    assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.ts')?.typesExt, '.d.ts');
-    assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.mts')?.typesExt, '.d.mts');
-    assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/alpha.mjs')?.typesExt, '.d.mts');
-    assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/beta.cts')?.typesExt, '.d.cts');
-    assert.strictEqual(ManifestModuleUtil.getExtensionMetadata('src/beta.cjs')?.typesExt, '.d.cts');
-    assert.strictEqual(ManifestModuleUtil.withoutOutputExtension('src/alpha.mjs'), 'src/alpha');
-    assert.strictEqual(ManifestModuleUtil.withoutOutputExtension('src/beta.cjs'), 'src/beta');
+    assert.strictEqual(ManifestExtensionUtil.withExtension('src/alpha.ts', 'output'), 'src/alpha.js');
+    assert.strictEqual(ManifestExtensionUtil.withExtension('src/alpha.mts', 'output'), 'src/alpha.mjs');
+    assert.strictEqual(ManifestExtensionUtil.withExtension('src/beta.cts', 'output'), 'src/beta.cjs');
+    assert.strictEqual(ManifestExtensionUtil.withExtension('src/alpha.ts', 'outputMap'), 'src/alpha.js.map');
+    assert.strictEqual(ManifestExtensionUtil.withExtension('src/alpha.mts', 'typesMap'), 'src/alpha.d.mts.map');
+    assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/alpha.ts')?.typesExt, '.d.ts');
+    assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/alpha.mts')?.typesExt, '.d.mts');
+    assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/alpha.mjs')?.typesExt, '.d.mts');
+    assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/beta.cts')?.typesExt, '.d.cts');
+    assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/beta.cjs')?.typesExt, '.d.cts');
+    assert.strictEqual(ManifestExtensionUtil.withoutOutputExtension('src/alpha.mjs'), 'src/alpha');
+    assert.strictEqual(ManifestExtensionUtil.withoutOutputExtension('src/beta.cjs'), 'src/beta');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mts'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.cts'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mjs'), '$index');

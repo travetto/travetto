@@ -4,7 +4,7 @@ import timers from 'node:timers/promises';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, ManifestModuleUtil, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
@@ -189,7 +189,7 @@ export class CompilerState {
         }
         break;
       case 'typings': {
-        const outputLocation = ManifestModuleUtil.resolveEmittedFilePath(entry.outputFilePath, output);
+        const outputLocation = ManifestExtensionUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }
@@ -291,7 +291,7 @@ export class CompilerState {
           }
           currentOrder = nextOrder;
         }
-        const declarationFile = entry ? ManifestModuleUtil.withExtension(entry.outputFilePath, 'types') : undefined;
+        const declarationFile = entry ? ManifestExtensionUtil.withExtension(entry.outputFilePath, 'types') : undefined;
         const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
         const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];

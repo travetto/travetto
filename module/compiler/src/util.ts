@@ -7,7 +7,7 @@ import {
   DEFAULT_OUTPUT_FOLDER,
   type ManifestContext,
   type ManifestModuleFileType,
-  ManifestModuleUtil,
+  ManifestExtensionUtil, ManifestModuleUtil,
   ManifestUtil,
   PackageUtil,
   path
@@ -32,7 +32,7 @@ export class CompilerUtil {
     if (type === 'typings') {
       return path.resolve(outDir, relative);
     }
-    return path.resolve(outDir, type === 'ts' ? ManifestModuleUtil.withExtension(relative, 'output') : relative);
+    return path.resolve(outDir, type === 'ts' ? ManifestExtensionUtil.withExtension(relative, 'output') : relative);
   }
 
   /**
@@ -138,9 +138,9 @@ export class CompilerUtil {
   static getEmittedOutputs(outputFile: string): string[] {
     return [
       outputFile,
-      ManifestModuleUtil.withExtension(outputFile, 'outputMap'),
-      ManifestModuleUtil.withExtension(outputFile, 'types'),
-      ManifestModuleUtil.withExtension(outputFile, 'typesMap')
+      ManifestExtensionUtil.withExtension(outputFile, 'outputMap'),
+      ManifestExtensionUtil.withExtension(outputFile, 'types'),
+      ManifestExtensionUtil.withExtension(outputFile, 'typesMap')
     ];
   }
 

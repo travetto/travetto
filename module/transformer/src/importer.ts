@@ -3,7 +3,7 @@ import { isBuiltin } from 'node:module';
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 
-import { type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
@@ -55,19 +55,19 @@ export class ImportManager {
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
       const relative = path.relative(
         path.dirname(this.#sourceEntry.moduleFile),
-        ManifestModuleUtil.withExtension(targetEntry.moduleFile, 'output')
+        ManifestExtensionUtil.withExtension(targetEntry.moduleFile, 'output')
       );
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
 
       if (ManifestModuleUtil.getFileType(file) === 'ts') {
-        file = ManifestModuleUtil.withExtension(file, 'output');
+        file = ManifestExtensionUtil.withExtension(file, 'output');
       }
 
       // Allow for node classes to be imported directly
       if (/@types\/node\//.test(file)) {
-        const metadata = ManifestModuleUtil.getExtensionMetadata(file);
+        const metadata = ManifestExtensionUtil.getExtensionMetadata(file);
         const builtinPath = file.split('@types/node/')[1];
         const builtinName = metadata?.isTypes ? builtinPath.slice(0, -metadata.ext.length) : builtinPath;
         file = isBuiltin(builtinName)
@@ -78,7 +78,7 @@ export class ImportManager {
       }
     }
 
-    if (!ManifestModuleUtil.isTypingsFile(file) && !this.#newImports.has(file)) {
+    if (!ManifestExtensionUtil.isTypingsFile(file) && !this.#newImports.has(file)) {
       const identifier = this.getIdentifier(file, name);
       const uniqueName = identifier.text;
 

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 
 import { getManifestContext } from './context.ts';
+import { ManifestExtensionUtil } from './extension.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
 import { path } from './path.ts';
@@ -79,7 +80,7 @@ export class ManifestIndex {
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
-        id = ManifestModuleUtil.withExtension(id, 'none');
+        id = ManifestExtensionUtil.withExtension(id, 'none');
       }
 
       return { id, type, sourceFilePath, outputFilePath, import: moduleImport, role, moduleFile: file, module: module.name };
@@ -116,8 +117,8 @@ export class ManifestIndex {
           this.#sourceToEntry.set(entry.sourceFilePath, entry);
           this.#importToEntry.set(entry.import, entry);
           if (entry.type === 'ts' || entry.type === 'js') {
-            this.#importToEntry.set(ManifestModuleUtil.withExtension(entry.import, 'none'), entry);
-            this.#importToEntry.set(ManifestModuleUtil.withExtension(entry.import, 'output'), entry);
+            this.#importToEntry.set(ManifestExtensionUtil.withExtension(entry.import, 'none'), entry);
+            this.#importToEntry.set(ManifestExtensionUtil.withExtension(entry.import, 'output'), entry);
           }
         }
       }
@@ -204,7 +205,7 @@ export class ManifestIndex {
    */
   getFromImport(imp: string): IndexedFile | undefined {
     // Strip ext
-    imp = ManifestModuleUtil.withExtension(imp, 'none');
+    imp = ManifestExtensionUtil.withExtension(imp, 'none');
     return this.#importToEntry.get(imp);
   }
 

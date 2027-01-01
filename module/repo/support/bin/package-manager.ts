@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { CliModuleUtil } from '@travetto/cli';
-import { type IndexedModule, ManifestModuleUtil, type Package, PackageUtil } from '@travetto/manifest';
+import { type IndexedModule, ManifestExtensionUtil, ManifestModuleUtil, type Package, PackageUtil } from '@travetto/manifest';
 import { ExecUtil, type ExecutionResult, JSONUtil, Runtime } from '@travetto/runtime';
 
 export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor' | 'preminor' | 'prepatch';
@@ -159,8 +159,8 @@ export class PackageManager {
     }
 
     for (const jsFile of jsFiles) {
-      const declarationFile = ManifestModuleUtil.withExtension(jsFile, 'types');
-      const sourceMapFile = ManifestModuleUtil.withExtension(jsFile, 'outputMap');
+      const declarationFile = ManifestExtensionUtil.withExtension(jsFile, 'types');
+      const sourceMapFile = ManifestExtensionUtil.withExtension(jsFile, 'outputMap');
       if (!packedSet.has(declarationFile)) {
         errors.push(`Missing declaration file ${declarationFile}`);
       }
@@ -180,7 +180,7 @@ export class PackageManager {
 
     const forbiddenFiles = packedFiles.filter(file => {
       const folder = ManifestModuleUtil.getFolderKeyOptional(file);
-      const metadata = ManifestModuleUtil.getExtensionMetadata(file);
+      const metadata = ManifestExtensionUtil.getExtensionMetadata(file);
       return folder === 'src' || folder === 'test' || folder === 'test/fixtures' || !!(metadata?.isTypes && metadata.isMap);
     });
     if (forbiddenFiles.length > 0) {
