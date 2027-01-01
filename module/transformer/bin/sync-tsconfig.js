@@ -11,5 +11,6 @@ if (needsBootstrap) {
 }
 
 const { syncTsconfigs } = await import((needsBootstrap ? new URL('./sync-tsconfig.ts', import.meta.url) : distEntry).href);
-const result = await syncTsconfigs();
+const force = process.argv.includes('--force') || process.argv.includes('-f');
+const result = await syncTsconfigs(process.cwd(), { force });
 console.log(`Synchronized ${result.written.length} of ${result.total} tsconfig files`);

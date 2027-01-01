@@ -50,10 +50,7 @@ function hasWorkspaceFilePackages(workspaceFile: string): boolean {
 
 /** Check if a package root represents a monorepo workspace */
 function isWorkspaceRoot(pkg?: Pkg): boolean {
-  return (
-    !!pkg?.workspaces?.length ||
-    (!!pkg && WORKSPACE_FILES.some(file => hasWorkspaceFilePackages(path.resolve(pkg.path, file))))
-  );
+  return !!pkg?.workspaces?.length || (!!pkg && WORKSPACE_FILES.some(file => hasWorkspaceFilePackages(path.resolve(pkg.path, file))));
 }
 
 /** Resolve package manager for a workspace root */
@@ -103,7 +100,6 @@ export function getManifestContext(root: string = process.cwd()): ManifestContex
     manager: resolvePackageManager(workspace.path)
   };
   const buildContext: ManifestContext['build'] = {
-    outputFolder: path.toPosix(build.outputFolder ?? DEFAULT_OUTPUT_FOLDER),
     toolFolder: path.toPosix(build.toolFolder ?? '.trv/tool')
   };
   const modulePkg = resolveMainPackage(root, workspace, { workspace: workspaceContext });

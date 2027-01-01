@@ -37,15 +37,14 @@ export class TestImpactGraph {
     this.#index = index;
   }
 
-  #resolveSameModuleTarget(moduleName: string, outputFile: string, specifier: string): IndexedFile | undefined {
+  #resolveLocalImport(moduleName: string, outputFile: string, specifier: string): IndexedFile | undefined {
     let target: IndexedFile | undefined;
     if (specifier.startsWith('.')) {
       target = this.#index.getEntry(path.resolve(path.dirname(outputFile), specifier));
-    } else if (specifier === moduleName || specifier.startsWith(`${moduleName}/`)) {
-      target =
-        this.#index.getFromImport(specifier) ??
-        this.#index.getFromImport(`${specifier}/index.ts`) ??
-        this.#index.getFromImport(`${specifier}/src/index.ts`);
+    } else if (specifier === moduleName) {
+      target = this.#index.getModule(moduleName)?.files.$index?.[0];
+    } else if (specifier.startsWith(`${moduleName}/`)) {
+      target = this.#index.getFromImport(specifier);
     }
     return target?.module === moduleName ? target : undefined;
   }
@@ -60,7 +59,7 @@ export class TestImpactGraph {
       const imported = new Set<string>();
       for (const match of content.matchAll(IMPORT_REGEX)) {
         const specifier = match[1] ?? match[2];
-        const target = specifier ? this.#resolveSameModuleTarget(moduleName, outputFile, specifier) : undefined;
+        const target = specifier ? this.#resolveLocalImport(moduleName, outputFile, specifier) : undefined;
         if (target && target.sourceFilePath !== sourceFile) {
           imported.add(target.sourceFilePath);
         }

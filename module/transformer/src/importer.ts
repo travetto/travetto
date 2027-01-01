@@ -1,13 +1,13 @@
+import { isBuiltin } from 'node:module';
+
 import * as ts from 'typescript/ast';
 import * as factory from 'typescript/ast/factory';
 
-import { type IndexedFile, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import type { AnyType, ManagedType, MappedType, TransformResolver } from './resolver/types.ts';
 import type { Import } from './types/shared.ts';
 import { ImportUtil } from './util/import.ts';
-
-const D_OR_D_TS_EXT_REGEX = /[.]d([.]ts)?$/;
 
 /**
  * Manages imports within a ts.SourceFile
@@ -53,22 +53,32 @@ export class ImportManager {
     const targetEntry = this.#resolver.getFileImport(file);
 
     if (targetEntry && this.#sourceEntry && targetEntry.module === this.#sourceEntry.module) {
-      const relative = path.relative(path.dirname(this.#sourceEntry.outputFilePath), targetEntry.outputFilePath);
+      const relative = path.relative(
+        path.dirname(this.#sourceEntry.moduleFile),
+        ManifestExtensionUtil.withExtension(targetEntry.moduleFile, 'output')
+      );
       file = relative.startsWith('.') ? relative : `./${relative}`;
     } else {
       file = targetEntry?.import ?? this.#resolver.getFileImportName(file);
 
-      if (file.endsWith(ManifestModuleUtil.SOURCE_DEF_EXT) && !file.endsWith(ManifestModuleUtil.TYPINGS_EXT)) {
-        file = ManifestModuleUtil.withOutputExtension(file);
+      if (ManifestModuleUtil.getFileType(file) === 'ts') {
+        file = ManifestExtensionUtil.withExtension(file, 'output');
       }
 
       // Allow for node classes to be imported directly
       if (/@types\/node\//.test(file)) {
-        file = PackageUtil.resolveImport(file.split('@types/node/')[1].replace(D_OR_D_TS_EXT_REGEX, ''));
+        const metadata = ManifestExtensionUtil.getExtensionMetadata(file);
+        const builtinPath = file.split('@types/node/')[1];
+        const builtinName = metadata?.isTypes ? builtinPath.slice(0, -metadata.ext.length) : builtinPath;
+        file = isBuiltin(builtinName)
+          ? builtinName.startsWith('node:')
+            ? builtinName
+            : `node:${builtinName}`
+          : PackageUtil.resolveImport(builtinName);
       }
     }
 
-    if (!D_OR_D_TS_EXT_REGEX.test(file) && !this.#newImports.has(file)) {
+    if (!ManifestExtensionUtil.isTypingsFile(file) && !this.#newImports.has(file)) {
       const identifier = this.getIdentifier(file, name);
       const uniqueName = identifier.text;
 

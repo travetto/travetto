@@ -1,13 +1,16 @@
 import type { Event as ParcelEvent } from '@parcel/watcher';
 
-import { ManifestIndex, ManifestModuleUtil, ManifestUtil } from '@travetto/manifest';
+import { ManifestIndex, ManifestModuleUtil, ManifestUtil, PACKAGE_MANAGERS, path } from '@travetto/manifest';
 
 import { BaseWatcher } from './base.ts';
 import type { WorkspaceChangeEvent, WorkspaceWatcherOptions } from './types.ts';
 import { coalesceParcelEvents, findOwningModule } from './util.ts';
 
-const PACKAGE_META_PATTERN = /(^|\/)(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/;
-const WORKSPACE_IGNORES = ['dist', 'node_modules', '.trv', '.git', '**/dist/**', '**/node_modules/**', '**/.trv/**', '**/.git/**'];
+const PACKAGE_META_FILES = new Set([
+  'package.json',
+  ...PACKAGE_MANAGERS.flatMap(manager => [manager.lock, ...(manager.workspaceFile ? [manager.workspaceFile] : [])])
+]);
+const WORKSPACE_IGNORES = ['node_modules', '.*/**', '**/node_modules/**', '**/.*/**'];
 
 /**
  * Watches workspace source/asset folders, keeps manifest.json in sync, and emits WorkspaceChangeEvent batches
@@ -24,7 +27,10 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
   async onStart(): Promise<void> {
     const manifest = await this.ensureManifest();
     this.#manifestIndex = new ManifestIndex(manifest);
-    const ignores = [...new Set([...this.#ignores, manifest.build.outputFolder, `**/${manifest.build.outputFolder}/**`])];
+    const outputFolders = Object.values(manifest.modules)
+      .filter(module => module.workspace)
+      .flatMap(module => [module.outputFolder, `${module.outputFolder}/**`]);
+    const ignores = [...new Set([...this.#ignores, ...outputFolders])];
     const { subscribe } = await import('@parcel/watcher');
     const subscription = await subscribe(
       this.context.workspace.path,
@@ -56,7 +62,7 @@ export class WorkspaceWatcher extends BaseWatcher<WorkspaceChangeEvent> {
     const workspaceModules = this.#manifestIndex.getWorkspaceModules();
 
     for (const [file, action] of coalesced) {
-      if (PACKAGE_META_PATTERN.test(file)) {
+      if (PACKAGE_META_FILES.has(path.basename(file))) {
         rebuildManifest = true;
         continue;
       }

@@ -4,7 +4,7 @@ import * as ts from 'typescript/ast';
 import * as AstFactory from 'typescript/ast/factory';
 import * as tss from 'typescript/sync';
 
-import { type IndexedFile, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestExtensionUtil, path } from '@travetto/manifest';
 
 import { ImportManager } from './importer.ts';
 import type { SimpleResolver } from './resolver/service.ts';
@@ -341,7 +341,7 @@ export class TransformerState implements State {
    * @param module
    */
   findDecorator(scope: string, node: ts.Node, name: string, module?: string): ts.Decorator | undefined {
-    module = module?.replace(/[.]ts$/, ''); // Replace extension if exists
+    module = module && ManifestExtensionUtil.withExtension(module, 'none'); // Replace extension if exists
     const target = `${scope}:${name}`;
     const list = this.getDecoratorList(node);
     return list.find(item => item.targets?.includes(target) && (!module || (item.name === name && item.module === module)))?.decorator;

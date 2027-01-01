@@ -12,8 +12,6 @@ export type ManifestContext = {
     manager: NodePackageManager;
   };
   build: {
-    /** Relative output folder for compiled workspace modules */
-    outputFolder: string;
     /** Location of development-time tool output */
     toolFolder: string;
   };

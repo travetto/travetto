@@ -1,18 +1,18 @@
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 
-import * as tss from 'typescript/sync';
+import type * as tss from 'typescript/sync';
 
 import {
-  DEFAULT_OUTPUT_FOLDER,
   type ManifestContext,
   type ManifestModuleFileType,
-  ManifestModuleUtil,
+  ManifestExtensionUtil, ManifestModuleUtil,
   ManifestUtil,
   PackageUtil,
   path
 } from '@travetto/manifest';
 
+import { CompilerProgram } from './program.ts';
 import type { CompilerSourceEntry, StartupDeltaEvent } from './types.ts';
 
 const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
@@ -31,105 +31,104 @@ export class CompilerUtil {
     if (type === 'typings') {
       return path.resolve(outDir, relative);
     }
-    return path.resolve(outDir, type === 'ts' ? ManifestModuleUtil.withOutputExtension(relative) : relative);
+    return path.resolve(outDir, type === 'ts' ? ManifestExtensionUtil.withExtension(relative, 'output') : relative);
   }
 
   /**
    * Discover all workspace source entries from root tsconfig.json project references (or root tsconfig.json itself)
    */
-  static discoverWorkspaceEntries(workspacePath: string, outputFolder: string = DEFAULT_OUTPUT_FOLDER): CompilerSourceEntry[] {
-    const api = new tss.API({ cwd: workspacePath });
+  static discoverWorkspaceEntries(workspacePath: string): CompilerSourceEntry[] {
+    const api = CompilerProgram.getApi(workspacePath);
     const seen = new Map<string, CompilerSourceEntry>();
-    try {
-      const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
-      const configFiles: string[] = [];
+    const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
+    const configFiles: string[] = [];
 
-      if (existsSync(rootConfig)) {
-        const parsedRoot = api.parseConfigFile(rootConfig);
-        if (parsedRoot.projectReferences?.length) {
-          for (const reference of parsedRoot.projectReferences) {
-            const target = path.resolve(reference.path);
-            const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
-            if (existsSync(candidate)) {
-              configFiles.push(candidate);
-            }
-          }
-        } else {
-          configFiles.push(rootConfig);
-        }
-      }
-
-      const parsedConfigs = new Map<string, ReturnType<tss.API['parseConfigFile']>>();
-      const getReferences = (configFile: string): string[] => {
-        const parsed = parsedConfigs.get(configFile);
-        if (!parsed) {
-          return [];
-        }
-        return (parsed.projectReferences ?? []).map(reference => {
+    if (existsSync(rootConfig)) {
+      const parsedRoot = api.parseConfigFile(rootConfig);
+      if (parsedRoot.projectReferences?.length) {
+        for (const reference of parsedRoot.projectReferences) {
           const target = path.resolve(reference.path);
-          return path.toPosix(target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json'));
+          const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
+          if (existsSync(candidate)) {
+            configFiles.push(candidate);
+          }
+        }
+      } else {
+        configFiles.push(rootConfig);
+      }
+    }
+
+    const parsedConfigs = new Map<string, ReturnType<tss.API['parseConfigFile']>>();
+    const getReferences = (configFile: string): string[] => {
+      const parsed = parsedConfigs.get(configFile);
+      if (!parsed) {
+        return [];
+      }
+      return (parsed.projectReferences ?? []).map(reference => {
+        const target = path.resolve(reference.path);
+        return path.toPosix(target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json'));
+      });
+    };
+
+    for (const configFile of configFiles) {
+      parsedConfigs.set(path.toPosix(configFile), api.parseConfigFile(configFile));
+    }
+
+    const depths = new Map<string, number>();
+    const visiting = new Set<string>();
+    const getDepth = (configFile: string): number => {
+      const cached = depths.get(configFile);
+      if (cached !== undefined) {
+        return cached;
+      }
+      if (visiting.has(configFile) || !parsedConfigs.has(configFile)) {
+        return 0;
+      }
+      visiting.add(configFile);
+      let maxReferenceDepth = -1;
+      for (const reference of getReferences(configFile)) {
+        if (parsedConfigs.has(reference)) {
+          maxReferenceDepth = Math.max(maxReferenceDepth, getDepth(reference));
+        }
+      }
+      visiting.delete(configFile);
+      const depth = maxReferenceDepth + 1;
+      depths.set(configFile, depth);
+      return depth;
+    };
+
+    const orderedConfigs = [...parsedConfigs.keys()].toSorted((left, right) => getDepth(left) - getDepth(right));
+
+    for (const configFile of orderedConfigs) {
+      const depth = getDepth(configFile);
+      const parsed = parsedConfigs.get(configFile)!;
+      const configDirectory = path.dirname(configFile);
+      const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
+      const outDir = parsed.options.outDir
+        ? path.resolve(configDirectory, parsed.options.outDir)
+        : path.resolve(rootDir, PackageUtil.getOutputFolderForFile(rootDir));
+
+      for (const fileName of parsed.fileNames ?? []) {
+        const sourceFilePath = path.toPosix(path.resolve(fileName));
+        if (!ManifestModuleUtil.isSourceType(sourceFilePath) || seen.has(sourceFilePath)) {
+          continue;
+        }
+        const relative = path.relative(rootDir, sourceFilePath);
+        const folder = ManifestModuleUtil.getFolderKeyOptional(relative);
+        const subOrder =
+          folder === '$index' || folder === 'src'
+            ? 0
+            : (folder === 'support' || folder === 'bin') && !relative.endsWith('.tsx')
+              ? 1
+              : 2;
+        seen.set(sourceFilePath, {
+          sourceFilePath,
+          outputFilePath: this.resolveOutputFile(sourceFilePath, rootDir, outDir),
+          rootDir: path.toPosix(rootDir),
+          outDir: path.toPosix(outDir),
+          order: depth * 3 + subOrder
         });
-      };
-
-      for (const configFile of configFiles) {
-        parsedConfigs.set(path.toPosix(configFile), api.parseConfigFile(configFile));
       }
-
-      const depths = new Map<string, number>();
-      const visiting = new Set<string>();
-      const getDepth = (configFile: string): number => {
-        const cached = depths.get(configFile);
-        if (cached !== undefined) {
-          return cached;
-        }
-        if (visiting.has(configFile) || !parsedConfigs.has(configFile)) {
-          return 0;
-        }
-        visiting.add(configFile);
-        let maxReferenceDepth = -1;
-        for (const reference of getReferences(configFile)) {
-          if (parsedConfigs.has(reference)) {
-            maxReferenceDepth = Math.max(maxReferenceDepth, getDepth(reference));
-          }
-        }
-        visiting.delete(configFile);
-        const depth = maxReferenceDepth + 1;
-        depths.set(configFile, depth);
-        return depth;
-      };
-
-      const orderedConfigs = [...parsedConfigs.keys()].toSorted((left, right) => getDepth(left) - getDepth(right));
-
-      for (const configFile of orderedConfigs) {
-        const depth = getDepth(configFile);
-        const parsed = parsedConfigs.get(configFile)!;
-        const configDirectory = path.dirname(configFile);
-        const rootDir = parsed.options.rootDir ? path.resolve(configDirectory, parsed.options.rootDir) : configDirectory;
-        const outDir = parsed.options.outDir ? path.resolve(configDirectory, parsed.options.outDir) : path.resolve(rootDir, outputFolder);
-
-        for (const fileName of parsed.fileNames ?? []) {
-          const sourceFilePath = path.toPosix(path.resolve(fileName));
-          if (!ManifestModuleUtil.isSourceType(sourceFilePath) || seen.has(sourceFilePath)) {
-            continue;
-          }
-          const relative = path.relative(rootDir, sourceFilePath);
-          const subOrder =
-            relative === 'index.ts' || relative.startsWith('src/')
-              ? 0
-              : (relative.startsWith('support/') || relative.startsWith('bin/')) && !relative.endsWith('.tsx')
-                ? 1
-                : 2;
-          seen.set(sourceFilePath, {
-            sourceFilePath,
-            outputFilePath: this.resolveOutputFile(sourceFilePath, rootDir, outDir),
-            rootDir: path.toPosix(rootDir),
-            outDir: path.toPosix(outDir),
-            order: depth * 3 + subOrder
-          });
-        }
-      }
-    } finally {
-      api.close();
     }
     return [...seen.values()];
   }
@@ -138,29 +137,12 @@ export class CompilerUtil {
    * Get all expected output files for a primary output file
    */
   static getEmittedOutputs(outputFile: string): string[] {
-    const baseOutput = ManifestModuleUtil.withoutOutputExtension(outputFile);
     return [
       outputFile,
-      `${outputFile}${ManifestModuleUtil.MAP_EXT}`,
-      `${baseOutput}${ManifestModuleUtil.TYPINGS_EXT}`,
-      `${baseOutput}${ManifestModuleUtil.TYPINGS_EXT}${ManifestModuleUtil.MAP_EXT}`
+      ManifestExtensionUtil.withExtension(outputFile, 'outputMap'),
+      ManifestExtensionUtil.withExtension(outputFile, 'types'),
+      ManifestExtensionUtil.withExtension(outputFile, 'typesMap')
     ];
-  }
-
-  /**
-   * Resolve an emitted path to its final output location
-   */
-  static resolveEmittedFilePath(outputFile: string, emittedPath: string): { outputLocation: string } {
-    const isMap = emittedPath.endsWith(ManifestModuleUtil.MAP_EXT);
-    const isTypings = ManifestModuleUtil.isTypingsWithMapFile(emittedPath);
-
-    const outputLocation = isTypings
-      ? `${ManifestModuleUtil.withoutOutputExtension(outputFile)}${ManifestModuleUtil.TYPINGS_EXT}${isMap ? ManifestModuleUtil.MAP_EXT : ''}`
-      : isMap
-        ? `${outputFile}${ManifestModuleUtil.MAP_EXT}`
-        : outputFile;
-
-    return { outputLocation };
   }
 
   /**
@@ -180,14 +162,16 @@ export class CompilerUtil {
         }
       };
 
-      const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
-      const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
-      const foldersToRemove: string[] = [];
-      for (const root of roots) {
-        foldersToRemove.push(path.resolve(root, context.build.outputFolder));
+      let foldersToRemove: Set<string>;
+      try {
+        foldersToRemove = new Set(this.discoverWorkspaceEntries(context.workspace.path).map(entry => entry.outDir));
+      } catch {
+        const workspaces = context.workspace.mono ? await PackageUtil.resolveWorkspaces(context) : [];
+        const roots = [context.workspace.path, ...workspaces.map(entry => entry.path)];
+        foldersToRemove = new Set(roots.map(root => path.resolve(root, PackageUtil.getOutputFolderForFile(root))));
       }
 
-      await Promise.all(foldersToRemove.map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
+      await Promise.all([...foldersToRemove].map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
       void fs.rm(deletingRoot, { recursive: true, force: true });
       await Promise.all([
         fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),

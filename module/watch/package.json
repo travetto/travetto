@@ -52,7 +52,6 @@
     "displayName": "Watch",
     "roles": [
       "build"
-    ],
-    "production": false
+    ]
   }
 }

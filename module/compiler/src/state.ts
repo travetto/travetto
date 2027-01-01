@@ -4,24 +4,18 @@ import timers from 'node:timers/promises';
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
 
 import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
-const COMPILER_FILE_PATTERN = /(?:^|\/)(?:compiler|manifest|transformer)\/(?:index\.ts|(?:src|support|bin)\/)/;
+const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer']);
 
 export class CompilerState {
-  static async get(
-    workspacePath: string,
-    entries: readonly CompilerSourceEntry[],
-    watch = false,
-    noEmit = false,
-    outputFolder = DEFAULT_OUTPUT_FOLDER
-  ): Promise<CompilerState> {
-    return new CompilerState().init(workspacePath, entries, watch, noEmit, outputFolder);
+  static async get(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<CompilerState> {
+    return new CompilerState().init(workspacePath, entries, watch, noEmit);
   }
 
   #failures = new Map<string, number>();
@@ -58,17 +52,11 @@ export class CompilerState {
     return fs.existsSync(location);
   }
 
-  async init(
-    workspacePath: string,
-    entries: readonly CompilerSourceEntry[],
-    watch = false,
-    noEmit = false,
-    outputFolder = DEFAULT_OUTPUT_FOLDER
-  ): Promise<this> {
+  async init(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<this> {
     this.#workspacePath = path.toPosix(workspacePath);
     this.#watch = watch;
     this.#noEmit = noEmit;
-    this.#tsProgram = new CompilerProgram(this.#workspacePath, { noEmit, outputFolder });
+    this.#tsProgram = new CompilerProgram(this.#workspacePath, { noEmit });
 
     const seenRoots = new Set<string>();
     for (const entry of entries) {
@@ -98,14 +86,6 @@ export class CompilerState {
 
   async getProgram(force = false): Promise<tss.Program> {
     return this.#tsProgram.getProgram(() => this.getAllFiles(), force);
-  }
-
-  #getDeclarationFile(sourceFile: string, entry: CompileStateEntry, type: 'ts' | 'typings'): string {
-    if (type === 'typings') {
-      return entry.outputFilePath;
-    }
-    const extension = sourceFile.endsWith('.mts') ? '.d.mts' : sourceFile.endsWith('.cts') ? '.d.cts' : ManifestModuleUtil.TYPINGS_EXT;
-    return `${ManifestModuleUtil.withoutOutputExtension(entry.outputFilePath)}${extension}`;
   }
 
   #resolveWorkspaceDependency(
@@ -197,7 +177,7 @@ export class CompilerState {
         }
         break;
       case 'typings': {
-        const { outputLocation } = CompilerUtil.resolveEmittedFilePath(entry.outputFilePath, output);
+        const outputLocation = ManifestExtensionUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
           this.writeFile(outputLocation, this.readFile(sourceFile)!);
         }
@@ -299,7 +279,7 @@ export class CompilerState {
           }
           currentOrder = nextOrder;
         }
-        const declarationFile = entry ? this.#getDeclarationFile(file, entry, type) : undefined;
+        const declarationFile = entry ? ManifestExtensionUtil.withExtension(entry.outputFilePath, 'types') : undefined;
         const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
         const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
         const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
@@ -365,13 +345,6 @@ export class CompilerState {
   }
 
   /**
-   * Return the workspace-relative output folder derived from tsconfig.json outDir
-   */
-  getOutputFolder(): string {
-    return this.#tsProgram.getOutputFolder();
-  }
-
-  /**
    * Return whether noEmitOnError is enabled in tsconfig.json
    */
   getNoEmitOnError(): boolean {
@@ -406,7 +379,11 @@ export class CompilerState {
   }
 
   isCompilerFile(file: string): boolean {
-    return COMPILER_FILE_PATTERN.test(path.toPosix(file));
+    const relative = path.relative(this.#workspacePath, path.toPosix(file));
+    const [prefix, moduleName, ...rest] = relative.split('/');
+    const folder =
+      prefix === 'module' && COMPILER_MODULES.has(moduleName) ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/')) : undefined;
+    return folder === '$index' || folder === 'src' || folder === 'support' || folder === 'bin';
   }
 
   registerInput(sourceEntry: CompilerSourceEntry): CompileStateEntry {

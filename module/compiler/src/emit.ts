@@ -1,11 +1,10 @@
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, path } from '@travetto/manifest';
 import { AstPatcher, type SourceMapMetadata } from '@travetto/transformer';
 
 import type { CompilerDiagnosticItem, CompilerWatchOptions } from './types.ts';
-import { CompilerUtil } from './util.ts';
 
 export interface EmitOutputEntry {
   outputLocation: string;
@@ -158,40 +157,50 @@ export class CompilerEmitUtil {
       };
     }
 
-    const [declEmit, semantic, syntactic, declaration] = api.batch(
-      program.getDeclarationEmit.gen([sourcePath]),
+    const shouldEmitDeclarations = !!(compilerOptions.declaration || compilerOptions.composite);
+    const shouldEmitJavaScript = !compilerOptions.emitDeclarationOnly;
+
+    const batchOperations = [
       program.getSemanticDiagnostics.gen(sourcePath),
       program.getSyntacticDiagnostics.gen(sourcePath),
-      program.getDeclarationDiagnostics.gen(sourcePath)
-    );
+      ...(shouldEmitDeclarations ? [program.getDeclarationEmit.gen([sourcePath]), program.getDeclarationDiagnostics.gen(sourcePath)] : [])
+    ];
+    const batchResults = api.batch(...batchOperations);
+    const semantic = batchResults[0] as readonly tss.Diagnostic[];
+    const syntactic = batchResults[1] as readonly tss.Diagnostic[];
+    const declEmit = shouldEmitDeclarations ? (batchResults[2] as ReturnType<tss.Program['getDeclarationEmit']>) : undefined;
+    const declaration = shouldEmitDeclarations ? (batchResults[3] as readonly tss.Diagnostic[]) : [];
 
-    const resolvePath = (emittedPath: string): { outputLocation: string } => CompilerUtil.resolveEmittedFilePath(outputFile, emittedPath);
+    const resolvePath = (emittedPath: string): string => ManifestExtensionUtil.resolveEmittedFilePath(outputFile, emittedPath);
 
     const outputs: EmitOutputEntry[] = [];
-    for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {
-      const resolved = resolvePath(emittedPath);
-      outputs.push({ ...resolved, text: emittedFile.text });
+    if (declEmit) {
+      for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {
+        outputs.push({ outputLocation: resolvePath(emittedPath), text: emittedFile.text });
+      }
     }
 
-    const buildMapMetadata = (outputLocation: string): SourceMapMetadata => ({
-      outputFileName: path.basename(outputLocation),
-      relativeSourcePath: path.relative(path.dirname(outputLocation), sourcePath)
-    });
-
-    const resolved = resolvePath(outputFile);
-    // Always route JS emit through AstPatcher.patchAndTranspile so untransformed files
-    // also receive rewriteRelativeImportExtensions: true (program.getJavaScriptEmit does not).
-    const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(resolved.outputLocation));
-    let outputText = patched.outputText;
-    if (patched.sourceMapText) {
-      const mapFileName = `${path.basename(resolved.outputLocation)}${ManifestModuleUtil.MAP_EXT}`;
-      outputs.push({
-        outputLocation: `${resolved.outputLocation}${ManifestModuleUtil.MAP_EXT}`,
-        text: patched.sourceMapText
+    if (shouldEmitJavaScript) {
+      const outputLocation = resolvePath(outputFile);
+      const buildMapMetadata = (): SourceMapMetadata => ({
+        outputFileName: path.basename(outputLocation),
+        relativeSourcePath: path.relative(path.dirname(outputLocation), sourcePath)
       });
-      outputText = this.attachSourceMappingUrl(outputText, mapFileName);
+
+      // Always route JS emit through AstPatcher.patchAndTranspile so untransformed files
+      // also receive rewriteRelativeImportExtensions: true (program.getJavaScriptEmit does not).
+      const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata());
+      let outputText = patched.outputText;
+      if (patched.sourceMapText) {
+        const mapOutputLocation = ManifestExtensionUtil.withExtension(outputLocation, 'outputMap');
+        outputs.push({
+          outputLocation: mapOutputLocation,
+          text: patched.sourceMapText
+        });
+        outputText = this.attachSourceMappingUrl(outputText, path.basename(mapOutputLocation));
+      }
+      outputs.push({ outputLocation, text: outputText });
     }
-    outputs.push({ ...resolved, text: outputText });
 
     return {
       outputs,

@@ -1,26 +1,15 @@
 import fs from 'node:fs/promises';
 
 import { PackageModuleVisitor } from './dependencies.ts';
+import { ManifestExtensionUtil } from './extension.ts';
 import { path } from './path.ts';
 import type { ManifestModuleFileType, ManifestModuleFolderType, ManifestModuleRole } from './types/common.ts';
 import type { ManifestContext } from './types/context.ts';
 import type { ManifestModule, ManifestModuleFile, PackageModule } from './types/manifest.ts';
 
-const EXT_MAPPING: Record<string, ManifestModuleFileType> = {
-  '.js': 'js',
-  '.mjs': 'js',
-  '.cjs': 'js',
-  '.json': 'json',
-  '.ts': 'ts',
-  '.tsx': 'ts',
-  '.md': 'md'
-};
-
-const INDEX_FILES = new Set(['ts', 'tsx', 'js'].map(ext => `index.${ext}`));
-
 const STD_TOP_FOLDERS = new Set(['src', 'bin', 'support']);
 const FULL_TOP_FOLDERS = new Set([...STD_TOP_FOLDERS, 'doc', 'test', 'resources']);
-const STD_TOP_FILES = new Set([...INDEX_FILES, 'package.json']);
+const STD_TOP_FILES = new Set([...ManifestExtensionUtil.INDEX_FILES, 'package.json']);
 const FULL_TOP_FILES = new Set([...STD_TOP_FILES, 'DOC.tsx', 'README.md', 'LICENSE', 'DOC.html']);
 const EXTERNAL_ROOT_TOP_FOLDERS = new Set(['bin', 'resources', 'support']);
 const EXTERNAL_ROOT_TOP_FILES = new Set(['package.json']);
@@ -35,36 +24,11 @@ const SUPPORT_FILE_MAP: Record<string, ManifestModuleRole> = {
 };
 
 const SUPPORT_FILE_REGEX = new RegExp(`^support[/](?<name>${Object.keys(SUPPORT_FILE_MAP).join('|')})[./]`);
+const EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', 'test', 'doc']);
 
 export class ManifestModuleUtil {
-  static TYPINGS_EXT = '.d.ts';
-  static OUTPUT_EXT = '.js';
-  static SOURCE_DEF_EXT = '.ts';
-  static MAP_EXT = '.map';
-
-  static SOURCE_EXT_REGEX = /[.][cm]?[tj]sx?$/;
-  static OUTPUT_EXT_REGEX = /[.][cm]?js$/;
-  static TYPINGS_EXT_REGEX = /[.]d[.][cm]?ts$/;
-  static TYPINGS_WITH_MAP_EXT_REGEX = /[.]d[.][cm]?ts([.]map)?$/;
-
-  static EMITTED_OUTPUT_FOLDERS = new Set<ManifestModuleFolderType>(['$index', 'src', 'bin', 'support', 'test', 'doc']);
-
   static #scanCache = new Map<string, Promise<string[]>>();
   static #describeCache = new Map<string, Promise<ManifestModule['files']>>();
-
-  /**
-   * Determine if a file path is a declaration file (.d.ts, .d.mts, .d.cts)
-   */
-  static isTypingsFile(file: string): boolean {
-    return this.TYPINGS_EXT_REGEX.test(file);
-  }
-
-  /**
-   * Determine if a file path is a declaration file or map (.d.ts, .d.ts.map, etc.)
-   */
-  static isTypingsWithMapFile(file: string): boolean {
-    return this.TYPINGS_WITH_MAP_EXT_REGEX.test(file);
-  }
 
   /**
    * Resolve output file path for a module entry in in-place dist/ layout
@@ -78,8 +42,8 @@ export class ManifestModuleUtil {
   ): string {
     const isSource = fileType === 'ts' || fileType === 'js';
     const isEmitted = isSource || fileType === 'typings';
-    const outputRelative = isSource ? this.withOutputExtension(moduleFile) : moduleFile;
-    if (this.EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
+    const outputRelative = isSource ? ManifestExtensionUtil.withExtension(moduleFile, 'output') : moduleFile;
+    if (EMITTED_OUTPUT_FOLDERS.has(folder) && (folder === 'bin' ? fileType === 'ts' : isEmitted)) {
       return path.resolve(outputPath, outputRelative);
     }
     return path.resolve(sourcePath, moduleFile);
@@ -91,13 +55,6 @@ export class ManifestModuleUtil {
   static clearScanCache(): void {
     this.#scanCache.clear();
     this.#describeCache.clear();
-  }
-
-  /**
-   * Replace a source file's extension with a given value
-   */
-  static #pathToExtension(sourceFile: string, ext: string): string {
-    return sourceFile.replace(ManifestModuleUtil.SOURCE_EXT_REGEX, ext);
   }
 
   static async #scanFolder(ctx: ManifestContext, folder: string, topFolders: Set<string>, topFiles: Set<string>): Promise<string[]> {
@@ -170,11 +127,12 @@ export class ManifestModuleUtil {
       moduleFile.startsWith('support/resources/')
     ) {
       return 'fixture';
-    } else if (this.isTypingsFile(moduleFile)) {
-      return 'typings';
     } else {
-      const ext = path.extname(moduleFile);
-      return EXT_MAPPING[ext] ?? 'unknown';
+      const metadata = ManifestExtensionUtil.getExtensionMetadata(moduleFile);
+      if (metadata) {
+        return metadata.isMap ? 'unknown' : metadata.isTypes ? 'typings' : metadata.type;
+      }
+      return ManifestExtensionUtil.OTHER_EXT_MAPPING[path.extname(moduleFile)] ?? 'unknown';
     }
   }
 
@@ -195,9 +153,9 @@ export class ManifestModuleUtil {
   }
 
   /**
-   * Get folder key
+   * Get folder key if the file belongs to a recognized Travetto module folder
    */
-  static getFolderKey(moduleFile: string): ManifestModuleFolderType {
+  static getFolderKeyOptional(moduleFile: string): ManifestModuleFolderType | undefined {
     const folderLocation = moduleFile.indexOf('/');
     if (folderLocation > 0) {
       if (moduleFile.startsWith('test/fixtures/')) {
@@ -217,17 +175,28 @@ export class ManifestModuleUtil {
         case 'support':
           return key;
         default:
-          throw new Error(`Unknown folder: ${key}`);
+          return undefined;
       }
     } else if (/^DOC[.]tsx?$/.test(moduleFile)) {
       return 'doc';
-    } else if (INDEX_FILES.has(moduleFile)) {
+    } else if (ManifestExtensionUtil.INDEX_FILES.has(moduleFile)) {
       return '$index';
     } else if (moduleFile === 'package.json') {
       return '$package';
     } else {
       return '$root';
     }
+  }
+
+  /**
+   * Get folder key
+   */
+  static getFolderKey(moduleFile: string): ManifestModuleFolderType {
+    const key = this.getFolderKeyOptional(moduleFile);
+    if (!key) {
+      throw new Error(`Unknown folder: ${moduleFile.substring(0, moduleFile.indexOf('/'))}`);
+    }
+    return key;
   }
 
   /**
@@ -243,8 +212,8 @@ export class ManifestModuleUtil {
     const outputPath = path.resolve(ctx.workspace.path, module.outputFolder);
     const hasOutput = !!(await fs.stat(outputPath, { throwIfNoEntry: false }))?.isDirectory();
     if (hasOutput) {
-      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, INDEX_FILES)).filter(
-        file => !file.endsWith(this.MAP_EXT) && !this.isTypingsWithMapFile(file)
+      const outputFiles = (await this.#scanFolder(ctx, outputPath, STD_TOP_FOLDERS, ManifestExtensionUtil.INDEX_FILES)).filter(
+        file => !file.endsWith(ManifestExtensionUtil.MAP_EXT) && !ManifestExtensionUtil.isTypingsFile(file)
       );
       const outputFileSet = new Set(outputFiles);
       const rootFiles = (await this.#scanFolder(ctx, sourcePath, EXTERNAL_ROOT_TOP_FOLDERS, EXTERNAL_ROOT_TOP_FILES)).filter(file =>
@@ -304,36 +273,6 @@ export class ManifestModuleUtil {
     const pkgs = await PackageModuleVisitor.visit(ctx);
     const modules = await Promise.all([...pkgs].map(module => this.describeModule(ctx, module)));
     return Object.fromEntries(modules.map(module => [module.name, module]));
-  }
-
-  /**
-   * Get the output file name for a given input
-   */
-  static withOutputExtension(sourceFile: string): string {
-    if (this.isTypingsFile(sourceFile)) {
-      return sourceFile;
-    }
-    return this.#pathToExtension(sourceFile, ManifestModuleUtil.OUTPUT_EXT);
-  }
-
-  /**
-   * Get the file without an extension
-   */
-  static withoutSourceExtension(sourceFile: string): string {
-    if (this.isTypingsFile(sourceFile)) {
-      return sourceFile;
-    }
-    return this.#pathToExtension(sourceFile, '');
-  }
-
-  /**
-   * Get the output file without an extension
-   */
-  static withoutOutputExtension(outputFile: string): string {
-    if (this.isTypingsFile(outputFile)) {
-      return outputFile.replace(this.TYPINGS_EXT_REGEX, '');
-    }
-    return outputFile.replace(this.OUTPUT_EXT_REGEX, '');
   }
 
   /**

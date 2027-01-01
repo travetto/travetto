@@ -1,8 +1,6 @@
-import fs from 'node:fs';
-
 import * as tss from 'typescript/sync';
 
-import { DEFAULT_OUTPUT_FOLDER, path } from '@travetto/manifest';
+import { PackageUtil, path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import type { CompilerWatchOptions } from './types.ts';
@@ -12,7 +10,6 @@ const TRANSPORT_ERROR_MESSAGE_PATTERN = /Unexpected EOF|SyncRpcChannel is closed
 
 export interface ParsedWorkspaceConfig {
   options: tss.RawCompilerOptions;
-  outputFolder: string;
   watchOptions: CompilerWatchOptions;
 }
 
@@ -20,6 +17,36 @@ export interface ParsedWorkspaceConfig {
  * Manages the TypeScript 7.1 API process, incremental snapshots, and transformer pipeline
  */
 export class CompilerProgram {
+  static #sharedApi?: tss.API;
+  static #sharedApiWorkspace?: string;
+
+  /**
+   * Return the shared TypeScript 7.1 API session for the given workspace, replacing it if the workspace changed
+   */
+  static getApi(workspacePath: string): tss.API {
+    if (this.#sharedApi && this.#sharedApiWorkspace === workspacePath) {
+      return this.#sharedApi;
+    }
+    this.closeApi();
+    this.#sharedApi = new tss.API({ cwd: workspacePath });
+    this.#sharedApiWorkspace = workspacePath;
+    return this.#sharedApi;
+  }
+
+  /**
+   * Close and clear the shared TypeScript 7.1 API session if open
+   */
+  static closeApi(): void {
+    const api = this.#sharedApi;
+    this.#sharedApi = undefined;
+    this.#sharedApiWorkspace = undefined;
+    if (api) {
+      try {
+        api.close();
+      } catch {}
+    }
+  }
+
   /**
    * Determine if an error came from a closed or crashed TypeScript RPC child process
    */
@@ -30,18 +57,6 @@ export class CompilerProgram {
       }
     }
     return error instanceof Error && TRANSPORT_ERROR_MESSAGE_PATTERN.test(error.message);
-  }
-
-  /**
-   * Resolve a workspace-relative output folder from tsconfig outDir, falling back when unset or external
-   */
-  static resolveOutputFolder(workspacePath: string, outDir: string | undefined, fallback: string = DEFAULT_OUTPUT_FOLDER): string {
-    if (!outDir) {
-      return fallback;
-    }
-    const resolvedOutDir = path.resolve(workspacePath, outDir);
-    const relative = path.relative(workspacePath, resolvedOutDir);
-    return !relative || relative.startsWith('..') || path.isAbsolute(relative) ? fallback : relative;
   }
 
   /**
@@ -72,29 +87,22 @@ export class CompilerProgram {
   }
 
   /**
-   * Parse workspace tsconfig.json and extract compiler options, output folder, and leaf watch options.
-   * Throws an error TS5057 diagnostic if tsconfig.json does not exist.
+   * Parse workspace tsconfig.json and extract compiler options and leaf watch options.
+   * Throws error TS5057 if tsconfig.json does not exist.
    */
-  static readWorkspaceConfig(workspacePath: string, fallbackOutputFolder: string = DEFAULT_OUTPUT_FOLDER): ParsedWorkspaceConfig {
-    const tsconfigFile = path.resolve(workspacePath, 'tsconfig.json');
-    if (!fs.existsSync(tsconfigFile)) {
+  static readWorkspaceConfig(workspacePath: string): ParsedWorkspaceConfig {
+    const tsconfig = PackageUtil.findTsconfigForFile(workspacePath);
+    if (!tsconfig || path.dirname(tsconfig.path) !== path.toPosix(workspacePath)) {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
-    const api = new tss.API({ cwd: workspacePath });
-    try {
-      const parsed = api.parseConfigFile(tsconfigFile);
-      return {
-        options: parsed.options,
-        outputFolder: this.resolveOutputFolder(workspacePath, parsed.options.outDir, fallbackOutputFolder),
-        watchOptions: this.extractWatchOptions(parsed.raw)
-      };
-    } finally {
-      api.close();
-    }
+    const parsed = this.getApi(workspacePath).parseConfigFile(tsconfig.path);
+    return {
+      options: parsed.options,
+      watchOptions: this.extractWatchOptions(parsed.raw)
+    };
   }
 
   #workspacePath: string;
-  #outputFolder: string;
   #noEmit: boolean;
   #transformerManager?: TransformerManager;
   #compilerOptions?: tss.RawCompilerOptions;
@@ -107,9 +115,8 @@ export class CompilerProgram {
   #pendingDeleted = new Set<string>();
   #rootFilesDirty = false;
 
-  constructor(workspacePath: string, options: { noEmit?: boolean; outputFolder?: string } = {}) {
+  constructor(workspacePath: string, options: { noEmit?: boolean } = {}) {
     this.#workspacePath = workspacePath;
-    this.#outputFolder = options.outputFolder ?? DEFAULT_OUTPUT_FOLDER;
     this.#noEmit = !!options.noEmit;
   }
 
@@ -123,13 +130,6 @@ export class CompilerProgram {
 
   get transformerManager(): TransformerManager {
     return this.#transformerManager!;
-  }
-
-  /**
-   * Get the workspace-relative output folder derived from tsconfig outDir (falling back to manifest build outputFolder)
-   */
-  getOutputFolder(): string {
-    return CompilerProgram.resolveOutputFolder(this.#workspacePath, this.#compilerOptions?.outDir, this.#outputFolder);
   }
 
   /**
@@ -154,14 +154,7 @@ export class CompilerProgram {
   }
 
   #initCompilerOptions(): tss.RawCompilerOptions {
-    const tsconfigFile = path.resolve(this.#workspacePath, 'tsconfig.json');
-    if (!fs.existsSync(tsconfigFile)) {
-      throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${this.#workspacePath}`);
-    }
-
-    const parsed = this.#api!.parseConfigFile(tsconfigFile);
-    const { options } = parsed;
-
+    const { options } = CompilerProgram.readWorkspaceConfig(this.#workspacePath);
     return {
       ...options,
       noEmit: this.#noEmit
@@ -172,9 +165,7 @@ export class CompilerProgram {
    * Initialize the TS 7.1 API client, compiler options, and transformer manager
    */
   async initialize(): Promise<void> {
-    if (!this.#api) {
-      this.#api = new tss.API({ cwd: this.#workspacePath });
-    }
+    this.#api ??= CompilerProgram.getApi(this.#workspacePath);
     this.#compilerOptions ??= this.#initCompilerOptions();
     this.#transformerManager ??= TransformerManager.create(this.#workspacePath);
   }
@@ -191,9 +182,13 @@ export class CompilerProgram {
     this.#project = undefined;
     this.#program = undefined;
     if (this.#api) {
-      try {
-        this.#api.close();
-      } catch {}
+      if (this.#api === CompilerProgram.#sharedApi) {
+        CompilerProgram.closeApi();
+      } else {
+        try {
+          this.#api.close();
+        } catch {}
+      }
     }
     this.#api = undefined;
   }

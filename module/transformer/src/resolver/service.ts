@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { type IndexedFile, ManifestModuleUtil, path } from '@travetto/manifest';
+import { type IndexedFile, ManifestExtensionUtil, ManifestModuleUtil, PackageUtil, path } from '@travetto/manifest';
 
 import { transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -22,6 +22,7 @@ interface PackageInfo {
   name: string;
   root: string;
   travetto: boolean;
+  outputFolder: string;
 }
 
 /**
@@ -53,9 +54,14 @@ export class SimpleResolver implements TransformResolver {
       const packageJsonPath = path.join(current, 'package.json');
       if (fs.existsSync(packageJsonPath)) {
         try {
-          const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { name?: string; travetto?: unknown };
-          if (typeof parsed.name === 'string' && parsed.name) {
-            found = { name: parsed.name, root: current, travetto: !!parsed.travetto };
+          const parsed = PackageUtil.readPackage(packageJsonPath);
+          if (parsed.name && parsed.name !== 'untitled') {
+            found = {
+              name: parsed.name,
+              root: current,
+              travetto: !!parsed.travetto,
+              outputFolder: PackageUtil.getOutputFolderForFile(current)
+            };
             this.#packagesByName.set(parsed.name, found);
             break;
           }
@@ -75,8 +81,9 @@ export class SimpleResolver implements TransformResolver {
   }
 
   #createEntry(packageName: string, relative: string, fallbackPath: string, pkg?: PackageInfo): IndexedFile {
-    const normalized = relative.replace(/^dist\//, '');
-    const sourceRelative = `${ManifestModuleUtil.withoutSourceExtension(normalized)}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
+    const outputFolder = pkg?.outputFolder ?? PackageUtil.getOutputFolderForFile(fallbackPath);
+    const normalized = relative.startsWith(`${outputFolder}/`) ? relative.slice(outputFolder.length + 1) : relative;
+    const sourceRelative = ManifestExtensionUtil.withExtension(normalized, 'source');
     const sourceImport = `${packageName}/${sourceRelative}`;
     return {
       id: `${packageName}:${sourceRelative}`,
@@ -84,7 +91,9 @@ export class SimpleResolver implements TransformResolver {
       import: sourceImport,
       moduleFile: sourceRelative,
       sourceFilePath: pkg ? path.resolve(pkg.root, sourceRelative) : fallbackPath,
-      outputFilePath: pkg ? path.resolve(pkg.root, 'dist', ManifestModuleUtil.withOutputExtension(sourceRelative)) : fallbackPath,
+      outputFilePath: pkg
+        ? path.resolve(pkg.root, outputFolder, ManifestExtensionUtil.withExtension(sourceRelative, 'output'))
+        : fallbackPath,
       role: ManifestModuleUtil.getFileRole(sourceRelative) ?? 'std',
       type: ManifestModuleUtil.getFileType(sourceRelative)
     };
@@ -131,28 +140,18 @@ export class SimpleResolver implements TransformResolver {
       return undefined;
     }
     let sourceFile = path.toPosix(file);
-    const isTypings = ManifestModuleUtil.isTypingsFile(sourceFile);
+    const isTypings = ManifestExtensionUtil.isTypingsFile(sourceFile);
 
     if (isTypings) {
       if (/\/@types\//.test(sourceFile) || /\/typescript\/lib\//.test(sourceFile)) {
         return undefined;
       }
-      sourceFile = ManifestModuleUtil.withoutOutputExtension(sourceFile);
-    } else {
-      const type = ManifestModuleUtil.getFileType(file);
-      if (type !== 'js' && type !== 'ts') {
-        sourceFile = `${sourceFile}${ManifestModuleUtil.SOURCE_DEF_EXT}`;
-      }
+      sourceFile = ManifestExtensionUtil.withExtension(sourceFile, 'source');
     }
 
-    const base = isTypings ? sourceFile : ManifestModuleUtil.withoutSourceExtension(sourceFile);
-
-    if (base.includes('node_modules/')) {
-      const normalized = base
-        .split('node_modules/')
-        .at(-1)!
-        .replace(/^((?:@[^/]+\/)?[^/]+)\/dist\//, '$1/');
-      const match = BARE_PACKAGE_PATTERN.exec(normalized);
+    if (sourceFile.includes('node_modules/')) {
+      const packagePath = sourceFile.split('node_modules/').at(-1)!;
+      const match = BARE_PACKAGE_PATTERN.exec(packagePath);
       if (!match) {
         return undefined;
       }
@@ -162,10 +161,10 @@ export class SimpleResolver implements TransformResolver {
 
     if (path.isAbsolute(sourceFile)) {
       const pkg = this.#findPackage(sourceFile);
-      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, base), sourceFile, pkg) : undefined;
+      return pkg ? this.#createEntry(pkg.name, path.relative(pkg.root, sourceFile), sourceFile, pkg) : undefined;
     }
 
-    const match = BARE_PACKAGE_PATTERN.exec(base);
+    const match = BARE_PACKAGE_PATTERN.exec(sourceFile);
     return match ? this.#createEntry(match[1], match[2], sourceFile, this.#packagesByName.get(match[1])) : undefined;
   }
 
@@ -174,7 +173,7 @@ export class SimpleResolver implements TransformResolver {
    */
   getFileImportName(file: string, removeExt?: boolean): string {
     const imp = this.getFileImport(file)?.import ?? file;
-    return removeExt ? ManifestModuleUtil.withoutSourceExtension(imp) : imp;
+    return removeExt ? ManifestExtensionUtil.withExtension(imp, 'none') : imp;
   }
 
   /**

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 
-import { getManifestContext, type Package, PackageUtil, path } from '@travetto/manifest';
+import { DEFAULT_OUTPUT_FOLDER, getManifestContext, type Package, PackageUtil, path } from '@travetto/manifest';
 
 type TsconfigReference = { path: string };
 
@@ -22,9 +22,34 @@ type TsconfigOptions = {
 };
 
 const WORKSPACE_IMPORT_PATTERN = /(?:from|import\s*\(|import)\s*['"]((?:@[^/'"]+\/)?[^/'"]+)(?:\/[^'"]*)?['"]/g;
-const PACKAGE_SOURCE_PATTERNS = ['index.ts', 'src/**/*.ts', 'src/**/*.tsx', 'bin/**/*.ts', 'support/**/*.ts', 'support/**/*.tsx'];
+const PACKAGE_SOURCE_PATTERNS = [
+  'index.ts',
+  'index.mts',
+  'index.cts',
+  'src/**/*.ts',
+  'src/**/*.tsx',
+  'src/**/*.mts',
+  'src/**/*.cts',
+  'bin/**/*.ts',
+  'bin/**/*.mts',
+  'bin/**/*.cts',
+  'support/**/*.ts',
+  'support/**/*.tsx',
+  'support/**/*.mts',
+  'support/**/*.cts'
+];
 const ROOT_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, 'DOC.tsx'];
-const TEST_AND_DOCUMENT_PATTERNS = ['test/**/*.ts', 'test/**/*.tsx', 'doc/**/*.ts', 'doc/**/*.tsx', 'DOC.tsx'];
+const TEST_AND_DOCUMENT_PATTERNS = [
+  'test/**/*.ts',
+  'test/**/*.tsx',
+  'test/**/*.mts',
+  'test/**/*.cts',
+  'doc/**/*.ts',
+  'doc/**/*.tsx',
+  'doc/**/*.mts',
+  'doc/**/*.cts',
+  'DOC.tsx'
+];
 const ALL_SOURCE_PATTERNS = [...PACKAGE_SOURCE_PATTERNS, ...TEST_AND_DOCUMENT_PATTERNS];
 const SCAN_EXCLUDE_PATTERNS = ['**/fixtures/**', '**/resources/**'];
 
@@ -49,10 +74,11 @@ function toReferences(fromDirectory: string, modules: WorkspaceModule[]): Tsconf
 /**
  * Build a tsconfig payload with optional compilerOptions, include, and references
  */
-function buildTsconfig(options: TsconfigOptions): Record<string, unknown> {
+function buildTsconfig(options: TsconfigOptions & { outDir?: string }): Record<string, unknown> {
+  const compilerOptions = { outDir: options.outDir ?? DEFAULT_OUTPUT_FOLDER, ...options.compilerOptions };
   return {
     extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath),
-    ...(options.compilerOptions ? { compilerOptions: options.compilerOptions } : {}),
+    compilerOptions,
     ...(options.include ? { include: options.include } : {}),
     ...(options.references?.length ? { references: options.references } : {})
   };
@@ -118,14 +144,16 @@ async function resolveDependencies(
 /**
  * Write JSON configuration only when structural content differs from disk
  */
-async function writeIfChanged(filePath: string, payload: Record<string, unknown>): Promise<boolean> {
-  try {
-    const existingText = await fs.readFile(filePath, 'utf8');
-    if (JSON.stringify(JSON.parse(existingText)) === JSON.stringify(payload)) {
-      return false;
+async function writeIfChanged(filePath: string, payload: Record<string, unknown>, force = false): Promise<boolean> {
+  if (!force) {
+    try {
+      const existingText = await fs.readFile(filePath, 'utf8');
+      if (JSON.stringify(JSON.parse(existingText)) === JSON.stringify(payload)) {
+        return false;
+      }
+    } catch {
+      // Target file does not exist or cannot be parsed cleanly yet
     }
-  } catch {
-    // Target file does not exist or cannot be parsed cleanly yet
   }
   await fs.writeFile(filePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
   return true;
@@ -158,19 +186,38 @@ function wouldCreateCycle(adjacency: Map<string, Set<string>>, source: string, t
 /**
  * Synchronize per-module tsconfig.json, cycle-breaking tsconfig.dev.json, optional tsconfig.root.json, and root tsconfig.json
  */
-export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ written: string[]; total: number }> {
+export async function syncTsconfigs(
+  startDirectory = process.cwd(),
+  options: { force?: boolean } = {}
+): Promise<{ written: string[]; total: number }> {
+  const force = !!options.force;
   const context = getManifestContext(startDirectory);
   const workspaceRoot = context.workspace.path;
 
   if (!context.workspace.mono) {
     const rootTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.json');
-    try {
-      await fs.access(rootTsconfigPath);
-      return { written: [], total: 1 };
-    } catch {
-      await fs.writeFile(rootTsconfigPath, `${JSON.stringify({ extends: '@travetto/transformer/tsconfig.trv.json' }, null, 2)}\n`, 'utf8');
-      return { written: ['tsconfig.json'], total: 1 };
+    let existingRoot: Record<string, unknown> | undefined;
+    if (!force) {
+      try {
+        existingRoot = JSON.parse(await fs.readFile(rootTsconfigPath, 'utf8')) as Record<string, unknown>;
+      } catch {
+        // Root tsconfig does not exist or cannot be parsed cleanly yet
+      }
     }
+    const existingOptions =
+      existingRoot?.compilerOptions && typeof existingRoot.compilerOptions === 'object'
+        ? (existingRoot.compilerOptions as Record<string, unknown>)
+        : {};
+    const changed = await writeIfChanged(
+      rootTsconfigPath,
+      {
+        ...existingRoot,
+        extends: existingRoot?.extends ?? '@travetto/transformer/tsconfig.trv.json',
+        compilerOptions: { ...existingOptions, outDir: existingOptions.outDir ?? DEFAULT_OUTPUT_FOLDER }
+      },
+      force
+    );
+    return { written: changed ? ['tsconfig.json'] : [], total: 1 };
   }
 
   const workspaceModules: WorkspaceModule[] = [];
@@ -239,9 +286,25 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   const written: string[] = [];
   let total = 0;
 
+  const readExistingOutDir = async (targetPath: string): Promise<string | undefined> => {
+    if (force) {
+      return undefined;
+    }
+    try {
+      const parsed = JSON.parse(await fs.readFile(targetPath, 'utf8')) as { compilerOptions?: { outDir?: string } };
+      return parsed.compilerOptions?.outDir;
+    } catch {
+      return undefined;
+    }
+  };
+
   const recordWrite = async (targetPath: string, payload: Record<string, unknown>): Promise<void> => {
     total += 1;
-    if (await writeIfChanged(targetPath, payload)) {
+    const existingOutDir = await readExistingOutDir(targetPath);
+    if (existingOutDir && payload.compilerOptions && typeof payload.compilerOptions === 'object') {
+      payload = { ...payload, compilerOptions: { ...(payload.compilerOptions as Record<string, unknown>), outDir: existingOutDir } };
+    }
+    if (await writeIfChanged(targetPath, payload, force)) {
       written.push(path.toPosix(nodePath.relative(workspaceRoot, targetPath)));
     }
   };
@@ -326,10 +389,12 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   rootReferences.sort((left, right) => left.path.localeCompare(right.path));
   const rootTsconfigPath = nodePath.resolve(workspaceRoot, 'tsconfig.json');
   let existingRoot: Record<string, unknown> | undefined;
-  try {
-    existingRoot = JSON.parse(await fs.readFile(rootTsconfigPath, 'utf8')) as Record<string, unknown>;
-  } catch {
-    // Root tsconfig does not exist or cannot be parsed cleanly yet
+  if (!force) {
+    try {
+      existingRoot = JSON.parse(await fs.readFile(rootTsconfigPath, 'utf8')) as Record<string, unknown>;
+    } catch {
+      // Root tsconfig does not exist or cannot be parsed cleanly yet
+    }
   }
   const {
     include: _include,
@@ -342,7 +407,7 @@ export async function syncTsconfigs(startDirectory = process.cwd()): Promise<{ w
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
     extends: toRelativePath(workspaceRoot, baseTsconfigPath),
-    compilerOptions: { noEmit: true },
+    compilerOptions: { noEmit: true, outDir: DEFAULT_OUTPUT_FOLDER },
     files: [],
     references: rootReferences
   });

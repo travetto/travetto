@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { CliModuleUtil } from '@travetto/cli';
-import { type IndexedModule, type Package, PackageUtil } from '@travetto/manifest';
+import { type IndexedModule, ManifestExtensionUtil, ManifestModuleUtil, type Package, PackageUtil } from '@travetto/manifest';
 import { ExecUtil, type ExecutionResult, JSONUtil, Runtime } from '@travetto/runtime';
 
 export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor' | 'preminor' | 'prepatch';
@@ -153,15 +153,14 @@ export class PackageManager {
     const packedSet = new Set(packedFiles);
     const errors: string[] = [];
 
-    const jsFiles = packedFiles.filter(file => file.startsWith('dist/') && file.endsWith('.js'));
+    const jsFiles = packedFiles.filter(file => file.startsWith('dist/') && ManifestModuleUtil.getFileType(file) === 'js');
     if (jsFiles.length === 0) {
       errors.push('Missing compiled dist/*.js files');
     }
 
     for (const jsFile of jsFiles) {
-      const basePath = jsFile.slice(0, -3);
-      const declarationFile = `${basePath}.d.ts`;
-      const sourceMapFile = `${basePath}.js.map`;
+      const declarationFile = ManifestExtensionUtil.withExtension(jsFile, 'types');
+      const sourceMapFile = ManifestExtensionUtil.withExtension(jsFile, 'outputMap');
       if (!packedSet.has(declarationFile)) {
         errors.push(`Missing declaration file ${declarationFile}`);
       }
@@ -179,7 +178,11 @@ export class PackageManager {
       }
     }
 
-    const forbiddenFiles = packedFiles.filter(file => file.startsWith('src/') || file.startsWith('test/') || file.endsWith('.d.ts.map'));
+    const forbiddenFiles = packedFiles.filter(file => {
+      const folder = ManifestModuleUtil.getFolderKeyOptional(file);
+      const metadata = ManifestExtensionUtil.getExtensionMetadata(file);
+      return folder === 'src' || folder === 'test' || folder === 'test/fixtures' || !!(metadata?.isTypes && metadata.isMap);
+    });
     if (forbiddenFiles.length > 0) {
       errors.push(`Contains forbidden files: ${forbiddenFiles.slice(0, 5).join(', ')}`);
     }

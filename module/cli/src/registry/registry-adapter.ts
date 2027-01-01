@@ -1,14 +1,16 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 
+import { ManifestExtensionUtil, path } from '@travetto/manifest';
 import { type Class, classConstruct, type RegistryAdapter } from '@travetto/runtime';
 import { type SchemaFieldConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import { CliParseUtil, ENV_PREFIX, isBoolFlag } from '../parse.ts';
 import type { CliCommandConfig, CliCommandShape } from '../types.ts';
 
-const CLI_FILE_REGEX = /\/cli[.](?<name>.{0,100}?)([.][jt]sx?)?$/;
-
-const getName = (name: string): string => (name.match(CLI_FILE_REGEX)?.groups?.name ?? name).replaceAll('_', ':');
+export const getCommandName = (name: string): string => {
+  const base = ManifestExtensionUtil.withExtension(path.basename(name), 'none');
+  return (base.startsWith('cli.') ? base.slice(4) : name).replaceAll('_', ':');
+};
 const stripDashes = (flag?: string): string | undefined => flag?.replace(/^-+/, '');
 
 function combineClasses(base: CliCommandConfig, ...configs: Partial<CliCommandConfig>[]): CliCommandConfig {
@@ -30,7 +32,7 @@ export class CliCommandRegistryAdapter implements RegistryAdapter<CliCommandConf
   }
 
   finalize(parent?: CliCommandConfig): void {
-    this.#config.name ||= getName(SchemaRegistryIndex.resolveImport(this.#cls));
+    this.#config.name ||= getCommandName(SchemaRegistryIndex.resolveImport(this.#cls));
     // Add help command
     const schema = SchemaRegistryIndex.getConfig(this.#cls);
     const used = new Set(

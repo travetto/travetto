@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 
 import { getManifestContext } from './context.ts';
+import { ManifestExtensionUtil } from './extension.ts';
 import { ManifestModuleUtil } from './module.ts';
 import { PackageUtil } from './package.ts';
 import { path } from './path.ts';
@@ -79,7 +80,7 @@ export class ManifestIndex {
       const moduleImport = `${module.name}/${file}`;
       let id = `${module.name}:${file}`;
       if (isSource) {
-        id = ManifestModuleUtil.withoutSourceExtension(id);
+        id = ManifestExtensionUtil.withExtension(id, 'none');
       }
 
       return { id, type, sourceFilePath, outputFilePath, import: moduleImport, role, moduleFile: file, module: module.name };
@@ -115,8 +116,10 @@ export class ManifestIndex {
           this.#outputToEntry.set(entry.outputFilePath, entry);
           this.#sourceToEntry.set(entry.sourceFilePath, entry);
           this.#importToEntry.set(entry.import, entry);
-          this.#importToEntry.set(ManifestModuleUtil.withoutSourceExtension(entry.import), entry);
-          this.#importToEntry.set(ManifestModuleUtil.withOutputExtension(entry.import), entry);
+          if (entry.type === 'ts' || entry.type === 'js') {
+            this.#importToEntry.set(ManifestExtensionUtil.withExtension(entry.import, 'none'), entry);
+            this.#importToEntry.set(ManifestExtensionUtil.withExtension(entry.import, 'output'), entry);
+          }
         }
       }
     }
@@ -202,7 +205,7 @@ export class ManifestIndex {
    */
   getFromImport(imp: string): IndexedFile | undefined {
     // Strip ext
-    imp = ManifestModuleUtil.withoutSourceExtension(imp);
+    imp = ManifestExtensionUtil.withExtension(imp, 'none');
     return this.#importToEntry.get(imp);
   }
 
@@ -305,35 +308,6 @@ export class ManifestIndex {
   getSourceFile(importFile: string | [string, string]): string {
     importFile = Array.isArray(importFile) ? importFile.join('/') : importFile;
     return this.getFromImport(importFile)?.sourceFilePath ?? importFile;
-  }
-
-  /**
-   * Group by lineage, data can be duplicated
-   */
-  groupByLineage<T extends { action: string }>(items: { item: T; module: string }[]): Map<string, T[]> {
-    const itemsByModule = new Map<string, T[]>();
-    for (const event of items) {
-      const moduleSet = new Set(this.getDependentModules(event.module, 'parents').map(module => module.name));
-      moduleSet.add(this.manifest.workspace.name);
-      for (const moduleName of moduleSet) {
-        itemsByModule.getOrInsert(moduleName, []).push(event.item);
-      }
-    }
-    return itemsByModule;
-  }
-
-  /**
-   * Resolve child manifest relative to current manifest, building if missing on disk
-   */
-  async resolveDependentManifest(moduleName: string): Promise<ManifestRoot> {
-    const moduleRoot = this.getManifestModule(moduleName)!.sourceFolder;
-    const moduleContext = ManifestUtil.getModuleContext(this.manifest, moduleRoot);
-    const manifestLocation = ManifestUtil.getManifestLocation(moduleContext, moduleName);
-    try {
-      return ManifestUtil.readManifestSync(manifestLocation);
-    } catch {
-      return ManifestUtil.buildManifest(moduleContext);
-    }
   }
 
   /**

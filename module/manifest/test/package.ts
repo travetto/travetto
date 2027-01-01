@@ -137,9 +137,9 @@ class PackageResolutionTests {
         path.join(otherDirectory, 'package.json'),
         JSON.stringify({ name: '@scope/web', version: '1.0.0', type: 'module' })
       );
-      await fs.promises.mkdir(path.join(workspaceRoot, '.trv', 'output'), { recursive: true });
+      await fs.promises.mkdir(path.join(workspaceRoot, '.trv'), { recursive: true });
       await fs.promises.writeFile(
-        path.join(workspaceRoot, '.trv', 'output', 'workspaces.json'),
+        path.join(workspaceRoot, '.trv', 'workspaces.json'),
         JSON.stringify([
           { name: '@scope/alpha', path: packageDirectory },
           { name: '@scope/web', path: otherDirectory }

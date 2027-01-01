@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 
-import type { IndexedFile } from '@travetto/manifest';
+import { type IndexedFile, ManifestModuleUtil } from '@travetto/manifest';
 import { Env, ExecUtil, JSONUtil, Runtime, RuntimeIndex, TimeUtil, Util, Registry } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 import { WorkPool } from '@travetto/worker';
@@ -63,7 +63,12 @@ export class RunUtil {
    * Determine if a given entry is a valid test entry
    */
   static async isTestEntry(entry?: IndexedFile): Promise<boolean> {
-    if (!entry || entry.role !== 'test' || !entry.moduleFile.startsWith('test/') || !SOURCE_TYPES.has(entry.type)) {
+    if (
+      !entry ||
+      entry.role !== 'test' ||
+      ManifestModuleUtil.getFolderKeyOptional(entry.moduleFile) !== 'test' ||
+      !SOURCE_TYPES.has(entry.type)
+    ) {
       return false;
     }
     return this.isTestFile(entry.sourceFilePath);

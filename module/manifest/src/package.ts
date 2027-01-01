@@ -2,10 +2,17 @@ import { execSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
+import { DEFAULT_OUTPUT_FOLDER } from './context.ts';
 import { ManifestFileUtil } from './file.ts';
 import { path } from './path.ts';
 import type { ManifestContext } from './types/context.ts';
 import { PACKAGE_MANAGERS, type Package, PackagePathSymbol, type PackageWorkspaceEntry } from './types/package.ts';
+
+type TsconfigData = {
+  path: string;
+  compilerOptions?: { outDir?: string; [key: string]: unknown };
+  [key: string]: unknown;
+};
 
 /**
  * Utilities for querying, traversing and reading package.json files.
@@ -14,6 +21,67 @@ export class PackageUtil {
   static #resolvers: Record<string, (imp: string) => string> = {};
   static #cache: Record<string, Package> = {};
   static #workspaces: Record<string, PackageWorkspaceEntry[]> = {};
+  static #tsconfigs: Record<string, TsconfigData | null> = {};
+
+  /**
+   * Locate, parse, and cache the nearest tsconfig.json for a file or directory (stopping at package.json)
+   */
+  static findTsconfigForFile(file: string): TsconfigData | undefined {
+    const posixFile = path.toPosix(file);
+    if (posixFile.includes('/node_modules/')) {
+      return undefined;
+    }
+    const start = statSync(posixFile, { throwIfNoEntry: false })?.isDirectory() ? posixFile : path.dirname(posixFile);
+    const key = path.toPosix(start);
+    if (key in this.#tsconfigs) {
+      return this.#tsconfigs[key] ?? undefined;
+    }
+    const visited: string[] = [];
+    let current = key;
+    let found: TsconfigData | null = null;
+    while (true) {
+      if (current in this.#tsconfigs) {
+        found = this.#tsconfigs[current];
+        break;
+      }
+      visited.push(current);
+      const tsconfigFile = path.resolve(current, 'tsconfig.json');
+      if (existsSync(tsconfigFile)) {
+        try {
+          const parsed = ManifestFileUtil.readAsJsonSync<Record<string, unknown>>(tsconfigFile);
+          found = { ...parsed, path: tsconfigFile };
+        } catch {
+          // Return undefined if tsconfig.json cannot be parsed
+        }
+        break;
+      }
+      if (existsSync(path.resolve(current, 'package.json'))) {
+        break;
+      }
+      const parent = path.dirname(current);
+      if (parent === current) {
+        break;
+      }
+      current = parent;
+    }
+    for (const directory of visited) {
+      this.#tsconfigs[directory] = found;
+    }
+    return found ?? undefined;
+  }
+
+  /**
+   * Resolve the module-relative output folder for a file or directory from its nearest tsconfig.json
+   */
+  static getOutputFolderForFile(file: string): string {
+    const tsconfig = this.findTsconfigForFile(file);
+    const rawOutDir = tsconfig?.compilerOptions?.outDir;
+    if (!tsconfig || !rawOutDir) {
+      return DEFAULT_OUTPUT_FOLDER;
+    }
+    const baseDirectory = path.dirname(tsconfig.path);
+    return path.toPosix(path.relative(baseDirectory, path.resolve(baseDirectory, rawOutDir))) || DEFAULT_OUTPUT_FOLDER;
+  }
 
   /**
    * Resolve import given a manifest context
@@ -96,6 +164,7 @@ export class PackageUtil {
     this.#resolvers = {};
     this.#cache = {};
     this.#workspaces = {};
+    this.#tsconfigs = {};
   }
 
   static #readCachedWorkspaces(ctx: Pick<ManifestContext, 'workspace'>): PackageWorkspaceEntry[] | undefined {
@@ -126,6 +195,8 @@ export class PackageUtil {
     let args: string[];
     switch (ctx.workspace.manager) {
       case 'yarn':
+        args = ['workspaces', 'list', '--json'];
+        break;
       case 'npm':
         args = ['query', '.workspace'];
         break;
@@ -140,11 +211,16 @@ export class PackageUtil {
       encoding: 'utf8',
       env,
       stdio: ['pipe', 'pipe']
-    });
-    const out: PackageWorkspaceEntry[] = JSON.parse(text.trim());
+    }).trim();
+
+    const raw = text.includes('\n{') ? `[${text.replace(/(\r?\n)+/g, ',')}]` : text;
+    type WorkspaceEntry = { name: string; path?: string; location?: string };
+    const out: Partial<WorkspaceEntry>[] | Partial<WorkspaceEntry>[][] = [JSON.parse(raw)];
     return out
-      .map(item => ({ name: item.name, path: path.resolve(item.path) }))
-      .filter(item => !!item.name && item.path !== ctx.workspace.path);
+      .flat()
+      .filter((item): item is WorkspaceEntry => !!item.name && !!(item.path ?? item.location))
+      .map(item => ({ name: item.name, path: path.resolve(ctx.workspace.path, (item.path ?? item.location)!) }))
+      .filter(item => item.path !== ctx.workspace.path);
   }
 
   /**

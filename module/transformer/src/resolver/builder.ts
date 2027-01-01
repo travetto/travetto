@@ -1,7 +1,7 @@
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
-import { ManifestModuleUtil, path } from '@travetto/manifest';
+import { ManifestExtensionUtil, path } from '@travetto/manifest';
 
 import { type TemplateLiteralPart, transformCast } from '../types/shared.ts';
 import { CoreUtil } from '../util/core.ts';
@@ -148,7 +148,7 @@ export function TypeCategorize({ resolver, checker, type }: Pick<BuildContext, '
     try {
       const source = DeclarationUtil.getPrimaryDeclarationNode(type).getSourceFile();
       const sourceFile = source.fileName;
-      if (sourceFile && ManifestModuleUtil.TYPINGS_EXT_REGEX.test(sourceFile) && !resolver.isKnownFile(sourceFile)) {
+      if (sourceFile && ManifestExtensionUtil.isTypingsFile(sourceFile) && !resolver.isKnownFile(sourceFile)) {
         return { category: 'foreign', type };
       }
     } catch {}
@@ -173,7 +173,7 @@ export function TypeCategorize({ resolver, checker, type }: Pick<BuildContext, '
     const sourceFile = source.fileName;
     if (resolver.isDefaultLibrary(source)) {
       return { category: 'literal', type };
-    } else if (sourceFile && ManifestModuleUtil.TYPINGS_EXT_REGEX.test(sourceFile) && !resolver.isKnownFile(sourceFile)) {
+    } else if (sourceFile && ManifestExtensionUtil.isTypingsFile(sourceFile) && !resolver.isKnownFile(sourceFile)) {
       return { category: 'foreign', type: resolvedType };
     } else if (!DeclarationUtil.isClassType(resolvedType)) {
       // Not a real type

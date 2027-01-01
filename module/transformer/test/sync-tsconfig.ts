@@ -82,7 +82,7 @@ class RepoSyncTsconfigTests {
       };
       assert.deepStrictEqual(solutionTsconfig, {
         extends: './node_modules/@travetto/transformer/tsconfig.trv.json',
-        compilerOptions: { noEmit: true },
+        compilerOptions: { noEmit: true, outDir: 'dist' },
         files: [],
         references: [{ path: './apps/demo' }, { path: './packages/app-lib' }, { path: './packages/core' }]
       });
@@ -224,7 +224,8 @@ class RepoSyncTsconfigTests {
         extends: string;
       };
       assert.deepStrictEqual(generated, {
-        extends: '@travetto/transformer/tsconfig.trv.json'
+        extends: '@travetto/transformer/tsconfig.trv.json',
+        compilerOptions: { outDir: 'dist' }
       });
 
       await writeJson(path.join(fixtureRoot, 'tsconfig.json'), {
@@ -234,12 +235,13 @@ class RepoSyncTsconfigTests {
 
       const secondResult = await syncTsconfigs(fixtureRoot);
       assert.strictEqual(secondResult.total, 1);
-      assert.strictEqual(secondResult.written.length, 0);
+      assert.deepStrictEqual(secondResult.written, ['tsconfig.json']);
 
       const preserved = JSON.parse(await fs.readFile(path.join(fixtureRoot, 'tsconfig.json'), 'utf8')) as {
-        compilerOptions?: { strict?: boolean };
+        compilerOptions?: { strict?: boolean; outDir?: string };
       };
       assert.strictEqual(preserved.compilerOptions?.strict, false);
+      assert.strictEqual(preserved.compilerOptions?.outDir, 'dist');
     } finally {
       if (originalModule === undefined) {
         delete process.env.TRV_MODULE;

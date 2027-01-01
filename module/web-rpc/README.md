@@ -70,7 +70,7 @@ You can manually invoke the client generation, but once configured, it will run 
 
 **Code: Example API Factory**
 ```typescript
-import { clientFactory } from './rpc';
+import { clientFactory } from './rpc.js';
 import type { DraftController } from '../dist/src/controller.js';
 
 export const factory = clientFactory<{

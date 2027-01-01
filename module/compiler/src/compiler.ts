@@ -60,32 +60,29 @@ export class Compiler {
   }
 
   /**
+   * Clear compiler outputs and caches
+   */
+  static async clean(context: ManifestContext): Promise<void> {
+    try {
+      await CompilerUtil.clearCaches(context, true);
+    } finally {
+      CompilerProgram.closeApi();
+    }
+  }
+
+  /**
    * Run compiler as a main entry point
    */
   static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
-    const baseContext = ManifestUtil.getWorkspaceContext(getManifestContext());
+    const context = ManifestUtil.getWorkspaceContext(getManifestContext());
 
     let cachedConfig: ReturnType<typeof CompilerProgram.readWorkspaceConfig> | undefined;
-    const loadWorkspaceConfig = (): { context: ManifestContext; watchOptions: CompilerWatchOptions } => {
-      const parsedConfig = cachedConfig ?? CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
-      cachedConfig = undefined;
-      return {
-        context: {
-          ...baseContext,
-          build: {
-            ...baseContext.build,
-            outputFolder: parsedConfig.outputFolder
-          }
-        },
-        watchOptions: parsedConfig.watchOptions
-      };
-    };
-
     try {
-      cachedConfig = CompilerProgram.readWorkspaceConfig(baseContext.workspace.path, baseContext.build.outputFolder);
+      cachedConfig = CompilerProgram.readWorkspaceConfig(context.workspace.path);
     } catch (error) {
+      CompilerProgram.closeApi();
       const message = error instanceof Error ? error.message : `${error}`;
       console.error!(message);
       process.exitCode = 1;
@@ -93,26 +90,21 @@ export class Compiler {
     }
 
     if (options.clean) {
-      const cleanContext: ManifestContext = {
-        ...baseContext,
-        build: {
-          ...baseContext.build,
-          outputFolder: cachedConfig.outputFolder
-        }
-      };
-      await CompilerUtil.clearCaches(cleanContext, true);
+      await CompilerUtil.clearCaches(context, true);
     }
 
     const watcherResetTimestamps: number[] = [];
 
     while (true) {
       try {
-        const { context, watchOptions } = loadWorkspaceConfig();
-        const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path, context.build.outputFolder);
+        const watchOptions = (cachedConfig ?? CompilerProgram.readWorkspaceConfig(context.workspace.path)).watchOptions;
+        cachedConfig = undefined;
+        const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path);
         const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(entries);
-        const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit, context.build.outputFolder);
+        const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit);
         return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
       } catch (error) {
+        CompilerProgram.closeApi();
         if (error instanceof CompilerReset && watch) {
           if (Compiler.isDroppedEventsError(error.cause) && !Compiler.recordWatcherReset(watcherResetTimestamps)) {
             console.error!('Too many file watcher resets in a short window; shutting down', error.message);
@@ -216,30 +208,6 @@ export class Compiler {
     process.removeListener('SIGTERM', this.#sigtermHandler);
     this.#state.dispose();
     this.#shutdownController.abort();
-  }
-
-  /**
-   * Log compilation statistics
-   */
-  logStatistics(metrics: CompileEmitEvent[]): void {
-    const durations = metrics.map(event => event.duration);
-    const total = durations.reduce((a, b) => a + b, 0);
-    const average = total / durations.length;
-    const sorted = [...durations].sort((a, b) => a - b);
-    const median = sorted[Math.trunc(sorted.length / 2)];
-
-    const slowest = [...metrics]
-      .sort((a, b) => b.duration - a.duration)
-      .slice(0, 5)
-      .map(event => ({ file: event.file, duration: event.duration }));
-
-    debug('Compilation Statistics', {
-      files: metrics.length,
-      totalTime: total,
-      averageTime: Math.round(average),
-      medianTime: median,
-      slowest
-    });
   }
 
   /**
@@ -371,13 +339,14 @@ export class Compiler {
         }
       }
 
-      const metrics: CompileEmitEvent[] = [];
-      const isCompilerChanged = createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
+      const isCompilerChanged =
+        createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath)) ||
+        deleteEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
       const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
-        for await (const event of this.emit(changedFiles)) {
-          metrics.push(event);
+        for await (const _ of this.emit(changedFiles)) {
+          // Consume stream
         }
         if (this.#shutdownSignal.aborted) {
           debug('Compilation aborted');
@@ -388,8 +357,9 @@ export class Compiler {
         }
       }
 
-      if (metrics.length) {
-        this.logStatistics(metrics);
+      if (!isCompilerChanged && deleteEvents.length && !this.#shutdownSignal.aborted) {
+        const diagnostics = await this.#state.checkAllFiles();
+        this.#writeDiagnostics(diagnostics);
       }
     }
 

@@ -2,7 +2,7 @@
 <!-- Please modify https://github.com/travetto/travetto/tree/main/module/manifest/DOC.tsx and execute "pnpm trv doc" to rebuild -->
 # Manifest
 
-## Support for project indexing, manifesting, along with file watching
+## Support for project indexing and manifesting
 
 **Install: @travetto/manifest**
 ```bash
@@ -13,7 +13,6 @@ pnpm add @travetto/manifest
 
 This module aims to be the boundary between the file system and the code. The module provides:
    *  Project Manifesting
-   *  Class and Function Metadata
    *  Runtime Indexing
    *  Path Normalization
 
@@ -52,14 +51,13 @@ By default, all internal paths within the framework use POSIX forward slashes (`
     "manager": "pnpm"
   },
   "build": {
-    "outputFolder": "dist",
     "toolFolder": ".trv/tool"
   },
   "main": {
     "name": "@travetto/manifest",
     "folder": "module/manifest",
     "version": "x.x.x",
-    "description": "Support for project indexing, manifesting, along with file watching"
+    "description": "Support for project indexing and manifesting"
   },
   "modules": {
     "@travetto/manifest": {
@@ -98,6 +96,7 @@ By default, all internal paths within the framework use POSIX forward slashes (`
         "src": [
           [ "src/context.ts", "ts" ],
           [ "src/dependencies.ts", "ts" ],
+          [ "src/extension.ts", "ts" ],
           [ "src/file.ts", "ts" ],
           [ "src/manifest-index.ts", "ts" ],
           [ "src/module.ts", "ts" ],
@@ -128,7 +127,6 @@ The context contains:
    *  Which package manager is in use [Npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)/[Yarn](https://yarnpkg.com)/[Pnpm](https://pnpm.io/)
    *  The main module version
    *  The main module description
-   *  The framework version (based on @travetto/manifest)
 
 ### Modules
 The modules represent all of the [Travetto](https://travetto.dev)-aware dependencies (including dev dependencies) used for compiling, testing and executing. A production-only version is produced when packaging the final output. Each module contains:
@@ -139,7 +137,7 @@ The modules represent all of the [Travetto](https://travetto.dev)-aware dependen
    *  The path to the source folder, relative to the workspace root
    *  The path to the compiled output folder (default `dist/`)
    *  The list of all files
-   *  The profiles a module applies to. Values are std, test, compile, doc. Any empty value implies std
+   *  The profiles a module applies to. Values are std, test, doc, compile, build. Any empty value implies std
    *  Parent modules that imported this module
 
 ### Module Files

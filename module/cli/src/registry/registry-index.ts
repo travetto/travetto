@@ -1,3 +1,4 @@
+import { path } from '@travetto/manifest';
 import {
   type Any,
   type Class,
@@ -14,10 +15,7 @@ import {
 import { type SchemaClassConfig, SchemaRegistryIndex } from '@travetto/schema';
 
 import type { CliCommandConfig, CliCommandShape, PreMainHandler } from '../types.ts';
-import { CliCommandRegistryAdapter } from './registry-adapter.ts';
-
-const CLI_FILE_REGEX = /\/cli[.](?<name>.{0,100}?)([.][jt]sx?)?$/;
-const getName = (field: string): string => (field.match(CLI_FILE_REGEX)?.groups?.name ?? field).replaceAll('_', ':');
+import { CliCommandRegistryAdapter, getCommandName } from './registry-adapter.ts';
 
 type CliCommandLoadResult = { command: string; config: CliCommandConfig; instance: CliCommandShape; schema: SchemaClassConfig };
 
@@ -62,9 +60,9 @@ export class CliCommandRegistryIndex implements RegistryIndex {
         module: module =>
           (!Runtime.production || module.production) && (!isMonoRoot || !module.internal || module.name === Runtime.main.name),
         folder: folder => folder === 'support',
-        file: file => file.role === 'std' && CLI_FILE_REGEX.test(file.moduleFile)
+        file: file => file.role === 'std' && (file.type === 'ts' || file.type === 'js') && path.basename(file.moduleFile).startsWith('cli.')
       })) {
-        all.set(getName(entry.moduleFile), entry.import);
+        all.set(getCommandName(entry.moduleFile), entry.import);
       }
       this.#fileMapping = all;
     }

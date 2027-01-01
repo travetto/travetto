@@ -46,8 +46,7 @@ export const text = async () => {
       <ul>
         <li>Integration with the {d.module('@travetto/transformer')} module, allowing for rich, type-aware transformations</li>
         <li>
-          Automatic conversion to either {d.library('EcmascriptModule')} or {d.library('CommonJS')} based on the {d.library('PackageJson')}{' '}
-          {d.field('type')} value
+          Targets {d.library('EcmascriptModule')} output (non-ESM {d.library('PackageJson')} configurations are rejected)
         </li>
         <li>
           Enforces {d.input('verbatimModuleSyntax')} via {d.path('tsconfig.trv.json')} so type-only imports are cleanly handled by{' '}
@@ -89,16 +88,17 @@ export const text = async () => {
       <c.Section title="Compilation Architecture">
         The compiler will move through the following phases on a given compilation execution:
         <ul>
-          <li>{d.method('Build Manifest')} - Produces the manifest for the given execution</li>
+          <li>
+            {d.method('Discover Workspace Entries')} - Parses workspace {d.path('tsconfig.json')} and project references
+          </li>
+          <li>
+            {d.method('Compute Startup Delta')} - Compares tracked source entries against emitted outputs on disk (bypassed on{' '}
+            {d.input('--noEmit')})
+          </li>
           <li>{d.method('Load Transformers')} - Loads the framework's built-in transformers</li>
           <li>
-            {d.method('Compute Startup Delta')} - Compares the output file system with the manifest to determine what needs to be compiled
-            (bypassed on {d.input('--noEmit')})
-          </li>
-          <li>{d.method('Clear Output if Needed')} - When the compiler source or transformers change, invalidate the entire output</li>
-          <li>
-            {d.method('Persist Manifest(s)')} - Ensures the manifest is available for runtime execution. Multiple will be written if in a
-            monorepo
+            {d.method('Full Rebuild on Compiler Change')} - When compiler, manifest, or transformer source files change, recompiles the full
+            workspace
           </li>
           <li>
             {d.method('Invoke Compiler')} - Runs the {d.library('Typescript')} compiler with the aforementioned enhancements

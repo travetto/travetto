@@ -6,7 +6,7 @@ import { BaseWatcher } from './base.ts';
 import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
 import { coalesceChange, coalesceParcelEvents, findOwningModule } from './util.ts';
 
-const OUTPUT_IGNORES = ['node_modules', '.git', '**/node_modules/**', '**/.git/**'];
+const OUTPUT_IGNORES = ['node_modules', '.*/**', '**/node_modules/**', '**/.*/**'];
 
 /**
  * Watches compiled workspace outputs (<pkg>/dist) with a sliding debounce
@@ -41,7 +41,7 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   }
 
   #resolveOutputEvent(file: string, action: ChangeEventType): OutputChangeEvent | undefined {
-    if (!file.endsWith(ManifestModuleUtil.OUTPUT_EXT)) {
+    if (ManifestModuleUtil.getFileType(file) !== 'js') {
       return undefined;
     }
 
