@@ -9,7 +9,7 @@
     "travetto",
     "typescript"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
@@ -41,21 +41,19 @@
     "./*.js": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
-    },
-    "./*.tsx": {
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
     }
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@travetto/di": "workspace:^",
     "@travetto/model": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@travetto/di": "workspace:^"
   },
   "peerDependencies": {
     "@travetto/doc": "workspace:^",

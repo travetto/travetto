@@ -9,7 +9,7 @@
     "travetto",
     "typescript"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
@@ -54,13 +54,9 @@
     "tslib": "catalog:"
   },
   "peerDependencies": {
-    "@travetto/cli": "workspace:^",
     "@travetto/test": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@travetto/cli": {
-      "optional": true
-    },
     "@travetto/test": {
       "optional": true
     }

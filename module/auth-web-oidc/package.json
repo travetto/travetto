@@ -1,7 +1,6 @@
 {
   "name": "@travetto/auth-web-oidc",
   "version": "9.0.0-rc.4",
-  "private": false,
   "description": "OpenID Connect web authentication integration for the Travetto framework using openid-client v6",
   "keywords": [
     "authentication",
@@ -12,7 +11,7 @@
     "typescript",
     "web"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
@@ -50,7 +49,6 @@
   },
   "dependencies": {
     "@travetto/auth": "workspace:^",
-    "@travetto/auth-web": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/web": "workspace:^",
     "openid-client": "^6.9.1",

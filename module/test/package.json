@@ -10,7 +10,7 @@
     "typescript",
     "unit-testing"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
@@ -58,14 +58,10 @@
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",
-    "@travetto/transformer": "workspace:^",
     "@travetto/watch": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@travetto/cli": {
-      "optional": true
-    },
-    "@travetto/transformer": {
       "optional": true
     },
     "@travetto/watch": {
