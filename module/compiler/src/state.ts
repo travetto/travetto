@@ -71,10 +71,6 @@ export class CompilerState {
     return this;
   }
 
-  async initializeTypescript(): Promise<void> {
-    await this.#tsProgram.initialize();
-  }
-
   dispose(): void {
     this.#tsProgram.dispose();
   }

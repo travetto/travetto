@@ -11,10 +11,12 @@ const target = needsBootstrap ? new URL('support/invoke.ts', packageRoot) : dist
 
 if (needsBootstrap || (isWatch && isWorkspaceCompiler)) {
   const hooksUrl = new URL('../transformer/bin/workspace-hooks.js', packageRoot);
-  const { registerWorkspaceHooks } = (await import(hooksUrl.href)) as {
-    registerWorkspaceHooks: (modulesRoot: string) => void;
-  };
-  registerWorkspaceHooks(fileURLToPath(new URL('..', packageRoot)));
+  if (existsSync(hooksUrl)) {
+    const { registerWorkspaceHooks } = (await import(hooksUrl.href)) as {
+      registerWorkspaceHooks: (modulesRoot: string) => void;
+    };
+    registerWorkspaceHooks(fileURLToPath(new URL('..', packageRoot)));
+  }
 }
 
 const { invoke } = await import(target.href);

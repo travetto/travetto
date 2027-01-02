@@ -10,7 +10,6 @@ import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
 import { CompilerState } from './state.ts';
 import {
-  type CompileEmitEvent,
   type CompilerDiagnosticItem,
   CompilerReset,
   type CompilerWatchEvent,
@@ -64,7 +63,7 @@ export class Compiler {
    */
   static async clean(context: ManifestContext): Promise<void> {
     try {
-      await CompilerUtil.clearCaches(context, true);
+      await CompilerUtil.clearCaches(context);
     } finally {
       CompilerProgram.closeApi();
     }
@@ -73,7 +72,7 @@ export class Compiler {
   /**
    * Run compiler as a main entry point
    */
-  static async main(options: { watch?: boolean; clean?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
+  static async main(options: { watch?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
     const context = ManifestUtil.getWorkspaceContext(getManifestContext());
@@ -87,10 +86,6 @@ export class Compiler {
       console.error!(message);
       process.exitCode = 1;
       return false;
-    }
-
-    if (options.clean) {
-      await CompilerUtil.clearCaches(context, true);
     }
 
     const watcherResetTimestamps: number[] = [];
@@ -211,28 +206,20 @@ export class Compiler {
   }
 
   /**
-   * Emit all files as a stream
+   * Emit all files
    */
-  async *emit(files: string[]): AsyncIterable<CompileEmitEvent> {
-    let index = 0;
-
+  async emit(files: string[]): Promise<void> {
     for await (const result of this.#state.compileAffectedFiles(files)) {
-      const nodeModuleSeparator = 'node_modules/';
-      const nodeModuleIndex = result.sourceFilePath.lastIndexOf(nodeModuleSeparator);
-      const importName =
-        nodeModuleIndex >= 0 ? result.sourceFilePath.substring(nodeModuleIndex + nodeModuleSeparator.length) : result.sourceFilePath;
-
       if (result.diagnostics.length) {
         this.#writeDiagnostics(result.diagnostics);
       }
 
-      yield { file: importName, sourceFilePath: result.sourceFilePath, i: (index += 1), total: files.length, duration: result.duration };
       if (this.#shutdownSignal.aborted) {
         break;
       }
     }
 
-    debug(`Compiled ${index} files`);
+    debug(`Compiled ${files.length} files`);
   }
 
   #resolveWatchEvents(events: WorkspaceChangeEvent[]): CompilerWatchEvent[] {
@@ -345,9 +332,7 @@ export class Compiler {
       const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
-        for await (const _ of this.emit(changedFiles)) {
-          // Consume stream
-        }
+        await this.emit(changedFiles);
         if (this.#shutdownSignal.aborted) {
           debug('Compilation aborted');
         } else if (this.#state.hasErrors()) {

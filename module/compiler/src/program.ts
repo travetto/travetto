@@ -1,6 +1,8 @@
+import { existsSync } from 'node:fs';
+
 import * as tss from 'typescript/sync';
 
-import { PackageUtil, path } from '@travetto/manifest';
+import { path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
 import type { CompilerWatchOptions } from './types.ts';
@@ -91,11 +93,11 @@ export class CompilerProgram {
    * Throws error TS5057 if tsconfig.json does not exist.
    */
   static readWorkspaceConfig(workspacePath: string): ParsedWorkspaceConfig {
-    const tsconfig = PackageUtil.findTsconfigForFile(workspacePath);
-    if (!tsconfig || path.dirname(tsconfig.path) !== path.toPosix(workspacePath)) {
+    const tsconfigPath = path.resolve(workspacePath, 'tsconfig.json');
+    if (!existsSync(tsconfigPath)) {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
-    const parsed = this.getApi(workspacePath).parseConfigFile(tsconfig.path);
+    const parsed = this.getApi(workspacePath).parseConfigFile(tsconfigPath);
     return {
       options: parsed.options,
       watchOptions: this.extractWatchOptions(parsed.raw)
