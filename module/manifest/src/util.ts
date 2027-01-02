@@ -11,7 +11,7 @@ import type { ManifestModule, ManifestRoot } from './types/manifest.ts';
 import { PACKAGE_MANAGERS } from './types/package.ts';
 
 const MANIFEST_FILE = 'manifest.json';
-const EXTERNAL_CACHE_FILE = 'external-modules.json';
+const EXTERNAL_CACHE_FILE = 'manifest.external.json';
 
 type ExternalModulesCache = {
   mtime: number;
@@ -68,9 +68,16 @@ export class ManifestUtil {
     return { changed: true, files };
   }
 
+  static #getManifestFile(ctx: ManifestContext, module: string | undefined, file: string): string {
+    if (!module || module === ctx.workspace.name) {
+      return path.resolve(ctx.workspace.path, '.trv', file);
+    }
+    return path.resolve(ctx.workspace.path, '.trv', 'manifests', module, file);
+  }
+
   static async #writeExternalCache(ctx: ManifestContext, manifest: ManifestRoot, rootDependencyMtime: number): Promise<void> {
     const externalModules = Object.fromEntries(Object.entries(manifest.modules).filter(([, module]) => !module.workspace));
-    const cacheLocation = path.resolve(ctx.workspace.path, '.trv', EXTERNAL_CACHE_FILE);
+    const cacheLocation = this.#getManifestFile(ctx, ctx.main.name, EXTERNAL_CACHE_FILE);
     const payload: ExternalModulesCache = { mtime: rootDependencyMtime, modules: externalModules };
     await ManifestFileUtil.bufferedFileWrite(cacheLocation, JSON.stringify(payload));
   }
@@ -110,7 +117,7 @@ export class ManifestUtil {
             return existing;
           }
 
-          const cacheLocation = path.resolve(ctx.workspace.path, '.trv', EXTERNAL_CACHE_FILE);
+          const cacheLocation = this.#getManifestFile(ctx, ctx.main.name, EXTERNAL_CACHE_FILE);
           const externalCache =
             getMtime(cacheLocation) > 0 ? ManifestFileUtil.readAsJsonSync<ExternalModulesCache>(cacheLocation) : undefined;
           if (externalCache && externalCache.mtime >= rootDependencyMtime) {
@@ -151,10 +158,7 @@ export class ManifestUtil {
    * Produce a manifest location given a current context and a module name
    */
   static getManifestLocation(ctx: ManifestContext, module?: string): string {
-    if (!module || module === ctx.workspace.name) {
-      return path.resolve(ctx.workspace.path, '.trv', MANIFEST_FILE);
-    }
-    return path.resolve(ctx.workspace.path, '.trv', 'manifests', `${module}.json`);
+    return this.#getManifestFile(ctx, module, MANIFEST_FILE);
   }
 
   /**

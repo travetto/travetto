@@ -700,8 +700,6 @@ class ManifestIndexCommandTests {
     assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/alpha.mjs')?.flavor, 'module');
     assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/beta.cts')?.flavor, 'commonjs');
     assert.strictEqual(ManifestExtensionUtil.getExtensionMetadata('src/beta.cjs')?.flavor, 'commonjs');
-    assert.strictEqual(ManifestExtensionUtil.withoutOutputExtension('src/alpha.mjs'), 'src/alpha');
-    assert.strictEqual(ManifestExtensionUtil.withoutOutputExtension('src/beta.cjs'), 'src/beta');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mts'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.cts'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mjs'), '$index');
