@@ -20,9 +20,5 @@ declare module '@travetto/runtime' {
      * @default false
      */
     NO_COLOR: boolean;
-    /**
-     * Determines terminal color level
-     */
-    COLORTERM: string;
   }
 }

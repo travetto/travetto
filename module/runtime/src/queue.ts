@@ -6,15 +6,19 @@ export class AsyncQueue<X> implements AsyncIterator<X>, AsyncIterable<X> {
   #done = false;
   #error?: Error;
   #ready = Promise.withResolvers<void>();
+  #signal?: AbortSignal;
+  #onAbort = (): void => this.close();
 
   /**
    * Initial set of items
    */
   constructor(initial: Iterable<X> = [], signal?: AbortSignal) {
     this.#buffer.push(...initial);
-    signal?.addEventListener('abort', () => this.close());
+    this.#signal = signal;
     if (signal?.aborted) {
       this.close();
+    } else {
+      signal?.addEventListener('abort', this.#onAbort, { once: true });
     }
   }
 
@@ -58,6 +62,7 @@ export class AsyncQueue<X> implements AsyncIterator<X>, AsyncIterable<X> {
    * Close the iterator
    */
   close(): void {
+    this.#signal?.removeEventListener('abort', this.#onAbort);
     this.#done = true;
     this.#ready.resolve();
   }
@@ -66,6 +71,7 @@ export class AsyncQueue<X> implements AsyncIterator<X>, AsyncIterable<X> {
    * Throw an error from the queue, rejecting and terminating immediately
    */
   async throw(error?: Error): Promise<IteratorResult<X>> {
+    this.#signal?.removeEventListener('abort', this.#onAbort);
     this.#done = true;
     this.#error = error;
     this.#ready.resolve();
