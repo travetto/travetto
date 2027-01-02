@@ -40,38 +40,40 @@ export class CompilerUtil {
     const api = CompilerProgram.getApi(workspacePath);
     const seen = new Map<string, CompilerSourceEntry>();
     const rootConfig = path.resolve(workspacePath, 'tsconfig.json');
-    const configFiles: string[] = [];
+    const parsedConfigs = new Map<string, ReturnType<tss.API['parseConfigFile']>>();
+    const resolveReferenceConfig = (referencePath: string): string => {
+      const target = path.resolve(referencePath);
+      return path.toPosix(target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json'));
+    };
+
+    const visit = (configFile: string): void => {
+      const normalized = path.toPosix(path.resolve(configFile));
+      if (parsedConfigs.has(normalized) || !existsSync(normalized)) {
+        return;
+      }
+      const parsed = api.parseConfigFile(normalized);
+      parsedConfigs.set(normalized, parsed);
+      for (const reference of parsed.projectReferences ?? []) {
+        visit(resolveReferenceConfig(reference.path));
+      }
+    };
 
     if (existsSync(rootConfig)) {
       const parsedRoot = api.parseConfigFile(rootConfig);
       if (parsedRoot.projectReferences?.length) {
-        for (const reference of parsedRoot.projectReferences) {
-          const target = path.resolve(reference.path);
-          const candidate = target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json');
-          if (existsSync(candidate)) {
-            configFiles.push(candidate);
-          }
-        }
+        parsedRoot.projectReferences.forEach(reference => visit(resolveReferenceConfig(reference.path)));
       } else {
-        configFiles.push(rootConfig);
+        parsedConfigs.set(path.toPosix(rootConfig), parsedRoot);
       }
     }
 
-    const parsedConfigs = new Map<string, ReturnType<tss.API['parseConfigFile']>>();
     const getReferences = (configFile: string): string[] => {
       const parsed = parsedConfigs.get(configFile);
       if (!parsed) {
         return [];
       }
-      return (parsed.projectReferences ?? []).map(reference => {
-        const target = path.resolve(reference.path);
-        return path.toPosix(target.endsWith('.json') ? target : path.resolve(target, 'tsconfig.json'));
-      });
+      return (parsed.projectReferences ?? []).map(reference => resolveReferenceConfig(reference.path));
     };
-
-    for (const configFile of configFiles) {
-      parsedConfigs.set(path.toPosix(configFile), api.parseConfigFile(configFile));
-    }
 
     const depths = new Map<string, number>();
     const visiting = new Set<string>();
