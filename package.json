@@ -38,7 +38,8 @@
     "@types/prismjs": "^1.26.6",
     "marked": "^18.4.5",
     "prismjs": "^1.30.0",
-    "tslib": "catalog:"
+    "tslib": "catalog:",
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "debug": "4.4.3",

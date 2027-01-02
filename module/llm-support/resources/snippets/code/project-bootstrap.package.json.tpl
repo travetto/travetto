@@ -18,6 +18,7 @@
     "@travetto/cli": "^9.0.0",
     "@travetto/compiler": "^9.0.0",
     "@travetto/transformer": "^9.0.0",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

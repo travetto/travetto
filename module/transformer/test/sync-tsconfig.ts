@@ -81,7 +81,7 @@ class RepoSyncTsconfigTests {
         references: { path: string }[];
       };
       assert.deepStrictEqual(solutionTsconfig, {
-        extends: './node_modules/@travetto/transformer/tsconfig.trv.json',
+        extends: '@travetto/transformer/tsconfig.trv.json',
         compilerOptions: { noEmit: true, outDir: 'dist' },
         files: [],
         references: [{ path: './apps/demo' }, { path: './packages/app-lib' }, { path: './packages/core' }]
@@ -94,7 +94,7 @@ class RepoSyncTsconfigTests {
         compilerOptions?: { composite?: boolean };
         references?: { path: string }[];
       };
-      assert.strictEqual(appLibTsconfig.extends, '../../node_modules/@travetto/transformer/tsconfig.trv.json');
+      assert.strictEqual(appLibTsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
       assert.strictEqual(appLibTsconfig.compilerOptions?.composite, true);
       assert.deepStrictEqual(appLibTsconfig.references, [{ path: '../core' }]);
 
@@ -121,7 +121,7 @@ class RepoSyncTsconfigTests {
         compilerOptions?: { composite?: boolean };
         references?: { path: string }[];
       };
-      assert.strictEqual(rootProjectTsconfig.extends, './node_modules/@travetto/transformer/tsconfig.trv.json');
+      assert.strictEqual(rootProjectTsconfig.extends, '@travetto/transformer/tsconfig.trv.json');
       assert.strictEqual(rootProjectTsconfig.compilerOptions?.composite, true);
       assert.deepStrictEqual(rootProjectTsconfig.references, [{ path: './packages/core' }]);
     } finally {

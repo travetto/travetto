@@ -47,6 +47,11 @@ export class PackageModuleVisitor {
     const pkg = PackageUtil.readPackage(sourcePath);
     const sourceFolder = sourcePath === this.#ctx.workspace.path ? '' : sourcePath.replace(`${this.#ctx.workspace.path}/`, '');
     const isWorkspace = workspace ?? this.#workspaceModules[pkg.name] === sourcePath;
+    if ((main || isWorkspace) && pkg.exports && pkg.exports['./package.json'] !== './package.json') {
+      throw new Error(
+        `Package "${pkg.name}" (${sourceFolder || '.'}/package.json) defines "exports" without exposing "./package.json": "./package.json"`
+      );
+    }
     const outputFolder = path.join(sourceFolder, PackageUtil.getOutputFolderForFile(sourcePath));
     const value = (this.#cache[sourcePath] ??= {
       main,
