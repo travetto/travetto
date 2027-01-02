@@ -18,7 +18,7 @@ export function Cache<F extends string, U extends Record<F, CacheService>>(field
 export function Cache<F extends string, U extends Record<F, CacheService>>(
   field: F,
   input?: number | TimeSpan | CacheConfig,
-  config: Omit<CacheConfig, 'maxAge'> = {}
+  config: CacheConfig = {}
 ): MethodDecorator {
   if (input !== undefined) {
     if (typeof input === 'string' || typeof input === 'number') {
