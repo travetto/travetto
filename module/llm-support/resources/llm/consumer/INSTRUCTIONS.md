@@ -41,7 +41,7 @@ Do not recommend excluded operations unless explicitly requested:
   - Prefer declarative object definitions with inline conditional spreading (`...(condition ? { ... } : {})`) over mutable property assignment.
   - Use optional chaining (`?.`) instead of non-null assertions (`!`).
   - Avoid using `Boolean`, `Number`, or `String` for type coercion unless necessary (prefer `!!value` / `!value`, `+value`, and `.toString()` or `` `${value}` ``), and prefer `try / catch` over inline `.catch()` on promises.
-- **Package Dependencies**: Declare `tslib` (required by `importHelpers: true`), `@travetto/runtime`, `@travetto/schema`, and all directly imported `@travetto/*` modules in `dependencies`, and include `@travetto/transformer` and `@types/node` in `devDependencies` so projects work cleanly under isolated pnpm.
+- **Package Dependencies**: Declare `tslib` (required by `importHelpers: true`), `@travetto/runtime`, `@travetto/schema`, and all directly imported `@travetto/*` modules in `dependencies`, and include `@travetto/transformer`, `@types/node`, and `typescript` in `devDependencies` so projects work cleanly under isolated pnpm.
 - **Architecture & Best Practices**:
   - Define input/output contracts with `@Schema()` classes at ownership boundaries.
   - Keep routing, service logic, and persistence concerns cleanly separated.
