@@ -60,7 +60,7 @@
     "@types/prismjs": "^1.26.6",
     "markdown-it": "^15.3.0",
     "prismjs": "^1.30.0",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",

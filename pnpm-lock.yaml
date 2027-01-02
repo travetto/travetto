@@ -4,6 +4,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    tslib:
+      specifier: ^2.9.1
+      version: 2.9.1
+
 importers:
 
   .:
@@ -278,7 +284,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/auth-model:
@@ -299,7 +305,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/auth-session:
@@ -326,7 +332,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/auth-web:
@@ -356,7 +362,7 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/auth-web-oidc:
@@ -377,7 +383,7 @@ importers:
         specifier: ^6.9.1
         version: 6.9.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/auth-web-session:
@@ -407,7 +413,7 @@ importers:
         specifier: workspace:^
         version: link:../web
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/cache:
@@ -434,7 +440,7 @@ importers:
         specifier: workspace:^
         version: link:../transformer
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/cli:
@@ -455,7 +461,7 @@ importers:
         specifier: workspace:^
         version: link:../watch
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
       '@travetto/compiler':
@@ -480,7 +486,7 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       typescript:
         specifier: ^7.1.2
@@ -498,7 +504,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       yaml:
         specifier: ^2.9.1
@@ -519,7 +525,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/di:
@@ -537,7 +543,7 @@ importers:
         specifier: workspace:^
         version: link:../transformer
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/doc:
@@ -567,7 +573,7 @@ importers:
         specifier: ^1.30.0
         version: 1.30.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/email:
@@ -591,7 +597,7 @@ importers:
         specifier: ^4.2.0
         version: 4.2.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/email-compiler:
@@ -642,7 +648,7 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       yaml:
         specifier: ^2.9.1
@@ -669,7 +675,7 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
       '@travetto/email-compiler':
@@ -688,7 +694,7 @@ importers:
         specifier: ^11.4.1
         version: 11.4.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
       '@aws-sdk/client-sesv2':
@@ -704,7 +710,7 @@ importers:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/lint:
@@ -725,7 +731,7 @@ importers:
         specifier: ^1.100.0
         version: 1.100.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/llm-support:
@@ -743,7 +749,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
       '@travetto/test':
@@ -768,7 +774,7 @@ importers:
         specifier: workspace:^
         version: link:../terminal
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/manifest:
@@ -777,7 +783,7 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model:
@@ -807,7 +813,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-dynamodb:
@@ -837,7 +843,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-elasticsearch:
@@ -870,7 +876,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-file:
@@ -897,7 +903,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-firestore:
@@ -930,7 +936,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-indexed:
@@ -954,7 +960,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-memory:
@@ -984,7 +990,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-mongo:
@@ -1017,7 +1023,7 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0(gcp-metadata@9.3.0)
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-mysql:
@@ -1053,7 +1059,7 @@ importers:
         specifier: ^3.27.0
         version: 3.27.0(@types/node@26.6.12)
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-postgres:
@@ -1092,7 +1098,7 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-query:
@@ -1116,7 +1122,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-query-language:
@@ -1137,7 +1143,7 @@ importers:
         specifier: workspace:^
         version: link:../test
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-redis:
@@ -1167,7 +1173,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-s3:
@@ -1206,7 +1212,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-sql:
@@ -1245,7 +1251,7 @@ importers:
         specifier: workspace:^
         version: link:../worker
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/model-sqlite:
@@ -1278,7 +1284,7 @@ importers:
         specifier: ^3.9.0
         version: 3.9.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/openapi:
@@ -1308,7 +1314,7 @@ importers:
         specifier: ^4.7.0
         version: 4.7.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       yaml:
         specifier: ^2.9.1
@@ -1335,7 +1341,7 @@ importers:
         specifier: ^1.6.0
         version: 1.6.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/repo:
@@ -1359,7 +1365,7 @@ importers:
         specifier: workspace:^
         version: link:../worker
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/runtime:
@@ -1374,7 +1380,7 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/schema:
@@ -1386,7 +1392,7 @@ importers:
         specifier: workspace:^
         version: link:../runtime
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/schema-faker:
@@ -1401,7 +1407,7 @@ importers:
         specifier: workspace:^
         version: link:../schema
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/terminal:
@@ -1413,7 +1419,7 @@ importers:
         specifier: ^6.0.1
         version: 6.0.1
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/test:
@@ -1443,7 +1449,7 @@ importers:
         specifier: workspace:^
         version: link:../worker
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       yaml:
         specifier: ^2.9.1
@@ -1464,7 +1470,7 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
       typescript:
         specifier: ^7.1.2
@@ -1479,7 +1485,7 @@ importers:
         specifier: workspace:^
         version: link:../manifest
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/web:
@@ -1515,7 +1521,7 @@ importers:
         specifier: ^9.11.0
         version: 9.11.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/web-aws-lambda:
@@ -1548,7 +1554,7 @@ importers:
         specifier: ^8.10.166
         version: 8.10.166
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/web-http:
@@ -1575,7 +1581,7 @@ importers:
         specifier: workspace:^
         version: link:../web
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/web-rpc:
@@ -1602,7 +1608,7 @@ importers:
         specifier: workspace:^
         version: link:../web
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/web-upload:
@@ -1638,7 +1644,7 @@ importers:
         specifier: ^10.11.0
         version: 10.11.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   module/worker:
@@ -1650,7 +1656,7 @@ importers:
         specifier: ^3.9.0
         version: 3.9.0
       tslib:
-        specifier: ^2.9.1
+        specifier: 'catalog:'
         version: 2.9.1
 
   related/todo-app:

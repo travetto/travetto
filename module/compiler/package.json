@@ -56,7 +56,7 @@
     "@travetto/watch": "workspace:^",
     "@types/debug": "^4.1.13",
     "debug": "^4.4.3",
-    "tslib": "^2.9.1",
+    "tslib": "catalog:",
     "typescript": "^7.1.2"
   },
   "travetto": {

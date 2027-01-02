@@ -46,7 +46,7 @@
   "dependencies": {
     "@travetto/runtime": "workspace:^",
     "sharp": "^0.35.6",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Image",

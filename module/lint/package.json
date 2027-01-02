@@ -53,7 +53,7 @@
     "@travetto/schema": "workspace:^",
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

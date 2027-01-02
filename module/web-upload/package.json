@@ -57,7 +57,7 @@
     "file-type": "^22.4.0",
     "mime": "^4.1.2",
     "strtok3": "^10.11.0",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/test": "workspace:^"

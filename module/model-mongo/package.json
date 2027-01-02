@@ -55,7 +55,7 @@
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "mongodb": "^8.0.0",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

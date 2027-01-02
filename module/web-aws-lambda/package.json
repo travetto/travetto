@@ -52,7 +52,7 @@
     "@travetto/schema": "workspace:^",
     "@travetto/web": "workspace:^",
     "@types/aws-lambda": "^8.10.166",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",

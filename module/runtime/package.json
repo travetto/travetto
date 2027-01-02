@@ -49,7 +49,7 @@
     "@travetto/manifest": "workspace:^",
     "@types/debug": "^4.1.13",
     "debug": "^4.4.3",
-    "tslib": "^2.9.1"
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Runtime"
