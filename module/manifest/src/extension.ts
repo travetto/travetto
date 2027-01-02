@@ -1,8 +1,11 @@
 import { path } from './path.ts';
 import type { ManifestModuleFileType } from './types/common.ts';
 
+export type ExtensionFlavor = 'commonjs' | 'module' | 'default';
+
 export type ExtensionMetadata = {
   type: 'ts' | 'js';
+  flavor: ExtensionFlavor;
   ext: string;
   sourceExt: string;
   outputExt: string;
@@ -12,12 +15,19 @@ export type ExtensionMetadata = {
   isTypes: boolean;
 };
 
-const srcExtInfo = (type: 'ts' | 'js', flavor: '' | 'm' | 'c' = '', extension = `.${flavor}${type}`): ExtensionMetadata => ({
+const FLAVOR_MAPPING: Record<'' | 'm' | 'c', ExtensionFlavor> = {
+  '': 'default',
+  m: 'module',
+  c: 'commonjs'
+};
+
+const srcExtInfo = (type: 'ts' | 'js', prefix: '' | 'm' | 'c' = '', extension = `.${prefix}${type}`): ExtensionMetadata => ({
   type,
+  flavor: FLAVOR_MAPPING[prefix],
   ext: extension,
-  sourceExt: `.${flavor}ts`,
-  outputExt: `.${flavor}js`,
-  typesExt: `.d.${flavor}ts`,
+  sourceExt: `.${prefix}ts`,
+  outputExt: `.${prefix}js`,
+  typesExt: `.d.${prefix}ts`,
   indexFile: `index${extension}`,
   isMap: false,
   isTypes: false

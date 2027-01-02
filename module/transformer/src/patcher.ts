@@ -4,6 +4,8 @@ import MagicString from 'magic-string';
 import * as ts from 'typescript/ast';
 import * as tss from 'typescript/sync';
 
+import { ManifestExtensionUtil } from '@travetto/manifest';
+
 export interface SourceMapMetadata {
   outputFileName: string;
   sourceRoot?: string;
@@ -73,30 +75,37 @@ export class AstPatcher {
     let patchMapJson: string | undefined;
     let usedFallback = false;
 
-    try {
-      const collector = new AstPatcher(originalSourceFile);
-      collector.#collectSourceFile(transformedSourceFile, originalSourceFile);
-      const result = collector.#applyEdits(api, metadata.relativeSourcePath);
-      patchedCode = result.code;
-      patchMapJson = result.mapJson;
-    } catch {
-      usedFallback = true;
-    }
+    if (transformedSourceFile === originalSourceFile) {
+      patchedCode = originalSourceFile.text;
+    } else {
+      try {
+        const collector = new AstPatcher(originalSourceFile);
+        collector.#collectSourceFile(transformedSourceFile, originalSourceFile);
+        if (collector.#edits.length === 0) {
+          patchedCode = originalSourceFile.text;
+        } else {
+          const result = collector.#applyEdits(api, metadata.relativeSourcePath);
+          patchedCode = result.code;
+          patchMapJson = result.mapJson;
+        }
+      } catch {
+        usedFallback = true;
+      }
 
-    if (patchedCode === undefined) {
-      usedFallback = true;
-      const printedRaw = api.printer.printFile(transformedSourceFile, { preserveSourceNewlines: true });
-      const leadingJsxPragmas = originalSourceFile.text.match(LEADING_JSX_PRAGMA_PATTERN)?.[0]?.trim();
-      patchedCode =
-        leadingJsxPragmas && !printedRaw.trimStart().startsWith(leadingJsxPragmas) ? `${leadingJsxPragmas}\n${printedRaw}` : printedRaw;
+      if (patchedCode === undefined) {
+        usedFallback = true;
+        const printedRaw = api.printer.printFile(transformedSourceFile, { preserveSourceNewlines: true });
+        const leadingJsxPragmas = originalSourceFile.text.match(LEADING_JSX_PRAGMA_PATTERN)?.[0]?.trim();
+        patchedCode =
+          leadingJsxPragmas && !printedRaw.trimStart().startsWith(leadingJsxPragmas) ? `${leadingJsxPragmas}\n${printedRaw}` : printedRaw;
+      }
     }
 
     // transpileModule does not inspect package.json "type": "module", so Node* module kinds
-    // default to CommonJS emit unless explicitly overridden to ESNext for non-.cts/.cjs files.
+    // default to CommonJS emit unless explicitly overridden to ESNext for non-CommonJS files.
     const transpileOptions: tss.RawCompilerOptions =
       NODE_MODULE_KINDS.has(compilerOptions.module) &&
-      !originalSourceFile.fileName.endsWith('.cts') &&
-      !originalSourceFile.fileName.endsWith('.cjs')
+      ManifestExtensionUtil.getExtensionMetadata(originalSourceFile.fileName)?.flavor !== 'commonjs'
         ? { ...compilerOptions, module: tss.ModuleKind.ESNext }
         : compilerOptions;
 
