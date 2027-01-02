@@ -26,7 +26,7 @@
     "dist/support",
     "dist/bin",
     "!dist/**/*.d.ts.map",
-    "bin"
+    "bin/trv.js"
   ],
   "type": "module",
   "main": "./dist/index.js",

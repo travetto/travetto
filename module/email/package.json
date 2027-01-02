@@ -49,9 +49,11 @@
     "@travetto/di": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "@types/mustache": "^4.2.6",
     "mustache": "^4.2.0",
     "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@types/mustache": "^4.2.6"
   },
   "travetto": {
     "displayName": "Email"
