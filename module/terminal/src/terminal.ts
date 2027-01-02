@@ -26,14 +26,12 @@ export class Terminal {
   #waitIndex = 0;
 
   async #showWaitingIndicator(position: Coord, signal: AbortSignal): Promise<void> {
-    let done = false;
-    signal.addEventListener('abort', () => (done = true));
-    while (!done) {
+    while (!signal.aborted) {
       await this.#writer
         .setPosition(position)
         .write(STD_WAIT_STATES[(this.#waitIndex += 1) % STD_WAIT_STATES.length])
         .commit(true);
-      await Util.blockingTimeout(SPINNER_INTERVAL_MS);
+      await Util.blockingTimeout(SPINNER_INTERVAL_MS, signal);
     }
   }
 
@@ -112,7 +110,7 @@ export class Terminal {
           const idx = line.indexOf(WAIT_TOKEN);
           if (idx >= 0) {
             stop = new AbortController();
-            this.#showWaitingIndicator({ y: writePosition.y, x: idx }, stop.signal);
+            void this.#showWaitingIndicator({ y: writePosition.y, x: idx }, stop.signal).catch(() => {});
           }
         }
 
@@ -126,6 +124,7 @@ export class Terminal {
 
       await this.#writer.setPosition(writePosition).clearLine().commit(true);
     } finally {
+      stop?.abort();
       await this.#writer.reset().commit();
     }
   }

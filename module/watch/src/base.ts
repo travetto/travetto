@@ -13,6 +13,10 @@ export class BaseWatcher<T> implements AsyncIterable<T[]> {
   #explicitContext: boolean;
   #filter?: (event: T) => boolean;
   #queue: AsyncEventQueue<T[]>;
+  #signal?: AbortSignal;
+  #onAbort = (): void => {
+    void this.close();
+  };
   #subscription?: AsyncSubscription;
   #started = false;
   #closed = false;
@@ -21,10 +25,13 @@ export class BaseWatcher<T> implements AsyncIterable<T[]> {
     this.#explicitContext = !!options.context;
     this.context = options.context ?? getManifestContext();
     this.#filter = options.filter;
+    this.#signal = options.signal;
     this.#queue = new AsyncEventQueue(options.signal);
-    options.signal?.addEventListener('abort', () => {
-      void this.close();
-    });
+    if (options.signal?.aborted) {
+      this.#closed = true;
+    } else {
+      options.signal?.addEventListener('abort', this.#onAbort, { once: true });
+    }
   }
 
   isClosed(): boolean {
@@ -73,6 +80,7 @@ export class BaseWatcher<T> implements AsyncIterable<T[]> {
       return;
     }
     this.#closed = true;
+    this.#signal?.removeEventListener('abort', this.#onAbort);
     this.onClose();
     this.#queue.close();
     await this.#subscription?.unsubscribe();

@@ -41,7 +41,10 @@ export class Util {
    * @param length The length of the uuid to generate
    */
   static randomId(length: number): string {
-    return crypto.getRandomValues(new Uint8Array(Math.ceil(length / 2))).toHex().substring(0, length);
+    return crypto
+      .getRandomValues(new Uint8Array(Math.ceil(length / 2)))
+      .toHex()
+      .substring(0, length);
   }
 
   /**
@@ -61,8 +64,8 @@ export class Util {
   /**
    * Blocking timeout
    */
-  static blockingTimeout(time: number): Promise<void> {
-    return timers.setTimeout(time, undefined, { ref: true }).catch(() => {});
+  static blockingTimeout(time: number, signal?: AbortSignal): Promise<void> {
+    return timers.setTimeout(time, undefined, { ref: true, signal }).catch(() => {});
   }
 
   /**

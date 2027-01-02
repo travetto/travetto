@@ -7,6 +7,7 @@ import type { OutputChangeEvent, OutputWatcherOptions } from './types.ts';
 import { coalesceChange, coalesceParcelEvents, findOwningModule } from './util.ts';
 
 const OUTPUT_IGNORES = ['node_modules', '.*/**', '**/node_modules/**', '**/.*/**'];
+const NON_OUTPUT_FOLDERS = ['src', 'test', 'doc', 'resources', 'support', 'bin'];
 
 /**
  * Watches compiled workspace outputs (<pkg>/dist) with a sliding debounce
@@ -25,6 +26,12 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
   async onStart(): Promise<void> {
     const manifest = await this.ensureManifest();
     this.#workspaceModules = new ManifestIndex(manifest).getWorkspaceModules();
+    const sourceFolderIgnores = this.#workspaceModules.flatMap(module =>
+      NON_OUTPUT_FOLDERS.map(folder => (module.sourceFolder ? `${module.sourceFolder}/${folder}` : folder))
+        .filter(folder => module.outputFolder !== folder && !module.outputFolder.startsWith(`${folder}/`))
+        .flatMap(folder => [folder, `${folder}/**`])
+    );
+    const ignores = [...new Set([...OUTPUT_IGNORES, ...sourceFolderIgnores])];
     const { subscribe } = await import('@parcel/watcher');
     const subscription = await subscribe(
       this.context.workspace.path,
@@ -35,7 +42,7 @@ export class OutputWatcher extends BaseWatcher<OutputChangeEvent> {
         }
         this.#handleEvents(events);
       },
-      { ignore: OUTPUT_IGNORES }
+      { ignore: ignores }
     );
     this.setSubscription(subscription);
   }

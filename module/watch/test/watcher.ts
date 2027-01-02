@@ -175,4 +175,36 @@ class WatchTests {
     await batchRun;
     assert.deepStrictEqual(batches, [[2, 3], [4]]);
   }
+
+  @Test()
+  async verifyAbortSignalCleanup() {
+    const context: ManifestContext = {
+      workspace: { name: 'abort-app', path: process.cwd(), mono: false, manager: 'npm' },
+      build: { toolFolder: '.trv/tool' },
+      main: { name: 'abort-app', folder: '', version: '1.0.0' }
+    };
+
+    const controller = new AbortController();
+    let listenerCount = 0;
+    const originalAdd = controller.signal.addEventListener.bind(controller.signal);
+    const originalRemove = controller.signal.removeEventListener.bind(controller.signal);
+    controller.signal.addEventListener = ((...args: Parameters<AbortSignal['addEventListener']>) => {
+      listenerCount += 1;
+      return originalAdd(...args);
+    }) as AbortSignal['addEventListener'];
+    controller.signal.removeEventListener = ((...args: Parameters<AbortSignal['removeEventListener']>) => {
+      listenerCount -= 1;
+      return originalRemove(...args);
+    }) as AbortSignal['removeEventListener'];
+
+    const watcher = new BaseWatcher<number>({ context, signal: controller.signal });
+    assert.strictEqual(listenerCount, 2);
+    await watcher.close();
+    assert.strictEqual(listenerCount, 0);
+
+    const abortedController = new AbortController();
+    abortedController.abort();
+    const abortedWatcher = new BaseWatcher<number>({ context, signal: abortedController.signal });
+    assert.strictEqual(abortedWatcher.isClosed(), true);
+  }
 }
