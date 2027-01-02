@@ -27,6 +27,6 @@ For scaffolding/generating new components (web routes, controllers, services, au
 ## Cleanup & Finalization
 After making/applying any changes to the codebase, always run the linter auto-fix to clean up formatting and styles:
 ```bash
-npx trv lint --fix
+npx trv lint:check --fix && npx trv lint:format
 ```
 

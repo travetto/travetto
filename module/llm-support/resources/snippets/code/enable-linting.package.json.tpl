@@ -5,11 +5,11 @@
   "scripts": {
     "lint:register": "trv lint:register",
     "prelint": "trv lint:register",
-    "lint": "trv lint",
+    "lint": "trv lint:check",
     "prelint:fix": "trv lint:register",
-    "lint:fix": "trv lint --fix"
+    "lint:fix": "trv lint:check --fix && trv lint:format"
   },
   "devDependencies": {
-    "@travetto/lint": "^8.1.0"
+    "@travetto/lint": "^9.0.0"
   }
 }

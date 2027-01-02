@@ -18,7 +18,7 @@ export const text = (
         <li>Run {d.input('trv llm:support:recommend')} to choose a bundle, workflow, category, or snippet set.</li>
         <li>Run {d.input('trv llm:support:plan')} to preview the files and changes that would be produced.</li>
         <li>Run {d.input('trv llm:support:execute')} to apply the selected operations, with dry-run behavior available by default.</li>
-        <li>Run {d.input('trv lint --fix')} to clean up formatting and styles on the generated changes.</li>
+        <li>Run {d.input('trv lint:check --fix && trv lint:format')} to clean up formatting and styles on the generated changes.</li>
       </ol>
       <c.Code
         language="bash"
@@ -27,7 +27,7 @@ export const text = (
 trv llm:support:recommend
 trv llm:support:plan
 trv llm:support:execute --apply
-trv lint --fix
+trv lint:check --fix && trv lint:format
       "
       />
       The recommendation command supports filtering by {d.input('bundles')}, {d.input('workflows')}, {d.input('categories')}, and{' '}

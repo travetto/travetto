@@ -13,7 +13,7 @@ async function exists(filePath: string): Promise<boolean> {
   }
 }
 
-async function resolveRepoPath(repositoryId: string): Promise<string> {
+async function resolveRepoPath(repositoryId: string): Promise<string | undefined> {
   if (repositoryId === 'travetto') {
     return Runtime.workspace.path;
   }
@@ -25,7 +25,7 @@ async function resolveRepoPath(repositoryId: string): Promise<string> {
   if (await exists(dotPath)) {
     return dotPath;
   }
-  throw new Error(`Could not resolve path for repository: ${repositoryId}`);
+  return undefined;
 }
 
 function getLanguage(filename: string): string {
@@ -136,6 +136,10 @@ export class LlmSupportInlineCommand implements CliCommandShape {
       if (typeof repositoryId === 'string' && repositoryId && typeof filePath === 'string' && filePath) {
         try {
           const repoPath = await resolveRepoPath(repositoryId);
+          if (!repoPath) {
+            console.warn(`Skipping snippet ${file}: sibling repository '${repositoryId}' is not present.`);
+            continue;
+          }
           const inlinedCode = await readSourceContent(repoPath, filePath);
           const newContent = `${content.trim()}\n${inlinedCode}`;
           await fs.writeFile(targetFile, newContent, 'utf8');

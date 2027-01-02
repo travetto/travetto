@@ -459,7 +459,7 @@ Modules that provide transformers must declare `@travetto/transformer` as a **pe
 ```json
 {
   "peerDependencies": {
-    "@travetto/transformer": "^8.0.0"
+    "@travetto/transformer": "^9.0.0"
   },
   "peerDependenciesMeta": {
     "@travetto/transformer": {
