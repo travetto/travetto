@@ -31,10 +31,10 @@ export async function invoke(...input: string[]): Promise<unknown> {
       return;
     }
     case 'build': {
-      return Compiler.main({ watch: false, noEmit: options.noEmit });
+      return Compiler.main({ watch: false, noEmit: options.noEmit, force: !!options.force });
     }
     case 'watch': {
-      return Compiler.main({ watch: true, noEmit: options.noEmit });
+      return Compiler.main({ watch: true, noEmit: options.noEmit, force: !!options.force });
     }
   }
 }

@@ -391,4 +391,60 @@ class CompilerTscAlignmentTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyForceRebuildsUpToDateOutputs() {
+    const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-force-rebuild-'))));
+    try {
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(tempDirectory, 'dist', 'src'), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'package.json'),
+        JSON.stringify({ name: 'force-app', version: '1.0.0', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ESNext',
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            declaration: true,
+            outDir: './dist'
+          }
+        }),
+        'utf8'
+      );
+
+      const sourceFile = path.join(tempDirectory, 'src', 'index.ts');
+      const outputFile = path.join(tempDirectory, 'dist', 'src', 'index.js');
+      await fs.promises.writeFile(sourceFile, 'export const value: number = 42;\n', 'utf8');
+      await fs.promises.writeFile(outputFile, 'export const stale = true;\n', 'utf8');
+
+      // Make output newer than source so incremental build skips it
+      const earlier = new Date(Date.now() - 60_000);
+      const later = new Date(Date.now() + 60_000);
+      await fs.promises.utimes(sourceFile, earlier, earlier);
+      await fs.promises.utimes(outputFile, later, later);
+
+      const entries = this.#createEntries(tempDirectory, ['src/index.ts']);
+      const delta = await CompilerUtil.computeStartupDelta(entries);
+      assert.strictEqual(delta.length, 0);
+
+      const state = await CompilerState.get(tempDirectory, entries, false, false);
+      const context: ManifestContext = {
+        workspace: { name: 'force-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { toolFolder: '.trv/tool' },
+        main: { name: 'force-app', folder: '', version: '1.0.0' }
+      };
+      const result = await new Compiler(context, state, delta, { watch: false, force: true }).run();
+
+      assert.strictEqual(result, true);
+      const rewritten = await fs.promises.readFile(outputFile, 'utf8');
+      assert(rewritten.includes('export const value = 42;'), `Expected forced output rewrite, got:\n${rewritten}`);
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }

@@ -26,6 +26,7 @@ The compiler cli, <a target="_blank" class="source-link" href="https://github.co
 The compiler cli supports the following options:
 <ul> <li><code class="item method">-b, --build</code> - Build the workspace project (default)</li>
 <li><code class="item method">-w, --watch</code> - Watch input files and recompile on changes</li>
+<li><code class="item method">-f, --force</code> - Force rebuild of all workspace files</li>
 <li><code class="item method">--clean</code> - Remove compiled outputs and compiler caches</li>
 <li><code class="item method">--noEmit</code> - Type-check all files without writing outputs or updating manifests</li>
 <li><code class="item method">-h, --help</code> - Print this message</li>
@@ -39,16 +40,16 @@ In addition to standard output, the compiler emits debug diagnostics via <code c
 </figcaption>
     <pre><code class="language-bash">$ <span class="token assign-left variable">DEBUG</span><span class="token operator">=</span>&#64;travetto/compiler trvc <span class="token parameter variable">-b</span>
 
-<span class="token number">2029</span>-03-14T04:00:00.618Z &#64;travetto/compiler Compilation started
-<span class="token number">2029</span>-03-14T04:00:00.837Z &#64;travetto/compiler Compiler loaded: <span class="token number">0</span> files changed
-<span class="token number">2029</span>-03-14T04:00:01.510Z &#64;travetto/compiler Compiler process <span class="token function">shutdown</span></code></pre>
+error TS18003: No inputs were found <span class="token keyword">in</span> config <span class="token function">file</span> <span class="token string">'/private/tmp/&lt;temp-folder>.json'</span><span class="token builtin class-name">.</span> Specified <span class="token string">'include'</span> paths were <span class="token string">'["**/*"]'</span> and <span class="token string">'exclude'</span> paths were <span class="token string">'["${{'{'}}configDir{{'}'}}/dist","${{'{'}}configDir{{'}'}}/**/fixtures/**","${{'{'}}configDir{{'}'}}/**/resources/**"]'</span><span class="token builtin class-name">.</span></code></pre>
   </figure>
 
   <figure class="terminal">
     <figcaption class="terminal">Sample trvc output with default log level
 
 </figcaption>
-    <pre><code class="language-bash">$ trvc <span class="token parameter variable">-b</span></code></pre>
+    <pre><code class="language-bash">$ trvc <span class="token parameter variable">-b</span>
+
+error TS18003: No inputs were found <span class="token keyword">in</span> config <span class="token function">file</span> <span class="token string">'/private/tmp/&lt;temp-folder>.json'</span><span class="token builtin class-name">.</span> Specified <span class="token string">'include'</span> paths were <span class="token string">'["**/*"]'</span> and <span class="token string">'exclude'</span> paths were <span class="token string">'["${{'{'}}configDir{{'}'}}/dist","${{'{'}}configDir{{'}'}}/**/fixtures/**","${{'{'}}configDir{{'}'}}/**/resources/**"]'</span><span class="token builtin class-name">.</span></code></pre>
   </figure>
 
 <h2 id="compilation-architecture">Compilation Architecture</h2>
