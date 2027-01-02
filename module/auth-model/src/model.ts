@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 import { AuthenticationError, type Authenticator, type Authorizer, type Principal } from '@travetto/auth';
 import { type ModelCrudSupport, type ModelType, NotFoundError, type OptionalId } from '@travetto/model';
 import { type Class, TimeUtil, Util } from '@travetto/runtime';
@@ -84,7 +86,7 @@ export class ModelAuthService<T extends ModelType> implements Authenticator<T>, 
     const identity = await this.#resolvePrincipal({ id: userId, details: {} });
 
     const hash = await AuthModelUtil.generateHash(password, identity.salt!);
-    if (hash !== identity.hash) {
+    if (!identity.hash || hash.length !== identity.hash.length || !crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(identity.hash))) {
       throw new AuthenticationError('Invalid password');
     } else {
       return identity;
@@ -130,7 +132,11 @@ export class ModelAuthService<T extends ModelType> implements Authenticator<T>, 
       }
     } else if (oldPassword !== undefined) {
       const oldPasswordHash = await AuthModelUtil.generateHash(oldPassword, identity.salt!);
-      if (oldPasswordHash !== identity.hash) {
+      if (
+        !identity.hash ||
+        oldPasswordHash.length !== identity.hash.length ||
+        !crypto.timingSafeEqual(Buffer.from(oldPasswordHash), Buffer.from(identity.hash))
+      ) {
         throw new AuthenticationError('Old password is required to change');
       }
     }

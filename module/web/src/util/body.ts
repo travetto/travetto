@@ -1,5 +1,3 @@
-import { TextDecoder } from 'node:util';
-
 import {
   AsyncIterableHelper,
   type BinaryArray,
@@ -16,6 +14,7 @@ import {
 import { WebError } from '../types/error.ts';
 import { WebHeaders } from '../types/headers.ts';
 import type { WebMessage } from '../types/message.ts';
+import { WebCommonUtil } from './common.ts';
 
 const WebRawBinarySymbol = Symbol();
 
@@ -57,12 +56,10 @@ export class WebBodyUtil {
 
       // Headers
       if (typeof item === 'string') {
-        BinaryMetadataUtil.write(binaryValue, { size: item.length });
+        BinaryMetadataUtil.write(binaryValue, { size: binaryValue.byteLength });
       }
-
-      if (item instanceof File) {
-        yield line(`Content-Disposition: form-data; name="${key}"; filename="${item.name || key}"`);
-      }
+      const filename = item instanceof File ? `; filename="${item.name || key}"` : '';
+      yield line(`Content-Disposition: form-data; name="${key}"${filename}`);
 
       for (const [header, value] of WebBodyUtil.getMetadataHeaders(binaryValue)) {
         if (header.startsWith('Content-') && header !== 'Content-Disposition') {
@@ -161,7 +158,7 @@ export class WebBodyUtil {
       case 'json':
         return JSONUtil.fromUTF8(body);
       case 'form':
-        return Object.fromEntries(new URLSearchParams(body));
+        return WebCommonUtil.parseQueryParams(body);
     }
   }
 

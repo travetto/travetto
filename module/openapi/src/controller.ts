@@ -11,7 +11,7 @@ import type { OpenApiService } from './service.ts';
  */
 @IsPrivate()
 @Controller('/')
-@ConfigureInterceptor(CorsInterceptor, { origins: ['*'] })
+@ConfigureInterceptor(CorsInterceptor, { origins: [] })
 export class OpenApiController {
   @Inject()
   service: OpenApiService;

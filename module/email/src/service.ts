@@ -39,9 +39,11 @@ export class MailService {
           RuntimeResources.readUTF8(`${key}.compiled.subject`)
         ].map(file => file.then(MailUtil.purgeBrand))
       );
+      const compiled = { html, text, subject };
       if (this.#cacheResults) {
-        this.#compiled.set(key, { html, text, subject });
+        this.#compiled.set(key, compiled);
       }
+      return compiled;
     }
     return this.#compiled.get(key)!;
   }

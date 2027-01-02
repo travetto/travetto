@@ -106,14 +106,14 @@ export class WebHttpUtil {
       context: {
         connection: {
           ip: request.socket.remoteAddress!,
-          host: request.headers.host,
+          host: request.headers.host ?? request.headers[':authority'],
           httpProtocol: secure ? 'https' : 'http',
           port: request.socket.localPort
         },
         httpMethod: castTo(request.method?.toUpperCase()) ?? 'POST',
         path,
         pathParams: {},
-        httpQuery: Object.fromEntries(new URLSearchParams(query))
+        httpQuery: WebCommonUtil.parseQueryParams(query)
       },
       headers: request.headers,
       body: WebBodyUtil.markRawBinary(request)

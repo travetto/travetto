@@ -1,5 +1,3 @@
-import type { Url } from 'node:url';
-
 import type { BinaryType, FileLoader, UnknownRecord } from '@travetto/runtime';
 
 /**
@@ -15,7 +13,7 @@ export interface EmailAddress {
  */
 interface AttachmentLike<B extends BinaryType = BinaryType> {
   content?: B | string;
-  path?: string | Url;
+  path?: string | URL;
 }
 
 /**

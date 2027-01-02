@@ -88,6 +88,7 @@ export type RpcClientFactory<T extends Record<string, {}>> = <R extends Record<s
   decorate?: (request: RpcRequest) => R
 ) => RpcClient<T, R>;
 
+// Revisit replacing with AbortSignal.timeout() once target browser/runtime compatibility is confirmed
 function registerTimeout<T>(
   controller: AbortController,
   timeout: number,
@@ -253,7 +254,7 @@ export async function invokeFetch<T>(request: RpcRequest, ...params: unknown[]):
       core.signal = AbortSignal.any(signals);
     }
 
-    const url = typeof request.url === 'string' ? new URL(request.url) : request.url;
+    const url = new URL(request.url);
     url.pathname = `${url.pathname}/${request.core.path || '/'}`.replaceAll('//', '/');
     for (const [key, value] of Object.entries(query ?? {})) {
       url.searchParams.append(key, value);
@@ -298,7 +299,7 @@ export async function invokeFetch<T>(request: RpcRequest, ...params: unknown[]):
       if (contentType === 'application/json') {
         return await request.consumeJSON!<T>(text);
       } else if (contentType === 'text/plain') {
-        return await request.consumeJSON!<T>(text);
+        return text as T;
       } else {
         throw new Error(`Unknown content type: ${contentType}`);
       }

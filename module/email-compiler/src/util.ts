@@ -90,13 +90,17 @@ export class EmailCompileUtil {
       loadPaths: options.loader.searchPaths.slice(0)
     };
 
-    let result: CompileResult;
-    if ('data' in input) {
-      result = await compiler.compileStringAsync(input.data, compilerOptions);
-    } else {
-      result = await compiler.compileAsync(input.file, compilerOptions);
+    try {
+      let result: CompileResult;
+      if ('data' in input) {
+        result = await compiler.compileStringAsync(input.data, compilerOptions);
+      } else {
+        result = await compiler.compileAsync(input.file, compilerOptions);
+      }
+      return result!.css.toString();
+    } finally {
+      await compiler.dispose();
     }
-    return result!.css.toString();
   }
 
   /**
@@ -170,7 +174,7 @@ export class EmailCompileUtil {
         (all, property, color, rest) => `${property}${color}${rest} bgcolor="${color}">`
       ) // Inline bg-color
       .replace(/<([^>]+vertical-align:\s*(top|bottom|middle)[^>]+)>/g, (a, tag, valign) =>
-        tag.indexOf('valign') ? `<${tag}>` : `<${tag} valign="${valign}">`
+        tag.includes('valign') ? `<${tag}>` : `<${tag} valign="${valign}">`
       ) // Vertically align if it has the style
       .replace(/<(table[^>]+expand[^>]+width:\s*)(100%\s+!important)([^>]+)>/g, (a, left, size, right) => `<${left}100%${right}>`) // Drop important as a fix for outlook
       .trim()

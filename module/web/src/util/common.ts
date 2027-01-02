@@ -33,6 +33,24 @@ const UNIT_MAPPING: Record<string, number> = {
 };
 
 export class WebCommonUtil {
+  /**
+   * Parse URL-encoded query or form parameters, preserving repeated keys as arrays
+   */
+  static parseQueryParams(input?: string): Record<string, string | string[]> {
+    const result: Record<string, string | string[]> = {};
+    for (const [key, value] of new URLSearchParams(input)) {
+      const existing = result[key];
+      if (existing === undefined) {
+        result[key] = value;
+      } else if (Array.isArray(existing)) {
+        existing.push(value);
+      } else {
+        result[key] = [existing, value];
+      }
+    }
+    return result;
+  }
+
   static #convert(rule: string): RegExp {
     const core = rule.endsWith('/*') || !rule.includes('/') ? `${rule.replace(/[/].{0,20}$/, '')}/.*` : rule;
     return new RegExp(`^${core}[ ]{0,10}(;|$)`);
