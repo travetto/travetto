@@ -16,7 +16,7 @@ export class AwsLambdaWebUtil {
         ? CodecUtil.fromBase64String(event.body)
         : CodecUtil.fromUTF8String(event.body);
 
-    const httpQuery: Record<string, string | string[]> = { ...event.queryStringParameters };
+    const httpQuery: Record<string, string | string[] | undefined> = { ...event.queryStringParameters };
     for (const [key, values] of Object.entries(event.multiValueQueryStringParameters ?? {})) {
       if (values && values.length > 1) {
         httpQuery[key] = values;

@@ -52,11 +52,12 @@ export class WebBodyUtil {
     const line = (value = '') => CodecUtil.fromUTF8String(`${value}\r\n`);
     for (const [key, item] of form.entries()) {
       yield line(`--${boundary}`);
-      const binaryValue = typeof item === 'string' ? CodecUtil.fromUTF8String(item) : item.slice();
-
-      // Headers
+      let binaryValue: BinaryArray | Blob;
       if (typeof item === 'string') {
+        binaryValue = CodecUtil.fromUTF8String(item);
         BinaryMetadataUtil.write(binaryValue, { size: binaryValue.byteLength });
+      } else {
+        binaryValue = item.slice();
       }
       const filename = item instanceof File ? `; filename="${item.name || key}"` : '';
       yield line(`Content-Disposition: form-data; name="${key}"${filename}`);

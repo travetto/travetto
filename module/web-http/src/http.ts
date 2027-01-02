@@ -106,7 +106,7 @@ export class WebHttpUtil {
       context: {
         connection: {
           ip: request.socket.remoteAddress!,
-          host: request.headers.host ?? request.headers[':authority'],
+          host: [request.headers.host ?? request.headers[':authority']].flat()[0],
           httpProtocol: secure ? 'https' : 'http',
           port: request.socket.localPort
         },
