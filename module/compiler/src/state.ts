@@ -454,14 +454,6 @@ export class CompilerState {
     return [...this.#sourceFiles];
   }
 
-  realpath(sourceFile: string): string {
-    try {
-      return path.toPosix(fs.realpathSync(sourceFile));
-    } catch {
-      return sourceFile;
-    }
-  }
-
   #findRootForFile(file: string): { rootDir: string; outDir: string } | undefined {
     const normalized = path.toPosix(file);
     let best: { rootDir: string; outDir: string } | undefined;

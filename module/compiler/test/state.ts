@@ -72,23 +72,6 @@ class CompilerStateTests {
   }
 
   @Test()
-  async verifyRealpath() {
-    const state = await CompilerState.get('/test/app', this.#createEntries('/test/app', ['src/alpha.ts']));
-    try {
-      const cwd = path.resolve('.');
-      assert.strictEqual(state.realpath(cwd), cwd);
-
-      const symlinkPath = path.resolve('node_modules/@travetto/compiler');
-      if (fs.existsSync(symlinkPath)) {
-        const real = state.realpath(symlinkPath);
-        assert.strictEqual(real, path.resolve('module/compiler'));
-      }
-    } finally {
-      state.dispose();
-    }
-  }
-
-  @Test()
   async verifyInPlaceDistAndTestEmit() {
     const tempDirectory = path.toPosix(await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'inplace-emit-test-'))));
     let state: CompilerState | undefined;
