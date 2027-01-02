@@ -1,8 +1,6 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { PackageUtil } from '@travetto/manifest';
-
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
@@ -13,6 +11,8 @@ import { TransformerState } from './state.ts';
 import type { NodeTransformer } from './types/visitor.ts';
 import { VisitorFactory } from './visitor.ts';
 
+export const TOOLCHAIN_MODULES = new Set(['@travetto/compiler', '@travetto/manifest', '@travetto/transformer', '@travetto/watch']);
+
 const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/runtime', transformer: ConcreteTransformer },
   { module: '@travetto/runtime', transformer: ConsoleLogTransformer },
@@ -20,31 +20,19 @@ const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/test', transformer: AssertImportTransformer }
 ];
 
-function isModuleInstalled(moduleName: string, root?: string): boolean {
-  try {
-    PackageUtil.resolvePackagePath(moduleName, root);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Manages the typescript transformers
  */
 export class TransformerManager {
   /**
-   * Create transformer manager
+   * Create transformer manager with all built-in transformers
    */
-  static create(workspacePath?: string): TransformerManager {
-    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) => isModuleInstalled(module, workspacePath)).flatMap(
-      ({ module, transformer }) => getTransformerHandlers(transformer, module)
-    );
-
-    // Prepare a new visitor factory with a given type checker
+  static create(): TransformerManager {
+    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
     return new TransformerManager(transformers);
   }
 
+  #resolver?: SimpleResolver;
   #visitor?: VisitorFactory<TransformerState>;
   #transformers: NodeTransformer<TransformerState>[];
 
@@ -56,16 +44,20 @@ export class TransformerManager {
    * Initialize with type checker and program for the active snapshot
    */
   init(checker: tss.Checker, program: tss.Program): void {
-    const resolver = new SimpleResolver(checker, program);
-    this.#visitor = new VisitorFactory(source => new TransformerState(source, resolver), this.#transformers);
+    this.#resolver = new SimpleResolver(checker, program);
+    this.#visitor = new VisitorFactory(source => new TransformerState(source, this.#resolver!), this.#transformers);
   }
 
   /**
    * Transform a source file AST
    */
   transform(sourceFile: ts.SourceFile): ts.SourceFile {
-    if (!this.#visitor) {
+    if (!this.#visitor || !this.#resolver) {
       throw new Error('TransformerManager has not been initialized');
+    }
+    const entry = this.#resolver.getFileImport(sourceFile.fileName);
+    if (entry && TOOLCHAIN_MODULES.has(entry.module) && entry.role !== 'test' && entry.role !== 'doc') {
+      return sourceFile;
     }
     return this.#visitor.transform(sourceFile);
   }
