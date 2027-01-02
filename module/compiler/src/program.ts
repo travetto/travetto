@@ -167,7 +167,7 @@ export class CompilerProgram {
   async initialize(): Promise<void> {
     this.#api ??= CompilerProgram.getApi(this.#workspacePath);
     this.#compilerOptions ??= this.#initCompilerOptions();
-    this.#transformerManager ??= TransformerManager.create(this.#workspacePath);
+    this.#transformerManager ??= TransformerManager.create();
   }
 
   #resetSession(): void {

@@ -1,8 +1,6 @@
 import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
-import { PackageUtil } from '@travetto/manifest';
-
 import { ConcreteTransformer } from './builtin/runtime/concrete-type.ts';
 import { ConsoleLogTransformer } from './builtin/runtime/console-log.ts';
 import { SchemaTransformer } from './builtin/schema/schema.ts';
@@ -20,28 +18,15 @@ const BUILTIN_TRANSFORMERS = [
   { module: '@travetto/test', transformer: AssertImportTransformer }
 ];
 
-function isModuleInstalled(moduleName: string, root?: string): boolean {
-  try {
-    PackageUtil.resolvePackagePath(moduleName, root);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Manages the typescript transformers
  */
 export class TransformerManager {
   /**
-   * Create transformer manager
+   * Create transformer manager with all built-in transformers
    */
-  static create(workspacePath?: string): TransformerManager {
-    const transformers = BUILTIN_TRANSFORMERS.filter(({ module }) => isModuleInstalled(module, workspacePath)).flatMap(
-      ({ module, transformer }) => getTransformerHandlers(transformer, module)
-    );
-
-    // Prepare a new visitor factory with a given type checker
+  static create(): TransformerManager {
+    const transformers = BUILTIN_TRANSFORMERS.flatMap(({ module, transformer }) => getTransformerHandlers(transformer, module));
     return new TransformerManager(transformers);
   }
 
