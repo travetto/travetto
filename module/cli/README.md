@@ -48,7 +48,7 @@ Commands:
   repo:exec             Execute a shell command across workspace modules.
   repo:list             List workspace modules and their relationships.
   repo:publish          Publish unpublished workspace modules to the package registry.
-  repo:version          Bump workspace module versions and optionally commit/tag release metadata.
+  repo:version          Bump workspace module versions and optionally commit release metadata.
   repo:version-sync     Synchronize package versions and dependency ranges across the monorepo.
   service               Manage development services (start/stop/restart/status/check/upgrade) across the workspace.
   site:blog             Compile release blog markdown posts into JSON assets for the Travetto website
@@ -600,14 +600,14 @@ $ trv service status
 
 Service          Version    Status
 -------------------------------------------------
-dynamodb           3.3.2    Running 93af422e793a
-elasticsearch      9.6.0    Running ed76ee063d13
-firestore         latest    Running feec2e5e95b4
-mongodb              9.0    Running 5513eba6734e
-mysql              26.10    Running 307bc66d442a
-postgresql          19.0    Running e78291e71040
-redis               8.12    Running 77ba279b4e30
-s3                   5.2    Running fdacfc55b9e3
+dynamodb           3.3.2    Failed to start
+elasticsearch      9.6.0    Failed to start
+firestore         latest    Failed to start
+mongodb              9.0    Failed to start
+mysql              26.10    Failed to start
+postgresql          19.0    Failed to start
+redis               8.12    Failed to start
+s3                   5.2    Failed to start
 ```
 
 ### Defining new Services

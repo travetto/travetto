@@ -649,7 +649,7 @@ Out of the box, the web framework comes with a few interceptors, and more are co
 
 <h4 id="compressinterceptor">CompressInterceptor</h4>
 
-<a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/web/src/interceptor/compress.ts#L50">CompressInterceptor</a> by default, will compress all valid outbound responses over a certain size, or for streams will cache every response. This relies on Node's <a target="_blank" class="external-link" href="https://nodejs.org/api/zlib.html">Buffer</a> support for compression.
+<a target="_blank" class="source-link" href="https://github.com/travetto/travetto/tree/main/module/web/src/interceptor/compress.ts#L50">CompressInterceptor</a> by default, will compress all valid outbound responses over a certain size, or for streams will cache every response. This relies on Node's <a target="_blank" class="external-link" href="https://nodejs.org/api/zlib.html">zlib</a> support for compression.
 
   <figure class="code">
     <figcaption class="code">Compress Config

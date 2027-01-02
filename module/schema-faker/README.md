@@ -36,7 +36,7 @@ static #namesToType = {
     string: new Map<RegExp, () => string>([
       [/^(image|img).*url$/, faker.image.url],
       [/^url$/, faker.internet.url],
-      [/^email(addr(ress)?)?$/, faker.internet.email],
+      [/^email(add(ress)?)?$/, faker.internet.email],
       [/^(tele)?phone(num|number)?$/, faker.phone.number],
       [/^((postal|zip)code)|zip$/, faker.location.zipCode],
       [/l(ast)?name/, faker.person.lastName],
