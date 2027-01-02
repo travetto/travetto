@@ -282,7 +282,7 @@ export class ManifestModuleUtil {
     if (type.includes('.')) {
       type = this.getFileType(type);
     }
-    return type === 'ts' || type === 'package-json' || type === 'js' || type === 'typings';
+    return type === 'ts' || type === 'js' || type === 'typings';
   }
 
   /**
