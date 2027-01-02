@@ -5,7 +5,6 @@ import type * as tss from 'typescript/sync';
 
 import {
   type ManifestContext,
-  type ManifestModuleFileType,
   ManifestExtensionUtil,
   ManifestModuleUtil,
   ManifestUtil,
@@ -16,7 +15,6 @@ import {
 import { CompilerProgram } from './program.ts';
 import type { CompilerSourceEntry, StartupDeltaEvent } from './types.ts';
 
-const VALID_STARTUP_OUTPUT_TYPES = new Set<ManifestModuleFileType>(['js', 'ts']);
 const getNewestTimestamp = (stat: { mtimeMs: number; ctimeMs: number }): number => Math.max(stat.mtimeMs, stat.ctimeMs);
 
 /**
@@ -178,25 +176,28 @@ export class CompilerUtil {
    * Compute startup delta by comparing tracked source entries against emitted output files on disk
    */
   static async computeStartupDelta(entries: readonly CompilerSourceEntry[]): Promise<StartupDeltaEvent[]> {
-    const out: StartupDeltaEvent[] = [];
     const expectedByOutDir = new Map<string, { rootDir: string; expected: Set<string> }>();
 
-    for (const entry of entries) {
-      if (entry.outputFilePath === entry.sourceFilePath) {
-        continue;
-      }
-      const group = expectedByOutDir.getOrInsert(entry.outDir, { rootDir: entry.rootDir, expected: new Set() });
-      group.expected.add(entry.outputFilePath);
-      const [sourceStat, outputStat] = await Promise.all([
-        fs.stat(entry.sourceFilePath, { throwIfNoEntry: false }),
-        fs.stat(entry.outputFilePath, { throwIfNoEntry: false })
-      ]);
-      if (!outputStat) {
-        out.push({ type: 'create', sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath });
-      } else if (sourceStat && getNewestTimestamp(sourceStat) > getNewestTimestamp(outputStat)) {
-        out.push({ type: 'update', sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath });
-      }
-    }
+    const deltaEntries = await Promise.all(
+      entries
+        .filter(entry => entry.outputFilePath !== entry.sourceFilePath)
+        .map(async entry => {
+          const group = expectedByOutDir.getOrInsert(entry.outDir, { rootDir: entry.rootDir, expected: new Set() });
+          group.expected.add(entry.outputFilePath);
+          const [sourceStat, outputStat] = await Promise.all([
+            fs.stat(entry.sourceFilePath, { throwIfNoEntry: false }),
+            fs.stat(entry.outputFilePath, { throwIfNoEntry: false })
+          ]);
+          if (!outputStat) {
+            return { type: 'create' as const, sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath };
+          } else if (sourceStat && getNewestTimestamp(sourceStat) > getNewestTimestamp(outputStat)) {
+            return { type: 'update' as const, sourceFilePath: entry.sourceFilePath, outputFilePath: entry.outputFilePath };
+          } else {
+            return undefined;
+          }
+        })
+    );
+    const out: StartupDeltaEvent[] = deltaEntries.filter(event => !!event);
 
     const deleted = await Promise.all(
       [...expectedByOutDir].map(async ([outDir, { rootDir, expected }]) => {
@@ -206,7 +207,7 @@ export class CompilerUtil {
         const local: StartupDeltaEvent[] = [];
         for await (const file of fs.glob(['**/*'], { cwd: outDir })) {
           const normalized = path.toPosix(file);
-          if (!VALID_STARTUP_OUTPUT_TYPES.has(ManifestModuleUtil.getFileType(normalized))) {
+          if (ManifestModuleUtil.getFileType(normalized) !== 'js') {
             continue;
           }
           const outputFilePath = path.resolve(outDir, normalized);
