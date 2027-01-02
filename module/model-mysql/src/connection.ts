@@ -1,5 +1,4 @@
-import { createPool } from 'mysql2';
-import type { OkPacket, Pool, PoolConnection, ResultSetHeader, TypeCastField } from 'mysql2/promise';
+import { type Pool, type PoolConnection, type ResultSetHeader, type TypeCastField, createPool } from 'mysql2/promise';
 
 import type { AsyncContext } from '@travetto/context';
 import { Injectable } from '@travetto/di';
@@ -10,7 +9,7 @@ import { type Class, type UnknownRecord, castTo, hasProperty, JSONUtil, Shutdown
 import type { MysqlModelConfig } from './config.ts';
 import { MysqlDialect } from './dialect.ts';
 
-type QueryResponse = OkPacket | ResultSetHeader;
+type QueryResponse = ResultSetHeader;
 
 const hasErrorCode = hasProperty<{ code: string }>('code');
 const hasAffectedRows = hasProperty<QueryResponse>('affectedRows');
@@ -46,7 +45,7 @@ export class MysqlConnection extends SQLConnection<PoolConnection> {
       timezone: '+00:00',
       typeCast: this.typeCast.bind(this),
       ...this.config.options
-    }).promise();
+    });
 
     ShutdownManager.onShutdown(() => this.pool.end());
   }
@@ -101,7 +100,7 @@ export class MysqlConnection extends SQLConnection<PoolConnection> {
       const [results] = await client.execute(query, castTo(values ?? []));
       if (isSimplePacket(results)) {
         return { records: [], count: results.affectedRows };
-      } else if (isSimplePacket(results[0])) {
+      } else if (Array.isArray(results) && isSimplePacket(results[0])) {
         return { records: [], count: results[0].affectedRows };
       } else {
         const records: T[] = castTo(results);

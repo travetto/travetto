@@ -155,7 +155,7 @@ export abstract class SQLConnection<C = unknown, F extends SQLConfiguration = SQ
   async startTransaction(transactionId?: string): Promise<void> {
     if (transactionId) {
       if (this.nestedTransactions) {
-        await this.execute(this.dialect.transactionStatements.beginNested, [transactionId]);
+        await this.execute(this.dialect.getBeginNestedSQL(transactionId));
       }
     } else {
       if (this.isolatedTransactions) {
@@ -171,7 +171,7 @@ export abstract class SQLConnection<C = unknown, F extends SQLConfiguration = SQ
   async commitTransaction(transactionId?: string): Promise<void> {
     if (transactionId) {
       if (this.nestedTransactions) {
-        await this.execute(this.dialect.transactionStatements.commitNested, [transactionId]);
+        await this.execute(this.dialect.getCommitNestedSQL(transactionId));
       }
     } else {
       await this.execute(this.dialect.transactionStatements.commit);
@@ -184,7 +184,7 @@ export abstract class SQLConnection<C = unknown, F extends SQLConfiguration = SQ
   async rollbackTransaction(transactionId?: string): Promise<void> {
     if (transactionId) {
       if (this.nestedTransactions) {
-        await this.execute(this.dialect.transactionStatements.rollbackNested, [transactionId]);
+        await this.execute(this.dialect.getRollbackNestedSQL(transactionId));
       }
     } else {
       await this.execute(this.dialect.transactionStatements.rollback);

@@ -16,12 +16,9 @@ import type { JSONSqlPathMode, ResolvedPathContext, TableContext } from './types
 
 export interface TransactionStatements {
   begin: string;
-  beginNested: string;
   isolate: string;
   rollback: string;
-  rollbackNested: string;
   commit: string;
-  commitNested: string;
 }
 
 export interface TextSearchState {
@@ -70,12 +67,9 @@ function extractQueryIndexPathAndDirection(indexField: UnknownRecord): { path: s
 export abstract class AbstractANSI99Dialect {
   static TRANSACTION_STATEMENTS: TransactionStatements = {
     begin: 'BEGIN;',
-    beginNested: 'SAVEPOINT $1;',
     isolate: 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED;',
     rollback: 'ROLLBACK;',
-    rollbackNested: 'ROLLBACK TO $1;',
-    commit: 'COMMIT;',
-    commitNested: 'RELEASE SAVEPOINT $1;'
+    commit: 'COMMIT;'
   };
 
   returningSupport = false;
@@ -89,6 +83,25 @@ export abstract class AbstractANSI99Dialect {
 
   escapeIdentifier(name: string): string {
     return `"${name.replaceAll('"', '""')}"`;
+  }
+
+  #formatSavepoint(transactionId: string): string {
+    if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(transactionId)) {
+      throw new RuntimeError(`Invalid savepoint identifier: ${transactionId}`, { category: 'data' });
+    }
+    return this.escapeIdentifier(transactionId);
+  }
+
+  getBeginNestedSQL(transactionId: string): string {
+    return `SAVEPOINT ${this.#formatSavepoint(transactionId)};`;
+  }
+
+  getCommitNestedSQL(transactionId: string): string {
+    return `RELEASE SAVEPOINT ${this.#formatSavepoint(transactionId)};`;
+  }
+
+  getRollbackNestedSQL(transactionId: string): string {
+    return `ROLLBACK TO ${this.#formatSavepoint(transactionId)};`;
   }
 
   escapeLiteral(value: string): string {
@@ -131,7 +144,6 @@ export abstract class AbstractANSI99Dialect {
   abstract formatRegex(source: string, caseInsensitive: boolean): string;
   abstract castColumn(sqlPath: string, type: Function): string;
 
-  compileJsonEquality?(sqlPath: string, identifier: string): string;
   shiftPlaceholders?(whereSQL: string, offset: number): string;
 
   buildSqlPath<T extends ModelType>(tableContext: TableContext<T>, path: string[], mode: JSONSqlPathMode): string {

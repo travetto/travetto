@@ -122,10 +122,6 @@ export class MysqlDialect extends AbstractANSI99Dialect {
     };
   }
 
-  compileJsonEquality(sqlPath: string, identifier: string): string {
-    return `CAST(${sqlPath} AS JSON) = CAST(${identifier} AS JSON)`;
-  }
-
   getRegexOperator(caseInsensitive: boolean): string {
     return caseInsensitive ? 'REGEXP' : 'COLLATE utf8mb4_bin REGEXP';
   }
