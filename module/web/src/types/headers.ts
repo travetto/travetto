@@ -1,5 +1,3 @@
-import { type Any, castTo } from '@travetto/runtime';
-
 type Prim = number | boolean | string;
 type HeaderValue = Prim | Prim[] | readonly Prim[];
 export type WebHeadersInit = Headers | Record<string, undefined | null | HeaderValue> | [string, HeaderValue][];
@@ -15,7 +13,13 @@ export class WebHeaders extends Headers {
     if (input && !passed) {
       for (const [key, value] of Array.isArray(input) ? input : Object.entries(input)) {
         if (value !== undefined && value !== null && !key.startsWith(':')) {
-          this.append(key, castTo(value));
+          if (Array.isArray(value)) {
+            for (const entry of value) {
+              this.append(key, `${entry}`);
+            }
+          } else {
+            this.append(key, `${value}`);
+          }
         }
       }
     }
@@ -35,19 +39,12 @@ export class WebHeaders extends Headers {
     const value = this.get(key);
     if (!value) {
       return;
-    } else if (value.toLowerCase() === 'set-cookie') {
+    }
+    const lowerKey = key.toLowerCase();
+    if (lowerKey === 'set-cookie') {
       return this.getSetCookie();
     }
-    return value.split(key === 'cookie' ? /\s{0,3};\s{0,3}/ : /\s{0,3},\s{0,3}/);
-  }
-
-  // @ts-expect-error
-  forEach(set: (value: string | string[], key: string, headers: WebHeaders) => void): void;
-  forEach(set: (value: Any, key: string, headers: WebHeaders) => void): void;
-  forEach(set: (value: string | string[], key: string, headers: WebHeaders) => void): void {
-    for (const [key, value] of this.entries()) {
-      set(key === 'set-cookie' ? this.getSetCookie() : value, key, this);
-    }
+    return value.split(lowerKey === 'cookie' ? /\s{0,3};\s{0,3}/ : /\s{0,3},\s{0,3}/);
   }
 
   /**
