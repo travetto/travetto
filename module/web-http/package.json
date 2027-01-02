@@ -51,7 +51,8 @@
     "@travetto/di": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "@travetto/web": "workspace:^"
+    "@travetto/web": "workspace:^",
+    "tslib": "^2.9.1"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",

@@ -5,6 +5,7 @@
 - **Linting**: Always run `npx trv lint --fix` as a final step after making code changes.
 - **Documentation Generation**: Run `npx trv repo:exec -- trv doc` when updating documentation so both module docs and website docs (`related/website`) are generated.
 - **Barrel Exports**: Keep `index.ts` files updated when adding or removing source files.
+- **Module Dependencies**: Every active module under `module/` must declare `tslib` and every `@travetto/*` or third-party package it directly imports (including transformer-injected imports like `@travetto/schema`) in its own `package.json` `dependencies`. Run `npm run sync-tsconfig` after updating module dependencies.
 - **Generated & Archived Files**: Never manually edit generated outputs (such as `openapi.yml`) or modify files in `archived/`.
 
 ## PR & Maintenance Discipline

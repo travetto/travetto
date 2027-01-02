@@ -1,6 +1,6 @@
 import type { Readable } from 'node:stream';
 
-import { createTransport, type Transporter, type Transport as TransportType } from 'nodemailer';
+import { createTransport, getTestMessageUrl, type Transporter, type Transport as TransportType } from 'nodemailer';
 import type { Options as JSONOptions } from 'nodemailer/lib/json-transport';
 import type { Options as SendmailOptions } from 'nodemailer/lib/sendmail-transport';
 import type { Options as SESOptions } from 'nodemailer/lib/ses-transport';
@@ -8,6 +8,8 @@ import type { Options as SMTPOptions, SentMessageInfo as SMTPSentMessageInfo } f
 
 import type { EmailOptions, MailTransport, SentEmail } from '@travetto/email';
 import { BinaryUtil, CodecUtil, castTo } from '@travetto/runtime';
+
+export { getTestMessageUrl };
 
 type Transport = TransportType | JSONOptions | SMTPOptions | SESOptions | SendmailOptions;
 

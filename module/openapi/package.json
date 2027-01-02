@@ -54,6 +54,7 @@
     "@travetto/schema": "workspace:^",
     "@travetto/web": "workspace:^",
     "openapi3-ts": "^4.7.0",
+    "tslib": "^2.9.1",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {

@@ -7,12 +7,17 @@
     "start": "trv web:http"
   },
   "dependencies": {
-    "@travetto/di": "^8.1.0",
-    "@travetto/web": "^8.1.0",
-    "@travetto/web-http": "^8.1.0"
+    "@travetto/di": "^9.0.0",
+    "@travetto/runtime": "^9.0.0",
+    "@travetto/schema": "^9.0.0",
+    "@travetto/web": "^9.0.0",
+    "@travetto/web-http": "^9.0.0",
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@travetto/cli": "^8.1.0",
-    "@travetto/compiler": "^8.1.0"
+    "@travetto/cli": "^9.0.0",
+    "@travetto/compiler": "^9.0.0",
+    "@travetto/transformer": "^9.0.0",
+    "@types/node": "^26.6.12"
   }
 }

@@ -53,10 +53,12 @@
     "@travetto/image": "workspace:^",
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
     "@travetto/worker": "workspace:^",
     "html-entities": "^2.6.3",
     "purgecss": "^9.1.0",
     "sass": "^2.3.0",
+    "tslib": "^2.9.1",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {

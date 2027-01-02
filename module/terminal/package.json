@@ -47,7 +47,8 @@
   },
   "dependencies": {
     "@travetto/runtime": "workspace:^",
-    "chalk": "^6.0.1"
+    "chalk": "^6.0.1",
+    "tslib": "^2.9.1"
   },
   "travetto": {
     "displayName": "Terminal"

@@ -57,7 +57,8 @@
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@types/pg": "^8.23.1",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "tslib": "^2.9.1"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

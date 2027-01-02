@@ -47,7 +47,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@travetto/runtime": "workspace:^"
+    "@travetto/manifest": "workspace:^",
+    "@travetto/runtime": "workspace:^",
+    "tslib": "^2.9.1"
   },
   "travetto": {
     "displayName": "Schema"
