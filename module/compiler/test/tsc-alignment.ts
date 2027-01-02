@@ -447,4 +447,77 @@ class CompilerTscAlignmentTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyProgramWideNoEmitOnError() {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-no-emit-on-error-')))
+    );
+    const originalWrite = process.stdout.write.bind(process.stdout);
+    const originalExitCode = process.exitCode;
+    let state: CompilerState | undefined;
+    try {
+      await fs.promises.mkdir(path.join(tempDirectory, 'src'), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'package.json'),
+        JSON.stringify({ name: 'no-emit-on-error-app', version: '1.0.0', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ESNext',
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            declaration: true,
+            noEmitOnError: true,
+            outDir: './dist'
+          }
+        }),
+        'utf8'
+      );
+
+      const goodFile = path.join(tempDirectory, 'src', 'good.ts');
+      const badFile = path.join(tempDirectory, 'src', 'bad.ts');
+      const goodOutput = path.join(tempDirectory, 'dist', 'src', 'good.js');
+      const badOutput = path.join(tempDirectory, 'dist', 'src', 'bad.js');
+
+      await fs.promises.writeFile(goodFile, 'export const good: number = 1;\n', 'utf8');
+      await fs.promises.writeFile(badFile, "export const bad: number = 'oops';\n", 'utf8');
+
+      const entries = this.#createEntries(tempDirectory, ['src/good.ts', 'src/bad.ts']);
+      state = await CompilerState.get(tempDirectory, entries, false, false);
+      process.stdout.write = (() => true) as typeof process.stdout.write;
+
+      const context: ManifestContext = {
+        workspace: { name: 'no-emit-on-error-app', path: tempDirectory, mono: false, manager: 'npm' },
+        build: { toolFolder: '.trv/tool' },
+        main: { name: 'no-emit-on-error-app', folder: '', version: '1.0.0' }
+      };
+      const delta = await CompilerUtil.computeStartupDelta(entries);
+      const firstRun = await new Compiler(context, state, delta, { watch: false }).run();
+
+      assert.strictEqual(firstRun, false);
+      assert.strictEqual(process.exitCode, 1);
+      assert.strictEqual(fs.existsSync(goodOutput), false);
+      assert.strictEqual(fs.existsSync(badOutput), false);
+
+      // Fixing the broken file should emit both outputs cleanly
+      await fs.promises.writeFile(badFile, 'export const bad: number = 2;\n', 'utf8');
+      const recoveryState = await CompilerState.get(tempDirectory, entries, false, false);
+      state = recoveryState;
+      const recoveryDelta = await CompilerUtil.computeStartupDelta(entries);
+      const secondRun = await new Compiler(context, recoveryState, recoveryDelta, { watch: false }).run();
+
+      assert.strictEqual(secondRun, true);
+      assert.strictEqual(fs.existsSync(goodOutput), true);
+      assert.strictEqual(fs.existsSync(badOutput), true);
+    } finally {
+      state?.dispose();
+      process.stdout.write = originalWrite;
+      process.exitCode = originalExitCode;
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }
