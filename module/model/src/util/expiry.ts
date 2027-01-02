@@ -39,7 +39,14 @@ export class ModelExpiryUtil {
         await Util.nonBlockingTimeout(1000);
         while (!ShutdownManager.signal.aborted) {
           await Util.nonBlockingTimeout(cullInterval);
-          await Promise.all(cullable.map(cls => service.deleteExpired(cls)));
+          if (ShutdownManager.signal.aborted) {
+            break;
+          }
+          try {
+            await Promise.all(cullable.map(cls => service.deleteExpired(cls)));
+          } catch (error) {
+            console.error('Failed to cull expired models', { error });
+          }
         }
       })();
     }

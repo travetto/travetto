@@ -2,20 +2,8 @@ import type mongo from 'mongodb';
 
 import { Config } from '@travetto/config';
 import { PostConstruct } from '@travetto/di';
-import { type BinaryArray, type BinaryType, BinaryUtil, CodecUtil, Runtime, RuntimeResources, type TimeSpan } from '@travetto/runtime';
+import { Runtime, RuntimeResources, type TimeSpan } from '@travetto/runtime';
 import { Field } from '@travetto/schema';
-
-const readCert = async (input: BinaryType | string): Promise<BinaryArray> => {
-  if (BinaryUtil.isBinaryType(input)) {
-    return BinaryUtil.toBinaryArray(input);
-  } else {
-    try {
-      return await RuntimeResources.readBinaryArray(input);
-    } catch {
-      return CodecUtil.fromUTF8String(input);
-    }
-  }
-};
 
 /**
  * Mongo model config
@@ -54,9 +42,7 @@ export class MongoModelConfig {
    * Mongo client options
    */
   @Field({ type: Object })
-  options: Omit<mongo.MongoClientOptions, 'cert'> & {
-    cert?: Buffer | string | BinaryType | (BinaryType | Buffer | string)[];
-  } = {};
+  options: mongo.MongoClientOptions = {};
   /**
    * Allow storage modification at runtime
    */
@@ -103,9 +89,6 @@ export class MongoModelConfig {
 
     const options = this.options;
     if (options.ssl) {
-      if (options.cert) {
-        options.cert = (await Promise.all([options.cert].flat(2).map(readCert))).map(BinaryUtil.binaryArrayToUint8Array);
-      }
       if (options.tlsCertificateKeyFile) {
         options.tlsCertificateKeyFile = await RuntimeResources.resolve(options.tlsCertificateKeyFile);
       }

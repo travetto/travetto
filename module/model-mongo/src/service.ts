@@ -449,7 +449,10 @@ export class MongoModelService
 
   async getBlobMetadata(location: string): Promise<BinaryMetadata> {
     const result = await this.#db.collection<{ metadata: BinaryMetadata }>(`${ModelBlobNamespace}.files`).findOne({ filename: location });
-    return result!.metadata;
+    if (!result) {
+      throw new NotFoundError('blob', location);
+    }
+    return result.metadata;
   }
 
   async deleteBlob(location: string): Promise<void> {

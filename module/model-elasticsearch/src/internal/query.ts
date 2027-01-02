@@ -315,7 +315,7 @@ export class ElasticsearchQueryUtil {
     if (checkExpiry && expiresAt) {
       clauses.push({
         bool: {
-          should: [{ exists: { field: expiresAt } }, { range: { [expiresAt]: { gte: new Date().toISOString() } } }],
+          should: [{ bool: { must_not: { exists: { field: expiresAt } } } }, { range: { [expiresAt]: { gte: new Date().toISOString() } } }],
           minimum_should_match: 1
         }
       });

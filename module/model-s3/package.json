@@ -50,7 +50,6 @@
     "@aws-sdk/client-s3": "^3.1200.0",
     "@aws-sdk/credential-provider-ini": "^3.974.5",
     "@aws-sdk/s3-request-presigner": "^3.1200.0",
-    "@aws-sdk/types": "^3.975.3",
     "@smithy/node-http-handler": "^4.14.3",
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
