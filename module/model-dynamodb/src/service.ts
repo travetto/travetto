@@ -150,19 +150,20 @@ export class DynamoDBModelService
     const computed = ModelIndexedComputedIndex.get(idx, body).validate({ sort: true });
 
     const { keyIndexName, keyIndexAttribute, sortIndexAttribute, sortIndexName } = DynamoDBUtil.indexNames(idx.name);
+    const idField = ModelRegistryIndex.getConfig(cls).idField;
     const sorted = idx.type === 'indexed:sorted';
 
     const query: QueryCommandInput = {
       TableName: this.#resolveTable(cls),
       IndexName: keyIndexName,
-      ProjectionExpression: 'id',
+      ProjectionExpression: idField,
       KeyConditionExpression: [
         ...(sorted ? [`${sortIndexAttribute} = :${sortIndexName}`] : []),
         `${keyIndexAttribute} = :${keyIndexName}`
       ].join(' and '),
       ...(computed.idPart
         ? {
-            FilterExpression: 'id = :id'
+            FilterExpression: `${idField} = :id`
           }
         : {}),
       ExpressionAttributeValues: {
@@ -176,7 +177,7 @@ export class DynamoDBModelService
       const result = await this.client.query(query);
 
       if (result.Count && result.Items?.[0]) {
-        return result.Items[0].id.S!;
+        return result.Items[0][idField].S!;
       }
       throw new NotFoundError(`${cls.name} Index=${idx}`, computed.getKey({ sort: true }));
     } catch (error) {

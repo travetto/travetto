@@ -306,13 +306,13 @@ export class ModelCrudUtil {
       throw new RuntimeError('No fields to update');
     }
     const prepared: Partial<T> = castTo({ ...item });
-    idSource.clear(prepared);
-
-    const result = await this.prePersist(cls, prepared, 'partial');
     if (options?.validateId ?? false) {
       idSource.get(prepared); // Throws ValidationResultError if id is missing
     }
-    await SchemaValidator.validatePartial(cls, prepared);
+    idSource.clear(prepared);
+
+    const result = await this.prePersist(cls, prepared, 'partial');
+    await SchemaValidator.validatePartial(cls, result);
 
     return result;
   }

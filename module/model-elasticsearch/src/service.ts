@@ -66,6 +66,7 @@ import {
   type Class,
   castKey,
   castTo,
+  isRecord,
   JSONUtil,
   ShutdownManager,
   TypedObject,
@@ -84,8 +85,8 @@ const isDocumentMissingException = hasProperty('type', 'document_missing_excepti
 
 const ELASTICSEARCH_REPLACER = {
   replacer(this: unknown, key: string, value: unknown): unknown {
-    // @ts-expect-error
-    return typeof this[key] === 'bigint' ? this[key].toString() : value;
+    const raw = isRecord(this) ? this[key] : value;
+    return typeof raw === 'bigint' ? raw.toString() : value;
   }
 };
 
@@ -444,7 +445,7 @@ export class ElasticsearchModelService
       const body = resolvedOperations.reduce<(T | BulkDoc | { doc: T })[]>((toRun, operation) => {
         const core = operation.upsert ?? operation.delete ?? operation.insert ?? operation.update ?? { constructor: cls };
         const { index } = this.manager.getIdentity(asConstructable<T>(core).constructor);
-        const identity: { _index: string; _type?: unknown } = { _index: index };
+        const identity: { _index: string } = { _index: index };
 
         if (operation.delete) {
           toRun.push({ delete: { ...identity, _id: ModelRegistryIndex.get(cls).idSource.get(operation.delete) } });
@@ -771,7 +772,7 @@ export class ElasticsearchModelService
     await QueryVerifier.verify(cls, query);
 
     const resolvedQuery = ModelQuerySuggestUtil.getSuggestQuery<T>(cls, field, prefix, query);
-    const search = ElasticsearchQueryUtil.getSearchObject(cls, resolvedQuery);
+    const search = ElasticsearchQueryUtil.getSearchObject(cls, resolvedQuery, this.config.schemaConfig);
     const result = await this.execSearch(cls, search);
     const all = await Promise.all(result.hits.hits.map(hit => this.#postLoad(cls, hit)));
     return ModelQuerySuggestUtil.combineSuggestResults(cls, field, prefix, all, (_, value) => value, query);
@@ -789,7 +790,7 @@ export class ElasticsearchModelService
       select: castTo({ [field]: 1 }),
       ...query
     });
-    const search = ElasticsearchQueryUtil.getSearchObject(cls, resolvedQuery);
+    const search = ElasticsearchQueryUtil.getSearchObject(cls, resolvedQuery, this.config.schemaConfig);
     const result = await this.execSearch(cls, search);
     const idSource = ModelRegistryIndex.get(cls).idSource;
     const all = result.hits.hits.map(hit => castTo<T>(field === idSource.field ? { [idSource.field]: hit._id } : hit._source));

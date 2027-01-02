@@ -19,6 +19,7 @@ import {
   type ModelListOptions,
   ModelRegistryIndex,
   type ModelStorageSupport,
+  ModelStorageUtil,
   type ModelType,
   NotFoundError,
   type OptionalId,
@@ -139,7 +140,8 @@ export class FileModelService implements ModelCrudSupport, ModelBulkSupport, Mod
   }
 
   @PostConstruct()
-  initializeClient(): void {
+  async initializeClient(): Promise<void> {
+    await ModelStorageUtil.storageInitialization(this);
     ModelExpiryUtil.registerCull(this);
   }
 

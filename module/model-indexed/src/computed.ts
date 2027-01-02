@@ -171,8 +171,7 @@ export class ModelIndexedComputedIndex<T extends ModelType> {
       DataUtil.setPath(response, path, state === 'empty' ? emptyValue : value);
     }
     if (includeId && this.idPart) {
-      // @ts-expect-error
-      response.id = this.idPart.state === 'empty' ? emptyValue : this.idPart.value;
+      DataUtil.setPath(response, this.idPart.path, this.idPart.state === 'empty' ? emptyValue : this.idPart.value);
     }
     return castTo<T>(response);
   }

@@ -155,9 +155,15 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
           case 'indexed:keyed':
             multi.sRem(resolvedKey, id);
             break;
-          case 'indexed:sorted':
-            multi.zRem(resolvedKey, id);
+          case 'indexed:sorted': {
+            const value = computed.getSort();
+            if (typeof value === 'string') {
+              multi.zRem(resolvedKey, `${value}${TERMINATOR}${id}`);
+            } else {
+              multi.zRem(resolvedKey, id);
+            }
             break;
+          }
         }
       }
     }
@@ -469,12 +475,7 @@ export class RedisModelService implements ModelCrudSupport, ModelBulkSupport, Mo
   }
 
   // Storage
-  async createStorage(): Promise<void> {
-    for (const cls of ModelRegistryIndex.getClasses()) {
-      warnIfIndexedUniqueIndex(this, cls, ModelRegistryIndex.getIndices(cls));
-      warnIfNonIndexedIndex(this, cls, ModelRegistryIndex.getIndices(cls));
-    }
-  }
+  async createStorage(): Promise<void> {}
 
   async deleteStorage(): Promise<void> {
     if (!this.config.namespace) {

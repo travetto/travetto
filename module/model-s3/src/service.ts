@@ -2,7 +2,6 @@ import { Agent } from 'node:https';
 
 import { type CompletedPart, type CreateMultipartUploadRequest, GetObjectCommand, PutObjectCommand, S3 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import type { MetadataBearer } from '@aws-sdk/types';
 import { NodeHttpHandler } from '@smithy/node-http-handler';
 
 import { Injectable, PostConstruct } from '@travetto/di';
@@ -39,6 +38,7 @@ import {
   castTo,
   JSONUtil,
   RuntimeError,
+  ShutdownManager,
   type TimeSpan,
   TimeUtil,
   TypedObject,
@@ -46,6 +46,8 @@ import {
 } from '@travetto/runtime';
 
 import type { S3ModelConfig } from './config.ts';
+
+type MetadataBearer = { $metadata: { httpStatusCode?: number } };
 
 const isMetadataBearer = hasProperty<MetadataBearer>('$metadata');
 
@@ -246,7 +248,8 @@ export class S3ModelService implements ModelCrudSupport, ModelBulkSupport, Model
           }
         : {})
     });
-    ModelStorageUtil.storageInitialization(this);
+    await ModelStorageUtil.storageInitialization(this);
+    ShutdownManager.onShutdown(() => this.client.destroy());
   }
 
   async head<T extends ModelType>(cls: Class<T>, id: string): Promise<boolean> {

@@ -412,7 +412,7 @@ export class MemoryModelService
       try {
         const result = await ModelCrudUtil.load(cls, store.get(key)!);
         if (ModelExpiryUtil.getExpiryState(cls, result).expired) {
-          store.delete(key);
+          await this.#persist(cls, result, 'remove');
           deleted += 1;
         }
       } catch {} // Do not let a single error stop the process
