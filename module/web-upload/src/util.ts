@@ -6,6 +6,8 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 import { Busboy } from '@fastify/busboy';
+import { fileTypeFromStream } from 'file-type';
+import mime from 'mime';
 
 import {
   AsyncQueue,
@@ -82,8 +84,10 @@ export class WebUploadUtil {
         },
         limits: { fileSize: largestMax }
       })
-        .on('file', (field, stream, filename, _encoding, mimetype) => queue.add({ stream, filename, field, contentType: mimetype }))
-        .on('limit', field => queue.throw(new RuntimeError(`File size exceeded for ${field}`, { category: 'data' })))
+        .on('file', (field, stream, filename, _encoding, mimetype) => {
+          stream.on('limit', () => queue.throw(new RuntimeError(`File size exceeded for ${field}`, { category: 'data' })));
+          queue.add({ stream, filename, field, contentType: mimetype });
+        })
         .on('finish', () => queue.close())
         .on('error', error => queue.throw(error instanceof Error ? error : new Error(`${error}`)));
 
@@ -101,16 +105,12 @@ export class WebUploadUtil {
    * Detect mime from request input, usually http headers
    */
   static async detectMimeTypeFromRequestInput(location?: string, contentType?: string): Promise<FileType | undefined> {
-    const { Mime } = await import('mime');
-    const otherTypes = (await import('mime/types/other.js')).default;
-    const standardTypes = (await import('mime/types/standard.js')).default;
-    const checker = new Mime(standardTypes, otherTypes);
     if (contentType) {
-      return { ext: checker.getExtension(contentType)!, mime: contentType };
+      return { ext: mime.getExtension(contentType)!, mime: contentType };
     } else if (location) {
-      const mime = checker.getType(location);
-      if (mime) {
-        return { mime, ext: checker.getExtension(mime)! };
+      const detectedMime = mime.getType(location);
+      if (detectedMime) {
+        return { mime: detectedMime, ext: mime.getExtension(detectedMime)! };
       }
     }
   }
@@ -119,17 +119,7 @@ export class WebUploadUtil {
    * Detect mime from the binary source
    */
   static async detectMimeTypeFromBinary(input: BinaryType): Promise<FileType | undefined> {
-    let cleanup: (() => Promise<void>) | undefined;
-    try {
-      const { FileTypeParser } = await import('file-type');
-      const { fromWebStream } = await import('strtok3');
-      const parser = new FileTypeParser();
-      const token = fromWebStream(BinaryUtil.toReadableStream(input));
-      cleanup = (): Promise<void> => token.close().catch(() => {});
-      return await parser.fromTokenizer(token);
-    } finally {
-      await cleanup?.();
-    }
+    return await fileTypeFromStream(BinaryUtil.toReadableStream(input));
   }
 
   /**
@@ -152,7 +142,7 @@ export class WebUploadUtil {
     filename = filename ? path.basename(filename) : `unknown_${Date.now()}`;
 
     const location = path.resolve(uniqueDirectory, filename);
-    const remove = (): Promise<void> => fs.rm(location).catch(() => {});
+    const remove = (): Promise<void> => fs.rm(uniqueDirectory, { recursive: true, force: true }).catch(() => {});
     const mimeCheck = (config.matcher ??= WebCommonUtil.mimeTypeMatcher(config.types));
     const response = (): BinaryStream => createReadStream(location);
 
@@ -174,7 +164,7 @@ export class WebUploadUtil {
       const metadata = await BinaryMetadataUtil.compute(response, { contentType: detected.mime, filename });
       const file = BinaryMetadataUtil.defineBlob(new File([], ''), response, metadata);
       Object.defineProperty(file, 'cleanup', {
-        value: () => config.cleanupFiles !== false && fs.rm(location).catch(() => {})
+        value: () => config.cleanupFiles !== false && remove()
       });
       return file;
     } catch (error) {
