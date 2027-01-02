@@ -12,3 +12,5 @@ nodeLinker: hoisted
 allowBuilds:
   '@parcel/watcher': true
   protobufjs: true
+catalog:
+  tslib: ^2.9.1

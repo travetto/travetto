@@ -47,7 +47,8 @@
   "dependencies": {
     "@travetto/email": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "nodemailer": "^11.4.1"
+    "nodemailer": "^11.4.1",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@aws-sdk/client-sesv2": "^3.1200.0"

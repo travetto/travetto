@@ -46,7 +46,8 @@
   },
   "dependencies": {
     "@parcel/watcher": "^2.6.0",
-    "@travetto/manifest": "workspace:^"
+    "@travetto/manifest": "workspace:^",
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Watch",

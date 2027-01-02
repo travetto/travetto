@@ -56,7 +56,8 @@
     "@travetto/model-sql": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "mysql2": "^3.27.0"
+    "mysql2": "^3.27.0",
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

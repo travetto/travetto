@@ -48,7 +48,9 @@
   },
   "dependencies": {
     "@travetto/di": "workspace:^",
-    "@travetto/runtime": "workspace:^"
+    "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/test": "workspace:^"

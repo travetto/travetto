@@ -55,7 +55,8 @@
     "@travetto/model-sql": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "generic-pool": "^3.9.0"
+    "generic-pool": "^3.9.0",
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "SQLite Model Service"

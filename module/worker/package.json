@@ -47,7 +47,8 @@
   },
   "dependencies": {
     "@travetto/runtime": "workspace:^",
-    "generic-pool": "^3.9.0"
+    "generic-pool": "^3.9.0",
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Worker"

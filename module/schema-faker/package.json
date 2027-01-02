@@ -48,7 +48,8 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@travetto/runtime": "workspace:^",
-    "@travetto/schema": "workspace:^"
+    "@travetto/schema": "workspace:^",
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Schema Faker"

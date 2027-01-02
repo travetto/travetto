@@ -53,7 +53,9 @@
     "@travetto/auth-web": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "@travetto/web": "workspace:^"
+    "@travetto/schema": "workspace:^",
+    "@travetto/web": "workspace:^",
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/test": "workspace:^"

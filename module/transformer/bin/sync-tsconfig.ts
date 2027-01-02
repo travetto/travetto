@@ -242,8 +242,18 @@ export async function syncTsconfigs(
   workspaceModules.sort((left, right) => left.sourceFolder.localeCompare(right.sourceFolder));
 
   const modulesByName = new Map(workspaceModules.map(module => [module.name, module]));
-  const transformerRoot =
-    modulesByName.get('@travetto/transformer')?.sourcePath ?? PackageUtil.resolvePackagePath('@travetto/transformer', workspaceRoot);
+  const resolveTransformerRoot = (): string => {
+    const workspaceModule = modulesByName.get('@travetto/transformer')?.sourcePath;
+    if (workspaceModule) {
+      return workspaceModule;
+    }
+    try {
+      return PackageUtil.resolvePackagePath('@travetto/transformer', workspaceRoot);
+    } catch {
+      return nodePath.resolve(import.meta.dirname, import.meta.url.includes('/dist/bin/') ? '../..' : '..');
+    }
+  };
+  const transformerRoot = resolveTransformerRoot();
   const baseTsconfigPath = nodePath.resolve(transformerRoot, 'tsconfig.trv.json');
 
   const coreDependenciesByName = new Map<string, WorkspaceModule[]>();

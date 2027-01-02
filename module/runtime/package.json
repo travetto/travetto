@@ -48,7 +48,8 @@
   "dependencies": {
     "@travetto/manifest": "workspace:^",
     "@types/debug": "^4.1.13",
-    "debug": "^4.4.3"
+    "debug": "^4.4.3",
+    "tslib": "catalog:"
   },
   "travetto": {
     "displayName": "Runtime"

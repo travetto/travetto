@@ -55,6 +55,7 @@
     "@jridgewell/trace-mapping": "^0.3.31",
     "@travetto/manifest": "workspace:^",
     "magic-string": "^1.5.4",
+    "tslib": "catalog:",
     "typescript": "^7.1.2"
   },
   "travetto": {

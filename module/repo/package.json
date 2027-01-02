@@ -48,7 +48,8 @@
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
     "@travetto/terminal": "workspace:^",
-    "@travetto/worker": "workspace:^"
+    "@travetto/worker": "workspace:^",
+    "tslib": "catalog:"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^"

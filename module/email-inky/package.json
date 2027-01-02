@@ -61,7 +61,8 @@
     "@travetto/email": "workspace:^",
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "foundation-emails": "^2.5.1"
+    "foundation-emails": "^2.5.1",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/email-compiler": "workspace:^"

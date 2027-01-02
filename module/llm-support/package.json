@@ -53,7 +53,8 @@
     "@travetto/cli": "workspace:^",
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "@travetto/schema": "workspace:^"
+    "@travetto/schema": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/test": "workspace:^"
