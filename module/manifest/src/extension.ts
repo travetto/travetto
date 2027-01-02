@@ -128,15 +128,4 @@ export class ManifestExtensionUtil {
     }
     return metadata?.isMap ? this.withExtension(outputFile, 'outputMap') : outputFile;
   }
-
-  /**
-   * Get the output file without an extension
-   */
-  static withoutOutputExtension(outputFile: string): string {
-    const metadata = this.getExtensionMetadata(outputFile);
-    if (metadata && !metadata.isMap && (metadata.isTypes || metadata.type === 'js')) {
-      return outputFile.slice(0, -metadata.ext.length);
-    }
-    return outputFile;
-  }
 }

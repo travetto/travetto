@@ -288,13 +288,6 @@ export class ManifestIndex {
   }
 
   /**
-   * Get manifest modules
-   */
-  getManifestModules(): ManifestModule[] {
-    return Object.values(this.manifest.modules);
-  }
-
-  /**
    * Get main module for manifest
    */
   get mainModule(): IndexedModule {
