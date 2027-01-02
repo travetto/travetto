@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       - run: npm ci
-      - run: npx trv openapi:client --input openapi.yml --output src/client
+      - run: npx trv openapi:client typescript-fetch --input openapi.yml --output src/client
       - run: git diff --exit-code

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       - run: npm ci
       - run: npm run build
       - run: echo "Sync to S3 and invalidate CloudFront here"

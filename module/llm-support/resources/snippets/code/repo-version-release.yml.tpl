@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       - run: npm ci
-      - run: npx trv repo:version --mode "${{ inputs.mode }}" --level "${{ inputs.level }}"
+      - run: npx trv repo:version "${{ inputs.level }}" --mode "${{ inputs.mode }}"
       - run: git status --short

@@ -2,7 +2,11 @@
   "name": "{{projectName}}",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26.12.1"
+  },
   "scripts": {
+    "build": "trvc -b",
     "test": "trv test",
     "start": "trv web:http"
   },

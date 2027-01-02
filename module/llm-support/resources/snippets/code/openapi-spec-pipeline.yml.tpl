@@ -16,9 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       - run: npm ci
-      - run: npx trv openapi:spec --format yaml --output openapi.generated.yml
+      - run: npx trv openapi:spec --output openapi.generated.yml
       - uses: actions/upload-artifact@v4
         with:
           name: openapi-spec

@@ -3,5 +3,5 @@ dist/
 .trv/
 *.tsbuildinfo
 *.log
-.DS_STORE
+.DS_Store
 local.yml

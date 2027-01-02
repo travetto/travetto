@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       - run: npm ci
       - run: npx trv pack:lambda --output dist/lambda
       - uses: actions/upload-artifact@v4
