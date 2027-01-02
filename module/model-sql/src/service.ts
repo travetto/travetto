@@ -33,9 +33,7 @@ import {
   type ModelPageResult,
   type SingleItemIndex,
   type SortedIndex,
-  type SortedIndexSelection,
-  warnIfIndexedUniqueIndex,
-  warnIfNonIndexedIndex
+  type SortedIndexSelection
 } from '@travetto/model-indexed';
 import {
   type FieldAggregateResult,
@@ -100,7 +98,7 @@ export abstract class BaseSQLModelService<C = unknown>
   @PostConstruct()
   async initialize(): Promise<void> {
     await this.connection.init();
-    await this.createStorage();
+    await ModelStorageUtil.storageInitialization(this);
     ModelExpiryUtil.registerCull(this);
   }
 
@@ -414,8 +412,6 @@ export abstract class BaseSQLModelService<C = unknown>
   // Storage Support
   async createStorage(): Promise<void> {
     for (const modelClass of ModelRegistryIndex.getClasses()) {
-      warnIfIndexedUniqueIndex(this, modelClass, ModelRegistryIndex.getIndices(modelClass));
-      warnIfNonIndexedIndex(this, modelClass, ModelRegistryIndex.getIndices(modelClass));
       const tableContext = this.connection.getContext(modelClass);
       await this.upsertTable(tableContext);
     }

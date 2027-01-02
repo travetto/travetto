@@ -72,16 +72,15 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
   }
 
   async #create(): Promise<DatabaseSync> {
-    const file = path.resolve(this.config.file ?? Runtime.toolPath('@', 'sqlite_db'));
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    const db = new DatabaseSync(file, this.config.options ?? {});
+    const rawFile = this.config.file ?? Runtime.toolPath('@', 'sqlite_db');
+    const isMemory = rawFile === ':memory:';
+    const file = isMemory ? rawFile : path.resolve(rawFile);
+    if (!isMemory) {
+      await fs.mkdir(path.dirname(file), { recursive: true });
+    }
     const busyTimeout = this.config.busyTimeout ?? 10000;
-    for (const statement of [
-      'PRAGMA foreign_keys = ON',
-      'PRAGMA journal_mode = WAL',
-      'PRAGMA synchronous = NORMAL',
-      `PRAGMA busy_timeout = ${busyTimeout}`
-    ]) {
+    const db = new DatabaseSync(file, { timeout: busyTimeout, readBigInts: true, ...this.config.options });
+    for (const statement of ['PRAGMA journal_mode = WAL', 'PRAGMA synchronous = NORMAL']) {
       await this.#withRetries(async () => db.exec(statement));
     }
     // Register custom regex function for SQL regex support
@@ -118,8 +117,9 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
               }
               return c.every(cv => t.some(tv => matches(tv, cv)));
             } else {
-              // @ts-expect-error
-              return Object.keys(c).every(k => matches(t[k], c[k]));
+              const targetRecord = castTo<UnknownRecord>(t);
+              const candidateRecord = castTo<UnknownRecord>(c);
+              return Object.keys(candidateRecord).every(key => matches(targetRecord[key], candidateRecord[key]));
             }
           }
           return t === c;
@@ -150,7 +150,10 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
       { max: 1 }
     );
 
-    ShutdownManager.onShutdown(() => this.#pool.clear());
+    ShutdownManager.onShutdown(async () => {
+      await this.#pool.drain();
+      await this.#pool.clear();
+    });
   }
 
   /**
@@ -188,7 +191,6 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
           return { count: 0, records: [] };
         }
         const prepared = client.prepare(query);
-        prepared.setReadBigInts(true);
         if (isSelect) {
           const out = prepared.all(...normalized);
           const records: T[] = out.map(item => ({ ...castTo<T>(item) }));
@@ -200,25 +202,12 @@ export class SqliteConnection extends SQLConnection<DatabaseSync> {
       } catch (error) {
         const code = hasErrorCode(error) ? error.code : undefined;
         const message = error instanceof Error ? error.message : undefined;
-        switch (code) {
-          case 'ERR_SQLITE_ERROR': {
-            if (message?.startsWith('UNIQUE')) {
-              const match = message.match(/UNIQUE constraint failed: (.*)/);
-              const key = match ? match[1] : 'query';
-              throw this.dialect.createUniqueOrExistsError(key, { message, query, type: 'query' });
-            }
-            break;
-          }
-          case 'SQLITE_CONSTRAINT_UNIQUE':
-          case 'SQLITE_CONSTRAINT_INDEX': {
-            const match = message?.match(/UNIQUE constraint failed: (.*)/);
-            const key = match ? match[1] : 'query';
-            throw this.dialect.createUniqueOrExistsError(key, { message, query, type: 'query' });
-          }
-          case 'SQLITE_CONSTRAINT_PRIMARYKEY':
-            throw new ExistsError('query', query);
+        if (code === 'ERR_SQLITE_ERROR' && message?.startsWith('UNIQUE')) {
+          const match = message.match(/UNIQUE constraint failed: (.*)/);
+          const key = match ? match[1] : 'query';
+          throw this.dialect.createUniqueOrExistsError(key, { message, query, type: 'query' });
         }
-        if (/index.*?already exists/.test(message ?? '')) {
+        if (/index.{0,100}?already exists/.test(message ?? '')) {
           throw new ExistsError('index', query);
         }
         throw error;
