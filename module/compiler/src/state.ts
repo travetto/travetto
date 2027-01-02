@@ -5,13 +5,12 @@ import type * as ts from 'typescript/ast';
 import type * as tss from 'typescript/sync';
 
 import { ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
+import { TOOLCHAIN_MODULES } from '@travetto/transformer';
 
 import { CompilerEmitUtil } from './emit.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
-
-const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer', 'watch']);
 
 export class CompilerState {
   static async get(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<CompilerState> {
@@ -382,7 +381,9 @@ export class CompilerState {
     const relative = path.relative(this.#workspacePath, path.toPosix(file));
     const [prefix, moduleName, ...rest] = relative.split('/');
     const folder =
-      prefix === 'module' && COMPILER_MODULES.has(moduleName) ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/')) : undefined;
+      prefix === 'module' && TOOLCHAIN_MODULES.has(`@travetto/${moduleName}`)
+        ? ManifestModuleUtil.getFolderKeyOptional(rest.join('/'))
+        : undefined;
     return folder === '$index' || folder === 'src' || folder === 'support' || folder === 'bin';
   }
 

@@ -4,7 +4,6 @@ import { TransformerHandler } from '../../register.ts';
 import type { TransformerState } from '../../state.ts';
 
 const CONSOLE_IMPORT = '@travetto/runtime/src/console.ts';
-const EXCLUDED_MODULES = new Set(['@travetto/compiler', '@travetto/manifest', '@travetto/transformer', '@travetto/watch']);
 
 type CustomState = TransformerState & {
   imported?: ts.Identifier;
@@ -27,10 +26,6 @@ export class ConsoleLogTransformer {
   }
 
   static onLogCall(state: CustomState, node: ts.CallExpression): typeof node | ts.Identifier {
-    if (EXCLUDED_MODULES.has(state.entry.module)) {
-      return node;
-    }
-
     if (!ts.isPropertyAccessExpression(node.expression)) {
       return node;
     }
