@@ -16,7 +16,7 @@ export class DocModuleMapping {
 
   async main(): Promise<void> {
     const out: DocModuleMappingEntry[] = [];
-    for (const module of RuntimeIndex.getManifestModules()) {
+    for (const module of Object.values(RuntimeIndex.manifest.modules)) {
       const pkg = PackageUtil.readPackage(Runtime.workspaceRelative(module.sourceFolder));
       if (pkg?.travetto?.displayName === undefined) {
         continue;
