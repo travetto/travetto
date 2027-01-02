@@ -7,7 +7,7 @@ import type * as tss from 'typescript/sync';
 import { ManifestExtensionUtil, ManifestModuleUtil, path } from '@travetto/manifest';
 import { TOOLCHAIN_MODULES } from '@travetto/transformer';
 
-import { CompilerEmitUtil } from './emit.ts';
+import { CompilerEmitUtil, type EmitOutputEntry } from './emit.ts';
 import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
@@ -18,6 +18,7 @@ export class CompilerState {
   }
 
   #failures = new Map<string, number>();
+  #deferredSources = new Set<string>();
   #sourceFiles = new Set<string>();
   #sourceToEntry = new Map<string, CompileStateEntry>();
   #roots: { rootDir: string; outDir: string }[] = [];
@@ -154,25 +155,37 @@ export class CompilerState {
     }
   }
 
-  async compileSourceFile(sourceFile: string, needsNewProgram = false): Promise<CompilerDiagnosticItem[] | undefined> {
+  async compileSourceFile(
+    sourceFile: string,
+    needsNewProgram = false,
+    stagedOutputs?: EmitOutputEntry[]
+  ): Promise<CompilerDiagnosticItem[] | undefined> {
     const entry = this.#sourceToEntry.get(sourceFile);
     const output = entry?.outputFilePath;
     if (!output || !entry) {
       return;
     }
 
+    const emitOutput = (outputLocation: string, text: string): void => {
+      if (stagedOutputs) {
+        stagedOutputs.push({ outputLocation, text });
+      } else {
+        this.writeFile(outputLocation, text);
+      }
+    };
+
     this.#failures.delete(sourceFile);
 
     switch (ManifestModuleUtil.getFileType(entry.moduleFile)) {
       case 'js':
         if (!this.#noEmit && output !== sourceFile) {
-          this.writeFile(output, this.#readFile(sourceFile)!);
+          emitOutput(output, this.#readFile(sourceFile)!);
         }
         break;
       case 'typings': {
         const outputLocation = ManifestExtensionUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
-          this.writeFile(outputLocation, this.#readFile(sourceFile)!);
+          emitOutput(outputLocation, this.#readFile(sourceFile)!);
         }
         break;
       }
@@ -211,7 +224,7 @@ export class CompilerState {
           const skipEmit = this.#noEmit || (result.emitted.diagnostics.length > 0 && this.#tsProgram.getNoEmitOnError());
           if (!skipEmit) {
             for (const item of result.emitted.outputs) {
-              this.writeFile(item.outputLocation, item.text);
+              emitOutput(item.outputLocation, item.text);
             }
           }
 
@@ -239,6 +252,19 @@ export class CompilerState {
     for (const failedFile of this.#failures.keys()) {
       initialSet.add(failedFile);
     }
+    for (const deferredFile of this.#deferredSources) {
+      if (this.#sourceFiles.has(deferredFile)) {
+        initialSet.add(deferredFile);
+      }
+    }
+
+    if (!initialSet.size) {
+      return;
+    }
+
+    await this.#tsProgram.initialize();
+    const deferWrites = !this.#noEmit && this.#tsProgram.getNoEmitOnError();
+    const stagedOutputs: EmitOutputEntry[] | undefined = deferWrites ? [] : undefined;
 
     const queue = new Set<string>(
       [...initialSet].toSorted((left, right) => (this.#sourceToEntry.get(left)?.order ?? 0) - (this.#sourceToEntry.get(right)?.order ?? 0))
@@ -261,7 +287,7 @@ export class CompilerState {
       const moduleFile = entry?.moduleFile ?? file;
       const type = ManifestModuleUtil.getFileType(moduleFile);
       if (type !== 'ts' && type !== 'typings') {
-        const diagnostics = (await this.compileSourceFile(file)) ?? [];
+        const diagnostics = (await this.compileSourceFile(file, false, stagedOutputs)) ?? [];
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
       } else {
         const nextOrder = entry?.order ?? currentOrder;
@@ -275,16 +301,25 @@ export class CompilerState {
         const declarationFile = entry ? ManifestExtensionUtil.withExtension(entry.outputFilePath, 'types') : undefined;
         const hadDeclaration = declarationFile ? this.#fileExists(declarationFile) : true;
         const previousDeclaration = this.#watch && declarationFile ? this.#readFile(declarationFile) : undefined;
-        const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram)) ?? [];
+        const stagedStart = stagedOutputs?.length ?? 0;
+        const diagnostics = (await this.compileSourceFile(file, type === 'ts' && needsNewProgram, stagedOutputs)) ?? [];
         if (type === 'ts') {
           needsNewProgram = false;
-          if (!this.#noEmit && !hadDeclaration && declarationFile && this.#fileExists(declarationFile)) {
+          if (!this.#noEmit && !hadDeclaration && declarationFile && !deferWrites && this.#fileExists(declarationFile)) {
             orderEmittedNewDeclaration = true;
           }
         }
         yield { sourceFilePath: file, diagnostics, duration: Date.now() - start };
 
-        const declarationChanged = this.#watch && !!declarationFile && this.#readFile(declarationFile) !== previousDeclaration;
+        let nextDeclaration: string | undefined;
+        if (this.#watch && declarationFile) {
+          if (stagedOutputs) {
+            nextDeclaration = stagedOutputs.slice(stagedStart).find(item => item.outputLocation === declarationFile)?.text;
+          } else {
+            nextDeclaration = this.#readFile(declarationFile);
+          }
+        }
+        const declarationChanged = this.#watch && !!declarationFile && nextDeclaration !== previousDeclaration;
         if (declarationChanged || propagatedDeclarationChanges.has(file)) {
           const propagationQueue = [file];
           while (propagationQueue.length) {
@@ -305,6 +340,19 @@ export class CompilerState {
             }
           }
         }
+      }
+    }
+
+    if (stagedOutputs) {
+      if (this.hasErrors()) {
+        for (const file of processed) {
+          this.#deferredSources.add(file);
+        }
+      } else {
+        for (const item of stagedOutputs) {
+          this.writeFile(item.outputLocation, item.text);
+        }
+        this.#deferredSources.clear();
       }
     }
   }
@@ -417,6 +465,7 @@ export class CompilerState {
    */
   removeSource(sourceFile: string, outputFile?: string): boolean {
     this.#failures.delete(sourceFile);
+    this.#deferredSources.delete(sourceFile);
     const entry = this.#sourceToEntry.get(sourceFile);
 
     this.#sourceToEntry.delete(sourceFile);
