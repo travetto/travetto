@@ -340,6 +340,9 @@ importers:
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
+      '@travetto/schema':
+        specifier: workspace:^
+        version: link:../schema
       '@travetto/test':
         specifier: workspace:^
         version: link:../test

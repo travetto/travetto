@@ -50,6 +50,7 @@
     "@travetto/di": "workspace:^",
     "@travetto/model": "workspace:^",
     "@travetto/runtime": "workspace:^",
+    "@travetto/schema": "workspace:^",
     "tslib": "catalog:"
   },
   "peerDependencies": {
