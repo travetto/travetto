@@ -54,8 +54,8 @@ export class Util {
   /**
    * Non-blocking timeout
    */
-  static nonBlockingTimeout(time: number): Promise<void> {
-    return timers.setTimeout(time, undefined, { ref: false }).catch(() => {});
+  static nonBlockingTimeout(time: number, signal?: AbortSignal): Promise<void> {
+    return timers.setTimeout(time, undefined, { ref: false, signal }).catch(() => {});
   }
 
   /**

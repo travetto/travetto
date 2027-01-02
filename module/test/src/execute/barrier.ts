@@ -1,9 +1,6 @@
-import { createHook, executionAsyncId } from 'node:async_hooks';
-import { isPromise } from 'node:util/types';
-
 import { type TimeSpan, TimeUtil, Util } from '@travetto/runtime';
 
-import { TestExecutionError, TimeoutError } from '../model/error.ts';
+import { TimeoutError } from '../model/error.ts';
 
 const UNCAUGHT_ERR_EVENTS = ['unhandledRejection', 'uncaughtException'] as const;
 
@@ -44,63 +41,17 @@ export class Barrier {
   }
 
   /**
-   * Promise capturer
-   */
-  static capturePromises(): { start: () => Promise<void>; finish: () => Promise<void>; cleanup: () => void } {
-    const pending = new Map<number, Promise<unknown>>();
-    let id: number = 0;
-
-    const hook = createHook({
-      init(asyncId, type, triggerAsyncId, resource) {
-        if (id && type === 'PROMISE' && triggerAsyncId === id && isPromise(resource)) {
-          pending.set(id, resource);
-        }
-      },
-      promiseResolve(asyncId: number): void {
-        pending.delete(asyncId);
-      }
-    });
-
-    return {
-      async start(): Promise<void> {
-        hook.enable();
-        await Util.queueMacroTask();
-        id = executionAsyncId();
-      },
-      async finish(maxTaskCount = 5): Promise<void> {
-        let i = maxTaskCount; // Wait upto 5 macro tasks before continuing
-        while (pending.size) {
-          await Util.queueMacroTask();
-          i -= 1;
-          if (i === 0) {
-            throw new TestExecutionError(`Pending promises: ${pending.size}`);
-          }
-        }
-      },
-      cleanup(): void {
-        hook.disable();
-      }
-    };
-  }
-
-  /**
    * Wait for operation to finish, with timeout and unhandled error support
    */
   static async awaitOperation(timeout: number | TimeSpan, operation: () => Promise<unknown>): Promise<Error | undefined> {
     const uncaught = this.uncaughtErrorPromise();
     const timer = this.timeout(timeout);
-    const promises = this.capturePromises();
 
     try {
-      await promises.start();
       let capturedError: Error | undefined;
-      const opProm = operation().then(() => promises.finish());
-
-      await Promise.race([opProm, uncaught.promise, timer.promise]).catch(error => (capturedError ??= error));
-
+      await Promise.race([operation(), uncaught.promise, timer.promise]).catch(error => (capturedError ??= error));
       return capturedError;
     } finally {
-      promises.cleanup();
       timer.resolve();
       uncaught.resolve();
     }

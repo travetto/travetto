@@ -29,7 +29,9 @@ export class AsyncQueue<X> implements AsyncIterator<X>, AsyncIterable<X> {
   async next(): Promise<IteratorResult<X>> {
     while (!this.#done && !this.#buffer.length && !this.#error) {
       await this.#ready.promise;
-      this.#ready = Promise.withResolvers<void>();
+      if (!this.#done && !this.#error) {
+        this.#ready = Promise.withResolvers<void>();
+      }
     }
     if (this.#error) {
       const error = this.#error;
