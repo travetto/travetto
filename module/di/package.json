@@ -52,6 +52,9 @@
     "@travetto/schema": "workspace:^",
     "tslib": "catalog:"
   },
+  "devDependencies": {
+    "@types/debug": "^4.1.13"
+  },
   "peerDependencies": {
     "@travetto/test": "workspace:^",
     "@travetto/transformer": "workspace:^"

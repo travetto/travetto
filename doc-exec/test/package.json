@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@travetto/test": "workspace:^"
+    "@travetto/test": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

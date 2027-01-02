@@ -206,4 +206,45 @@ class PackageDependencyTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyWorkspaceIncludeFalseExcludesPackage() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-workspace-exclude-')))
+    );
+    try {
+      const includedDirectory = path.join(temporaryDirectory, 'packages', 'included');
+      const excludedDirectory = path.join(temporaryDirectory, 'packages', 'excluded');
+
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'pnpm-workspace.yaml'), 'packages:\n  - "packages/*"\n', 'utf8');
+      await fs.promises.writeFile(path.join(temporaryDirectory, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n', 'utf8');
+      await writePackageJson(temporaryDirectory, {
+        name: 'workspace-root',
+        version: '1.0.0',
+        private: true,
+        type: 'module'
+      });
+      await writePackageJson(includedDirectory, {
+        name: '@test/included',
+        version: '1.0.0',
+        type: 'module'
+      });
+      await writePackageJson(excludedDirectory, {
+        name: '@test/excluded',
+        version: '1.0.0',
+        type: 'module',
+        travetto: { workspaceInclude: false }
+      });
+
+      const context = getManifestContext(temporaryDirectory);
+      const workspaces = PackageUtil.queryWorkspaces(context);
+      assert.deepStrictEqual(
+        workspaces.map(entry => entry.name),
+        ['@test/included']
+      );
+    } finally {
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

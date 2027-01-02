@@ -220,7 +220,7 @@ export class PackageUtil {
       .flat()
       .filter((item): item is WorkspaceEntry => !!item.name && !!(item.path ?? item.location))
       .map(item => ({ name: item.name, path: path.resolve(ctx.workspace.path, (item.path ?? item.location)!) }))
-      .filter(item => item.path !== ctx.workspace.path);
+      .filter(item => item.path !== ctx.workspace.path && this.readPackage(item.path).travetto?.workspaceInclude !== false);
   }
 
   /**

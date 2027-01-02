@@ -11,8 +11,7 @@
     "module/*",
     "global-test/*",
     "doc-exec/*",
-    "related/todo-app",
-    "related/vscode-plugin"
+    "related/*"
   ],
   "type": "module",
   "publishConfig": {
@@ -38,7 +37,8 @@
     "@travetto/repo": "workspace:^",
     "@types/prismjs": "^1.26.6",
     "marked": "^18.4.5",
-    "prismjs": "^1.30.0"
+    "prismjs": "^1.30.0",
+    "tslib": "catalog:"
   },
   "overrides": {
     "debug": "4.4.3",

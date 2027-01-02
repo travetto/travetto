@@ -5,7 +5,8 @@
   "type": "module",
   "dependencies": {
     "@travetto/cli": "workspace:^",
-    "@travetto/doc": "workspace:^"
+    "@travetto/doc": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

@@ -2,15 +2,16 @@ packages:
   - module/*
   - global-test/*
   - doc-exec/*
-  - related/todo-app
-  - related/vscode-plugin
+  - related/*
 publicHoistPattern:
-  - '*'
+  - '@travetto/*'
 disallowWorkspaceCycles: true
 includeWorkspaceRoot: true
-nodeLinker: hoisted
 allowBuilds:
   '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
   protobufjs: true
 catalog:
   tslib: ^2.9.1

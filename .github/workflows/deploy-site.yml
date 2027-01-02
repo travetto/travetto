@@ -45,10 +45,6 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Install website dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: related/website
-
       - name: Copy VS Code plugin images
         run: |
           mkdir -p related/website/src/assets/images/vscode-plugin
