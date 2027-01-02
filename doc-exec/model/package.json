@@ -7,7 +7,8 @@
     "@travetto/cli": "workspace:^",
     "@travetto/model": "workspace:^",
     "@travetto/model-mysql": "workspace:^",
-    "@travetto/runtime": "workspace:^"
+    "@travetto/runtime": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

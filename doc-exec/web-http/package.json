@@ -8,7 +8,8 @@
     "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "@travetto/web-http": "workspace:^"
+    "@travetto/web-http": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

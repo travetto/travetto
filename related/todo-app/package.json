@@ -33,6 +33,7 @@
     "@travetto/openapi": "workspace:^",
     "@travetto/web-http": "workspace:^",
     "@travetto/web-rpc": "workspace:^",
+    "tslib": "catalog:",
     "vue": "^3.5.48"
   },
   "devDependencies": {

@@ -13,7 +13,8 @@
     "@travetto/model-postgres": "workspace:^",
     "@travetto/model-redis": "workspace:^",
     "@travetto/model-s3": "workspace:^",
-    "@travetto/model-sqlite": "workspace:^"
+    "@travetto/model-sqlite": "workspace:^",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/compiler": "workspace:^"

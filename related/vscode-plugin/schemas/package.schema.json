@@ -52,7 +52,7 @@
         },
         "workspaceInclude": {
           "type": "boolean",
-          "description": "Whether to explicitly include this package in the Travetto workspace."
+          "description": "Whether to always include (true) or exclude (false) this package in Travetto workspace discovery."
         },
         "build": {
           "type": "object",
