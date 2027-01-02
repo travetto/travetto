@@ -158,4 +158,12 @@ export class SQLQueryCompilerTest {
     assert.strictEqual(whereSQL, '"nestedObj"->\'value\' = $$1');
     assert.deepStrictEqual(parameters, ['test']);
   }
+
+  @Test()
+  testSavepointStatements() {
+    assert.strictEqual(mockDialect.getBeginNestedSQL('sp_1'), 'SAVEPOINT "sp_1";');
+    assert.strictEqual(mockDialect.getCommitNestedSQL('sp_1'), 'RELEASE SAVEPOINT "sp_1";');
+    assert.strictEqual(mockDialect.getRollbackNestedSQL('sp_1'), 'ROLLBACK TO "sp_1";');
+    assert.throws(() => mockDialect.getBeginNestedSQL('sp; DROP TABLE users; --'), /Invalid savepoint identifier/);
+  }
 }
