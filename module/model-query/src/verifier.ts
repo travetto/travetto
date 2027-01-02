@@ -1,6 +1,4 @@
-/* eslint @typescript-eslint/no-unused-vars: ["error", { "args": "none"} ] */
-
-import { type Class, isManagedClass, isPlainRecord, JSONUtil } from '@travetto/runtime';
+import { type Class, castTo, isManagedClass, isPlainRecord, JSONUtil } from '@travetto/runtime';
 import { SchemaRegistryIndex, type ValidationError, ValidationResultError } from '@travetto/schema';
 
 import { TypeUtil } from './internal/types.ts';
@@ -264,16 +262,16 @@ export class QueryVerifier {
     };
 
     // Check all the clauses
+    const queryRecord: Record<string, unknown> = castTo(query);
     for (const [key, fn] of this.#mapping) {
-      if (key === 'sort') {
+      if (!(key in query)) {
         continue;
       }
 
-      if (!(key in query) || query[key] === undefined || query[key] === null) {
+      const value = queryRecord[key];
+      if (value === undefined || value === null) {
         continue;
       }
-
-      const value = query[key];
       const subState = state.extend(key);
 
       if (Array.isArray(value)) {
