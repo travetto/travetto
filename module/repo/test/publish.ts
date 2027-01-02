@@ -99,6 +99,20 @@ class RepoPublishTests {
           PackageManager.validatePackedTarball(mockModule, createDryRunResult(['dist/index.js', 'dist/index.d.ts', 'dist/index.js.map'])),
         /absolute sourceRoot/
       );
+
+      await fs.writeFile(
+        path.join(distDirectory, 'index.js.map'),
+        JSON.stringify({ version: 3, file: 'index.js', sources: ['index.ts'], sourcesContent: ['export {};'] })
+      );
+      await fs.writeFile(
+        path.join(temporaryDirectory, 'package.json'),
+        JSON.stringify({ name: '@test/missing-export', version: '1.0.0', exports: { '.': './dist/index.js' } })
+      );
+      await assert.rejects(
+        () =>
+          PackageManager.validatePackedTarball(mockModule, createDryRunResult(['dist/index.js', 'dist/index.d.ts', 'dist/index.js.map'])),
+        /exports" must expose "\.\/package\.json"/
+      );
     } finally {
       await fs.rm(temporaryDirectory, { recursive: true, force: true });
     }

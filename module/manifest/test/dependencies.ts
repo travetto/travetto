@@ -247,4 +247,40 @@ class PackageDependencyTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyWorkspaceExportsRequiresPackageJson() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-exports-check-')))
+    );
+    try {
+      await writePackageJson(temporaryDirectory, {
+        name: '@test/missing-pkg-export',
+        version: '1.0.0',
+        type: 'module',
+        exports: { '.': './dist/index.js' }
+      });
+
+      const context = getManifestContext(temporaryDirectory);
+      await assert.rejects(
+        () => new PackageModuleVisitor(context, {}).visit(),
+        /defines "exports" without exposing "\.\/package\.json": "\.\/package\.json"/
+      );
+
+      PackageUtil.clearCache();
+      await writePackageJson(temporaryDirectory, {
+        name: '@test/missing-pkg-export',
+        version: '1.0.0',
+        type: 'module',
+        exports: { '.': './dist/index.js', './package.json': './package.json' }
+      });
+
+      const modules = [...(await new PackageModuleVisitor(context, {}).visit())];
+      assert.strictEqual(modules.length, 1);
+      assert.strictEqual(modules[0].name, '@test/missing-pkg-export');
+    } finally {
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

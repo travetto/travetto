@@ -153,6 +153,12 @@ export class PackageManager {
     const packedSet = new Set(packedFiles);
     const errors: string[] = [];
 
+    const rawPackage = await fs.readFile(path.resolve(module.sourcePath, 'package.json'), 'utf8').catch(() => '');
+    const modulePackage = rawPackage ? JSONUtil.fromUTF8<Package>(rawPackage) : undefined;
+    if (modulePackage?.exports && modulePackage.exports['./package.json'] !== './package.json') {
+      errors.push('package.json "exports" must expose "./package.json": "./package.json"');
+    }
+
     const jsFiles = packedFiles.filter(file => file.startsWith('dist/') && ManifestModuleUtil.getFileType(file) === 'js');
     if (jsFiles.length === 0) {
       errors.push('Missing compiled dist/*.js files');
