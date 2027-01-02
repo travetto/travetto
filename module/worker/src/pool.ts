@@ -27,7 +27,7 @@ export class WorkPool {
   }
 
   /** Build worker pool */
-  static #buildPool<I, O>(input: WorkerInput<I, O>, options?: WorkPoolConfig<I, O>): Pool<Worker<I, O>> {
+  static #buildPool<I, O>(input: WorkerInput<I, O>, options?: WorkPoolConfig<I, O>): { pool: Pool<Worker<I, O>>; close: () => Promise<void> } {
     let pendingAcquires = 0;
 
     const trace = this.#shouldTrace();
@@ -66,16 +66,25 @@ export class WorkPool {
       }
     );
 
-    // Listen for shutdown
-    options?.shutdown?.addEventListener('abort', async () => {
-      while (pendingAcquires) {
-        await Util.nonBlockingTimeout(10);
-      }
-      await pool.drain();
-      await pool.clear();
-    });
+    let closing: Promise<void> | undefined;
+    const close = (): Promise<void> => {
+      options?.shutdown?.removeEventListener('abort', onAbort);
+      return (closing ??= (async () => {
+        while (pendingAcquires) {
+          await Util.nonBlockingTimeout(10);
+        }
+        await pool.drain();
+        await pool.clear();
+      })());
+    };
+    const onAbort = (): void => {
+      void close();
+    };
 
-    return pool;
+    // Listen for shutdown
+    options?.shutdown?.addEventListener('abort', onAbort);
+
+    return { pool, close };
   }
 
   /**
@@ -87,7 +96,7 @@ export class WorkPool {
     const errors: Error[] = [];
     let inputIdx = 0;
 
-    const pool = this.#buildPool(workerFactory, options);
+    const { pool, close } = this.#buildPool(workerFactory, options);
 
     const progress: WorkPoolProgress = {
       completed: 0,
@@ -95,54 +104,58 @@ export class WorkPool {
       failed: 0
     };
 
-    for await (const nextInput of source) {
-      const worker = await pool.acquire()!;
+    try {
+      for await (const nextInput of source) {
+        const worker = await pool.acquire()!;
 
-      if (trace) {
-        console.debug('Acquired', { pid: process.pid, worker: worker.id });
-      }
-      if (!options.total) {
-        progress.total = inputIdx + 1;
-      }
+        if (trace) {
+          console.debug('Acquired', { pid: process.pid, worker: worker.id });
+        }
+        if (!options.total) {
+          progress.total = inputIdx + 1;
+        }
 
-      const completion = worker
-        .execute(nextInput, (inputIdx += 1))
-        .then(output => {
-          const success = options.isSuccess?.(output) ?? true;
-          progress.failed += +!success;
-          progress.completed += 1;
-          return options.onComplete?.({ output, input: nextInput, success, progress });
-        })
-        .catch(error => {
-          errors.push(error);
-          progress.failed += 1;
-          progress.completed += 1;
-          options?.onError?.({ error, input: nextInput, progress });
-        }) // Catch error
-        .finally(async () => {
-          if (trace) {
-            console.debug('Releasing', { pid: process.pid, worker: worker.id });
-          }
-          try {
-            if (worker.active) {
-              try {
-                await worker.release?.();
-              } catch {}
-              await pool.release(worker);
-            } else {
-              await pool.destroy(worker);
+        const completion = worker
+          .execute(nextInput, (inputIdx += 1))
+          .then(output => {
+            const success = options.isSuccess?.(output) ?? true;
+            progress.failed += +!success;
+            progress.completed += 1;
+            return options.onComplete?.({ output, input: nextInput, success, progress });
+          })
+          .catch(error => {
+            errors.push(error);
+            progress.failed += 1;
+            progress.completed += 1;
+            options?.onError?.({ error, input: nextInput, progress });
+          }) // Catch error
+          .finally(async () => {
+            if (trace) {
+              console.debug('Releasing', { pid: process.pid, worker: worker.id });
             }
-          } catch {}
-        });
+            try {
+              if (worker.active) {
+                try {
+                  await worker.release?.();
+                } catch {}
+                await pool.release(worker);
+              } else {
+                await pool.destroy(worker);
+              }
+            } catch {}
+          });
 
-      completion.finally(() => pending.delete(completion));
-      pending.add(completion);
-    }
+        completion.finally(() => pending.delete(completion));
+        pending.add(completion);
+      }
 
-    await Promise.all(Array.from(pending));
+      await Promise.all(Array.from(pending));
 
-    if (errors.length) {
-      throw new WorkPoolResultError(errors);
+      if (errors.length) {
+        throw new WorkPoolResultError(errors);
+      }
+    } finally {
+      await close();
     }
   }
 
@@ -163,7 +176,7 @@ export class WorkPool {
         return;
       }
     });
-    result.finally(() => queue.close());
+    result.catch(() => {}).finally(() => queue.close());
     return queue;
   }
 }

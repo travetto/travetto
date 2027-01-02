@@ -46,21 +46,13 @@ export class TestChildWorker extends IpcChannel<TestRun> {
   async onCommand(event: TestRun & { type: string }): Promise<boolean> {
     console.debug('on message', { ...event });
 
-    if (event.type === TestWorkerEvents.INIT) {
-      // On request to init, start initialization
-      await this.#exec(() => this.onInitCommand(), TestWorkerEvents.INIT_COMPLETE);
-    } else if (event.type === TestWorkerEvents.RUN) {
+    if (event.type === TestWorkerEvents.RUN) {
       // On request to run, start running
       await this.#exec(() => this.onRunCommand(event), TestWorkerEvents.RUN_COMPLETE);
     }
 
     return false;
   }
-
-  /**
-   * In response to the initialization command
-   */
-  async onInitCommand(): Promise<void> {}
 
   /**
    * Run a specific test/suite

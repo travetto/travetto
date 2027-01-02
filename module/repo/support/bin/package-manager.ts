@@ -75,7 +75,7 @@ export class PackageManager {
         args = ['info', `${modulePackage.name}@${modulePackage.version}`, '--json'];
         break;
     }
-    return spawn(Runtime.workspace.manager, args, { cwd: module.sourceFolder });
+    return spawn(Runtime.workspace.manager, args, { cwd: module.sourcePath });
   }
 
   /**

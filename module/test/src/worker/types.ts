@@ -8,8 +8,6 @@ import type { TestEvent, TestRemoveEvent } from '../model/event.ts';
 export const TestWorkerEvents = {
   RUN: 'run',
   RUN_COMPLETE: 'runComplete',
-  INIT: 'init',
-  INIT_COMPLETE: 'initComplete',
   READY: 'ready'
 };
 

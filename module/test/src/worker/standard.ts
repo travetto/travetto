@@ -26,8 +26,6 @@ export async function buildStandardTestManager(consumer: TestConsumerShape, run:
   );
 
   await channel.once(TestWorkerEvents.READY); // Wait for the child to be ready
-  channel.send(TestWorkerEvents.INIT); // Initialize
-  await channel.once(TestWorkerEvents.INIT_COMPLETE); // Wait for complete
 
   channel.on('*', async event => {
     try {

@@ -45,7 +45,7 @@ export function getFiles(entry?: string): string[] {
     .map(name => RuntimeIndex.getManifestModule(name))
     .filter(module => module.production)
     .flatMap(getFilesFromModule)
-    .filter(file => (!entry || !file.endsWith(entry)) && !file.includes('@travetto/pack/support/'));
+    .filter(file => !entry || !file.endsWith(entry));
 }
 
 export function getIgnoredModules(): ManifestModule[] {
