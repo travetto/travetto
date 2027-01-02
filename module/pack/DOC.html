@@ -288,7 +288,7 @@ As indicated, any of the pack operations can be ejected, and produce an output t
 <span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_OUTPUT</span><span class="token operator">=</span><span class="token variable">$DIST</span>
 <span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_MANIFEST</span><span class="token operator">=</span><span class="token variable">$TRV_OUT</span>/.trv/manifests/<span class="token variable">$MODULE</span>.json
 <span class="token builtin class-name">cd</span> <span class="token variable">$TRV_OUT</span>
-<span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/node_modules/rolldown/bin/cli.mjs <span class="token parameter variable">-c</span> <span class="token variable">$TRV_OUT</span>/module/pack/dist/support/rolldown/build.js
+<span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/node_modules/.pnpm/rolldown@1.6.0/node_modules/rolldown/bin/cli.mjs <span class="token parameter variable">-c</span> <span class="token variable">$TRV_OUT</span>/module/pack/dist/support/rolldown/build.js
 <span class="token builtin class-name">cd</span> <span class="token variable">$ROOT</span>
 
 <span class="token comment"># Pulling Docker Base Image node:26-alpine</span>

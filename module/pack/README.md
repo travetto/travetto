@@ -272,7 +272,7 @@ export BUNDLE_SOURCES=false
 export BUNDLE_OUTPUT=$DIST
 export TRV_MANIFEST=$TRV_OUT/.trv/manifests/$MODULE.json
 cd $TRV_OUT
-node $TRV_OUT/node_modules/rolldown/bin/cli.mjs -c $TRV_OUT/module/pack/dist/support/rolldown/build.js
+node $TRV_OUT/node_modules/.pnpm/rolldown@1.6.0/node_modules/rolldown/bin/cli.mjs -c $TRV_OUT/module/pack/dist/support/rolldown/build.js
 cd $ROOT
 
 # Pulling Docker Base Image node:26-alpine 

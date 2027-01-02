@@ -50,7 +50,7 @@ Commands:
   repo:publish          Publish unpublished workspace modules to the package registry.
   repo:version          Bump workspace module versions and optionally commit/tag release metadata.
   repo:version-sync     Synchronize package versions and dependency ranges across the monorepo.
-  service               Manage development services (start/stop/restart/status) across the workspace.
+  service               Manage development services (start/stop/restart/status/check/upgrade) across the workspace.
   site:blog             Compile release blog markdown posts into JSON assets for the Travetto website
   test                  Execute the test framework for targeted files, suites, or methods.
   test:watch            Start the test watcher for continuous test execution.
@@ -567,24 +567,25 @@ The module provides the ability to start/stop/restart services as [docker](https
 ```bash
 $ trv service --help
 
-Usage: service [options] <action:restart|start|status|stop> [services...:string]
+Usage: service [options] <action:check|restart|start|status|stop|upgrade> [services...:string]
 
 Description:
-  Manage development services (start/stop/restart/status) across the workspace.
+  Manage development services (start/stop/restart/status/check/upgrade) across the workspace.
 
   Services are discovered from registered descriptors and executed with streamed
   terminal feedback, including optional quiet mode.
 
 Options:
-  -q, --quiet   (default: false)
-  --help       display help for command
+  -q, --quiet          Suppress streaming output (default: false)
+  --major, --no-major  Include major version updates when checking or upgrading (default: true)
+  --help               display help for command
 
 Available Services
 --------------------
  * dynamodb@3.3.2
  * elasticsearch@9.6.0
  * firestore@latest
- * mongodb@8.3
+ * mongodb@9.0
  * mysql@26.10
  * postgresql@19.0
  * redis@8.12
@@ -602,7 +603,7 @@ Service          Version    Status
 dynamodb           3.3.2    Running 93af422e793a
 elasticsearch      9.6.0    Running ed76ee063d13
 firestore         latest    Running feec2e5e95b4
-mongodb              8.3    Running 5513eba6734e
+mongodb              9.0    Running 5513eba6734e
 mysql              26.10    Running 307bc66d442a
 postgresql          19.0    Running e78291e71040
 redis               8.12    Running 77ba279b4e30
@@ -616,7 +617,7 @@ The services are defined as plain typescript files within the framework and can 
 ```typescript
 import type { ServiceDescriptor } from '@travetto/cli';
 
-const version = process.env.MONGO_VERSION || '8.3';
+const version = process.env.MONGO_VERSION || '9.0';
 
 /* cspell:words orbstack pthread rseq glibc TUNABLES */
 

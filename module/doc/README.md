@@ -166,7 +166,7 @@ Commands:
   llm:support:plan      Build plan-first execution details <span class="token keyword">for</span> llm-support operations.
   llm:support:recommend Recommend llm-support bundles, workflows, and operations.
   llm:support:status    Show llm-support execution coverage status.
-  <span class="token function">service</span>               Manage development services <span class="token punctuation">(</span>start/stop/restart/status<span class="token punctuation">)</span> across the workspace.
+  <span class="token function">service</span>               Manage development services <span class="token punctuation">(</span>start/stop/restart/status/check/upgrade<span class="token punctuation">)</span> across the workspace.
   <span class="token builtin class-name">test</span>                  Execute the <span class="token builtin class-name">test</span> framework <span class="token keyword">for</span> targeted files, suites, or methods.
   test:watch            Start the <span class="token builtin class-name">test</span> watcher <span class="token keyword">for</span> continuous <span class="token builtin class-name">test</span> execution.</code></pre>
   </figure>
