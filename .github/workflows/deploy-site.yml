@@ -4,12 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - related/website/**
-      - related/vscode-plugin/images/**
-      - notes/release/posts/**
-      - support/cli.site_blog.ts
-      - .github/workflows/deploy-site.yml
   workflow_dispatch: {}
 
 env:
@@ -24,21 +18,41 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.head_commit.message, 'Publish ')
 
     steps:
+      - name: Check non-prerelease version message
+        id: version-check
+        if: github.event_name == 'push'
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if printf '%s\n' "$COMMIT_MESSAGE" | head -n 1 | grep -Eq '^Publish (@[^,#]+#[0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})(,@[^,#]+#[0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})*$'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deploy: commit message is not a non-prerelease version message."
+          fi
+
       - name: Checkout
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         with:
           version: ^12
           runtime: node@26
           cache: true
           
       - name: Build
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         run: pnpm trvc -b
 
       - name: Configure AWS Credentials
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -46,19 +60,23 @@ jobs:
           aws-region: us-east-1
 
       - name: Copy VS Code plugin images
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         run: |
           mkdir -p related/website/src/assets/images/vscode-plugin
           cp -r related/vscode-plugin/images/* related/website/src/assets/images/vscode-plugin/
 
       - name: Build website
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         run: pnpm run build
         working-directory: related/website
 
       - name: Copy Static Files to S3
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         run: |
           aws s3 sync --delete --exclude index.html --metadata-directive REPLACE --cache-control 'public,max-age=${{ env.MAX_AGE }}' dist/browser s3://${{ env.S3_ROOT }}
           aws s3 sync --exclude '*' --include index.html dist/browser s3://${{ env.S3_ROOT }}
         working-directory: related/website
 
       - name: Invalidate Distribution Cache
+        if: github.event_name == 'workflow_dispatch' || steps.version-check.outputs.deploy == 'true'
         run: aws cloudfront create-invalidation --distribution-id ${{ env.DISTRIBUTION_ID }} --paths '/*'
