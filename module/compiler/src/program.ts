@@ -5,6 +5,7 @@ import * as tss from 'typescript/sync';
 import { path } from '@travetto/manifest';
 import { TransformerManager } from '@travetto/transformer';
 
+import { CompilerEmitUtil } from './emit.ts';
 import type { CompilerWatchOptions } from './types.ts';
 
 const TRANSPORT_ERROR_CODES = new Set(['EBADF', 'EPIPE', 'ECONNRESET']);
@@ -90,14 +91,21 @@ export class CompilerProgram {
 
   /**
    * Parse workspace tsconfig.json and extract compiler options and leaf watch options.
-   * Throws error TS5057 if tsconfig.json does not exist.
+   * Throws error TS5057 if tsconfig.json does not exist or formatted diagnostics if invalid.
    */
   static readWorkspaceConfig(workspacePath: string): ParsedWorkspaceConfig {
     const tsconfigPath = path.resolve(workspacePath, 'tsconfig.json');
     if (!existsSync(tsconfigPath)) {
       throw new Error(`error TS5057: Cannot find a tsconfig.json file at the specified directory: ${workspacePath}`);
     }
-    const parsed = this.getApi(workspacePath).parseConfigFile(tsconfigPath);
+    const api = this.getApi(workspacePath);
+    const parsed = api.parseConfigFile(tsconfigPath);
+    if (parsed.errors?.length) {
+      const diagnostics = CompilerEmitUtil.formatDiagnostics(parsed.errors);
+      if (diagnostics.length) {
+        throw new Error(CompilerEmitUtil.formatDiagnosticsForDisplay(diagnostics, api).trimEnd());
+      }
+    }
     return {
       options: parsed.options,
       watchOptions: this.extractWatchOptions(parsed.raw)
