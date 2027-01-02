@@ -98,7 +98,7 @@ export const text = async () => {
       <c.Section title="Prerequisites">
         Install
         <ul>
-          <li>{d.library('NodeDownload')} v24.x+ (required)</li>
+          <li>{d.library('NodeDownload')} v26.x+ (required)</li>
           <li>{d.library('MongoDownload')} 8.0+ (required)</li>
           <li>{d.library('VSCodeDownload')} (recommended)</li>
           <li>{d.library('TravettoPlugin')} (recommended)</li>
@@ -115,9 +115,9 @@ $ git init .
 
 $ ${PackageDocUtil.getWorkspaceInitCommand()}
 $ ${PackageDocUtil.getInstallCommand('@travetto/{log,web-http,model-mongo,cli}', true)}
-$ ${PackageDocUtil.getInstallCommand('@travetto/{eslint,compiler,test}')}
+$ ${PackageDocUtil.getInstallCommand('@travetto/{lint,compiler,test}')}
 
-$ ${d.trv} eslint:register
+$ ${d.trv} lint:register
 `}
         />
       </c.Section>

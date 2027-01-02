@@ -19,7 +19,7 @@ The following tutorial wil walk you through setting up a <a target="_blank" clas
 <h2 id="prerequisites">Prerequisites</h2>
 
 Install
-<ul> <li><a target="_blank" class="external-link" href="https://nodejs.org/en/download/current/">Node</a> v24.x+ (required)</li>
+<ul> <li><a target="_blank" class="external-link" href="https://nodejs.org/en/download/current/">Node</a> v26.x+ (required)</li>
 <li><a target="_blank" class="external-link" href="https://docs.mongodb.com/manual/administration/install-community/">Mongodb</a> 8.0+ (required)</li>
 <li><a target="_blank" class="external-link" href="https://code.visualstudio.com/download">VSCode</a> (recommended)</li>
 <li><a target="_blank" class="external-link" href="https://marketplace.visualstudio.com/items?itemName=arcsine.travetto-plugin">VSCode plugin</a> (recommended)</li>
@@ -38,9 +38,9 @@ $ <span class="token function">git</span> init <span class="token builtin class-
 
 $ <span class="token function">npm</span> init <span class="token parameter variable">-f</span>
 $ <span class="token function">npm</span> <span class="token function">install</span> &#64;travetto/<span class="token punctuation">{{'{'}}</span>log,web-http,model-mongo,cli<span class="token punctuation">{{'}'}}</span>
-$ <span class="token function">npm</span> <span class="token function">install</span> --save-dev &#64;travetto/<span class="token punctuation">{{'{'}}</span>eslint,compiler,test<span class="token punctuation">{{'}'}}</span>
+$ <span class="token function">npm</span> <span class="token function">install</span> --save-dev &#64;travetto/<span class="token punctuation">{{'{'}}</span>lint,compiler,test<span class="token punctuation">{{'}'}}</span>
 
-$ npx trv eslint:register</code></pre>
+$ npx trv lint:register</code></pre>
   </figure>
 
 <h2 id="establishing-the-model">Establishing The Model</h2>

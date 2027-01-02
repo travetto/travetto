@@ -16,7 +16,7 @@ The following tutorial wil walk you through setting up a [Travetto](https://trav
 
 ## Prerequisites
 Install
-   *  [Node](https://nodejs.org/en/download/current/) v24.x+ (required)
+   *  [Node](https://nodejs.org/en/download/current/) v26.x+ (required)
    *  [Mongodb](https://docs.mongodb.com/manual/administration/install-community/) 8.0+ (required)
    *  [VSCode](https://code.visualstudio.com/download) (recommended)
    *  [VSCode plugin](https://marketplace.visualstudio.com/items?itemName=arcsine.travetto-plugin) (recommended)
@@ -32,9 +32,9 @@ $ git init .
 
 $ npm init -f
 $ npm install @travetto/{log,web-http,model-mongo,cli}
-$ npm install --save-dev @travetto/{eslint,compiler,test}
+$ npm install --save-dev @travetto/{lint,compiler,test}
 
-$ npx trv eslint:register
+$ npx trv lint:register
 ```
 
 ## Establishing The Model
