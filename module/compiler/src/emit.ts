@@ -105,12 +105,26 @@ export class CompilerEmitUtil {
   }
 
   /**
+   * Determine whether diagnostic output should use ANSI color following Node's FORCE_COLOR / NO_COLOR rules
+   */
+  static shouldUseColor(env: NodeJS.ProcessEnv = process.env, isTTY = !!process.stdout.isTTY): boolean {
+    const forceColor = env.FORCE_COLOR;
+    if (forceColor !== undefined) {
+      return forceColor !== '0' && forceColor.toLowerCase() !== 'false';
+    }
+    if (env.NO_COLOR || env.NODE_DISABLE_COLORS === '1') {
+      return false;
+    }
+    return isTTY;
+  }
+
+  /**
    * Format compiler diagnostics for terminal display matching tsc output
    */
   static formatDiagnosticsForDisplay(
     diagnostics: readonly CompilerDiagnosticItem[],
     host: tss.FormatDiagnosticsHost,
-    useColor = !!process.stdout.isTTY
+    useColor = this.shouldUseColor()
   ): string {
     const rawDiagnostics: tss.Diagnostic[] = [];
     const fallbackLines: string[] = [];

@@ -361,4 +361,34 @@ class CompilerTscAlignmentTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  verifyDiagnosticColorEnvironmentPrecedence() {
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({}, true), true);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({}, false), false);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ NO_COLOR: '1' }, true), false);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ NODE_DISABLE_COLORS: '1' }, true), false);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ FORCE_COLOR: '0' }, true), false);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ FORCE_COLOR: 'false' }, true), false);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ FORCE_COLOR: '1', NO_COLOR: '1' }, false), true);
+    assert.strictEqual(CompilerEmitUtil.shouldUseColor({ FORCE_COLOR: '' }, false), true);
+  }
+
+  @Test()
+  async verifyInvalidTsconfigThrowsConfigDiagnostics() {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-invalid-tsconfig-')))
+    );
+    try {
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { unknownTravettoFlag: true } }),
+        'utf8'
+      );
+      assert.throws(() => CompilerProgram.readWorkspaceConfig(tempDirectory), /TS5023/);
+    } finally {
+      CompilerProgram.closeApi();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }
