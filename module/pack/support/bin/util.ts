@@ -2,7 +2,7 @@ import { type SpawnOptions, spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { ExecUtil, Runtime, RuntimeError, RuntimeIndex } from '@travetto/runtime';
+import { ExecUtil, Runtime, RuntimeError } from '@travetto/runtime';
 
 import { ActiveShellCommand } from './shell.ts';
 

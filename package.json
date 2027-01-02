@@ -41,16 +41,6 @@
     "tslib": "catalog:",
     "typescript": "^7.1.2"
   },
-  "overrides": {
-    "debug": "4.4.3",
-    "minimatch": "^10.2.2"
-  },
-  "allowScripts": {
-    "@travetto/monorepo": true,
-    "@parcel/watcher": true,
-    "protobufjs": true,
-    "fsevents@2.3.3": true
-  },
   "travetto": {
     "doc": {
       "baseUrl": "https://github.com/travetto/travetto/tree/main",

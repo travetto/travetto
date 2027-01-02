@@ -123,7 +123,7 @@ export class PackOperation {
   }
 
   /**
-   * Define .env.js file to control manifest location
+   * Define .env file to control manifest location
    */
   static async *writeEnv(config: CommonPackConfig): AsyncIterable<string[]> {
     const file = path.resolve(config.buildDirectory, config.envFile);

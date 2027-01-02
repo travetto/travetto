@@ -52,10 +52,5 @@
   },
   "travetto": {
     "workspaceInclude": false
-  },
-  "allowScripts": {
-    "@parcel/watcher": true,
-    "esbuild": true,
-    "fsevents": true
   }
 }
