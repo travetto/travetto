@@ -74,9 +74,7 @@ function toReferences(fromDirectory: string, modules: WorkspaceModule[]): Tsconf
 const DEFAULT_BASE_TSCONFIG = '@travetto/transformer/tsconfig.trv.json';
 
 function resolveExtends(fromDirectory: string, baseTsconfigPath: string): string {
-  return !nodePath.isAbsolute(baseTsconfigPath) && !baseTsconfigPath.startsWith('.')
-    ? baseTsconfigPath
-    : toRelativePath(fromDirectory, baseTsconfigPath);
+  return nodePath.isAbsolute(baseTsconfigPath) ? toRelativePath(fromDirectory, baseTsconfigPath) : baseTsconfigPath;
 }
 
 /**

@@ -125,11 +125,6 @@ export class PackageUtil {
 
     try {
       const resolved = path.toPosix(this.resolveImport(name, root));
-      const marker = `/node_modules/${name}/`;
-      const markerIndex = resolved.lastIndexOf(marker);
-      if (markerIndex >= 0) {
-        return resolved.slice(0, markerIndex + marker.length - 1);
-      }
       const found = this.#findUp(path.dirname(resolved), folder =>
         existsSync(path.resolve(folder, 'package.json')) && this.readPackage(folder).name === name ? folder : undefined
       );
