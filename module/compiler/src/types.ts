@@ -15,14 +15,6 @@ export type CompilerWatchOptions = {
   excludeFiles?: string[];
 };
 
-export type CompileEmitEvent = {
-  file: string;
-  sourceFilePath: string;
-  i: number;
-  total: number;
-  duration: number;
-};
-
 export type CompilerSourceEntry = {
   sourceFilePath: string;
   outputFilePath: string;
