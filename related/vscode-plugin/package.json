@@ -41,12 +41,15 @@
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {
+    "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
-    "temporal-polyfill-lite": "^1.0.3"
+    "temporal-polyfill-lite": "^1.0.3",
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@travetto/cli": "workspace:^",
     "@travetto/doc": "workspace:^",
+    "@travetto/email": "workspace:^",
     "@travetto/email-compiler": "workspace:^",
     "@travetto/lint": "workspace:^",
     "@travetto/log": "workspace:^",
