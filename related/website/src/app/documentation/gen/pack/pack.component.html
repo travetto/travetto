@@ -212,113 +212,20 @@ As indicated, any of the pack operations can be ejected, and produce an output t
 </figcaption>
     <pre><code class="language-bash">$ trv pack:docker <span class="token parameter variable">-x</span> /dev/stdout web:http
 
-<span class="token comment">#!/bin/sh</span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">ROOT</span><span class="token operator">=</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/related/todo-app
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_OUT</span><span class="token operator">=</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">REPO_ROOT</span><span class="token operator">=</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">DIST</span><span class="token operator">=</span>/tmp/<span class="token operator">&lt;</span>temp-folder<span class="token operator">></span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">MODULE</span><span class="token operator">=</span>&#64;travetto/todo-app
+RuntimeError: WARNING: Error loading config file: <span class="token function">open</span> /Users/arcsine/.docker/config.json: operation not permitted
+permission denied <span class="token keyword">while</span> trying to connect to the <span class="token function">docker</span> API at unix:///var/run/docker.sock
 
-<span class="token comment"># Cleaning Output $DIST</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Cleaning Output <span class="token variable">$DIST</span>"</span>
-
-<span class="token function">rm</span> <span class="token parameter variable">-rf</span> <span class="token variable">$DIST</span>
-<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> <span class="token variable">$DIST</span>
-
-<span class="token comment"># Writing $DIST/.env</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Writing <span class="token variable">$DIST</span>/.env"</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"NODE_ENV=production"</span> <span class="token operator">></span> <span class="token variable">$DIST</span>/.env
-<span class="token builtin class-name">echo</span> <span class="token string">"TRV_MANIFEST=manifest.json"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/.env
-<span class="token builtin class-name">echo</span> <span class="token string">"TRV_MODULE=<span class="token variable">$MODULE</span>"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/.env
-<span class="token builtin class-name">echo</span> <span class="token string">"TRV_CLI_IPC="</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/.env
-<span class="token builtin class-name">echo</span> <span class="token string">"TRV_RESOURCE_OVERRIDES=&#64;#resources=&#64;&#64;#resources"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/.env
-
-<span class="token comment"># Writing package.json</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Writing package.json"</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"{{'{'}}<span class="token entity" title="\&quot;">\"</span>type<span class="token entity" title="\&quot;">\"</span>:<span class="token entity" title="\&quot;">\"</span>module<span class="token entity" title="\&quot;">\"</span>,<span class="token entity" title="\&quot;">\"</span>main<span class="token entity" title="\&quot;">\"</span>:<span class="token entity" title="\&quot;">\"</span>todo-app.js<span class="token entity" title="\&quot;">\"</span>{{'}'}}"</span> <span class="token operator">></span> <span class="token variable">$DIST</span>/package.json
-
-<span class="token comment"># Writing entry scripts todo-app.sh args=(web:http)</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Writing entry scripts todo-app.sh args=(web:http)"</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"#!/bin/sh"</span> <span class="token operator">></span> <span class="token variable">$DIST</span>/todo-app.sh
-<span class="token builtin class-name">echo</span> <span class="token string">"cd \<span class="token variable"><span class="token variable">$(</span><span class="token function">dirname</span> <span class="token punctuation">\</span>"<span class="token punctuation">\</span>$0<span class="token punctuation">\</span>"<span class="token variable">)</span></span>"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/todo-app.sh
-<span class="token builtin class-name">echo</span> <span class="token string">"node --env-file-if-exists=.env --disable-proto=delete todo-app.js web:http \<span class="token variable">$&#64;</span>"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/todo-app.sh
-<span class="token function">chmod</span> <span class="token number">755</span> <span class="token variable">$DIST</span>/todo-app.sh
-
-<span class="token comment"># Writing entry scripts todo-app.cmd args=(web:http)</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Writing entry scripts todo-app.cmd args=(web:http)"</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"cd %~p0"</span> <span class="token operator">></span> <span class="token variable">$DIST</span>/todo-app.cmd
-<span class="token builtin class-name">echo</span> <span class="token string">"node --env-file-if-exists=.env --disable-proto=delete todo-app.js web:http %*"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/todo-app.cmd
-<span class="token function">chmod</span> <span class="token number">755</span> <span class="token variable">$DIST</span>/todo-app.cmd
-
-<span class="token comment"># Copying over module resources</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Copying over module resources"</span>
-
-<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> <span class="token variable">$DIST</span>/resources
-<span class="token function">cp</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-p</span> <span class="token variable">$ROOT</span>/resources/* <span class="token variable">$DIST</span>/resources
-
-<span class="token comment"># Writing Manifest manifest.json</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Writing Manifest manifest.json"</span>
-
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_MODULE</span><span class="token operator">=</span><span class="token variable">$MODULE</span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_AUTO_BUILD</span><span class="token operator">=</span>true
-<span class="token builtin class-name">cd</span> <span class="token variable">$TRV_OUT</span>
-<span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/module/cli/bin/trv.js manifest:production <span class="token variable">$DIST</span>/manifest.json
-<span class="token builtin class-name">cd</span> <span class="token variable">$ROOT</span>
-
-<span class="token comment"># Bundling Output minify=true sourcemap=false entryPoint=&#64;travetto/cli/support/entry.trv.ts</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Bundling Output minify=true sourcemap=false entryPoint=&#64;travetto/cli/support/entry.trv.ts"</span>
-
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_ENTRY</span><span class="token operator">=</span>module/cli/dist/support/entry.trv.js
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_MAIN_FILE</span><span class="token operator">=</span>todo-app.js
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_COMPRESS</span><span class="token operator">=</span>true
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_SOURCEMAP</span><span class="token operator">=</span>false
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_SOURCES</span><span class="token operator">=</span>false
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">BUNDLE_OUTPUT</span><span class="token operator">=</span><span class="token variable">$DIST</span>
-<span class="token builtin class-name">export</span> <span class="token assign-left variable">TRV_MANIFEST</span><span class="token operator">=</span><span class="token variable">$TRV_OUT</span>/.trv/manifests/<span class="token variable">$MODULE</span>.json
-<span class="token builtin class-name">cd</span> <span class="token variable">$TRV_OUT</span>
-<span class="token function">node</span> <span class="token variable">$TRV_OUT</span>/node_modules/.pnpm/rolldown&#64;1.6.0/node_modules/rolldown/bin/cli.mjs <span class="token parameter variable">-c</span> <span class="token variable">$TRV_OUT</span>/module/pack/dist/support/rolldown/build.js
-<span class="token builtin class-name">cd</span> <span class="token variable">$ROOT</span>
-
-<span class="token comment"># Pulling Docker Base Image node:26-alpine</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Pulling Docker Base Image node:26-alpine"</span>
-
-<span class="token function">docker</span> pull node:26-alpine
-
-<span class="token comment"># Detected Image OS node:26-alpine as alpine</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Detected Image OS node:26-alpine as alpine"</span>
-
-<span class="token comment"># Generating Docker File $DIST/Dockerfile &#64;travetto/pack/support/pack.dockerfile.ts</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Generating Docker File <span class="token variable">$DIST</span>/Dockerfile &#64;travetto/pack/support/pack.dockerfile.ts"</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"FROM node:26-alpine"</span> <span class="token operator">></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"RUN addgroup -g 2000 app &amp;&amp; adduser -D -G app -u 2000 app"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"RUN mkdir /app &amp;&amp; chown app:app /app"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"COPY --chown=<span class="token entity" title="\&quot;">\"</span>app:app<span class="token entity" title="\&quot;">\"</span> . /app"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">""</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"USER app"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"WORKDIR /app"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-<span class="token builtin class-name">echo</span> <span class="token string">"ENTRYPOINT [<span class="token entity" title="\&quot;">\"</span>/app/todo-app.sh<span class="token entity" title="\&quot;">\"</span>]"</span> <span class="token operator">>></span> <span class="token variable">$DIST</span>/Dockerfile
-
-<span class="token comment"># Building Docker Container latest</span>
-
-<span class="token builtin class-name">echo</span> <span class="token string">"Building Docker Container latest"</span>
-
-<span class="token builtin class-name">cd</span> <span class="token variable">$DIST</span>
-<span class="token function">docker</span> build <span class="token parameter variable">-t</span> <span class="token operator">&lt;</span>module<span class="token operator">></span>:latest <span class="token builtin class-name">.</span>
-<span class="token builtin class-name">cd</span> <span class="token variable">$ROOT</span></code></pre>
+    at PackUtil.runCommand <span class="token punctuation">(</span>./support/bin/util.ts:91:13<span class="token punctuation">)</span>
+    at async detectDockerImageOs <span class="token punctuation">(</span>./support/bin/docker-operation.ts:24:31<span class="token punctuation">)</span>
+    at async PackDockerCommand.runOperations <span class="token punctuation">(</span>./support/pack.base.ts:112:24<span class="token punctuation">)</span>
+    at async PackUtil.writeEjectOutput <span class="token punctuation">(</span>./support/bin/util.ts:69:22<span class="token punctuation">)</span>
+    at async PackDockerCommand.main <span class="token punctuation">(</span>./support/pack.base.ts:151:7<span class="token punctuation">)</span>
+    at async ExecutionManager.execute <span class="token punctuation">(</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/cli/src/execute.ts:23:5<span class="token punctuation">)</span>
+    at async ExecutionManager.run <span class="token punctuation">(</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/cli/src/execute.ts:67:7<span class="token punctuation">)</span>
+    at async <span class="token operator">&lt;</span>anonymous<span class="token operator">></span> <span class="token punctuation">(</span><span class="token operator">&lt;</span>workspace-root<span class="token operator">></span>/module/cli/support/entry.trv.ts:3:1<span class="token punctuation">)</span> <span class="token punctuation">{{'{'}}</span>
+  type: <span class="token string">'RuntimeError'</span>,
+  category: <span class="token string">'general'</span>,
+  at: <span class="token number">2029</span>-03-14T04:00:00.618Z,
+  details: undefined
+<span class="token punctuation">{{'}'}}</span></code></pre>
   </figure>

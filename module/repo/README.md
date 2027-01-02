@@ -27,7 +27,7 @@ $ trv repo:version --help
 Usage: repo:version [options] <level:major|minor|patch|premajor|preminor|prepatch|prerelease> [prefix:string]
 
 Description:
-  Bump workspace module versions and optionally commit/tag release metadata.
+  Bump workspace module versions and optionally commit release metadata.
 
   Supports changed/all/direct module targeting and synchronizes dependency
   versions after the version bump operation completes.
@@ -37,7 +37,6 @@ Options:
   -f, --force                  Force operation, even in a dirty workspace (default: false)
   --commit, --no-commit        Produce release commit message (default: true)
   -m, --modules <string>       The module when mode is single
-  -t, --tag                    Should we create a tag for the version
   --help                       display help for command
 ```
 

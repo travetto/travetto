@@ -33,7 +33,7 @@ The versioning operation will find all the changed modules (and the modules that
 Usage: repo:version <span class="token punctuation">[</span>options<span class="token punctuation">]</span> <span class="token operator">&lt;</span>level:major<span class="token operator">|</span>minor<span class="token operator">|</span>patch<span class="token operator">|</span>premajor<span class="token operator">|</span>preminor<span class="token operator">|</span>prepatch<span class="token operator">|</span>prerelease<span class="token operator">></span> <span class="token punctuation">[</span>prefix:string<span class="token punctuation">]</span>
 
 Description:
-  Bump workspace module versions and optionally commit/tag release metadata.
+  Bump workspace module versions and optionally commit release metadata.
 
   Supports changed/all/direct module targeting and synchronizes dependency
   versions after the version bump operation completes.
@@ -43,7 +43,6 @@ Options:
   -f, <span class="token parameter variable">--force</span>                  Force operation, even <span class="token keyword">in</span> a dirty workspace <span class="token punctuation">(</span>default: <span class="token boolean">false</span><span class="token punctuation">)</span>
   --commit, --no-commit        Produce release commit message <span class="token punctuation">(</span>default: <span class="token boolean">true</span><span class="token punctuation">)</span>
   -m, <span class="token parameter variable">--modules</span> <span class="token operator">&lt;</span>string<span class="token operator">></span>       The module when mode is single
-  -t, <span class="token parameter variable">--tag</span>                    Should we create a tag <span class="token keyword">for</span> the version
   <span class="token parameter variable">--help</span>                       display <span class="token builtin class-name">help</span> <span class="token keyword">for</span> <span class="token builtin class-name">command</span></code></pre>
   </figure>
 

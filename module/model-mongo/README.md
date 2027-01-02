@@ -41,7 +41,7 @@ export class Init {
 }
 ```
 
-where the [MongoModelConfig](https://github.com/travetto/travetto/tree/main/module/model-mongo/src/config.ts#L24) is defined by:
+where the [MongoModelConfig](https://github.com/travetto/travetto/tree/main/module/model-mongo/src/config.ts#L12) is defined by:
 
 **Code: Structure of MongoModelConfig**
 ```typescript
@@ -79,9 +79,7 @@ export class MongoModelConfig {
    * Mongo client options
    */
   @Field({ type: Object })
-  options: Omit<mongo.MongoClientOptions, 'cert'> & {
-    cert?: Buffer | string | BinaryType | (BinaryType | Buffer | string)[];
-  } = {};
+  options: mongo.MongoClientOptions = {};
   /**
    * Allow storage modification at runtime
    */
@@ -128,9 +126,6 @@ export class MongoModelConfig {
 
     const options = this.options;
     if (options.ssl) {
-      if (options.cert) {
-        options.cert = (await Promise.all([options.cert].flat(2).map(readCert))).map(BinaryUtil.binaryArrayToUint8Array);
-      }
       if (options.tlsCertificateKeyFile) {
         options.tlsCertificateKeyFile = await RuntimeResources.resolve(options.tlsCertificateKeyFile);
       }

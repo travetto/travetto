@@ -37,7 +37,7 @@ Supported transaction modes include:
 Bulk operations (`mutateBulk`) batch insert, delete, and update statements for high performance. Bulk updates utilize standard ANSI SQL `CASE ... WHEN` constructs to update multiple records in a single database query across all SQL engines.
 
 ## Supported Features
-All SQL model service implementations derive from [BaseSQLModelService](https://github.com/travetto/travetto/tree/main/module/model-sql/src/service.ts#L76) and support:
+All SQL model service implementations derive from [BaseSQLModelService](https://github.com/travetto/travetto/tree/main/module/model-sql/src/service.ts#L74) and support:
    *  [Basic](https://github.com/travetto/travetto/tree/main/module/model/src/types/basic.ts#L9)
    *  [Bulk](https://github.com/travetto/travetto/tree/main/module/model/src/types/bulk.ts#L71)
    *  [Crud](https://github.com/travetto/travetto/tree/main/module/model/src/types/crud.ts#L10)
