@@ -159,47 +159,66 @@ export class CompilerEmitUtil {
 
     const shouldEmitDeclarations = !!(compilerOptions.declaration || compilerOptions.composite);
     const shouldEmitJavaScript = !compilerOptions.emitDeclarationOnly;
+    const isUntransformed = transformed === sourceFile;
 
     const batchOperations = [
       program.getSemanticDiagnostics.gen(sourcePath),
       program.getSyntacticDiagnostics.gen(sourcePath),
-      ...(shouldEmitDeclarations ? [program.getDeclarationEmit.gen([sourcePath]), program.getDeclarationDiagnostics.gen(sourcePath)] : [])
+      ...(shouldEmitDeclarations ? [program.getDeclarationEmit.gen([sourcePath]), program.getDeclarationDiagnostics.gen(sourcePath)] : []),
+      ...(shouldEmitJavaScript && isUntransformed ? [program.getJavaScriptEmit.gen([sourcePath])] : [])
     ];
     const batchResults = api.batch(...batchOperations);
-    const semantic = batchResults[0] as readonly tss.Diagnostic[];
-    const syntactic = batchResults[1] as readonly tss.Diagnostic[];
-    const declEmit = shouldEmitDeclarations ? (batchResults[2] as ReturnType<tss.Program['getDeclarationEmit']>) : undefined;
-    const declaration = shouldEmitDeclarations ? (batchResults[3] as readonly tss.Diagnostic[]) : [];
+    let cursor = 0;
+    const semantic = batchResults[cursor++] as readonly tss.Diagnostic[];
+    const syntactic = batchResults[cursor++] as readonly tss.Diagnostic[];
+    const declEmit = shouldEmitDeclarations ? (batchResults[cursor++] as ReturnType<tss.Program['getDeclarationEmit']>) : undefined;
+    const declaration = shouldEmitDeclarations ? (batchResults[cursor++] as readonly tss.Diagnostic[]) : [];
+    const jsEmit =
+      shouldEmitJavaScript && isUntransformed ? (batchResults[cursor++] as ReturnType<tss.Program['getJavaScriptEmit']>) : undefined;
 
     const resolvePath = (emittedPath: string): string => ManifestExtensionUtil.resolveEmittedFilePath(outputFile, emittedPath);
+    const buildMapMetadata = (targetOutputLocation: string): SourceMapMetadata => ({
+      outputFileName: path.basename(targetOutputLocation),
+      relativeSourcePath: path.relative(path.dirname(targetOutputLocation), sourcePath)
+    });
 
     const outputs: EmitOutputEntry[] = [];
     if (declEmit) {
+      const declarationLocation = ManifestExtensionUtil.withExtension(resolvePath(outputFile), 'types');
       for (const [emittedPath, emittedFile] of declEmit.outputFiles.entries()) {
-        outputs.push({ outputLocation: resolvePath(emittedPath), text: emittedFile.text });
+        const outputLocation = resolvePath(emittedPath);
+        const isMap = !!ManifestExtensionUtil.getExtensionMetadata(emittedPath)?.isMap;
+        outputs.push({
+          outputLocation,
+          text: isMap ? AstPatcher.formatSourceMap(emittedFile.text, buildMapMetadata(declarationLocation)) : emittedFile.text
+        });
       }
     }
 
     if (shouldEmitJavaScript) {
       const outputLocation = resolvePath(outputFile);
-      const buildMapMetadata = (): SourceMapMetadata => ({
-        outputFileName: path.basename(outputLocation),
-        relativeSourcePath: path.relative(path.dirname(outputLocation), sourcePath)
-      });
-
-      // Always route JS emit through AstPatcher.patchAndTranspile so untransformed files
-      // also receive rewriteRelativeImportExtensions: true (program.getJavaScriptEmit does not).
-      const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata());
-      let outputText = patched.outputText;
-      if (patched.sourceMapText) {
-        const mapOutputLocation = ManifestExtensionUtil.withExtension(outputLocation, 'outputMap');
-        outputs.push({
-          outputLocation: mapOutputLocation,
-          text: patched.sourceMapText
-        });
-        outputText = this.attachSourceMappingUrl(outputText, path.basename(mapOutputLocation));
+      if (jsEmit) {
+        for (const [emittedPath, emittedFile] of jsEmit.outputFiles.entries()) {
+          const targetLocation = resolvePath(emittedPath);
+          const isMap = !!ManifestExtensionUtil.getExtensionMetadata(emittedPath)?.isMap;
+          outputs.push({
+            outputLocation: targetLocation,
+            text: isMap ? AstPatcher.formatSourceMap(emittedFile.text, buildMapMetadata(outputLocation)) : emittedFile.text
+          });
+        }
+      } else {
+        const patched = AstPatcher.patchAndTranspile(api, sourceFile, transformed, compilerOptions, buildMapMetadata(outputLocation));
+        let outputText = patched.outputText;
+        if (patched.sourceMapText) {
+          const mapOutputLocation = ManifestExtensionUtil.withExtension(outputLocation, 'outputMap');
+          outputs.push({
+            outputLocation: mapOutputLocation,
+            text: patched.sourceMapText
+          });
+          outputText = this.attachSourceMappingUrl(outputText, path.basename(mapOutputLocation));
+        }
+        outputs.push({ outputLocation, text: outputText });
       }
-      outputs.push({ outputLocation, text: outputText });
     }
 
     return {
