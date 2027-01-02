@@ -688,4 +688,88 @@ class CompilerStateTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test('Verify declaration map sources resolve relative to module dist output')
+  async verifyDeclarationMapRelativeSources(): Promise<void> {
+    const tempDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-dts-map-sources-')))
+    );
+    let state: CompilerState | undefined;
+    try {
+      const packageDirectory = path.join(tempDirectory, 'packages', 'nested', 'pkg-a');
+      const sourceFile = path.join(packageDirectory, 'src', 'alpha.ts');
+      await fs.promises.mkdir(path.dirname(sourceFile), { recursive: true });
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'package.json'),
+        JSON.stringify({ name: 'mono-root', type: 'module', workspaces: ['packages/nested/*'] }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(packageDirectory, 'package.json'),
+        JSON.stringify({ name: '@test/pkg-a', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ESNext',
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            declaration: true,
+            declarationMap: true,
+            sourceMap: true,
+            inlineSources: true,
+            outDir: 'dist',
+            rootDir: '.'
+          },
+          files: [],
+          references: [{ path: './packages/nested/pkg-a' }]
+        }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(packageDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            target: 'ESNext',
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            declaration: true,
+            declarationMap: true,
+            sourceMap: true,
+            inlineSources: true,
+            outDir: 'dist',
+            rootDir: '.'
+          },
+          include: ['src/**/*.ts']
+        }),
+        'utf8'
+      );
+      await fs.promises.writeFile(sourceFile, 'export const alpha: number = 1;\n', 'utf8');
+
+      const entries = CompilerUtil.discoverWorkspaceEntries(tempDirectory);
+      state = await CompilerState.get(tempDirectory, entries, false);
+      for await (const result of state.compileAffectedFiles([sourceFile])) {
+        assert.deepStrictEqual(result.diagnostics, []);
+      }
+
+      const dtsMap = JSON.parse(await fs.promises.readFile(path.join(packageDirectory, 'dist', 'src', 'alpha.d.ts.map'), 'utf8')) as {
+        file: string;
+        sources: string[];
+      };
+      const jsMap = JSON.parse(await fs.promises.readFile(path.join(packageDirectory, 'dist', 'src', 'alpha.js.map'), 'utf8')) as {
+        file: string;
+        sources: string[];
+      };
+
+      assert.strictEqual(dtsMap.file, 'alpha.d.ts');
+      assert.deepStrictEqual(dtsMap.sources, ['../../src/alpha.ts']);
+      assert.strictEqual(jsMap.file, 'alpha.js');
+      assert.deepStrictEqual(jsMap.sources, ['../../src/alpha.ts']);
+    } finally {
+      state?.dispose();
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }

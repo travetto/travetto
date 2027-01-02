@@ -22,8 +22,6 @@ export class CompilerState {
   #sourceToEntry = new Map<string, CompileStateEntry>();
   #roots: { rootDir: string; outDir: string }[] = [];
 
-  #sourceContents = new Map<string, string | undefined>();
-
   #fileToDependencies = new Map<string, Set<string>>();
   #fileToImporters = new Map<string, Set<string>>();
   #fileToReExporters = new Map<string, Set<string>>();
@@ -168,13 +166,13 @@ export class CompilerState {
     switch (ManifestModuleUtil.getFileType(entry.moduleFile)) {
       case 'js':
         if (!this.#noEmit && output !== sourceFile) {
-          this.writeFile(output, this.readFile(sourceFile)!);
+          this.writeFile(output, this.#readFile(sourceFile)!);
         }
         break;
       case 'typings': {
         const outputLocation = ManifestExtensionUtil.resolveEmittedFilePath(entry.outputFilePath, output);
         if (!this.#noEmit && outputLocation !== sourceFile) {
-          this.writeFile(outputLocation, this.readFile(sourceFile)!);
+          this.writeFile(outputLocation, this.#readFile(sourceFile)!);
         }
         break;
       }
@@ -404,7 +402,6 @@ export class CompilerState {
   }
 
   resetSource(sourceFile: string): void {
-    this.#sourceContents.delete(sourceFile);
     this.#tsProgram.markChanged(sourceFile);
   }
 
@@ -422,7 +419,6 @@ export class CompilerState {
     this.#failures.delete(sourceFile);
     const entry = this.#sourceToEntry.get(sourceFile);
 
-    this.#sourceContents.delete(sourceFile);
     this.#sourceToEntry.delete(sourceFile);
     if (this.#sourceFiles.delete(sourceFile)) {
       this.#tsProgram.markDeleted(sourceFile);
@@ -485,11 +481,5 @@ export class CompilerState {
 
   writeFile(outputFile: string, text: string): void {
     this.#writeFile(outputFile, text);
-  }
-
-  readFile(sourceFile: string): string | undefined {
-    const contents = this.#sourceContents.get(sourceFile) ?? this.#readFile(sourceFile);
-    this.#sourceContents.set(sourceFile, contents);
-    return contents;
   }
 }
