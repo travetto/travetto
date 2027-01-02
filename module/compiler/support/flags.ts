@@ -11,6 +11,7 @@ export type CompilerCliOptions = {
   mode: CompilerCliMode;
   noEmit: boolean;
   warnings: string[];
+  force?: boolean;
   help?: boolean;
   version?: boolean;
 };
@@ -19,6 +20,7 @@ const CLI_OPTIONS = {
   build: { type: 'boolean', short: 'b' },
   watch: { type: 'boolean', short: 'w' },
   clean: { type: 'boolean' },
+  force: { type: 'boolean', short: 'f' },
   noEmit: { type: 'boolean' },
   project: { type: 'string', short: 'p' },
   help: { type: 'boolean', short: 'h' },
@@ -57,6 +59,7 @@ export function parseArgs(argv: string[]): CompilerCliOptions {
     mode,
     noEmit: !!values.noEmit,
     warnings,
+    ...(values.force ? { force: true } : {}),
     ...(values.help ? { help: true } : {}),
     ...(values.version ? { version: true } : {})
   };
@@ -72,6 +75,7 @@ export function formatHelp(): string {
     'Options:',
     '  -b, --build     Build the workspace project (default)',
     '  -w, --watch     Watch input files and recompile on changes',
+    '  -f, --force     Force rebuild of all workspace files',
     '  --clean         Remove compiled outputs and compiler caches',
     '  --noEmit        Type-check all files without writing outputs or updating manifests',
     '  -h, --help      Print this message',

@@ -28,6 +28,7 @@ const WATCHER_RESET_WINDOW_MS = 60_000;
 export interface CompilerRunOptions {
   watch?: boolean;
   noEmit?: boolean;
+  force?: boolean;
   watchOptions?: CompilerWatchOptions;
 }
 
@@ -72,9 +73,10 @@ export class Compiler {
   /**
    * Run compiler as a main entry point
    */
-  static async main(options: { watch?: boolean; noEmit?: boolean } = {}): Promise<boolean> {
+  static async main(options: { watch?: boolean; noEmit?: boolean; force?: boolean } = {}): Promise<boolean> {
     const watch = !!options.watch;
     const noEmit = !!options.noEmit;
+    let force = !!options.force;
     const context = ManifestUtil.getWorkspaceContext(getManifestContext());
 
     let cachedConfig: ReturnType<typeof CompilerProgram.readWorkspaceConfig> | undefined;
@@ -97,7 +99,9 @@ export class Compiler {
         const entries = CompilerUtil.discoverWorkspaceEntries(context.workspace.path);
         const delta = noEmit ? [] : await CompilerUtil.computeStartupDelta(entries);
         const state = await CompilerState.get(context.workspace.path, entries, watch, noEmit);
-        return await new Compiler(context, state, delta, { watch, noEmit, watchOptions }).run();
+        const runForce = force;
+        force = false;
+        return await new Compiler(context, state, delta, { watch, noEmit, force: runForce, watchOptions }).run();
       } catch (error) {
         CompilerProgram.closeApi();
         if (error instanceof CompilerReset && watch) {
@@ -125,6 +129,7 @@ export class Compiler {
   #state: CompilerState;
   #watch: boolean;
   #noEmit: boolean;
+  #force: boolean;
   #shutdownController: AbortController;
   #shutdownSignal: AbortSignal;
   #shuttingDown = false;
@@ -148,6 +153,7 @@ export class Compiler {
     this.#state = state;
     this.#watch = !!resolvedOptions.watch;
     this.#noEmit = !!resolvedOptions.noEmit;
+    this.#force = !!resolvedOptions.force;
     this.#deltaEvents = deltaEvents;
 
     this.#shutdownController = new AbortController();
@@ -326,10 +332,11 @@ export class Compiler {
         }
       }
 
-      const isCompilerChanged =
+      const rebuildAll =
+        this.#force ||
         createOrUpdateEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath)) ||
         deleteEvents.some(event => this.#state.isCompilerFile(event.sourceFilePath));
-      const changedFiles = isCompilerChanged ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
+      const changedFiles = rebuildAll ? this.#state.getAllFiles() : createOrUpdateEvents.map(event => event.sourceFilePath);
 
       if (changedFiles.length) {
         await this.emit(changedFiles);
@@ -342,7 +349,7 @@ export class Compiler {
         }
       }
 
-      if (!isCompilerChanged && deleteEvents.length && !this.#shutdownSignal.aborted) {
+      if (!rebuildAll && deleteEvents.length && !this.#shutdownSignal.aborted) {
         const diagnostics = await this.#state.checkAllFiles();
         this.#writeDiagnostics(diagnostics);
       }

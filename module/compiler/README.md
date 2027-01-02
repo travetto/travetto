@@ -25,6 +25,7 @@ The compiler cli, [trvc](https://github.com/travetto/travetto/tree/main/module/c
 The compiler cli supports the following options:
    *  `-b, --build` - Build the workspace project (default)
    *  `-w, --watch` - Watch input files and recompile on changes
+   *  `-f, --force` - Force rebuild of all workspace files
    *  `--clean` - Remove compiled outputs and compiler caches
    *  `--noEmit` - Type-check all files without writing outputs or updating manifests
    *  `-h, --help` - Print this message
@@ -36,14 +37,14 @@ In addition to standard output, the compiler emits debug diagnostics via `DEBUG=
 ```bash
 $ DEBUG=@travetto/compiler trvc -b
 
-2029-03-14T04:00:00.618Z @travetto/compiler Compilation started
-2029-03-14T04:00:00.837Z @travetto/compiler Compiler loaded: 0 files changed
-2029-03-14T04:00:01.510Z @travetto/compiler Compiler process shutdown
+error TS18003: No inputs were found in config file '/private/tmp/<temp-folder>.json'. Specified 'include' paths were '["**/*"]' and 'exclude' paths were '["${configDir}/dist","${configDir}/**/fixtures/**","${configDir}/**/resources/**"]'.
 ```
 
 **Terminal: Sample trvc output with default log level**
 ```bash
 $ trvc -b
+
+error TS18003: No inputs were found in config file '/private/tmp/<temp-folder>.json'. Specified 'include' paths were '["**/*"]' and 'exclude' paths were '["${configDir}/dist","${configDir}/**/fixtures/**","${configDir}/**/resources/**"]'.
 ```
 
 ## Compilation Architecture

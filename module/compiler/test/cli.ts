@@ -17,6 +17,9 @@ class CompilerCliTests {
     assert.deepStrictEqual(parseArgs([]), { mode: 'build', noEmit: false, warnings: [] });
     assert.deepStrictEqual(parseArgs(['-b']), { mode: 'build', noEmit: false, warnings: [] });
     assert.deepStrictEqual(parseArgs(['--build']), { mode: 'build', noEmit: false, warnings: [] });
+    assert.deepStrictEqual(parseArgs(['-f']), { mode: 'build', noEmit: false, warnings: [], force: true });
+    assert.deepStrictEqual(parseArgs(['-b', '--force']), { mode: 'build', noEmit: false, warnings: [], force: true });
+    assert.deepStrictEqual(parseArgs(['-w', '-f']), { mode: 'watch', noEmit: false, warnings: [], force: true });
   }
 
   @Test()
@@ -75,6 +78,7 @@ class CompilerCliTests {
     assert(help.includes('trvc [options]'));
     assert(help.includes('-b, --build'));
     assert(help.includes('-w, --watch'));
+    assert(help.includes('-f, --force'));
     assert(help.includes('--clean'));
     assert(help.includes('--noEmit'));
 
