@@ -8,7 +8,7 @@
     "travetto",
     "typescript"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
@@ -47,14 +47,12 @@
   },
   "dependencies": {
     "@css-inline/css-inline": "^1.0.3",
-    "@travetto/config": "workspace:^",
     "@travetto/di": "workspace:^",
     "@travetto/email": "workspace:^",
     "@travetto/image": "workspace:^",
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "@travetto/worker": "workspace:^",
     "html-entities": "^2.6.3",
     "purgecss": "^9.1.0",
     "sass": "^2.3.0",

@@ -409,9 +409,6 @@ importers:
       '@travetto/auth':
         specifier: workspace:^
         version: link:../auth
-      '@travetto/auth-web':
-        specifier: workspace:^
-        version: link:../auth-web
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../runtime
@@ -475,9 +472,6 @@ importers:
       '@travetto/test':
         specifier: workspace:^
         version: link:../test
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
@@ -579,9 +573,6 @@ importers:
       '@travetto/test':
         specifier: workspace:^
         version: link:../test
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
@@ -654,9 +645,6 @@ importers:
       '@travetto/cli':
         specifier: workspace:^
         version: link:../cli
-      '@travetto/config':
-        specifier: workspace:^
-        version: link:../config
       '@travetto/di':
         specifier: workspace:^
         version: link:../di
@@ -681,9 +669,6 @@ importers:
       '@travetto/watch':
         specifier: workspace:^
         version: link:../watch
-      '@travetto/worker':
-        specifier: workspace:^
-        version: link:../worker
       html-entities:
         specifier: ^2.6.3
         version: 2.6.3
@@ -702,12 +687,6 @@ importers:
 
   module/email-inky:
     dependencies:
-      '@travetto/config':
-        specifier: workspace:^
-        version: link:../config
-      '@travetto/di':
-        specifier: workspace:^
-        version: link:../di
       '@travetto/email':
         specifier: workspace:^
         version: link:../email
@@ -927,9 +906,6 @@ importers:
 
   module/model-file:
     dependencies:
-      '@travetto/cli':
-        specifier: workspace:^
-        version: link:../cli
       '@travetto/config':
         specifier: workspace:^
         version: link:../config
@@ -987,9 +963,6 @@ importers:
 
   module/model-indexed:
     dependencies:
-      '@travetto/cli':
-        specifier: workspace:^
-        version: link:../cli
       '@travetto/doc':
         specifier: workspace:^
         version: link:../doc
@@ -1011,9 +984,6 @@ importers:
 
   module/model-memory:
     dependencies:
-      '@travetto/cli':
-        specifier: workspace:^
-        version: link:../cli
       '@travetto/config':
         specifier: workspace:^
         version: link:../config
@@ -1149,9 +1119,6 @@ importers:
 
   module/model-query:
     dependencies:
-      '@travetto/di':
-        specifier: workspace:^
-        version: link:../di
       '@travetto/doc':
         specifier: workspace:^
         version: link:../doc
@@ -1170,12 +1137,13 @@ importers:
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
+    devDependencies:
+      '@travetto/di':
+        specifier: workspace:^
+        version: link:../di
 
   module/model-query-language:
     dependencies:
-      '@travetto/model':
-        specifier: workspace:^
-        version: link:../model
       '@travetto/model-query':
         specifier: workspace:^
         version: link:../model-query
@@ -1191,6 +1159,10 @@ importers:
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
+    devDependencies:
+      '@travetto/model':
+        specifier: workspace:^
+        version: link:../model
 
   module/model-redis:
     dependencies:
@@ -1263,12 +1235,6 @@ importers:
 
   module/model-sql:
     dependencies:
-      '@travetto/cli':
-        specifier: workspace:^
-        version: link:../cli
-      '@travetto/config':
-        specifier: workspace:^
-        version: link:../config
       '@travetto/context':
         specifier: workspace:^
         version: link:../context
@@ -1486,9 +1452,6 @@ importers:
       '@travetto/terminal':
         specifier: workspace:^
         version: link:../terminal
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
       '@travetto/watch':
         specifier: workspace:^
         version: link:../watch
@@ -1537,9 +1500,6 @@ importers:
 
   module/web:
     dependencies:
-      '@travetto/cli':
-        specifier: workspace:^
-        version: link:../cli
       '@travetto/config':
         specifier: workspace:^
         version: link:../config
@@ -1561,9 +1521,6 @@ importers:
       '@travetto/test':
         specifier: workspace:^
         version: link:../test
-      '@travetto/transformer':
-        specifier: workspace:^
-        version: link:../transformer
       find-my-way:
         specifier: ^9.11.0
         version: 9.11.0

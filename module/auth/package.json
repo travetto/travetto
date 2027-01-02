@@ -1,14 +1,13 @@
 {
   "name": "@travetto/auth",
   "version": "9.0.0-rc.4",
-  "private": false,
   "description": "Authentication support for the Travetto framework",
   "keywords": [
     "authentication",
     "travetto",
     "typescript"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",

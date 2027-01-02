@@ -1,14 +1,13 @@
 {
   "name": "@travetto/compiler",
   "version": "9.0.0-rc.6",
-  "private": false,
   "description": "The compiler infrastructure for the Travetto framework",
   "keywords": [
     "compiler",
     "travetto",
     "typescript"
   ],
-  "homepage": "https://travetto.io",
+  "homepage": "https://travetto.dev",
   "license": "MIT",
   "author": {
     "name": "Travetto Framework",
