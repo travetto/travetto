@@ -180,7 +180,7 @@ class ManifestIndexCommandTests {
       );
       assert.strictEqual(
         ManifestUtil.getManifestLocation(monoManifest, '@test/owner'),
-        path.join(temporaryDirectory, '.trv', 'manifests', '@test/owner.json')
+        path.join(temporaryDirectory, '.trv', 'manifests', '@test/owner', 'manifest.json')
       );
 
       const index = new ManifestIndex(monoManifest);
@@ -547,7 +547,7 @@ class ManifestIndexCommandTests {
 
       const initial = await ManifestUtil.ensureManifest(context);
       assert.strictEqual(fs.existsSync(ManifestUtil.getManifestLocation(context, context.main.name)), true);
-      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'external-modules.json')), true);
+      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'manifest.external.json')), true);
       assert.strictEqual(
         initial.modules['test-app'].files.src?.some(([file]) => file === 'src/alpha.ts'),
         true
