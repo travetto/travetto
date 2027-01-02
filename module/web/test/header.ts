@@ -192,4 +192,27 @@ class WebHeaderUtilSuite {
     res = new WebHeaders({ ETag: 'abc', 'Last-Modified': 'Wed, 21 Oct 2015 07:28:00 GMT' });
     assert.ok(WebHeaderUtil.isFresh(req, res));
   }
+
+  @Test('WebHeaders - array init, getList, and native forEach with set-cookie')
+  testWebHeadersMultiValueAndSetCookie() {
+    const firstCookie = 'session=abc; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/';
+    const secondCookie = 'theme=dark; Path=/';
+    const headers = new WebHeaders({
+      'Set-Cookie': [firstCookie, secondCookie],
+      Cookie: 'a=1; b=2',
+      'X-Custom': ['one', 'two']
+    });
+
+    assert.deepStrictEqual(headers.getList('Set-Cookie'), [firstCookie, secondCookie]);
+    assert.deepStrictEqual(headers.getList('Cookie'), ['a=1', 'b=2']);
+    assert.deepStrictEqual(headers.getList('X-Custom'), ['one', 'two']);
+
+    const seenSetCookies: string[] = [];
+    headers.forEach((value, key) => {
+      if (key === 'set-cookie') {
+        seenSetCookies.push(value);
+      }
+    });
+    assert.deepStrictEqual(seenSetCookies, [firstCookie, secondCookie]);
+  }
 }

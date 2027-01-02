@@ -781,4 +781,38 @@ class ManifestIndexCommandTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test('Verify ManifestUtil.clearCaches removes all manifest cache artifacts')
+  async verifyClearCachesRemovesAllManifestArtifacts(): Promise<void> {
+    const temporaryDirectory = path.toPosix(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-clear-caches-')));
+    try {
+      const context: ManifestContext = {
+        workspace: { name: 'sample-root', path: temporaryDirectory, mono: true, manager: 'pnpm' },
+        build: { toolFolder: '.trv/tool' },
+        main: { name: 'sample-root', folder: '', version: '1.0.0' }
+      };
+
+      const manifestPath = ManifestUtil.getManifestLocation(context);
+      const externalCachePath = path.join(temporaryDirectory, '.trv', 'manifest.external.json');
+      const subManifestPath = ManifestUtil.getManifestLocation(context, '@test/owner');
+      const workspacesCachePath = path.join(temporaryDirectory, '.trv', 'workspaces.json');
+
+      await fs.promises.mkdir(path.dirname(subManifestPath), { recursive: true });
+      await Promise.all([
+        fs.promises.writeFile(manifestPath, '{}', 'utf8'),
+        fs.promises.writeFile(externalCachePath, '{}', 'utf8'),
+        fs.promises.writeFile(subManifestPath, '{}', 'utf8'),
+        fs.promises.writeFile(workspacesCachePath, '{}', 'utf8')
+      ]);
+
+      await ManifestUtil.clearCaches(context);
+
+      assert.strictEqual(fs.existsSync(manifestPath), false);
+      assert.strictEqual(fs.existsSync(externalCachePath), false);
+      assert.strictEqual(fs.existsSync(path.join(temporaryDirectory, '.trv', 'manifests')), false);
+      assert.strictEqual(fs.existsSync(workspacesCachePath), false);
+    } finally {
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

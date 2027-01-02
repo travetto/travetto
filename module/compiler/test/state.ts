@@ -646,4 +646,46 @@ class CompilerStateTests {
       await fs.promises.rm(tempDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test('Verify transitive projectReferences are discovered recursively')
+  async verifyTransitiveProjectReferences(): Promise<void> {
+    const tempDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'trv-transitive-refs-'));
+    try {
+      const packageADirectory = path.join(tempDirectory, 'packages', 'pkg-a');
+      const packageBDirectory = path.join(tempDirectory, 'packages', 'pkg-b');
+      await fs.promises.mkdir(path.join(packageADirectory, 'src'), { recursive: true });
+      await fs.promises.mkdir(path.join(packageBDirectory, 'src'), { recursive: true });
+
+      await fs.promises.writeFile(
+        path.join(tempDirectory, 'tsconfig.json'),
+        JSON.stringify({ files: [], references: [{ path: './packages/pkg-a' }] })
+      );
+      await fs.promises.writeFile(
+        path.join(packageADirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: { outDir: './dist', rootDir: '.', composite: true },
+          include: ['src/**/*.ts'],
+          references: [{ path: '../pkg-b' }]
+        })
+      );
+      await fs.promises.writeFile(
+        path.join(packageBDirectory, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: { outDir: './dist', rootDir: '.', composite: true },
+          include: ['src/**/*.ts']
+        })
+      );
+      await fs.promises.writeFile(path.join(packageADirectory, 'src', 'index.ts'), 'export const alpha = 1;\n');
+      const leafFile = path.toPosix(path.resolve(packageBDirectory, 'src', 'leaf.ts'));
+      await fs.promises.writeFile(leafFile, 'export const beta = 2;\n');
+
+      const entries = CompilerUtil.discoverWorkspaceEntries(tempDirectory);
+      assert(
+        entries.some(entry => entry.sourceFilePath === leafFile),
+        `Expected transitive source file ${leafFile} to be discovered`
+      );
+    } finally {
+      await fs.promises.rm(tempDirectory, { recursive: true, force: true });
+    }
+  }
 }

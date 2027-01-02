@@ -75,4 +75,17 @@ export class WebCommonUtilTest {
     assert(!validator('image'));
     assert(!validator('img'));
   }
+
+  @Test()
+  parseQueryParams() {
+    assert.deepStrictEqual(WebCommonUtil.parseQueryParams(undefined), {});
+    assert.deepStrictEqual(WebCommonUtil.parseQueryParams(''), {});
+    assert.deepStrictEqual(WebCommonUtil.parseQueryParams('a=1&b=2&a=3&b=4&a=5'), {
+      a: ['1', '3', '5'],
+      b: ['2', '4']
+    });
+    assert.deepStrictEqual(WebCommonUtil.parseQueryParams('single=value'), {
+      single: 'value'
+    });
+  }
 }

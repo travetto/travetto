@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
 import { type ModelId, ModelRegistryIndex } from '@travetto/model';
-import { ModelQueryUtil } from '@travetto/model-query';
-import { Schema, SchemaRegistryIndex } from '@travetto/schema';
+import { ModelQueryUtil, QueryVerifier } from '@travetto/model-query';
+import { Schema, SchemaRegistryIndex, ValidationResultError } from '@travetto/schema';
 import { Suite, Test } from '@travetto/test';
 
 @Schema()
@@ -39,5 +39,12 @@ export class ModelQueryUtilSuite {
 
     const whereClause = ModelQueryUtil.getWhereById(CustomIdQueryModel, 'code-99');
     assert.deepStrictEqual(whereClause, { customId: 'code-99' });
+  }
+
+  @Test('Verify QueryVerifier validates sort clauses')
+  async testSortClauseVerification(): Promise<void> {
+    SchemaRegistryIndex.getForRegister(DefaultIdQueryModel).finalize();
+    await QueryVerifier.verify(DefaultIdQueryModel, { sort: [{ name: 1 }] });
+    await assert.rejects(() => QueryVerifier.verify(DefaultIdQueryModel, { sort: [{ name: 99 as never }] }), ValidationResultError);
   }
 }
