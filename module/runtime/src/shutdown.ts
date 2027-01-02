@@ -102,12 +102,20 @@ export class ShutdownManager {
     this.#controller.abort('Shutdown started');
     console.debug('Shutdown started', context);
 
-    const winner = await Promise.race([Util.nonBlockingTimeout(timeout).then(() => this), Promise.all([...this.#registered].map(wrapped))]);
+    const timerController = new AbortController();
+    try {
+      const winner = await Promise.race([
+        Util.nonBlockingTimeout(timeout, timerController.signal).then(() => this),
+        Promise.all([...this.#registered].map(wrapped))
+      ]);
 
-    if (winner !== this) {
-      console.debug('Shutdown completed', context);
-    } else {
-      console.warn('Shutdown timed out', context);
+      if (winner !== this) {
+        console.debug('Shutdown completed', context);
+      } else {
+        console.warn('Shutdown timed out', context);
+      }
+    } finally {
+      timerController.abort();
     }
 
     if (mode === 'exit') {
