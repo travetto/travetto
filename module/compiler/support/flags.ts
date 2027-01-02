@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs as parseNodeArgs } from 'node:util';
+
+import typescriptPackage from 'typescript/package.json' with { type: 'json' };
 
 export type CompilerCliMode = 'build' | 'watch' | 'clean';
 
@@ -87,6 +88,5 @@ export function formatVersion(): string {
   const distPackagePath = path.resolve(supportDirectory, '../../package.json');
   const packagePath = existsSync(sourcePackagePath) ? sourcePackagePath : distPackagePath;
   const compilerVersion: string = JSON.parse(readFileSync(packagePath, 'utf8')).version;
-  const typescriptVersion: string = createRequire(import.meta.url)('typescript/package.json').version;
-  return `trvc ${compilerVersion} (TypeScript ${typescriptVersion})`;
+  return `trvc ${compilerVersion} (TypeScript ${typescriptPackage.version})`;
 }
