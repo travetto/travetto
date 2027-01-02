@@ -404,15 +404,17 @@ export async function syncTsconfigs(
   const {
     include: _include,
     extends: _extends,
-    compilerOptions: _compilerOptions,
+    compilerOptions: existingCompilerOptions,
     files: _files,
     references: _references,
     ...rootRest
   } = existingRoot ?? {};
+  const mergedRootOptions =
+    existingCompilerOptions && typeof existingCompilerOptions === 'object' ? (existingCompilerOptions as Record<string, unknown>) : {};
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
     extends: resolveExtends(workspaceRoot, baseTsconfigPath),
-    compilerOptions: { noEmit: true, outDir: DEFAULT_OUTPUT_FOLDER },
+    compilerOptions: { ...mergedRootOptions, noEmit: true, outDir: mergedRootOptions.outDir ?? DEFAULT_OUTPUT_FOLDER },
     files: [],
     references: rootReferences
   });
