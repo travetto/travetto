@@ -1,4 +1,5 @@
 import { statSync } from 'node:fs';
+import fs from 'node:fs/promises';
 
 import { getManifestContext } from './context.ts';
 import { ManifestFileUtil } from './file.ts';
@@ -159,6 +160,18 @@ export class ManifestUtil {
    */
   static getManifestLocation(ctx: ManifestContext, module?: string): string {
     return this.#getManifestFile(ctx, module, MANIFEST_FILE);
+  }
+
+  /**
+   * Clear manifest and external-module caches under `.trv`
+   */
+  static async clearCaches(ctx: ManifestContext): Promise<void> {
+    await Promise.all([
+      fs.rm(this.getManifestLocation(ctx), { force: true }),
+      fs.rm(this.#getManifestFile(ctx, undefined, EXTERNAL_CACHE_FILE), { force: true }),
+      fs.rm(path.resolve(ctx.workspace.path, '.trv', 'manifests'), { recursive: true, force: true }),
+      fs.rm(path.resolve(ctx.workspace.path, '.trv', 'workspaces.json'), { force: true })
+    ]);
   }
 
   /**

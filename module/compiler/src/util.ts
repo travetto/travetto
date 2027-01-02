@@ -145,8 +145,8 @@ export class CompilerUtil {
   /**
    * Clear compiler output data
    */
-  static async clearCaches(context: ManifestContext, deleteOutput = false): Promise<void> {
-    if (deleteOutput && process.env.TRV_ROLE !== 'test') {
+  static async clearCaches(context: ManifestContext): Promise<void> {
+    if (process.env.TRV_ROLE !== 'test') {
       const deletingRoot = path.resolve(context.workspace.path, '.trv', 'deleting');
       await fs.mkdir(deletingRoot, { recursive: true });
 
@@ -169,12 +169,8 @@ export class CompilerUtil {
       }
 
       await Promise.all([...foldersToRemove].map((folder, index) => removeTree(path.resolve(context.workspace.path, folder), index)));
-      void fs.rm(deletingRoot, { recursive: true, force: true });
-      await Promise.all([
-        fs.rm(ManifestUtil.getManifestLocation(context), { force: true }),
-        fs.rm(path.resolve(context.workspace.path, '.trv/manifests'), { recursive: true, force: true }),
-        fs.rm(path.resolve(context.workspace.path, '.trv/workspaces.json'), { force: true })
-      ]);
+      await fs.rm(deletingRoot, { recursive: true, force: true });
+      await ManifestUtil.clearCaches(context);
     }
   }
 
