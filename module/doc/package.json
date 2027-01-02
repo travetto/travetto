@@ -57,10 +57,12 @@
     "@travetto/manifest": "workspace:^",
     "@travetto/runtime": "workspace:^",
     "@travetto/schema": "workspace:^",
-    "@types/prismjs": "^1.26.6",
     "markdown-it": "^15.3.0",
     "prismjs": "^1.30.0",
     "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@types/prismjs": "^1.26.6"
   },
   "peerDependencies": {
     "@travetto/cli": "workspace:^",

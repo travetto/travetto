@@ -479,9 +479,6 @@ importers:
       '@travetto/watch':
         specifier: workspace:^
         version: link:../watch
-      '@types/debug':
-        specifier: ^4.1.13
-        version: 4.1.13
       debug:
         specifier: ^4.4.3
         version: 4.4.3
@@ -491,6 +488,10 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+    devDependencies:
+      '@types/debug':
+        specifier: ^4.1.13
+        version: 4.1.13
 
   module/config:
     dependencies:
@@ -563,9 +564,6 @@ importers:
       '@travetto/watch':
         specifier: workspace:^
         version: link:../watch
-      '@types/prismjs':
-        specifier: ^1.26.6
-        version: 1.26.6
       markdown-it:
         specifier: ^15.3.0
         version: 15.3.0
@@ -575,6 +573,10 @@ importers:
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
+    devDependencies:
+      '@types/prismjs':
+        specifier: ^1.26.6
+        version: 1.26.6
 
   module/email:
     dependencies:
@@ -590,15 +592,16 @@ importers:
       '@travetto/schema':
         specifier: workspace:^
         version: link:../schema
-      '@types/mustache':
-        specifier: ^4.2.6
-        version: 4.2.6
       mustache:
         specifier: ^4.2.0
         version: 4.2.0
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
+    devDependencies:
+      '@types/mustache':
+        specifier: ^4.2.6
+        version: 4.2.6
 
   module/email-compiler:
     dependencies:
@@ -1373,15 +1376,16 @@ importers:
       '@travetto/manifest':
         specifier: workspace:^
         version: link:../manifest
-      '@types/debug':
-        specifier: ^4.1.13
-        version: 4.1.13
       debug:
         specifier: ^4.4.3
         version: 4.4.3
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
+    devDependencies:
+      '@types/debug':
+        specifier: ^4.1.13
+        version: 4.1.13
 
   module/schema:
     dependencies:

@@ -27,7 +27,7 @@
     "dist/support",
     "dist/bin",
     "!dist/**/*.d.ts.map",
-    "bin"
+    "bin/trvc.js"
   ],
   "type": "module",
   "main": "./dist/index.js",
@@ -54,10 +54,12 @@
     "@travetto/manifest": "workspace:^",
     "@travetto/transformer": "workspace:^",
     "@travetto/watch": "workspace:^",
-    "@types/debug": "^4.1.13",
     "debug": "^4.4.3",
     "tslib": "catalog:",
     "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "@types/debug": "^4.1.13"
   },
   "travetto": {
     "displayName": "Compiler",
