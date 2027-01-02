@@ -8,9 +8,9 @@ import type { DockerPackConfig } from '../src/types.ts';
 import { DockerPackOperation } from './bin/docker-operation.ts';
 import { BasePackCommand, type PackOperationShape } from './pack.base.ts';
 
-const NODE_MAJOR = process.version.match(/\d+/)?.[0] ?? '22';
+const NODE_MAJOR = process.version.match(/\d+/)?.[0] ?? '26';
 const asNumber = (input?: string): number | undefined => (!input || Number.isNaN(+input) ? undefined : +input);
-const asString = (input?: string): string | undefined => (input && asNumber(input) ? input : undefined);
+const asString = (input?: string): string | undefined => (input && asNumber(input) === undefined ? input : undefined);
 
 /**
  * Build container-ready artifacts and optionally publish Docker images.
@@ -94,16 +94,16 @@ export class PackDockerCommand extends BasePackCommand {
 
     if (this.dockerStageOnly) {
       if (this.dockerRegistry) {
-        console.warn('Docker Registry is currently ignored due to --docker-build being false');
+        console.warn('Docker Registry is currently ignored due to --dockerStageOnly');
       }
       if (this.dockerBuildPlatform) {
-        console.warn('Docker Build Platform is currently ignored due to --docker-build being false');
+        console.warn('Docker Build Platform is currently ignored due to --dockerStageOnly');
       }
       if (this.dockerPush) {
-        console.warn('Docker Push is currently ignored due to --docker-build being false');
+        console.warn('Docker Push is currently ignored due to --dockerStageOnly');
       }
-      if (this.dockerTag) {
-        console.warn('Docker Tag is currently ignored due to --docker-build being false');
+      if (this.dockerTag.some(tag => tag !== 'latest')) {
+        console.warn('Docker Tag is currently ignored due to --dockerStageOnly');
       }
     }
   }

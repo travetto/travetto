@@ -1,7 +1,5 @@
-import fs from 'node:fs/promises';
-
 import { CliCommand, type CliCommandShape, CliModuleUtil, CliScmUtil } from '@travetto/cli';
-import { ExecUtil, Runtime, RuntimeError } from '@travetto/runtime';
+import { ExecUtil, RuntimeError } from '@travetto/runtime';
 import { Validator } from '@travetto/schema';
 
 import { PackageManager, type SemverLevel } from './bin/package-manager.ts';
@@ -9,7 +7,7 @@ import { PackageManager, type SemverLevel } from './bin/package-manager.ts';
 const CHANGE_LEVELS = new Set<SemverLevel>(['prerelease', 'patch', 'prepatch']);
 
 /**
- * Bump workspace module versions and optionally commit/tag release metadata.
+ * Bump workspace module versions and optionally commit release metadata.
  *
  * Supports changed/all/direct module targeting and synchronizes dependency
  * versions after the version bump operation completes.
@@ -32,13 +30,9 @@ export class RepoVersionCommand implements CliCommandShape {
    * @alias m
    */
   modules?: string[];
-  /** Should we create a tag for the version */
-  tag?: boolean;
 
   async main(level: SemverLevel, prefix?: string): Promise<void> {
     const mode = this.mode ?? (CHANGE_LEVELS.has(level) ? 'changed' : 'workspace');
-
-    this.tag ??= level === 'minor' || level === 'major';
 
     const allModules = await CliModuleUtil.findModules(mode === 'direct' ? 'all' : mode);
 
@@ -55,12 +49,6 @@ export class RepoVersionCommand implements CliCommandShape {
     if (this.commit) {
       const commitMessage = `Publish ${modules.map(module => `${module.name}#${versions[module.name]?.replace('^', '') ?? module.version}`).join(',')}`;
       console.log!(await CliScmUtil.createCommit(commitMessage));
-      if (this.tag) {
-        await CliScmUtil.createTag(versions['@travetto/manifest']);
-      }
-
-      // Touch package when done to trigger restart of compiler
-      await fs.utimes(Runtime.workspaceRelative('package.json'), new Date(), new Date());
     }
   }
 }

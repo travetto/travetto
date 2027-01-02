@@ -8,6 +8,7 @@ import { ShutdownManager, Util, type UnknownRecord } from '@travetto/runtime';
  */
 export class IpcChannel<V = unknown> {
   #emitter = new EventEmitter();
+  #unlistenShutdown: () => void;
   subProcess: NodeJS.Process | ChildProcess;
   parentId: number;
 
@@ -16,7 +17,7 @@ export class IpcChannel<V = unknown> {
     this.parentId = subProcess instanceof ChildProcess ? process.pid : process.ppid;
 
     // Close on shutdown
-    ShutdownManager.onShutdown(() => this.destroy());
+    this.#unlistenShutdown = ShutdownManager.onShutdown(() => this.destroy());
 
     this.subProcess.on('message', (event: { type: string }) => {
       console.debug('Received', { pid: this.parentId, id: this.id, type: event.type });
@@ -97,6 +98,7 @@ export class IpcChannel<V = unknown> {
    */
   release(): void {
     console.debug('Released', { pid: this.parentId, id: this.id });
+    this.#unlistenShutdown();
     this.subProcess.removeAllListeners();
     this.#emitter.removeAllListeners();
   }

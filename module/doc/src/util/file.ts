@@ -8,7 +8,7 @@ import { SchemaRegistryIndex } from '@travetto/schema';
 import { DocSymbolUtil } from './symbol.ts';
 import type { CodeSourceInput } from './types.ts';
 
-const ESLINT_PATTERN = /\s{0,10}\/\/ eslint.{0,300}$/g;
+const LINT_COMMENT_PATTERN = /\s{0,10}\/\/ (?:eslint|oxlint).{0,300}$/g;
 const ENV_KEY = /Env.([^.]{1,100})[.]key/g;
 
 const MOD_FILE_TO_LANG: Record<ManifestModuleFileType, string | undefined> = {
@@ -70,7 +70,7 @@ export class DocFileUtil {
     if (content) {
       content = content
         .split(/\n/)
-        .map(line => line.replace(ESLINT_PATTERN, '').replace(ENV_KEY, (_, key) => `'${key}'`))
+        .map(line => line.replace(LINT_COMMENT_PATTERN, '').replace(ENV_KEY, (_, key) => `'${key}'`))
         .join('\n')
         .replace(/^\/\/# sourceMap.*$/gms, '')
         .replace(/[ ]*[/][/][ ]*@ts-expect-error[^\n]*\n/gms, '') // Excluding errors

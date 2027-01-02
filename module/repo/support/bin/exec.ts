@@ -190,6 +190,7 @@ export class RepoExecUtil {
           })
           .map(TerminalUtil.progressBarUpdater(stdoutTerm, { withWaiting: true }))
       );
+      activeItems.close();
 
       if (stdoutTerm.interactive && config.showProgressList) {
         stdoutTerm.writer

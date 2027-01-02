@@ -32,7 +32,7 @@ export class TestWatcher {
       events.push(...durations.orderRuns(await RunUtil.resolveGlobInput({ globs: [] })));
     }
 
-    const queue = new AsyncQueue(events);
+    const queue = new AsyncQueue(events, ShutdownManager.signal);
     const consumer = new CumulativeSummaryConsumer(await TestConsumerRegistryIndex.getInstance({ consumer: format }));
     consumer.addConsumer(durations);
     const impact = new TestImpactGraph(importName => ({
@@ -50,6 +50,7 @@ export class TestWatcher {
 
     const queueProcessor = WorkPool.run(buildStandardTestManager.bind(null, consumer), queue, {
       idleTimeoutMillis: TimeUtil.duration('2m', 'ms'),
+      shutdown: ShutdownManager.signal,
       min: 2,
       max: WorkPool.DEFAULT_SIZE
     });

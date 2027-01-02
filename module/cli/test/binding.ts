@@ -96,7 +96,6 @@ class SchemaBindingSuite {
     assert.strictEqual(entity.age, 30);
 
     CliCommandSchemaUtil.bindInput(entity, await get('-g', '40'));
-    // @ts-ignore
     assert.strictEqual(entity.age, 40);
 
     const { values: parsed } = await get('--age=50');

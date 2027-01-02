@@ -41,7 +41,6 @@ export class PackUtil {
     const repoRoot = Runtime.workspaceRelative('.');
     const vars = {
       ROOT: path.resolve(),
-      TRV_OUT: RuntimeIndex.manifest.workspace.path,
       REPO_ROOT: repoRoot,
       DIST: workspace,
       MODULE: module
@@ -65,7 +64,7 @@ export class PackUtil {
     const write = (text: string): Promise<unknown> | unknown => (stream ? stream.write(`${text}\n`) : process.stdout.write(`${text}\n`));
 
     for (const line of preamble) {
-      write(line);
+      await write(line);
     }
     for await (const line of output) {
       await write(replaceArgs(line));

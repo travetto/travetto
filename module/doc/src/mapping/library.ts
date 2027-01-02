@@ -10,7 +10,6 @@ export const LIBRARIES = {
   Oxlint: { title: 'Oxlint', href: 'https://oxc.rs/docs/guide/usage/linter.html' },
   Oxfmt: { title: 'Oxfmt', href: 'https://oxc.rs/docs/guide/usage/formatter.html' },
   CSpell: { title: 'CSpell', href: 'https://cspell.org' },
-  Rollup: { title: 'Rollup', href: 'https://rollupjs.org/' },
   Rolldown: { title: 'Rolldown', href: 'https://rolldown.rs/' },
   TSConfig: { title: 'TS Config', href: 'https://www.typescriptlang.org/docs/handbook/tsconfig-json.html' },
 
@@ -57,8 +56,8 @@ export const LIBRARIES = {
   NodeAssert: { title: 'assert', href: 'https://nodejs.org/api/assert.html' },
   NodeEventEmitter: { title: 'EventEmitter', href: 'https://nodejs.org/api/events.html#class-eventemitter' },
   NodeBuffer: { title: 'Buffer', href: 'https://nodejs.org/api/buffer.html' },
-  NodeZlib: { title: 'Buffer', href: 'https://nodejs.org/api/zlib.html' },
-  NodeFile: { title: 'Buffer', href: 'https://nodejs.org/api/buffer.html#class-file' },
+  NodeZlib: { title: 'zlib', href: 'https://nodejs.org/api/zlib.html' },
+  NodeFile: { title: 'File', href: 'https://nodejs.org/api/buffer.html#class-file' },
 
   // Cloud
   AwsCloudwatch: { title: 'AWS Cloudwatch', href: 'https://aws.amazon.com/cloudwatch/' },
