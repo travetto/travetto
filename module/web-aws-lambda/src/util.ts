@@ -16,6 +16,13 @@ export class AwsLambdaWebUtil {
         ? CodecUtil.fromBase64String(event.body)
         : CodecUtil.fromUTF8String(event.body);
 
+    const httpQuery: Record<string, string | string[]> = { ...event.queryStringParameters };
+    for (const [key, values] of Object.entries(event.multiValueQueryStringParameters ?? {})) {
+      if (values && values.length > 1) {
+        httpQuery[key] = values;
+      }
+    }
+
     return new WebRequest({
       context: {
         connection: {
@@ -23,7 +30,7 @@ export class AwsLambdaWebUtil {
           ip: event.requestContext.identity?.sourceIp
         },
         httpMethod: castTo(event.httpMethod.toUpperCase()),
-        httpQuery: event.queryStringParameters ?? {},
+        httpQuery,
         pathParams: {},
         path: event.path
       },

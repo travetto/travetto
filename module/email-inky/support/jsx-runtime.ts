@@ -75,7 +75,7 @@ export function createFragment<P extends {}>(props: P & JSXProps): JSXElement<ty
   return createElement(JSXFragmentType, props);
 }
 
-export const jsx = createElement;
+export const jsx = createRootElement;
 export const jsxs = createRootElement;
 export const Fragment = createFragment;
 export const isJSXElement = hasProperty<JSXElement>(JSXRuntimeTag);

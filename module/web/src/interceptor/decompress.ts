@@ -63,7 +63,7 @@ export class DecompressInterceptor implements WebInterceptor<DecompressConfig> {
       return ARRAY_DECOMPRESSORS[encoding](await BinaryUtil.toBinaryArray(input));
     } else if (BinaryUtil.isBinaryStream(input)) {
       const output = STREAM_DECOMPRESSORS[encoding]();
-      void pipeline(input, output);
+      void pipeline(input, output).catch(error => output.destroy(error));
       return output;
     } else {
       throw WebError.for('Unable to decompress body: unsupported type', 400);

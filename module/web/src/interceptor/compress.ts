@@ -94,7 +94,7 @@ export class CompressInterceptor implements WebInterceptor {
       binaryResponse.headers.set('Content-Length', `${out.byteLength}`);
     } else {
       const compressedStream = STREAM_COMPRESSORS[encoding](options);
-      void BinaryUtil.pipeline(binaryResponse.body, compressedStream);
+      void BinaryUtil.pipeline(binaryResponse.body, compressedStream).catch(error => compressedStream.destroy(error));
       binaryResponse.body = compressedStream;
       binaryResponse.headers.delete('Content-Length');
     }

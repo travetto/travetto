@@ -66,7 +66,7 @@ export class WebHttpConfig {
       }
     } else {
       throw new RuntimeError(
-        'TLS requested, but no keys provided.  Please specify a config value at web.tls.keys or web.tlsKeys, or run `npx trv web:tls-dev` to generate a local cert.',
+        'TLS requested, but no keys provided.  Please specify a config value at web.http.tlsKeys, or run `npx trv web:tls-dev` to generate a local cert.',
         {
           category: 'notfound'
         }

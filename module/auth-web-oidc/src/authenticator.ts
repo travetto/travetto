@@ -169,7 +169,7 @@ export class OidcAuthenticator implements Authenticator<object, WebFilterContext
    *
    * On the initial login request (no `code` or `error` query parameter), this throws a
    * `WebResponse.redirect(...)` carrying the signed transaction cookie so Travetto's
-   * web dispatcher redirects the client without requiring `@travetto/web-connect`.
+   * web dispatcher redirects the client.
    */
   async authenticate(_input: object, context: WebFilterContext): Promise<Principal | undefined> {
     const query = context.request.context.httpQuery;

@@ -86,7 +86,7 @@ export class OpenapiVisitor implements ControllerVisitor<GeneratedSpec> {
           schema: sub.array
             ? {
                 type: 'array',
-                ...this.#getType(sub)
+                items: this.#getType(sub)
               }
             : this.#getType(sub),
           required: rootField?.required?.active !== false && sub.required?.active !== false,
