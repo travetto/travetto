@@ -704,6 +704,12 @@ class ManifestIndexCommandTests {
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.cts'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.mjs'), '$index');
     assert.strictEqual(ManifestModuleUtil.getFolderKey('index.cjs'), '$index');
+    assert.strictEqual(ManifestModuleUtil.isSourceType('src/alpha.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isSourceType('src/alpha.js'), true);
+    assert.strictEqual(ManifestModuleUtil.isSourceType('src/alpha.d.ts'), true);
+    assert.strictEqual(ManifestModuleUtil.isSourceType('package.json'), false);
+    assert.strictEqual(ManifestModuleUtil.isSourceType('package-json'), false);
+    assert.strictEqual(ManifestModuleUtil.isSourceType('README.md'), false);
   }
 
   @Test()
