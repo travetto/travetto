@@ -76,7 +76,7 @@ class VerifyContext {
             await timers.setTimeout(20);
             await this.context.run(
               async () => {
-                contexts.push(structuredClone(this.context.copy()));
+                contexts.push(structuredClone(this.context.storage.getStore()));
               },
               { color: 'green' }
             );

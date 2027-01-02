@@ -91,6 +91,14 @@ export class JSONUtilSuite {
   }
 
   @Test()
+  async fromLinesIgnoreErrors() {
+    assert.throws(() => JSONUtil.fromLines()('{bad'));
+    assert.throws(() => JSONUtil.fromLines({ ignoreErrors: false })('{bad'));
+    assert.deepStrictEqual(JSONUtil.fromLines({ ignoreErrors: true })('{bad'), []);
+    assert.deepStrictEqual(JSONUtil.fromLines({ ignoreErrors: true })('{"ok":true}'), [{ ok: true }]);
+  }
+
+  @Test()
   async roundTripBase64JSON() {
     const original = {
       string: 'hello',

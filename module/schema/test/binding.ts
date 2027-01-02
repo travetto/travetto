@@ -288,4 +288,16 @@ class DataBinding {
     assert.strictEqual(cloned.age, 5);
     assert.strictEqual(cloned.area, 'green');
   }
+
+  @Test('Reject unsafe keys in expandPaths')
+  async rejectUnsafeKeysInExpandPaths() {
+    const expanded = BindUtil.expandPaths({
+      '__proto__.polluted': true,
+      'constructor.prototype.polluted': true,
+      'items[__proto__].polluted': true,
+      'safe.value': 123
+    });
+    assert.strictEqual(({} as Record<string, unknown>).polluted, undefined);
+    assert.deepStrictEqual(expanded, { safe: { value: 123 } });
+  }
 }

@@ -161,11 +161,6 @@ export class SchemaValidator {
       } else if (Number.isNaN(value)) {
         return [{ kind: 'type', type: 'number' }];
       }
-    } else if (SchemaRegistryIndex.has(input.type)) {
-      if (!(value instanceof input.type)) {
-        // If not an instance of the type
-        return [{ kind: 'type', type: input.type.name }];
-      }
     }
 
     if (input.match && (typeof value !== 'string' || !input.match.regex.test(value))) {
@@ -307,6 +302,8 @@ export class SchemaValidator {
           error.details.errors = errs;
           throw error;
         }
+      } else {
+        throw error;
       }
     }
     return item;
@@ -325,11 +322,18 @@ export class SchemaValidator {
 
     for (const param of config.parameters) {
       const i = param.index;
+      const value = params[i];
+      const paramErrors = this.#validateInputSchema(param, value);
+      if (isManagedClass(param.type)) {
+        const items = param.array && Array.isArray(value) ? value : [value];
+        for (const item of items) {
+          if (item !== null && item !== undefined) {
+            paramErrors.push(...(await this.#validateClassLevel(param.type, item)));
+          }
+        }
+      }
       errors.push(
-        ...[
-          ...this.#validateInputSchema(param, params[i]),
-          ...(isManagedClass(param.type) ? await this.#validateClassLevel(param.type, params[i]) : [])
-        ].map(error => {
+        ...paramErrors.map(error => {
           if (param.name && typeof param.name === 'string') {
             error.path = !prefixes[i] ? error.path.replace(`${param.name}.`, '') : error.path.replace(param.name, prefixes[i]!);
           }

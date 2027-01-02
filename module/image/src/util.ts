@@ -79,12 +79,12 @@ export class ImageUtil {
    * Get Image metadata
    */
   static async getMetadata(image: BinaryType): Promise<ImageMetadata> {
-    const out = await new Promise<Metadata>((resolve, reject) =>
-      BinaryUtil.pipeline(
+    const out = await new Promise<Metadata>((resolve, reject) => {
+      void BinaryUtil.pipeline(
         image,
         sharp().metadata((error, metadata) => (error ? reject(error) : resolve(metadata)))
-      )
-    );
+      ).catch(reject);
+    });
     return {
       width: out.width!,
       height: out.height!,

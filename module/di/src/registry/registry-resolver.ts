@@ -59,8 +59,8 @@ export class DependencyRegistryResolver {
     const qualifier = config.qualifier ?? getDefaultQualifier(candidateType);
 
     // Record qualifier if its the default for the class
-    if (config.qualifier === getDefaultQualifier(candidateType)) {
-      this.#defaultSymbols.add(config.qualifier);
+    if (qualifier === getDefaultQualifier(candidateType)) {
+      this.#defaultSymbols.add(qualifier);
     }
 
     setInMap(this.#byCandidateType, target, qualifier, config);

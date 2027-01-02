@@ -17,7 +17,7 @@ type StringType = string | string[];
 type LengthType = string | unknown[] | Uint8Array | Uint16Array | Uint32Array;
 type NumberType = NumericPrimitive | NumericPrimitive[];
 type NumberLikeType = NumericLikeIntrinsic | NumericLikeIntrinsic[];
-type EnumType = Exclude<Primitive, 'boolean'> | Exclude<Primitive, 'boolean'>[];
+type EnumType = Exclude<Primitive, boolean> | Exclude<Primitive, boolean>[];
 
 type InputDecorator<V> = <T extends Partial<Record<K, V | Function>>, K extends string>(
   instance: T,

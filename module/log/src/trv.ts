@@ -4,9 +4,9 @@ declare module '@travetto/runtime' {
   interface EnvData {
     /**
      * Determines desired log format
-     * @default text
+     * @default line
      */
-    TRV_LOG_FORMAT: 'json' | 'text';
+    TRV_LOG_FORMAT: 'json' | 'line';
     /**
      * Log output location
      * @default console

@@ -49,8 +49,8 @@ export class LineLogFormatterConfig {
 
   @PostConstruct()
   finalizeConfig(): void {
-    this.time ??= !this.plain ? 'ms' : undefined;
     this.plain ??= !StyleUtil.enabled;
+    this.time ??= !this.plain ? 'ms' : undefined;
     this.colorize ??= !this.plain;
     this.links ??= !this.plain;
     this.location ??= !this.plain;

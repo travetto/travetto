@@ -82,7 +82,7 @@ export class BinaryUtil {
     if (Buffer.isBuffer(input)) {
       return castTo(input);
     } else if (isTypedArray(input)) {
-      return castTo(Buffer.from(input.buffer));
+      return castTo(Buffer.from(input.buffer, input.byteOffset, input.byteLength));
     } else {
       return Buffer.from(input);
     }
@@ -93,7 +93,7 @@ export class BinaryUtil {
     if (isUint8Array(input)) {
       return castTo(input);
     } else if (isTypedArray(input)) {
-      return castTo(Buffer.from(input.buffer));
+      return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
     } else {
       return Buffer.from(input);
     }

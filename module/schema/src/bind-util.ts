@@ -1,4 +1,14 @@
-import { asFull, type Class, castKey, castTo, classConstruct, TypedObject, type UnknownRecord, isPlainRecord } from '@travetto/runtime';
+import {
+  asFull,
+  type Class,
+  castKey,
+  castTo,
+  classConstruct,
+  TypedObject,
+  type UnknownRecord,
+  isPlainRecord,
+  isUnsafeProperty
+} from '@travetto/runtime';
 
 import { DataUtil } from './data.ts';
 import { SchemaRegistryIndex } from './service/registry-index.ts';
@@ -81,6 +91,9 @@ export class BindUtil {
       const valueInput = input[property];
       const value = isPlainRecord(valueInput) ? this.expandPaths(valueInput) : valueInput;
       const parts = property.split('.');
+      if (parts.some(part => part.split(/[\[\]]/).some(isUnsafeProperty))) {
+        continue;
+      }
       const last = parts.pop()!;
       let sub = out;
       while (parts.length > 0) {
@@ -282,13 +295,13 @@ export class BindUtil {
         const type = config.type;
         value = subValue.map(item => this.bindSchema(type, item));
       } else {
-        value = subValue.map(item => DataUtil.coerceType(item, config.type, false));
+        value = subValue.map(item => this.#coerceType(config, item));
       }
     } else {
       if (SchemaRegistryIndex.has(config.type)) {
         value = this.bindSchema(config.type, value);
       } else {
-        value = DataUtil.coerceType(value, config.type, false);
+        value = this.#coerceType(config, value);
       }
     }
     return value;

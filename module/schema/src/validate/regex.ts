@@ -9,7 +9,7 @@ export const [CommonRegex, CommonRegexToName] = (() => {
     email: /^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
     telephone: /^(\+?\d{1,3}(\s*-?\s*|\s+))?((\(\d{3}\))|\d{3})(\s*|-|[.])(\d{3})(\s*|-|[.])(\d{4})(\s+(x|ext[.]?)\s*\d+)?$/,
     url: /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/,
-    simpleName: /^([a-zA-Z\u0080-\u024F]{0,100}(?:. |-| |')){0,10}[a-zA-Z\u0080-\u024F]+$/,
+    simpleName: /^([a-zA-Z\u0080-\u024F]{0,100}(?:\. |-| |')){0,10}[a-zA-Z\u0080-\u024F]+$/,
     postalCode: /^\d{5}(?:[-\s]\d{4})?$/,
     uuid: /^[0-9a-f]{32}$/i
   };
