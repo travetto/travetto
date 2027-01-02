@@ -71,13 +71,21 @@ function toReferences(fromDirectory: string, modules: WorkspaceModule[]): Tsconf
   return modules.map(dependency => ({ path: toRelativePath(fromDirectory, dependency.sourcePath) }));
 }
 
+const DEFAULT_BASE_TSCONFIG = '@travetto/transformer/tsconfig.trv.json';
+
+function resolveExtends(fromDirectory: string, baseTsconfigPath: string): string {
+  return !nodePath.isAbsolute(baseTsconfigPath) && !baseTsconfigPath.startsWith('.')
+    ? baseTsconfigPath
+    : toRelativePath(fromDirectory, baseTsconfigPath);
+}
+
 /**
  * Build a tsconfig payload with optional compilerOptions, include, and references
  */
 function buildTsconfig(options: TsconfigOptions & { outDir?: string }): Record<string, unknown> {
   const compilerOptions = { outDir: options.outDir ?? DEFAULT_OUTPUT_FOLDER, ...options.compilerOptions };
   return {
-    extends: toRelativePath(options.fromDirectory, options.baseTsconfigPath),
+    extends: resolveExtends(options.fromDirectory, options.baseTsconfigPath),
     compilerOptions,
     ...(options.include ? { include: options.include } : {}),
     ...(options.references?.length ? { references: options.references } : {})
@@ -212,7 +220,7 @@ export async function syncTsconfigs(
       rootTsconfigPath,
       {
         ...existingRoot,
-        extends: existingRoot?.extends ?? '@travetto/transformer/tsconfig.trv.json',
+        extends: existingRoot?.extends ?? DEFAULT_BASE_TSCONFIG,
         compilerOptions: { ...existingOptions, outDir: existingOptions.outDir ?? DEFAULT_OUTPUT_FOLDER }
       },
       force
@@ -242,19 +250,8 @@ export async function syncTsconfigs(
   workspaceModules.sort((left, right) => left.sourceFolder.localeCompare(right.sourceFolder));
 
   const modulesByName = new Map(workspaceModules.map(module => [module.name, module]));
-  const resolveTransformerRoot = (): string => {
-    const workspaceModule = modulesByName.get('@travetto/transformer')?.sourcePath;
-    if (workspaceModule) {
-      return workspaceModule;
-    }
-    try {
-      return PackageUtil.resolvePackagePath('@travetto/transformer', workspaceRoot);
-    } catch {
-      return nodePath.resolve(import.meta.dirname, import.meta.url.includes('/dist/bin/') ? '../..' : '..');
-    }
-  };
-  const transformerRoot = resolveTransformerRoot();
-  const baseTsconfigPath = nodePath.resolve(transformerRoot, 'tsconfig.trv.json');
+  const workspaceTransformer = modulesByName.get('@travetto/transformer')?.sourcePath;
+  const baseTsconfigPath = workspaceTransformer ? nodePath.resolve(workspaceTransformer, 'tsconfig.trv.json') : DEFAULT_BASE_TSCONFIG;
 
   const coreDependenciesByName = new Map<string, WorkspaceModule[]>();
   const devDependenciesByName = new Map<string, WorkspaceModule[]>();
@@ -416,7 +413,7 @@ export async function syncTsconfigs(
   } = existingRoot ?? {};
   await recordWrite(rootTsconfigPath, {
     ...rootRest,
-    extends: toRelativePath(workspaceRoot, baseTsconfigPath),
+    extends: resolveExtends(workspaceRoot, baseTsconfigPath),
     compilerOptions: { noEmit: true, outDir: DEFAULT_OUTPUT_FOLDER },
     files: [],
     references: rootReferences

@@ -745,4 +745,42 @@ class ManifestIndexCommandTests {
       await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
     }
   }
+
+  @Test()
+  async verifyResolvePackagePathForWorkspaceExportWithoutPackageJson() {
+    const temporaryDirectory = path.toPosix(
+      await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'manifest-resolve-pkg-')))
+    );
+    try {
+      const apiDirectory = path.join(temporaryDirectory, 'modules', 'api');
+      const apiDistDirectory = path.join(apiDirectory, 'dist');
+      const nodeModulesScope = path.join(temporaryDirectory, 'node_modules', '@sample');
+
+      await fs.promises.mkdir(apiDistDirectory, { recursive: true });
+      await fs.promises.mkdir(nodeModulesScope, { recursive: true });
+      await fs.promises.writeFile(
+        path.join(temporaryDirectory, 'package.json'),
+        JSON.stringify({ name: 'sample-root', version: '1.0.0', type: 'module' }),
+        'utf8'
+      );
+      await fs.promises.writeFile(
+        path.join(apiDirectory, 'package.json'),
+        JSON.stringify({
+          name: '@sample/api',
+          version: '1.0.0',
+          type: 'module',
+          exports: { '.': './dist/index.js' }
+        }),
+        'utf8'
+      );
+      await fs.promises.writeFile(path.join(apiDistDirectory, 'index.js'), 'export const value = 1;\n', 'utf8');
+      await fs.promises.symlink(apiDirectory, path.join(nodeModulesScope, 'api'), 'dir');
+
+      const resolved = PackageUtil.resolvePackagePath('@sample/api', temporaryDirectory);
+      assert.strictEqual(path.toPosix(resolved), apiDirectory);
+    } finally {
+      PackageUtil.clearCache();
+      await fs.promises.rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  }
 }

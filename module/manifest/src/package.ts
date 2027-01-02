@@ -104,6 +104,15 @@ export class PackageUtil {
     return undefined;
   }
 
+  static #findUp(directory: string, match: (folder: string) => string | undefined): string | undefined {
+    const result = match(directory);
+    if (result !== undefined) {
+      return result;
+    }
+    const parent = path.dirname(directory);
+    return parent === directory ? undefined : this.#findUp(parent, match);
+  }
+
   /**
    * Find package.json folder for a given dependency
    */
@@ -111,25 +120,34 @@ export class PackageUtil {
     try {
       return path.dirname(this.resolveImport(`${name}/package.json`, root));
     } catch {
-      try {
-        const resolved = path.toPosix(this.resolveImport(name, root));
-        const marker = `/node_modules/${name}/`;
-        const markerIndex = resolved.lastIndexOf(marker);
-        return markerIndex >= 0 ? resolved.slice(0, markerIndex + marker.length - 1) : path.join(resolved.split(name)[0], name);
-      } catch {
-        // When import lookup fails
-        let folder = root ?? process.cwd();
-        let previous = '';
-        while (folder !== previous) {
-          const pkg = path.resolve(folder, 'node_modules', name, 'package.json');
-          if (existsSync(pkg)) {
-            return path.dirname(pkg);
-          }
-          previous = folder;
-          folder = path.dirname(folder);
-        }
-      }
+      // Package may not export ./package.json
     }
+
+    try {
+      const resolved = path.toPosix(this.resolveImport(name, root));
+      const marker = `/node_modules/${name}/`;
+      const markerIndex = resolved.lastIndexOf(marker);
+      if (markerIndex >= 0) {
+        return resolved.slice(0, markerIndex + marker.length - 1);
+      }
+      const found = this.#findUp(path.dirname(resolved), folder =>
+        existsSync(path.resolve(folder, 'package.json')) && this.readPackage(folder).name === name ? folder : undefined
+      );
+      if (found) {
+        return found;
+      }
+    } catch {
+      // When import lookup fails, walk node_modules directly
+    }
+
+    const found = this.#findUp(root ?? process.cwd(), folder => {
+      const packageFile = path.resolve(folder, 'node_modules', name, 'package.json');
+      return existsSync(packageFile) ? path.dirname(packageFile) : undefined;
+    });
+    if (found) {
+      return found;
+    }
+
     throw new Error(`Unable to resolve: ${name}`);
   }
 
