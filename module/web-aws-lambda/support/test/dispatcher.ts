@@ -22,9 +22,9 @@ function toLambdaEvent(request: WebRequest<BinaryArray>): APIGatewayProxyEvent {
     throw new RuntimeError('Unsupported request type, only buffer bodies supported');
   }
 
-  request.headers.forEach((v, k) => {
-    headers[k] = Array.isArray(v) ? v.join('; ') : v;
-    multiValueHeaders[k] = request.headers.getList(k) ?? [];
+  request.headers.forEach((value, key) => {
+    headers[key] = value;
+    multiValueHeaders[key] = request.headers.getList(key) ?? [];
   });
 
   Object.entries(request.context.httpQuery ?? {}).forEach(([k, v]) => {

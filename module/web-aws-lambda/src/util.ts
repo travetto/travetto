@@ -54,8 +54,8 @@ export class AwsLambdaWebUtil {
     const multiValueHeaders: Record<string, string[]> = {};
 
     binaryResponse.headers.forEach((value, key) => {
-      if (Array.isArray(value)) {
-        multiValueHeaders[key] = value;
+      if (key === 'set-cookie') {
+        (multiValueHeaders[key] ??= []).push(value);
       } else {
         headers[key] = value;
       }

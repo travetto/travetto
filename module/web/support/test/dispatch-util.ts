@@ -16,9 +16,7 @@ export class WebTestDispatchUtil {
   static async applyRequestBody(request: WebRequest, toByteArray: boolean = false): Promise<WebRequest<BinaryType>> {
     if (request.body !== undefined) {
       const sample = WebBodyUtil.toBinaryMessage(request);
-      sample.headers.forEach((v, k) => {
-        request.headers.set(k, Array.isArray(v) ? v.join(',') : v);
-      });
+      Object.assign(request, { headers: sample.headers });
       if (toByteArray) {
         sample.body = sample.body ? await BinaryUtil.toBinaryArray(sample.body) : BinaryUtil.makeBinaryArray(0);
       }

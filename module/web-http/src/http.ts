@@ -126,7 +126,11 @@ export class WebHttpUtil {
   static async respondToServerResponse(webResponse: WebResponse, response: HttpResponse): Promise<void> {
     const binaryResponse = new WebResponse<BinaryType>({ context: webResponse.context, ...WebBodyUtil.toBinaryMessage(webResponse) });
     binaryResponse.headers.forEach((value, key) => {
-      response.setHeader(key, value);
+      if (key === 'set-cookie') {
+        response.appendHeader(key, value);
+      } else {
+        response.setHeader(key, value);
+      }
     });
     response.statusCode = WebCommonUtil.getStatusCode(binaryResponse);
 
