@@ -180,7 +180,7 @@ export class JSONUtil {
             return [result as T];
           }
         } catch (error) {
-          if (config?.ignoreErrors !== false) {
+          if (!config?.ignoreErrors) {
             throw error;
           }
         }

@@ -47,14 +47,6 @@ export class AsyncContext {
   }
 
   /**
-   * Get entire context
-   * @private
-   */
-  copy<T = unknown>(): Ctx<T> {
-    return structuredClone(this.#get<T>());
-  }
-
-  /**
    * Run an async function and ensure the context is available during execution
    */
   async run<T = unknown>(fn: () => Promise<T> | T, init: Ctx = {}): Promise<T> {

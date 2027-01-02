@@ -21,7 +21,7 @@ export class SchemaFaker {
     string: new Map<RegExp, () => string>([
       [/^(image|img).*url$/, faker.image.url],
       [/^url$/, faker.internet.url],
-      [/^email(addr(ress)?)?$/, faker.internet.email],
+      [/^email(add(ress)?)?$/, faker.internet.email],
       [/^(tele)?phone(num|number)?$/, faker.phone.number],
       [/^((postal|zip)code)|zip$/, faker.location.zipCode],
       [/l(ast)?name/, faker.person.lastName],
@@ -210,7 +210,7 @@ export class SchemaFaker {
         }
         continue;
       }
-      if (fieldConfig.required?.active === false && Math.random() < 0.5) {
+      if (fieldConfig.required?.active === false && faker.datatype.boolean()) {
         continue;
       }
       out[name] = this.#value(fieldConfig);

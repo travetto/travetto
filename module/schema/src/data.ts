@@ -14,7 +14,7 @@ import {
 
 import { UnknownType } from './types.ts';
 
-const REGEX_PATTERN = /[/](.*)[/](i|g|m|s)?/;
+const REGEX_PATTERN = /^\/(.*)\/([dgimsuvy]*)$/;
 
 /**
  * Utilities for data conversion and binding
@@ -62,7 +62,7 @@ export class DataUtil {
    * Is a value of primitive type
    * @param value Value to check
    */
-  static isPrimitive(value: unknown): value is string | boolean | number | RegExp {
+  static isPrimitive(value: unknown): value is string | boolean | number | bigint | Date | RegExp {
     switch (typeof value) {
       case 'string':
       case 'boolean':

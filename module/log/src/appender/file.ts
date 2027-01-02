@@ -1,9 +1,9 @@
-import { appendFileSync, createWriteStream, mkdirSync, openSync, type WriteStream } from 'node:fs';
+import { appendFileSync, closeSync, createWriteStream, mkdirSync, openSync, type WriteStream } from 'node:fs';
 import path from 'node:path';
 
 import { Config, EnvVar } from '@travetto/config';
 import { Injectable, PostConstruct } from '@travetto/di';
-import { Env, Runtime } from '@travetto/runtime';
+import { Env, Runtime, ShutdownManager } from '@travetto/runtime';
 
 import type { LogAppender, LogEvent } from '../types.ts';
 
@@ -34,8 +34,16 @@ export class FileLogAppender implements LogAppender {
     mkdirSync(path.dirname(config.output!), { recursive: true });
     if (config.writeSync) {
       this.appendDescriptor = openSync(config.output!, 'a');
+      const descriptor = this.appendDescriptor;
+      ShutdownManager.onShutdown(() => {
+        try {
+          closeSync(descriptor);
+        } catch {}
+      });
     } else {
       this.stream = createWriteStream(config.output!, { autoClose: true, flags: 'a' });
+      const stream = this.stream;
+      ShutdownManager.onShutdown(() => new Promise<void>(resolve => stream.end(() => resolve())));
     }
   }
 

@@ -2,7 +2,7 @@ import { type Class, RuntimeError } from '@travetto/runtime';
 import { SchemaRegistryIndex } from '@travetto/schema';
 
 function getName(symbol: symbol): string {
-  return symbol.toString().split(/[()]/g)[1];
+  return symbol.description ?? '';
 }
 
 export class InjectionError extends RuntimeError {

@@ -41,20 +41,14 @@ export class Util {
    * @param length The length of the uuid to generate
    */
   static randomId(length: number): string {
-    const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(length / 2)));
-    if (length === 32) {
-      // Make valid uuid-v4
-      bytes[6] = (bytes[6] & 0x0f) | 0x40;
-      bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    }
-    return bytes.toHex().substring(0, length);
+    return crypto.getRandomValues(new Uint8Array(Math.ceil(length / 2))).toHex().substring(0, length);
   }
 
   /**
    * Generate a UUIDv4 (no dashes)
    */
   static uuid(): string {
-    return Util.randomId(32);
+    return crypto.randomUUID().replaceAll('-', '');
   }
 
   /**
