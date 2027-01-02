@@ -293,7 +293,7 @@ export class DocumentResultsManager {
       status: test.status,
       decoration: Decorations.buildTest(test),
       logDecorations: test.output
-        .filter(log => Workspace.resolveImport(`${log.module}/${log.modulePath}`) === this.#document.fileName)
+        .filter(log => Workspace.resolveManifestFileFromImport(`${log.module}/${log.modulePath}`) === this.#document.fileName)
         .map(log => Decorations.buildTestLog(log)),
       source: test
     });

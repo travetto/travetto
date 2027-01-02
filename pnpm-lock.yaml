@@ -1708,12 +1708,18 @@ importers:
 
   related/vscode-plugin:
     dependencies:
+      '@travetto/manifest':
+        specifier: workspace:^
+        version: link:../../module/manifest
       '@travetto/runtime':
         specifier: workspace:^
         version: link:../../module/runtime
       temporal-polyfill-lite:
         specifier: ^1.0.3
         version: 1.0.3
+      tslib:
+        specifier: 'catalog:'
+        version: 2.9.1
     devDependencies:
       '@travetto/cli':
         specifier: workspace:^
@@ -1721,6 +1727,9 @@ importers:
       '@travetto/doc':
         specifier: workspace:^
         version: link:../../module/doc
+      '@travetto/email':
+        specifier: workspace:^
+        version: link:../../module/email
       '@travetto/email-compiler':
         specifier: workspace:^
         version: link:../../module/email-compiler
