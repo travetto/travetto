@@ -10,6 +10,18 @@ export type SemverLevel = 'minor' | 'patch' | 'major' | 'prerelease' | 'premajor
 
 /* cspell:words EOTP EPUBLISHCONFLICT ENEEDAUTH */
 
+const IMPORT_SPECIFIER_PATTERN =
+  /(?:^[ \t]*(?:import|export)\s+(?:[^;\n]{0,200}\s+from\s+)?|(?:\bimport|\brequire|\bresolveImport)\s*\(\s*)['"]((?:@[a-z0-9-~][a-z0-9-._~]{0,100}\/)?[a-z0-9-~][a-z0-9-._~]{0,100}(?:\/[^'"\n]{0,200})?)['"]/gm;
+const TYPE_ONLY_DEPENDENCY_PATTERN = /^@types\//;
+
+const toPackageName = (specifier: string): string | undefined => {
+  if (specifier.startsWith('.') || specifier.startsWith('node:') || specifier.startsWith('/') || /^[a-z]+:/i.test(specifier)) {
+    return undefined;
+  }
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+};
+
 /**
  * Utilities for working with package managers
  */
@@ -145,6 +157,58 @@ export class PackageManager {
   }
 
   /**
+   * Cross-reference imports in packed dist JS/declaration files against declared package dependencies
+   */
+  static async validateDependencies(module: IndexedModule, modulePackage: Package, packedFiles: string[]): Promise<string[]> {
+    const errors: string[] = [];
+    const imported = new Set<string>();
+    const filesToScan = packedFiles.filter(file => {
+      if (!file.startsWith('dist/')) {
+        return false;
+      }
+      const metadata = ManifestExtensionUtil.getExtensionMetadata(file);
+      return metadata?.type === 'js' || (metadata?.isTypes && !metadata.isMap);
+    });
+
+    await Promise.all(
+      filesToScan.map(async file => {
+        const content = await fs.readFile(path.resolve(module.sourcePath, file), 'utf8').catch(() => '');
+        for (const match of content.matchAll(IMPORT_SPECIFIER_PATTERN)) {
+          const packageName = toPackageName(match[1]);
+          if (packageName && packageName !== modulePackage.name) {
+            imported.add(packageName);
+          }
+        }
+      })
+    );
+
+    const declared = new Set([
+      ...Object.keys(modulePackage.dependencies ?? {}),
+      ...Object.keys(modulePackage.peerDependencies ?? {}),
+      ...Object.keys(modulePackage.optionalDependencies ?? {})
+    ]);
+    for (const dependency of [...declared]) {
+      if (TYPE_ONLY_DEPENDENCY_PATTERN.test(dependency)) {
+        declared.add(dependency.replace(TYPE_ONLY_DEPENDENCY_PATTERN, ''));
+      }
+    }
+
+    const missing = [...imported].filter(name => !declared.has(name)).toSorted();
+    if (missing.length > 0) {
+      errors.push(`Missing dependencies: ${missing.join(', ')}`);
+    }
+
+    const unused = Object.keys(modulePackage.dependencies ?? {})
+      .filter(name => name !== 'tslib' && !TYPE_ONLY_DEPENDENCY_PATTERN.test(name) && !imported.has(name))
+      .toSorted();
+    if (unused.length > 0) {
+      errors.push(`Unused dependencies: ${unused.join(', ')}`);
+    }
+
+    return errors;
+  }
+
+  /**
    * Validate packed tarball contents for a workspace module
    */
   static async validatePackedTarball(module: IndexedModule, result?: ExecutionResult): Promise<string[]> {
@@ -191,6 +255,10 @@ export class PackageManager {
     });
     if (forbiddenFiles.length > 0) {
       errors.push(`Contains forbidden files: ${forbiddenFiles.slice(0, 5).join(', ')}`);
+    }
+
+    if (modulePackage) {
+      errors.push(...(await this.validateDependencies(module, modulePackage, packedFiles)));
     }
 
     if (errors.length > 0) {
