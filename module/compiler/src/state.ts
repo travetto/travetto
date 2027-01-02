@@ -11,7 +11,7 @@ import { CompilerProgram } from './program.ts';
 import type { CompilerDiagnosticItem, CompilerSourceEntry, CompileStateEntry } from './types.ts';
 import { CompilerUtil } from './util.ts';
 
-const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer']);
+const COMPILER_MODULES = new Set(['compiler', 'manifest', 'transformer', 'watch']);
 
 export class CompilerState {
   static async get(workspacePath: string, entries: readonly CompilerSourceEntry[], watch = false, noEmit = false): Promise<CompilerState> {
